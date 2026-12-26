@@ -89,7 +89,7 @@ Six sections instead of 18 items. No function is dropped before the owner agrees
 | **Overview** | period, summary, the areas above, what is broken now | Dashboard, parts of Product Metrics and Request Stats |
 | **People** | users, access, promo codes, reports | Users, Promo codes, Reports |
 | **Product** | details behind the overview: features, games, funnel, lookups, notifications sent | Features, Games and Modes, Product Metrics, Request Stats, Dictionary Lookups, Notifications |
-| **Content** | what learners see | Demo Cards, Presets, Word Picker, Release notes |
+| **Content** | what learners see | Demo Cards, Word Picker, Release notes |
 | **Plans and AI** | limits, models, prices, speed, keys | Rate Limits, AI Models, charts from the Dashboard |
 | **System** | settings, architecture | Settings, Architecture |
 
@@ -120,9 +120,9 @@ Each step is a task of its own, ships alone and leaves the panel working.
    - The panel is made for a phone first (the owner, 2026-12-26). Below 1024 px the main pages, the search and the menu are
      in a bar at the bottom, windows open from the bottom, and a table is a list of cards: `phone-cards` in
      `apps/admin/src/styles/tailwind.css`. A test fails on a table without it, or on a cell that does not say what it is.
-   - Found on the way, for step 7: nothing in the product reads **Translation presets**, the **Review schedule** settings,
-     three of the notification settings (default kind, days until inactive, most times a day) and "Videos a month". The panel
-     says so beside each; removing them waits for the owner.
+   - Taken out on 2026-12-26, because nothing in the product read them: the page **Translation presets**, the **Review
+     schedule** settings, three of the notification settings (default kind, days until inactive, most times a day) and
+     "Videos a month". The table `translation_presets` went a release later, the same day.
 5. **Insights:** prompt, schema, saved summaries, the button.
 6. **Health and keys:** the Loki adapter, credit forecast, provider failures.
 7. **Clean up:** merge the duplicate statistics pages, remove what the owner agreed to remove.
@@ -138,9 +138,10 @@ Steps 2–3 can go in parallel with 4. Step 5 needs 2. Step 6 needs 2.
    Proposal: doing something; openings are counted separately.
 4. **Installed.** Is a person who has not opened the app for 30 days still "installed"? Proposal: show "ever" and "last 30 days".
 5. **Summary by itself?** Only on request, as asked, or also once a week to Telegram?
-6. **Language** of the summary and of the panel: Russian, or English as the panel is now?
+6. **Language** of the summary and of the panel: Russian, or English as the panel is now? **Answered
+   2026-12-26 for the panel:** it stays English. Open for the summary.
 7. **Price.** What may one summary cost, and is a limit per day needed?
-8. **Which pages are never opened?** They are the first candidates for removal: Dictionary Lookups, Architecture, Presets,
+8. **Which pages are never opened?** They are the first candidates for removal: Dictionary Lookups, Architecture,
    Word Picker?
 9. **Rewrite or regroup.** Proposal: keep Astro and Vue and replace page by page. A rewrite from zero stops everything else
    and gives the same pages later.

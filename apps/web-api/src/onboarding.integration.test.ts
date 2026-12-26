@@ -153,23 +153,19 @@ describe("web onboarding", () => {
     expect(subscriptions?.provider).toBe("trial");
   });
 
-  it("ticks the first steps done on the site and in the bot, and lists only those open to the learner", async () => {
+  it("ticks the first steps done on the site and in the bot, and asks everyone how they will study", async () => {
     const web = await createWebHarness();
     const telegramId = uniqueTelegramId();
-    const userId = await arrangeOnboardedTranslator(telegramId, { nativeLang: "ru", learningLangs: ["de"] });
+    await arrangeOnboardedTranslator(telegramId, { nativeLang: "ru", learningLangs: ["de"] });
     const { cookie } = await web.login(telegramId);
     const me = async () => (await web.call(cookie, "GET", "/api/me")).body;
 
-    // The level test is not open to everyone yet.
-    const nothing = { setupDone: true, picked: false, levelTested: null, planBegun: null };
-    expect(await me()).toMatchObject({ firstSteps: nothing, installOfferDue: false });
+    const nothing = { setupDone: true, picked: false, levelTested: false, planBegun: false };
+    expect(await me()).toMatchObject({ firstSteps: nothing, installOfferDue: false, offersLevelTest: true });
 
     const step = { mode: "pick", step: "finished", at: new Date().toISOString() };
     expect((await web.call(cookie, "POST", "/api/practice/steps", step)).status).toBe(204);
     expect(await me()).toMatchObject({ firstSteps: { ...nothing, picked: true } });
-
-    await web.bot.services.userRepository.updateAudienceGroup(userId, "tester");
-    expect(await me()).toMatchObject({ firstSteps: { levelTested: false, planBegun: false }, offersLevelTest: true });
 
     // The site says so with nothing else to store when the first stage of the day is opened.
     expect((await web.call(cookie, "PUT", "/api/path", { lang: "de" })).status).toBe(200);

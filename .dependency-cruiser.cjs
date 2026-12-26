@@ -241,10 +241,10 @@ module.exports = {
       to: { path: ".+" },
     },
     {
-      name: "learning-path-current-skill-imports-nothing",
-      comment: "@polyglot/core/current-skill ships to the browser, so it imports nothing.",
+      name: "learning-path-browser-files-import-nothing",
+      comment: "@polyglot/core/current-skill and /short-plan ship to the browser, so they import nothing.",
       severity: "error",
-      from: { path: "^packages/core/src/modules/learning-path/current-skill\\.ts$" },
+      from: { path: "^packages/core/src/modules/learning-path/(current-skill|short-plan)\\.ts$" },
       to: { path: ".+" },
     },
     {
@@ -523,12 +523,12 @@ module.exports = {
     {
       name: "core-learn-flows-allowlist",
       comment:
-        "word-picker and video-vocabulary are channel-neutral use cases (bot + web): they meter through entitlements and save through vocabulary; a set may be on a topic of the learner's own (learning-topics)",
+        "word-picker and video-vocabulary are channel-neutral use cases (bot + web): they meter through entitlements and save through vocabulary; a set may be on a topic of the learner's own (learning-topics) or for a scene of the Ascent (its map)",
       severity: "error",
       from: { path: "^packages/core/src/modules/(word-picker|video-vocabulary)/" },
       to: {
         path: "^packages/core/src/modules/",
-        pathNot: "^packages/core/src/modules/($1|entitlements|vocabulary|learning-topics)/",
+        pathNot: "^packages/core/src/modules/($1|entitlements|vocabulary|learning-topics|learning-path/map)/",
       },
     },
     {

@@ -359,6 +359,13 @@ export const FEATURE_CATALOG: readonly CatalogSection[] = [
         feature: "path",
         modes: ["Level test", "Plan for the day"],
       },
+      {
+        name: "Short route",
+        about: "7, 14 or 30 days over the steps of the Ascent, open without the Ascent itself",
+        keywords: "короткий маршрут короткие планы неделя месяц дни новичок",
+        feature: "shortRoute",
+        modes: ["Level test", "Plan for the day"],
+      },
     ],
   },
   {

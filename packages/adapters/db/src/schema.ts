@@ -1668,27 +1668,6 @@ export const featureGrants = pgTable(
 );
 
 // ─────────────────────────────────────────────
-// Translation output presets — admin-configurable
-// ─────────────────────────────────────────────
-export const translationPresets = pgTable("translation_presets", {
-  name: varchar("name", { length: 100 }).primaryKey(),
-  label: varchar("label", { length: 255 }).notNull(),
-  config: jsonb("config")
-    .$type<{
-      synonyms: boolean;
-      examples: boolean;
-      alternatives: boolean;
-      equivalentNote: boolean;
-      connotationWarning: boolean;
-    }>()
-    .notNull(),
-  isActive: boolean("is_active").default(true).notNull(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
-});
-
-export type TranslationPreset = typeof translationPresets.$inferSelect;
-
-// ─────────────────────────────────────────────
 // User learning languages — per-language proficiency level
 // Extends the text[] learningLangs in userLanguageSettings with per-language metadata
 // ─────────────────────────────────────────────
@@ -1757,6 +1736,9 @@ export const learningPaths = pgTable(
     month: jsonb("month").$type<PathMonth>(),
     /** The learner's words to themselves; nobody else reads them. */
     note: text("note"),
+    /** The short route under way: 7, 14 or 30 days of study (core `short-plan.ts`), from this local day. */
+    shortDays: integer("short_days"),
+    shortFrom: text("short_from"),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.lang] })],

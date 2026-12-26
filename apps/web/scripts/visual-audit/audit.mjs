@@ -20,6 +20,7 @@
  * PATH_DONE=1 has everything of the day's plan done. PATH_NEXT=review (or words, learn) has everything before it done.
  * Narrow it with env: PAGES=translate,review VIEWS=390x844 THEMES=dark LENS=phrasal UI=ru WORKERS=4 OUT=dir PORT=4399.
  * ACCESS='{"snake":"locked","feed":"off"}' shows features moved to a dearer plan or kept to testers.
+ * ACCESS='{"path":"off"}' is what everyone but testers has: the short route without the Ascent (pathShort, steps, progress, translate).
  * Playwright comes from the environment (pre-installed in cloud sessions; locally `npx playwright install chromium`).
  */
 import fs from "node:fs";
@@ -38,6 +39,8 @@ const DIST = path.resolve(HERE, "../../dist");
 const OUT = path.resolve(process.env.OUT ?? path.join(HERE, "../../.visual-audit"));
 const PORT = Number(process.env.PORT ?? 4399);
 const UI = process.env.UI ?? "en";
+/** Everyone but testers has the short route alone. */
+const HAS_ASCENT = JSON.parse(process.env.ACCESS ?? "{}").path !== "off";
 const list = (name, fallback) => (process.env[name] ?? fallback).split(",").filter(Boolean);
 
 // Small and large phones upright and on their side, a tablet's split view, iPad mini, iPad and iPad Pro both ways, computers.
@@ -65,9 +68,12 @@ export const PAGES = {
   // One skill of the Path; with LENS=long the page has the texts of C1.
   pathScene: "/path/",
   pathHistory: "/path/history/",
+  pathPastDay: "/review/?day=2026-12-24&lang=de",
   pathStage: "/review/?path=en.review",
   // A day of the Path from its first button to the scene.
   pathDay: "/path/",
+  // A short route from the choice to its end, by a newcomer to the language.
+  pathShort: "/path/",
   settings: "/settings/",
   plan: "/plan/",
   // Where the browser extension sends someone: the plans open by themselves at the line it names.
@@ -1001,7 +1007,8 @@ async function noFalseButtons(page) {
       .filter((part) => {
         if (!part.checkVisibility()) return false;
         if (part.matches(".lucide-circle, .lucide-circle-check")) return true;
-        if (part.closest("a, button, label, summary")) return false;
+        // Said by someone, not offered: the bubbles of a talk.
+        if (part.closest("a, button, label, summary, [data-talk]")) return false;
         const { backgroundColor, borderTopLeftRadius } = getComputedStyle(part);
         return part.textContent.trim() !== "" && backgroundColor !== "rgba(0, 0, 0, 0)" && Number.parseFloat(borderTopLeftRadius) > 8;
       })
@@ -1219,6 +1226,120 @@ async function pathHistoryWalk(page, shot) {
   return check.stages;
 }
 
+/** A newcomer to the language takes a short route: no test, the length, the day, its words, the end, and on to the Ascent. */
+async function pathShortWalk(page, shot) {
+  const check = stageChecker(page, shot);
+  const { languages } = await page.evaluate(() => fetch("/api/path").then((response) => response.json()));
+  const [known] = languages;
+  let plan = null;
+  let chosen = null;
+  const saved = [];
+  await page.route(/\/api\/path(\?|$)/, async (route) => {
+    if (route.request().method() === "PUT") {
+      const patch = route.request().postDataJSON();
+      saved.push(patch);
+      if ("short" in patch) plan = { ...plan, short: patch.short && { days: patch.short, day: 1, over: false, practised: [] } };
+    }
+    await route.fulfill({ json: { languages: [{ ...known, level: plan && known.level, plan }] } });
+  });
+  await page.route("**/api/path/choice", (route) => {
+    chosen = route.request().postDataJSON().on;
+    return route.fulfill({ status: 204 });
+  });
+  await page.route("**/api/path/level", (route) => {
+    plan = known.plan;
+    return route.fulfill({ json: { status: "done", ...known.level } });
+  });
+  await page.route(ME, async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), learnsByPath: chosen } });
+  });
+  const focused = async (id) => {
+    await page.locator(`#${id}`).waitFor();
+    await page.waitForFunction((heading) => document.activeElement?.id === heading, id, { timeout: 1000 });
+  };
+  // Without the Ascent its way is not offered, so the short route comes first.
+  const ascent = HAS_ASCENT;
+  const ways = page.locator("[aria-labelledby=path-choice] .choice");
+  const wayOf = (n) => ways.nth(ascent ? n : n - 1);
+  await page.reload();
+  await wayOf(2).waitFor();
+  if ((await ways.count()) !== (ascent ? 3 : 2)) throw new Error("not the ways this learner has");
+  await check("choice");
+  await wayOf(1).click();
+  await page.locator("#path-where").waitFor();
+  // The way chosen is kept while the level is found, whatever happens to the page.
+  await page.reload();
+  // Whoever answered already can think again before the level is known.
+  await page.locator("main section > a[href='/path/']").click();
+  await focused("path-choice");
+  await wayOf(1).click();
+  await page.locator("[aria-labelledby=path-where] .choice").nth(1).click();
+  await focused("path-short");
+  await check("length");
+  await page.locator("[name=short-days]").first().focus();
+  await page.keyboard.press("ArrowDown");
+  if (!(await page.locator("[name=short-days]").nth(1).isChecked())) throw new Error("the arrows do not choose the length");
+  await page.locator("[name=short-days]").nth(2).check();
+  await check("length_30");
+  await page.locator(".page-action .btn-primary").click();
+  await focused("path-today");
+  if (saved.at(-1)?.short !== 30) throw new Error("the length chosen was not saved");
+  await staysSimple(page);
+  await check("day");
+  await openPlanRow(page, "pace");
+  if (await page.locator("#plan-pace").getByRole("combobox").count()) throw new Error("a short route asks for a goal");
+  await check("pace");
+  // To think again and stay is no change.
+  await page.locator("#plan-pace button.btn-secondary").click();
+  await focused("path-choice");
+  await check("change");
+  await page.locator("main section > a[href='/path/']").click();
+  await focused("path-today");
+  // The words of the day are those of its step, offered alone.
+  const asked = page.waitForRequest("**/api/word-picker/sets");
+  await page.goto(new URL("/learn/pick/?path=en.words", page.url()).href);
+  const step = page.locator("main section > button.card");
+  await step.waitFor();
+  if (await page.locator("#pick-own, main section > ul button.card").count()) throw new Error("more than the day's step is offered");
+  await check("words");
+  await step.click();
+  if (!(await asked).postDataJSON().skill) throw new Error("the words are not those of the day's step");
+  const practised = plan.stages.flatMap(({ skills }) => skills).slice(0, 7).map(({ id, title }) => ({ id, title }));
+  const tasks = plan.tasks.map((task) => ({ ...task, done: true, count: task.target }));
+  plan = { ...plan, tasks, short: { days: 7, day: 4, over: false, practised } };
+  await page.goto(new URL("/path/", page.url()).href);
+  await page.locator("#path-today").waitFor();
+  // Nothing of the Ascent is spoken of to whoever does not have it.
+  const name = await page.locator("h1").first().textContent();
+  const inMenu = await page.locator("nav a[href='/path/']").allTextContents();
+  if (inMenu.some((label) => !label.includes(name.trim()))) throw new Error("the menu calls the page another name");
+  await check("half_way");
+  plan = { ...plan, short: { days: 7, day: 7, over: true, practised } };
+  await page.reload();
+  await page.locator("#path-over").waitFor();
+  await noFalseButtons(page);
+  await check("over");
+  if (!ascent) {
+    await page.locator("[aria-labelledby=path-over] .page-action .btn-primary").click();
+    await focused("path-short");
+    await page.reload();
+    await page.locator("[aria-labelledby=path-over] .btn-secondary").click();
+    await ways.first().waitFor();
+    if (chosen !== false || (await ways.count()) !== 1) throw new Error("studying freely was not chosen");
+    await check("free");
+    return check.stages;
+  }
+  await page.locator("[aria-labelledby=path-over] .btn-secondary").click();
+  await focused("path-short");
+  await page.reload();
+  await page.locator("[aria-labelledby=path-over] .page-action .btn-primary").click();
+  await focused("path-level");
+  if (saved.at(-1)?.short !== null) throw new Error("the Ascent did not end the short route");
+  await check("ascent");
+  return check.stages;
+}
+
 /** From one stage of the Path to the next by the bar alone, then back to the Path; the back link returns to the stage before. */
 async function pathStageWalk(page, shot) {
   const states = {};
@@ -1240,7 +1361,7 @@ async function pathStageWalk(page, shot) {
   await page.locator("main section[aria-live] .page-action button").click();
   await counted;
   // Learning new words is the same page with other cards: only words never recalled.
-  const unlearnt = page.waitForRequest((request) => request.url().includes("/api/review/next?unlearnt=1"), { timeout: 5000 });
+  const unlearnt = page.waitForRequest((request) => /\/api\/review\/next\?(.*&)?unlearnt=1/.test(request.url()), { timeout: 5000 });
   await page.goto(new URL("/review/?path=en.learn", page.url()).href);
   await unlearnt;
   await page.locator("article.card .btn-primary").first().waitFor();
@@ -1282,16 +1403,19 @@ async function pathDayWalk(page, shot) {
     return { card: id ? { ...card, entryId: id, front: { ...card.front, headword: `${deck}-${id}` } } : null, dueCount: 3 };
   };
   const asked = [];
+  const langs = new Set();
   let sets = 0;
   await page.route(/\/api\/path(\?|$)/, (route) => route.fulfill({ json: path() }));
   await page.route(/\/api\/review\/next/, (route) => {
     const query = new URL(route.request().url()).searchParams;
     asked.push(query.get("seen") ?? "");
+    langs.add(query.get("lang"));
     return route.fulfill({ json: deal(query.has("learnt") ? "learnt" : "unlearnt", (query.get("seen") ?? "").split(",").filter(Boolean).map(Number)) });
   });
-  await page.route(/\/api\/review\/\d+$/, (route) => {
-    const { rating, seen, learnt } = route.request().postDataJSON();
-    const id = Number(route.request().url().split("/").at(-1));
+  await page.route(/\/api\/review\/\d+(\?|$)/, (route) => {
+    const { rating, seen, learnt, lang } = route.request().postDataJSON();
+    langs.add(lang);
+    const id = Number(new URL(route.request().url()).pathname.split("/").at(-1));
     const deck = learnt ? "learnt" : "unlearnt";
     if (learnt || rating !== "again") {
       day[learnt ? "review" : "learn"]++;
@@ -1368,6 +1492,7 @@ async function pathDayWalk(page, shot) {
   await on.click();
   await page.waitForURL("**/path/?lang=en&skill=*");
   await page.locator("#scene-aims").waitFor();
+  if ([...langs].join() !== "en") throw new Error(`the cards of the day were asked for in ${[...langs].join()}, not in the language of the plan`);
   return check.stages;
 }
 
@@ -1746,7 +1871,7 @@ async function stepsWalk(page, shot) {
   await openStep(1);
   await sheet.locator("#path-choice").waitFor();
   await check("choice");
-  await sheet.locator("[aria-labelledby=path-choice] .btn-primary").click();
+  await sheet.locator("[aria-labelledby=path-choice] .choice").first().click();
   await sheet.locator("#path-where").waitFor();
   await check("where");
   await sheet.locator(".choice").first().click();
@@ -1766,12 +1891,17 @@ async function stepsWalk(page, shot) {
   await sheet.locator(".choice").first().click();
   if ((await sheet.locator("[role=progressbar]").getAttribute("aria-valuenow")) !== "8") throw new Error("the level test lost its answers with the sheet");
   for (let n = 0; n < 4; n++) await answer();
-  await sheet.locator("#path-level").waitFor();
-  await check("level_done");
-  await sheet.locator(".page-action .btn-primary").click();
-  await sheet.locator("#path-topics").waitFor();
-  await chooseOwnTopic(sheet);
-  await check("topics");
+  if (HAS_ASCENT) {
+    await sheet.locator("#path-level").waitFor();
+    await check("level_done");
+    await sheet.locator(".page-action .btn-primary").click();
+    await sheet.locator("#path-topics").waitFor();
+    await chooseOwnTopic(sheet);
+    await check("topics");
+  } else {
+    await sheet.locator("#path-short").waitFor();
+    await check("length");
+  }
   await sheet.locator(".page-action .btn-primary").click();
   await sheet.locator("#path-today").waitFor();
   if (!(await sheet.locator("#path-today").evaluate((heading) => heading === document.activeElement))) throw new Error("the plan did not take the focus");
@@ -2331,6 +2461,7 @@ async function audit() {
           pathHistory: pathHistoryWalk,
           pathStage: pathStageWalk,
           pathDay: pathDayWalk,
+          pathShort: pathShortWalk,
           rules: rulesWalk,
           rulesLesson: lessonWalk,
           memes: memesWalk,

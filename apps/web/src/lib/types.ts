@@ -1,4 +1,4 @@
-import type { PathMinutes } from "@polyglot/core";
+import type { PathMinutes, ShortPlanDays } from "@polyglot/core";
 import type { Monster } from "@polyglot/core/learner-profile";
 import type { FeatureState } from "@polyglot/core/paid-features";
 import type { RewardId } from "@polyglot/core/rewards";
@@ -641,8 +641,19 @@ export interface PathPlan {
   month: string | null;
   /** The learner's words to themselves, behind the picture of the climb. */
   note: string | null;
+  /** The short route under way or just walked to its end; null on the Ascent itself. */
+  short: ShortRoute | null;
   /** What it is time to sum up: the page asks for it. */
   summariesDue: ("week" | "month")[];
+}
+
+export interface ShortRoute {
+  days: ShortPlanDays;
+  /** Which day of study today is, from 1. */
+  day: number;
+  over: boolean;
+  /** The skills practised on it. */
+  practised: { id: string; title: string }[];
 }
 
 export interface PathStage {
@@ -676,15 +687,26 @@ export interface SceneTurn {
   words: Phrase[];
 }
 
+export interface SceneLine {
+  role: "user" | "assistant";
+  content: string;
+  /** Of the other person's line: its translation. */
+  meaning?: string;
+  /** Of the learner's line: what to say better in it, and the aims it got done, by number. */
+  better?: SceneTurn["better"];
+  got?: number[];
+}
+
 /** A scene at its end: the learner's words for each aim, and what is better said another way. */
 export interface ScenePlayed {
   said: string[];
   better: { said: string; say: string }[];
+  lines: SceneLine[];
 }
 
 export type PathHistoryItem =
   | { kind: "level"; lang: string; title: string; text: string }
-  | { kind: "repeated" | "learnt" | "saved"; words: string[] }
+  | { kind: "repeated" | "learnt" | "saved"; lang: string; words: string[] }
   | {
       kind: "scene";
       lang: string;
@@ -692,6 +714,7 @@ export type PathHistoryItem =
       title: string;
       aims: { aim: string; said: string }[];
       better: ScenePlayed["better"];
+      lines: SceneLine[];
     }
   | { kind: "step"; lang: string; skill: string; title: string }
   | { kind: "week" | "month"; lang: string; text: string };
@@ -715,6 +738,8 @@ export interface PathPatch {
   started?: boolean;
   /** Empty takes it away. */
   note?: string;
+  /** Sets out on a short route; null: back to the Ascent itself. */
+  short?: ShortPlanDays | null;
 }
 
 export interface LevelQuestion {

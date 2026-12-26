@@ -14,7 +14,10 @@ import { createFeedSession, type FeedOption, type FeedSession } from "./session.
 import { soundKey } from "./sounds.js";
 
 export interface WordFeedDeps extends Omit<WordSnakeDeps, "vocabularyRepository"> {
-  vocabularyRepository: Pick<VocabularyRepository, "findDueForSrs" | "findAheadForSrs" | "findUnlearnt">;
+  vocabularyRepository: Pick<
+    VocabularyRepository,
+    "findDueForSrs" | "findAheadForSrs" | "findUnlearnt" | "findDueLearnt"
+  >;
 }
 
 export const FEED_ITEMS_PER_GAME = 15;
@@ -34,6 +37,8 @@ export interface FeedRequest {
   againStarters?: readonly string[];
   /** The learning of the day: saved words never recalled yet come before all others. */
   unlearnt?: boolean;
+  /** The repeating of the day: the due words it counts come first, see `SnakeRequest`. */
+  learnt?: boolean;
   /** The word is said and its meaning is picked. The caller asks for it only when the learner can hear words. */
   byEar?: boolean;
 }
@@ -112,37 +117,44 @@ export async function startWordFeed(
     again = [],
     againStarters = [],
     unlearnt = false,
+    learnt = false,
     language: asked,
     byEar,
   }: FeedRequest = {},
 ): Promise<FeedSession | null> {
   const rows = CANDIDATE_ROWS + seen.length;
-  const [settings, levels, due, ahead, newest, played] = await Promise.all([
+  const [settings, levels] = await Promise.all([
     deps.userRepository.getSettings(userId),
     deps.userRepository.getLanguageLevels(userId),
-    deps.vocabularyRepository.findDueForSrs(userId, now, rows),
-    deps.vocabularyRepository.findAheadForSrs(userId, now, rows),
-    // Asked for by themselves: a word saved today is due tomorrow, and a large dictionary's `ahead` may not reach it.
-    unlearnt ? deps.vocabularyRepository.findUnlearnt(userId, rows) : [],
-    playedBefore(deps.wordReviewRepository, userId),
   ]);
-  const codes = new Map(deps.languageCache.getAllLangs().map((l) => [l.id, l.code]));
-  const codeOf = (id: number) => codes.get(id);
   const nativeLang = settings?.nativeLang;
   const studied = (settings?.learningLangs ?? levels.map((l) => l.languageCode)).filter((code) => code !== nativeLang);
   const single = studied.find((code) => code === asked) ?? studied[0];
   const learningLangs = asked === ALL_LANGUAGES || !single ? studied : [single];
+  const wordsOf = asked === ALL_LANGUAGES ? undefined : single;
+  const [due, ahead, newest, ofDay, played] = await Promise.all([
+    deps.vocabularyRepository.findDueForSrs(userId, now, rows),
+    deps.vocabularyRepository.findAheadForSrs(userId, now, rows),
+    // Asked for by themselves: a word saved today is due tomorrow, and a large dictionary's `ahead` may not reach it.
+    unlearnt ? deps.vocabularyRepository.findUnlearnt(userId, rows, wordsOf) : [],
+    learnt ? deps.vocabularyRepository.findDueLearnt(userId, now, rows, wordsOf) : [],
+    playedBefore(deps.wordReviewRepository, userId),
+  ]);
+  const codes = new Map(deps.languageCache.getAllLangs().map((l) => [l.id, l.code]));
+  const codeOf = (id: number) => codes.get(id);
   const learning = new Set(learningLangs);
   const earLang = byEar ? nativeLang : undefined;
 
   const toLearn = new Set(newest.map((card) => card.entryId));
-  const saved = [...new Map([...due, ...newest, ...ahead].map((card) => [card.translationId, card])).values()];
+  const saved = [
+    ...new Map([...ofDay, ...due, ...newest, ...ahead].map((card) => [card.translationId, card])).values(),
+  ];
   const clues = nativeLang ? nativeClues(saved, nativeLang, codeOf, MAX_CLUE_LETTERS) : null;
   const askable = (card: SrsDueVocabularyCard) => !clues || clues.has(card.entryId);
   const cards = saved.filter(askable);
   // The last of the missed is asked for first.
   const wanted = [...again, ...cards.flatMap(({ entryId }) => (toLearn.has(entryId) ? entryId : [])).reverse()];
-  const dueEntries = new Set(due.map((card) => card.entryId));
+  const dueEntries = new Set([...ofDay, ...due].map((card) => card.entryId));
   // The day and what was played already make the seed, so another game the same day lays its traps anew.
   const rng = seededRandom(`${userId}:${now.toISOString().slice(0, 10)}:${seen.length}:${seenStarters.length}`);
   // A right answer leaves a word that is not due where it stood, so in the schedule's order the same ones would open every day.
@@ -153,7 +165,7 @@ export async function startWordFeed(
   const perLanguage = learningLangs.map((language): FeedWord[] => {
     const picked = pickSnakeItems(
       {
-        due: topicsFirst(due).filter(askable),
+        due: [...ofDay, ...topicsFirst(due)].filter(askable),
         ahead: [...newest, ...anyOrder].filter(askable),
         nativeLang,
         played,

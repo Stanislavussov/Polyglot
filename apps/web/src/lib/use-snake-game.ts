@@ -253,7 +253,13 @@ export function useSnakeGame(stage: DayStage | null = null) {
     await flushOutbox();
     try {
       const again = missed && { again: missed.again, againStarters: missed.againStarters };
-      const dealt = await learnApi.snakeGame({ seen, seenStarters, ...again, language: ofPlan ?? language.value });
+      const dealt = await learnApi.snakeGame({
+        seen,
+        seenStarters,
+        ...again,
+        language: ofPlan ?? language.value,
+        ...(stage?.task === "review" ? { learnt: true } : {}),
+      });
       missed = null;
       game.value = dealt.game;
       audio.value = dealt.audio;

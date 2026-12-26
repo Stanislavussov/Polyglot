@@ -7,6 +7,8 @@
       <template v-if="state?.dictionary">{{ state.dictionary.icon ? `${state.dictionary.icon} ` : "" }}{{ state.dictionary.name }}</template>
     </p>
 
+    <p v-if="day" class="mt-1 min-h-7 text-xl text-ink-muted first-letter:uppercase">{{ weekdayAndDate(day) }}</p>
+
     <!-- Only good news interrupts the deck; the visit's tally waits for the end of the round. -->
     <div role="status">
       <p v-if="lastStageUp && !stage" class="mt-4 flex items-start gap-2 rounded-2xl bg-primary-soft px-4 py-3 text-base font-semibold text-primary-soft-fg">
@@ -28,13 +30,13 @@
     </div>
     <div v-else-if="!state" class="card mt-6"><MonsterLoader :label="t('web.common.loading')" /></div>
     <!-- Nothing shown yet and nothing to show: the learner has no words, so the way forward is saving one. -->
-    <div v-else-if="!card && seen.length === 0 && stage?.task !== 'review'" class="card mt-6 space-y-4">
+    <div v-else-if="!card && seen.length === 0 && stage?.task !== 'review' && !day" class="card mt-6 space-y-4">
       <p class="text-base text-ink-muted">{{ t(learning ? "web.review.learnEmpty" : "web.review.empty") }}</p>
       <a v-if="learning" class="btn-primary" :href="inStage('/learn/pick/', { lang: learning.lang, task: 'words' })">{{ t("web.learn.hub.pick.title") }}</a>
       <a v-else class="btn-primary" href="/translate/">{{ t("web.review.emptyAction") }}</a>
     </div>
     <!-- On the day's plan the end of a deck is a step up the Ascent: one way on, and no figures about how it went. -->
-    <div v-else-if="!card && (stage || pathNext)" class="card mt-6 space-y-4">
+    <div v-else-if="!card && !day && (stage || pathNext)" class="card mt-6 space-y-4">
       <h2 ref="ending" tabindex="-1" class="text-2xl font-semibold outline-none">{{ t(stage ? "web.common.done" : "web.review.done") }}</h2>
       <p class="min-h-7 text-base font-semibold" aria-live="polite">
         <template v-if="pathNext?.settled"><span v-if="pathNext.href !== '/path/'" class="block text-sm font-normal text-ink-muted">{{ t("web.rules.next") }}</span>{{ pathNext.title }}</template>
@@ -47,11 +49,12 @@
       </div>
     </div>
     <div v-else-if="!card" class="card mt-6 space-y-4" role="status">
-      <p class="text-xl font-semibold">{{ t("web.review.done") }}</p>
+      <p class="text-xl font-semibold">{{ t(day ? "web.common.done" : "web.review.done") }}</p>
       <p v-if="session.cards > 0" class="text-base text-ink-muted">{{ t("web.review.session", session) }}</p>
       <div class="flex flex-wrap gap-2">
         <button type="button" class="btn-primary" :disabled="busy" @click="anotherRound">{{ t("web.review.doneMore") }}</button>
-        <a class="btn-secondary" :href="dictionaryId ? `/dictionary/?dict=${dictionaryId}` : '/dictionary/'">{{ t("web.review.doneDictionary") }}</a>
+        <a v-if="day" class="btn-secondary" href="/path/history/">{{ t("web.path.history.title") }}</a>
+        <a v-else class="btn-secondary" :href="dictionaryId ? `/dictionary/?dict=${dictionaryId}` : '/dictionary/'">{{ t("web.review.doneDictionary") }}</a>
       </div>
     </div>
 
@@ -182,6 +185,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { ApiError, api, type ReviewDeck } from "../lib/api";
 import { haptic } from "../lib/haptics";
 import { t } from "../lib/i18n";
+import { weekdayAndDate } from "../lib/long-date";
 import { keptToday } from "../lib/kept-today";
 import { nextOnPage, pathNext } from "../lib/path-place";
 import { inStage, pathStageIn } from "../lib/path-stage";
@@ -211,9 +215,12 @@ const ratings = [
 // "Review" on a dictionary's page asks for that dictionary's words only.
 const dictionaryId = Number(new URLSearchParams(window.location.search).get("dict")) || undefined;
 const stage = pathStageIn(window.location.search);
+/** A day gone by on the Path, gone through again from its history: `?day=2026-12-24&lang=en`. */
+const day = /[?&]day=(\d{4}-\d{2}-\d{2})(&|$)/.exec(window.location.search)?.[1];
+const dayLang = (day && new URLSearchParams(window.location.search).get("lang")) || undefined;
 /** Opened as the learning of the day: words saved and not recalled yet, before the ones that are due. */
 const learning = stage?.task === "learn" ? stage : null;
-const deck: ReviewDeck = { dictionary: dictionaryId, unlearnt: learning ? true : undefined, learnt: stage?.task === "review" || undefined };
+const deck: ReviewDeck = { dictionary: dictionaryId, unlearnt: learning ? true : undefined, learnt: stage?.task === "review" || undefined, lang: stage?.lang ?? dayLang, day };
 const state = ref<ReviewState | null>(null);
 const card = computed(() => state.value?.card ?? null);
 const split = computed(() =>
@@ -247,11 +254,11 @@ function markSeen(entryId: number): void {
 }
 
 // Left and opened again, a stage of the day goes on with the next card, not with those just answered.
-const shownToday = keptToday<{ task: string; seen: number[] }>("web.path.cards");
+const shownToday = keptToday<{ lang: string; task: string; seen: number[] }>("web.path.cards");
 if (stage) {
   const kept = shownToday.read();
-  if (kept?.task === stage.task) seen.value = kept.seen;
-  watch(seen, (now) => shownToday.write({ task: stage.task, seen: now }));
+  if (kept?.task === stage.task && kept.lang === stage.lang) seen.value = kept.seen;
+  watch(seen, (now) => shownToday.write({ lang: stage.lang, task: stage.task, seen: now }));
 }
 
 // A stage has no rounds: it goes on until the plan has its words. How many it wants is known once, then counted here,

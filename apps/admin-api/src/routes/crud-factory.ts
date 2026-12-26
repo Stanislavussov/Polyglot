@@ -33,9 +33,9 @@ interface RouteGuard {
 }
 
 interface CrudRoutesOptions<TCreate extends z.ZodTypeAny, TUpdate extends z.ZodTypeAny, TItem> {
-  /** Path segment, e.g. "presets" → base path "/presets". */
+  /** Path segment, e.g. "promo-codes" → base path "/promo-codes". */
   resource: string;
-  /** Route param addressing a single item, e.g. "name" → "/presets/:name" (default "id"). */
+  /** Route param addressing a single item, e.g. "name" → "/rate-limits/:name" (default "id"). */
   keyParam?: string;
   /** GET /{resource}. `querySchema`, if given, validates & parses the query. */
   list: {

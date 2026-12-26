@@ -172,7 +172,7 @@ and it cannot be reconstructed afterwards.
 1. Spec and build A2 — re-engagement with its own audience, cadence, copy, frequency cap and opt-out.
 2. Decide whether to offer existing 08:00 subscribers a one-time move-to-19:00 prompt — the only non-guessing
    route to the ambiguous population.
-3. Wire or delete the remaining dead knobs: `defaultType`, `inactivityDays`, `notificationTimesLimit`.
+3. Wire or delete the remaining dead knobs: `defaultType`, `inactivityDays`, `notificationTimesLimit`. *(Deleted 2026-12-26.)*
 4. Reconsider whether `processInactiveUsers` (the 14-day auto-pause) belongs to the subscription job at all —
    it is the one path that revokes an explicit opt-in without being asked.
 5. **Repair the pre-existing `enabled = true, times = '{}'` cohort.** Removing the gate fixes the large route to

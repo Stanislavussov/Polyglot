@@ -56,61 +56,8 @@ const isPassed = (level: PathPlan["level"]): boolean =>
 </script>
 
 <style scoped src="../styles/picture.css"></style>
+<style scoped src="../styles/climb.css"></style>
 <style scoped>
-.climb {
-  --tone: color-mix(in srgb, var(--color-kids-blue) 34%, var(--color-monster-graphite));
-  position: relative;
-  overflow: hidden;
-}
-.climb.night {
-  --tone: color-mix(in srgb, var(--color-kids-blue) 26%, var(--ink));
-}
-.sun {
-  fill: color-mix(in srgb, var(--gold) 80%, var(--tone));
-}
-.night .sun {
-  fill: var(--paper);
-}
-.stars {
-  fill: var(--light);
-  opacity: 0.7;
-}
-.far {
-  fill: color-mix(in srgb, var(--tone) 78%, var(--light));
-  opacity: 0.45;
-}
-.mid {
-  fill: color-mix(in srgb, var(--tone) 84%, var(--ink));
-}
-.near {
-  fill: color-mix(in srgb, var(--tone) 34%, var(--ink));
-}
-.shade {
-  fill: var(--ink);
-  opacity: 0.35;
-}
-.route {
-  fill: none;
-  stroke: var(--light);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 0.1 6;
-}
-.route.passed {
-  stroke: var(--gold);
-  stroke-width: 3;
-  stroke-dasharray: none;
-}
-.mark {
-  fill: color-mix(in srgb, var(--tone) 34%, var(--ink));
-  stroke: var(--light);
-  stroke-width: 1.8;
-}
-.mark.passed {
-  fill: var(--gold);
-  stroke: var(--gold);
-}
 .label {
   fill: color-mix(in srgb, var(--light) 78%, var(--tone));
   font-family: var(--font-display);
@@ -126,20 +73,6 @@ const isPassed = (level: PathPlan["level"]): boolean =>
 .label.goal {
   fill: var(--gold);
 }
-.pole {
-  stroke: var(--light);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-}
-.cloth,
-.you,
-.lamp {
-  fill: var(--gold);
-}
-.you {
-  stroke: var(--light);
-  stroke-width: 2;
-}
 .stem {
   stroke: var(--light);
   stroke-width: 1.2;
@@ -148,11 +81,5 @@ const isPassed = (level: PathPlan["level"]): boolean =>
   fill: var(--paper);
   stroke: var(--light);
   stroke-width: 1.2;
-}
-.halo {
-  fill: color-mix(in srgb, var(--gold) 35%, transparent);
-}
-.tent {
-  fill: var(--clay);
 }
 </style>

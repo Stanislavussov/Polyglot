@@ -862,6 +862,20 @@
       "when": 1798298873934,
       "tag": "0122_shocking_mole_man",
       "breakpoints": true
+    },
+    {
+      "idx": 123,
+      "version": "7",
+      "when": 1798302105208,
+      "tag": "0123_plain_selene",
+      "breakpoints": true
+    },
+    {
+      "idx": 124,
+      "version": "7",
+      "when": 1798302394332,
+      "tag": "0124_abandoned_gamora",
+      "breakpoints": true
     }
   ]
 }

@@ -15,4 +15,5 @@ export * from "./map/map.js";
 export { SKILL_AIM_COUNT } from "./map/types.js";
 export * from "./path-history.js";
 export * from "./scene.js";
+export * from "./short-plan.js";
 export * from "./study-call.js";

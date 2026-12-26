@@ -614,7 +614,7 @@ The steps are what we do not know yet, not a tour (owner, 2026-12-25): the skipp
 `path` is open), the reminders with the time zone (`NotificationSheet`, for a learner with Telegram), a set of words, the
 monster. How to study is one step that runs from the choice to the plan: studying freely ticks it at once, the Ascent
 with the level found. Without the Path nothing asks for the level test and the menu has Progress, where the way back to the Path stands; the plan itself has
-"Study freely" under its goal and pace.
+"Study another way" under its goal and pace, which opens the same choice again.
 
 Every step opens over the page the learner is on, in a sheet (`FirstStepSheet`), so closing it brings them back (owner,
 2026-12-25); none leads to another page. The sheet shows the step's own page with `in-sheet`, which leaves out what the sheet
@@ -625,9 +625,19 @@ Saving the monster closes the sheet; every step is ticked the moment it is done.
 
 One question a screen, and what is known already is not asked again: how to study (`PathChoice`), where are you now
 (`PathStart`: the test, or "just starting"), the level found with the goal and the pace (`PathResult`), what to talk
-about (`PathTopics`), the plan (`PathPlan`). Every one of them is a `ClimbCard`: the same picture of the ridge (`ClimbPicture`, `lib/climb.ts`), then the
+about (`PathTopics`), the plan (`PathPlan`). A short route asks less: how to study, where are you now, for how many days
+(`PathShort`), the plan. Every one of them is a `ClimbCard`: the same picture of the ridge (`ClimbPicture`, `lib/climb.ts`), then the
 question or the day, then one floating button.
 
+- **A short route is a stretch of the Ascent with an end in sight** (`PathShort`, core `short-plan.ts`; owner, 2026-12-26):
+  7, 14 or 30 days over the same steps, words, games and scenes, so nothing done on it is lost. Each length says which parts
+  of the level it reaches and the first day by name: something for a beginner to hold on to. The day's words are those of its step
+  (`{ skill }` in the word picker), offered alone. It counts days of study, never days in a row: no streak, no flame,
+  nothing to lose. Its picture is a near hill (`ShortPicture`, `lib/short-route.ts`): a stone a day, a hut on top. The heading says "Day 3 of 7";
+  goal and arrival date are not asked. At its end (`PathShortOver`) stand the steps practised by name, and one button to the Ascent.
+- **Everyone has the short route, testers alone the Ascent** (owner, 2026-12-26): without it the page, the menu, the bar and the tab say
+  "Short route" (`pathTitle`), the Ascent is named nowhere, and the main button at the end is another route. Until such a learner sets out,
+  the menu says Progress and no bar stands over the site. A new text about the plan is read as both of them would: `ACCESS='{"path":"off"}'` in the audit.
 - **The picture says where the learner is:** marks for the levels, the flag on the goal, a light between two marks that
   climbs with every step ticked and passes a mark only by the test. With the day done it is night and a tent is lit. Its
   colours are those of the other pictures (`styles/picture.css`); all it says stands in words beside it.
@@ -644,7 +654,7 @@ question or the day, then one floating button.
   the snake to repeat, "Feed the monster" to learn, in the language of the plan and under the same `?path=`.
 - **One button leads through the day** (owner, 2026-12-26: "after a round it is not clear what to do next"). A stage has no
   rounds: it deals cards until the plan has its words, only the words the plan counts (`/review/next?learnt=1`,
-  `?unlearnt=1`), then says "Done", what comes next, and has "Next"; no figures of how it went. After the last stage come
+  `?unlearnt=1`, always with the plan's `lang`), then says "Done", what comes next, and has "Next"; no figures of how it went. After the last stage come
   those skipped, then the plan. Half-way, the way on in `PathBar` is called "Skip", never "Next". At the end of a stage the
   page has the button and the bar steps aside (`nextOnPage`).
   Every stage has its one button in the same place: among the new words it saves them, gets more while the plan wants more,
@@ -652,7 +662,11 @@ question or the day, then one floating button.
   The bar is one line in every language, no taller than its button (owner, 2026-12-26: a bubble of three lines was too fat):
   the short name of the part, the count, the way on. Where it stands in the page and floats over nothing it has no fill.
 - **The history is a diary, not a report** (owner, 2026-12-26: "the results of everything done"): a card a day, a folded row for
-  each thing done, its result inside. No totals and no charts. A row with nothing inside has no chevron (`PathHistoryRow`).
+  each thing done, its result inside, a scene with its whole talk (`SceneTalk`). A past day can be gone through again (owner: "restore the lesson,
+  a snapshot of it"): its words as cards, its scene from the start. No totals and no charts. A row with nothing inside has no chevron (`PathHistoryRow`).
+- **A day is of one language** (owner, 2026-12-26: "it offers me saved words in another language than the one I chose").
+  Its cards, its games and its counts take the words of the plan's language alone: saved in it, or saved in the learner's
+  own language with a translation into it. Review opened from the menu still deals every language.
 - **Another time a day plans the day anew** (owner, 2026-12-26), at the tap: the tasks for every pace come with the plan
   (`arrivals`), and the new day stands right under the choice (`PathPace`). What was done today counts in it.
 - **A word to oneself is behind the picture** (`PathNote`; owner, 2026-12-26: "but not so much that they avoid the app"). A tap on

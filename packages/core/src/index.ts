@@ -166,9 +166,7 @@ export type {
   PlanLimitConfig,
   QuickLookupConfig,
   SettingsPort,
-  SrsConfig,
   SttConfig,
-  TranslationPresetConfig,
   TtsConfig,
   VideoVocabularyConfig,
   WordExplainConfig,
@@ -453,6 +451,7 @@ export {
   decay,
   localDayBounds,
   localDayKey,
+  localDayOf,
   resolveBand,
 } from "./modules/momentum/momentum.math.js";
 export { creditEffort, recordMatureIfCrossed, withReviewRecording } from "./modules/momentum/momentum.recording.js";
@@ -670,6 +669,7 @@ export {
   presetTitle,
   rotateTopics,
   savePickedItem,
+  sceneAngle,
   topicAngle,
 } from "./modules/word-picker/index.js";
 export * from "./modules/word-snake/index.js";

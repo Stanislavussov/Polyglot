@@ -21,6 +21,15 @@ describe("the side menu", () => {
     expect(pages(true, true)[1]).toEqual(["monster", "friends", "path"]);
     expect(pages(false, true)[1]).toEqual(["monster", "friends", "path"]);
     expect(isInMenuItem("path", "progress")).toBe(true);
+    // Studying without a plan, the choice of one is reached from Progress.
+    expect(isInMenuItem("progress", "path")).toBe(true);
+  });
+
+  it("calls the plan as this learner knows it", () => {
+    const items = menuGroups({ progress: true, path: true, pathLabel: "web.short.title" }).flatMap(
+      ({ items }) => items,
+    );
+    expect(items.find(({ page }) => page === "path")?.label).toBe("web.short.title");
   });
 
   it("gives every item its own icon", () => {

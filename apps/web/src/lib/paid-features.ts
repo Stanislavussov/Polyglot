@@ -120,15 +120,19 @@ const PAGE_ICONS = new Map<string, Component>(
   [...GAMES, ...ACTIVITY_GROUPS.flatMap(({ modes }) => modes)].map(({ page, icon }) => [page, icon]),
 );
 
+/** Those with no tile among the games and activities. */
+const ABOUT: Partial<Record<OpenedFeatureId, string>> = {
+  photo: "web.paid.about.photo",
+  shortRoute: "web.short.text",
+};
+
 /** Games and activities look and are called as their tiles do. */
 const OPENED_FEATURES = Object.fromEntries(
   OPENED_FEATURE_IDS.map((id) => {
     const label = groupedFeatureLabel(id);
-    const about = id === "photo" ? "web.paid.about.photo" : `web.learn.hub.${id}.desc`;
-    return [
-      id,
-      { icon: PAGE_ICONS.get(id) ?? (id === "path" ? FlagTriangleRight : Camera), label, short: label, about },
-    ];
+    const about = ABOUT[id] ?? `web.learn.hub.${id}.desc`;
+    const icon = PAGE_ICONS.get(id) ?? (id === "photo" ? Camera : FlagTriangleRight);
+    return [id, { icon, label, short: label, about }];
   }),
 ) as Record<OpenedFeatureId, FeatureLook>;
 

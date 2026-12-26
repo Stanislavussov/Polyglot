@@ -210,6 +210,7 @@ export function fixtures(long, ui = "en") {
           note: process.env.PATH_NOTE ? (long ? `${W.sentence} ${W.sentence}` : "I want to watch films without subtitles.") : null,
           month: long ? `${W.sentence} ${W.sentence} ${W.sentence}` : "This month you practised telling stories and explaining the way. The past tense came back more than once: \u201cI went yesterday\u201d.",
           summariesDue: [],
+          short: null,
           // The real texts: C1 has the longest ones.
           stages: pathStages(level).map((stage, at) => ({
             id: stage.id,
@@ -286,7 +287,7 @@ export function fixtures(long, ui = "en") {
       ],
       mistakes: [{ id: 5, turnId: 2, fragment: "habe", correction: "bin", category: "tense", explanation: W.sentence, example: "Ich bin gegangen." }],
     },
-    "GET /me": { id: 1, firstSteps: process.env.FIRST_STEPS ? { setupDone: false, picked: false, levelTested: false, planBegun: false, ...(process.env.FIRST_STEPS === "1" ? {} : JSON.parse(process.env.FIRST_STEPS)) } : null, installOfferDue: true, username: W.user, plan: "free", planLabel: "Free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, newReactions: 1, dictionaryInvites: 1, newRewards: process.env.REWARDS ? ["fox", "team_squad"] : [], showsProgress: true, features: { progress: true }, offersLevelTest: Boolean(process.env.LEVEL), learnsByPath: process.env.PATH_CHOICE === "free" ? false : null, learningTopics: !process.env.TOPICS ? [] : long ? ["interview", "Gemeinschaftsproduktionsgesellschaften", "moving", "business", "it"] : ["it", "biology"], access: { radio: "ok", memes: "ok", rules: "ok", path: "ok", lesson: "ok", mistakes: "ok", talk: "ok", video: "ok", clarification: "ok", pronunciation: "ok", voiceInput: "ok", photoTranslate: "ok", mentor: "ok", etymology: "ok", ...(process.env.ACCESS ? JSON.parse(process.env.ACCESS) : {}) }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null },
+    "GET /me": { id: 1, firstSteps: process.env.FIRST_STEPS ? { setupDone: false, picked: false, levelTested: false, planBegun: false, ...(process.env.FIRST_STEPS === "1" ? {} : JSON.parse(process.env.FIRST_STEPS)) } : null, installOfferDue: true, username: W.user, plan: "free", planLabel: "Free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, newReactions: 1, dictionaryInvites: 1, newRewards: process.env.REWARDS ? ["fox", "team_squad"] : [], showsProgress: true, features: { progress: true }, offersLevelTest: Boolean(process.env.LEVEL), learnsByPath: process.env.PATH_CHOICE === "free" ? false : null, learningTopics: !process.env.TOPICS ? [] : long ? ["interview", "Gemeinschaftsproduktionsgesellschaften", "moving", "business", "it"] : ["it", "biology"], access: { radio: "ok", memes: "ok", rules: "ok", path: "ok", shortRoute: "ok", lesson: "ok", mistakes: "ok", talk: "ok", video: "ok", clarification: "ok", pronunciation: "ok", voiceInput: "ok", photoTranslate: "ok", mentor: "ok", etymology: "ok", ...(process.env.ACCESS ? JSON.parse(process.env.ACCESS) : {}) }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null },
     "GET /friends": { items: ["incoming", "friend", "friend", "outgoing"].map((state, i) => ({ id: i + 2, state, newWords: i === 1 ? 2 : 0, newReactions: i === 2 ? 3 : 0, nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : ["Bagel", "Brave Crab", "Bodrý Krab", "Fluffy Bagel"][i], monster: ["pear", "ghost", "round", "cube"].map((body) => ({ ...BUILT_MONSTER, body }))[i] })) },
     "GET /dictionary-invitations": { items: [{ sharedId: 1, name: long ? "W".repeat(32) : "Kitchen", icon: "🍳", words: long ? 500 : 12, admin: { nickname: long ? "W".repeat(20) : "Brave Crab", monster: BUILT_MONSTER } }] },
     "GET /rewards": { days: long ? 3 : 8, addedToday: !long, earned: long ? [] : ["fox", "owl", "team_squad", "study_torch", "study_compass"] },
@@ -311,11 +312,16 @@ export function fixtures(long, ui = "en") {
     "POST /friends/invite": { token: "audit" },
     "GET /path/history": (_, query) => {
       const lang = long ? "de" : "en";
+      const talk = [
+        { role: "assistant", content: long ? W.sentence : "So, what happened?", meaning: W.tr },
+        { role: "user", content: long ? W.sentence : "I have went there last summer", better: { said: "I have went", say: long ? W.sentence : "I went" } },
+      ];
       const words = Array.from({ length: long ? 40 : 4 }, (_, i) => (i % 3 ? W.word : W.tr));
       const scene = (kind = "scene") => ({
         kind, lang, skill: "B2.1.1", title: long ? W.sentence : "Рассказать историю из своей жизни",
         aims: [1, 2, 3].map((n) => ({ aim: long ? W.sentence : `Aim ${n}`, said: long ? W.sentence : "It happened last summer" })),
         better: [{ said: "I have went", say: long ? W.sentence : "I went" }],
+        lines: talk,
       });
       const level = { kind: "level", lang, title: long ? W.sentence : "You are between A2 and B1", text: W.sentence };
       return query.get("month")
@@ -323,8 +329,8 @@ export function fixtures(long, ui = "en") {
         : {
             month: "2026-12", earlier: "2026-11",
             days: [
-              { day: "2026-12-26", items: [{ kind: "repeated", words }, { kind: "saved", words }, { kind: "learnt", words }, scene(), { kind: "step", lang: "cs", skill: "B2.1.2", title: long ? W.sentence : "Описать вещь так, чтобы её узнали" }, { kind: "week", lang, text: W.sentence }] },
-              { day: "2026-12-24", items: [{ kind: "repeated", words: [W.word] }, { kind: "month", lang, text: W.sentence }] },
+              { day: "2026-12-26", items: [{ kind: "repeated", lang, words }, { kind: "saved", lang, words }, { kind: "learnt", lang: "cs", words }, scene(), { kind: "step", lang: "cs", skill: "B2.1.2", title: long ? W.sentence : "Описать вещь так, чтобы её узнали" }, { kind: "week", lang, text: W.sentence }] },
+              { day: "2026-12-24", items: [{ kind: "repeated", lang, words: [W.word] }, { kind: "month", lang, text: W.sentence }] },
             ],
           };
     },
@@ -409,12 +415,12 @@ export function fixtures(long, ui = "en") {
     "POST /translate/etymology": { etymology: W.sentence },
     ...grammarFixtures(long, ui),
     "GET /path": path,
-    "PUT /path": ({ skill, minutes, practicedToday, note }) => ({
+    "PUT /path": ({ skill, minutes, practicedToday, note, short }) => ({
       languages: path.languages.map((item) => {
         if (!item.plan) return item;
         const tasks = (minutes ? dayAt(minutes) : item.plan.tasks).map((task) => (task.id === "practice" && practicedToday ? { ...task, done: true, count: 1 } : task));
         const stages = item.plan.stages.map((stage) => ({ ...stage, skills: stage.skills.map((one) => (one.id === skill?.id ? { ...one, done: skill.done } : one)) }));
-        return { ...item, plan: { ...item.plan, minutes: minutes ?? item.plan.minutes, note: note ?? item.plan.note, tasks, stages } };
+        return { ...item, plan: { ...item.plan, minutes: minutes ?? item.plan.minutes, note: note ?? item.plan.note, short: short ? { days: short, day: 1, over: false, practised: [] } : null, tasks, stages } };
       }),
     }),
     // Every line of the learner gets one more aim done.

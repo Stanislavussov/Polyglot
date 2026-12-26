@@ -34,6 +34,9 @@ export interface LearningPathState {
   month: PathMonth | null;
   /** The learner's words to themselves. For their eyes only: no reminder quotes it and no model reads it. */
   note: string | null;
+  /** The length of the short route under way (core `short-plan.ts`) and the local day it began; null: none. */
+  shortDays: number | null;
+  shortFrom: string | null;
 }
 
 export interface LearningPathRepository {

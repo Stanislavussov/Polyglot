@@ -167,7 +167,7 @@ async function arrange(
     settings: {
       getVideoVocabularyConfig: vi
         .fn()
-        .mockResolvedValue({ monthlyLimit: 10, minPhrases: 1, maxPhrases: 5, extractionModelId: "test/extract" }),
+        .mockResolvedValue({ minPhrases: 1, maxPhrases: 5, extractionModelId: "test/extract" }),
     },
   });
   const telegramId = uniqueTelegramId();
@@ -408,15 +408,19 @@ describe("web word picker", () => {
       body: { saved: 1, alreadySaved: false, entries: [{ itemId: picked.items[1]!.id, entryId: second!.id }] },
     });
 
-    // The day's plan on the Path sends the learner here for new words, so it counts them.
+    // The day's plan on the Path sends the learner here for new words, so it counts them: in their own language.
     await userRepository.updateAudienceGroup(userId, "tester");
     await userRepository.updateLearningLangs(userId, ["cs", "en"]);
-    await placementRepository.add({ userId, lang: "en", from: null, to: "A1", answers: "new", missed: [] });
+    for (const lang of ["cs", "en"]) {
+      await placementRepository.add({ userId, lang, from: null, to: "A1", answers: "new", missed: [] });
+    }
     const path = (await web.call(cookie, "GET", "/api/path")).body as {
       languages: { lang: string; plan: { tasks: { id: string }[] } | null }[];
     };
-    const tasks = path.languages.find(({ lang }) => lang === "en")?.plan?.tasks;
-    expect(tasks?.find(({ id }) => id === "words")).toMatchObject({ count: 2, done: false });
+    const wordsOf = (code: string) =>
+      path.languages.find(({ lang }) => lang === code)?.plan?.tasks.find(({ id }) => id === "words");
+    expect(wordsOf("en")).toMatchObject({ count: 0 });
+    expect(wordsOf("cs")).toMatchObject({ count: 2, done: false });
 
     const stranger = await arrange();
     expect(
@@ -473,6 +477,21 @@ describe("web word picker", () => {
     };
     expect(presets.at(-1)).toMatchObject({ id: opened, slug: `web-angle-opened-${userId}` });
     expect(presets.map((p) => p.id)).toContain(fresh);
+  });
+
+  it("picks the words for the scene of a step of the Path, at the level of that step", async () => {
+    const { web, cookie, userId, prompts } = await arrange("plus");
+    await userRepository.updateAudienceGroup(userId, "tester");
+    await userRepository.setLanguageLevel(userId, "cs", "C1");
+    const pick = (skill: string) => web.call(cookie, "POST", "/api/word-picker/sets", { skill, lang: "cs" });
+    const title = "Say hello, introduce yourself and say goodbye";
+    expect(await pick("A1.1.1")).toMatchObject({
+      status: 200,
+      body: { status: "generated", run: { presetId: null, title } },
+    });
+    expect(prompts.at(-1)).toContain("Say your name and ask theirs");
+    expect(prompts.at(-1)).toContain("A1-level");
+    expect(await pick("Z9.1.1")).toMatchObject({ status: 404 });
   });
 
   it("follows the learner's own topics of the Path: words, games, phrases and the mentor", async () => {

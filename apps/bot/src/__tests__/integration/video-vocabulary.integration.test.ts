@@ -91,7 +91,7 @@ function arrangeHarness() {
     settings: {
       getVideoVocabularyConfig: vi
         .fn()
-        .mockResolvedValue({ monthlyLimit: 10, minPhrases: 1, maxPhrases: 5, extractionModelId: "test/extract" }),
+        .mockResolvedValue({ minPhrases: 1, maxPhrases: 5, extractionModelId: "test/extract" }),
     },
   });
   return { harness, generateObject };
@@ -209,7 +209,7 @@ describe("video vocabulary flow (integration)", () => {
       settings: {
         getVideoVocabularyConfig: vi
           .fn()
-          .mockResolvedValue({ monthlyLimit: 10, minPhrases: 1, maxPhrases: 5, extractionModelId: "test/extract" }),
+          .mockResolvedValue({ minPhrases: 1, maxPhrases: 5, extractionModelId: "test/extract" }),
       },
     });
     const id = uniqueTelegramId();

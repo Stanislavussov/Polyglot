@@ -14,8 +14,12 @@ export function patchedPlan(plan: PathPlan, patch: PathPatch): PathPlan {
     );
   // Another pace is another day: how much of it is done is counted anew, by the server's own rule.
   const paced = plan.arrivals.find(({ minutes }) => minutes === patch.minutes);
+  // Half-way, another length keeps the days walked.
+  const walked = plan.short?.over === false ? plan.short : { day: 1, over: false, practised: [] };
+  const short = patch.short && { ...walked, days: patch.short, day: Math.min(patch.short, walked.day) };
   return {
     ...plan,
+    short: short === undefined ? plan.short : short,
     minutes: patch.minutes ?? plan.minutes,
     started: patch.started ?? plan.started,
     note: patch.note === undefined ? plan.note : patch.note || null,

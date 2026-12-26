@@ -1,6 +1,7 @@
 import {
   learningPathRepository,
   notificationDeliveryRepository,
+  pathJournalRepository,
   placementRepository,
   progressRepository,
   userRepository,
@@ -58,7 +59,7 @@ export function buildStudyCallKeyboard(lang: SupportedLang, webAppOrigin: string
   return appendSettingsRow(new InlineKeyboard().url(t("web.path.open", lang), `${webAppOrigin}${PLAN_PAGE}`), lang);
 }
 
-/** Today's call for this learner; null when they are not on the Ascent, are done for today or were called already. */
+/** Today's call for this learner; null when they are neither on the Ascent nor on a short route, are done for today or were called already. */
 export async function findStudyCall(
   userId: number,
   featureAccess: FeatureAccessPort = defaultFeatureAccess,
@@ -67,17 +68,26 @@ export async function findStudyCall(
   const [user, settings] = await Promise.all([userRepository.findById(userId), userRepository.getSettings(userId)]);
   if (!user || !settings || settings.learnsByPath === false) return null;
   const features = await featureAccess.listFeatures(user);
-  if (!features.has(FEATURE_KEYS.path)) return null;
+  const ascent = features.has(FEATURE_KEYS.path);
+  // A short route is always a choice of theirs, so whoever made none costs no more reads.
+  if (!ascent && !(settings.learnsByPath && features.has(FEATURE_KEYS.shortRoute))) return null;
   const timezone = safeTimezone(settings.timezone);
   if (await notificationDeliveryRepository.sentSince(userId, "study_call", localDayBounds(timezone, now).start)) {
     return null;
   }
   const lang = isSupported(settings.interfaceLang) ? settings.interfaceLang : "en";
   const call = await studyCall(
-    { learningPathRepository, placementRepository, progressRepository, userRepository, vocabularyRepository },
+    {
+      learningPathRepository,
+      pathJournalRepository,
+      placementRepository,
+      progressRepository,
+      userRepository,
+      vocabularyRepository,
+    },
     userId,
     { ...settings, timezone, interfaceLang: lang },
-    { scenes: features.has(FEATURE_KEYS.mentor), now },
+    { scenes: features.has(FEATURE_KEYS.mentor), ascent, now },
   );
   return call && { call, settings, lang };
 }

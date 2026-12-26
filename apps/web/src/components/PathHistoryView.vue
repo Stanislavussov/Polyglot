@@ -1,7 +1,7 @@
 <template>
   <!-- The whole climb, day by day: what was done and what came of it. No sums and no comparison: it is a diary, not a report. -->
   <section>
-    <BackLink href="/path/" :label="t('web.learn.hub.path.title')" />
+    <BackLink href="/path/" :label="t(pathTitle)" />
     <h1 class="page-title mt-2">{{ t("web.path.history.title") }}</h1>
     <a href="/progress/" class="btn-secondary mt-4"><Award class="size-5" aria-hidden="true" />{{ t("web.nav.progress") }}</a>
 
@@ -16,6 +16,11 @@
         <ul class="mt-2">
           <PathHistoryRow v-for="(item, index) in items" :key="index" :item="item" :names-language="severalLanguages" />
         </ul>
+        <div v-if="langsOf(items).length > 0" class="mb-2 mt-2 flex flex-wrap gap-2">
+          <a v-for="lang in langsOf(items)" :key="lang" :href="`/review/?day=${day}&lang=${lang}`" class="btn-secondary">
+            {{ t("web.path.history.again") }}{{ severalLanguages ? ` · ${languageName(lang)}` : "" }}
+          </a>
+        </div>
       </article>
     </section>
 
@@ -32,8 +37,10 @@ import { Award } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref } from "vue";
 import { api } from "../lib/api";
 import { t } from "../lib/i18n";
+import { pathTitle } from "../lib/path-choice";
 import { monthAndYear, weekdayAndDate } from "../lib/long-date";
-import type { PathHistory } from "../lib/types";
+import type { PathHistory, PathHistoryItem } from "../lib/types";
+import { languageName } from "../lib/settings-store";
 import { pathSaved } from "../lib/use-path";
 import BackLink from "./BackLink.vue";
 import PathHistoryRow from "./PathHistoryRow.vue";
@@ -46,6 +53,9 @@ const severalLanguages = computed(() => {
   const items = months.value.flatMap(({ days }) => days.flatMap((day) => day.items));
   return new Set(items.flatMap((item) => ("lang" in item ? [item.lang] : []))).size > 1;
 });
+
+/** The languages whose words were studied that day. */
+const langsOf = (items: PathHistoryItem[]): string[] => [...new Set(items.flatMap((item) => ("words" in item ? [item.lang] : [])))];
 
 async function read(): Promise<boolean> {
   if (busy.value) return false;

@@ -125,7 +125,7 @@ describe("useFeedGame", () => {
     expect(asked()).not.toHaveProperty("unlearnt");
 
     await visit({ lang: "cs", task: "review" });
-    expect(asked()).toMatchObject({ language: "cs" });
+    expect(asked()).toMatchObject({ language: "cs", learnt: true });
     expect(asked()).not.toHaveProperty("unlearnt");
 
     planned.pickLanguage("de");

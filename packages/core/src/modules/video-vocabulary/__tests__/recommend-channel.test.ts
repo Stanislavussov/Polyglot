@@ -37,7 +37,6 @@ function setup(options: { verdict?: object; resolved?: string | null; seconds?: 
         ai: { generateObject: check as never },
         settings: {
           getVideoVocabularyConfig: async () => ({
-            monthlyLimit: 1,
             minPhrases: 1,
             maxPhrases: 1,
             extractionModelId: "light",

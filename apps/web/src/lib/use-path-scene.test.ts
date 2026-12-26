@@ -76,7 +76,11 @@ describe("a scene of the Path", () => {
     expect(scene.done.value).toBe(true);
     await scene.say("Bye");
     expect(onDone).toHaveBeenCalledTimes(1);
-    expect(onDone).toHaveBeenCalledWith({ said: ["Hi", "I'm Ann", "And you?"], better: [better] });
+    expect(onDone).toHaveBeenCalledWith({
+      said: ["Hi", "I'm Ann", "And you?"],
+      better: [better],
+      lines: scene.lines.value.slice(0, 5),
+    });
 
     api.pathScene.mockResolvedValue(turn());
     await scene.begin();
