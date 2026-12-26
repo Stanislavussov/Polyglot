@@ -13,19 +13,20 @@
         </div>
         <p v-else-if="!current" class="card text-base text-ink-muted">{{ t("web.path.level.none") }}</p>
         <template v-else>
-          <div v-if="languages.length > 1 && !arrived" class="flex flex-wrap gap-2">
+          <div v-if="languages.length > 1 && !arrived && !topicsOpen" class="flex flex-wrap gap-2">
             <ToggleChip v-for="item in languages" :key="item.lang" :pressed="item.lang === current.lang" @click="choose(item.lang)">
               <LangFlag :code="item.lang" />{{ languageName(item.lang) }}
             </ToggleChip>
           </div>
+          <PathTopics v-if="topicsOpen" :setting-out="arrived" @next="openPlan" />
           <PathResult
-            v-if="arrived && current.level && current.plan"
+            v-else-if="arrived && current.level && current.plan"
             :lang="current.lang"
             :level="current.level"
             :plan="current.plan"
             @save="save"
             @reload="load"
-            @next="openPlan"
+            @next="myTopics.length > 0 ? openPlan() : openTopics()"
           />
           <PathPlan
             v-else-if="current.level && current.plan"
@@ -37,13 +38,14 @@
             @save="save"
             @reload="load"
             @test="testing = current.lang"
+            @topics="openTopics"
             @leave="decide(false)"
           />
           <PathStart v-else :busy="saving" @test="testing = current.lang" @beginner="begin(current.lang)" />
         </template>
       </template>
       <!-- Under the plan, so it comes after it: otherwise the plan would push it down. Not beside a question of the way in. -->
-      <DoneSoFar v-if="settled && !inSheet && !(settingOut || arrived)" />
+      <DoneSoFar v-if="settled && !inSheet && !(settingOut || arrived || topicsOpen)" />
     </template>
   </section>
 </template>
@@ -56,6 +58,7 @@ import { featureAccess } from "../lib/paid-features";
 import { refreshAfterWrites } from "../lib/server-writes";
 import { choosePath } from "../lib/path-choice";
 import { PATH_LANG_KEY } from "../lib/path-stage";
+import { myTopics } from "../lib/path-topics";
 import { languageName } from "../lib/settings-store";
 import { usePath } from "../lib/use-path";
 import DoneSoFar from "./DoneSoFar.vue";
@@ -65,10 +68,11 @@ import PathChoice from "./PathChoice.vue";
 import PathPlan from "./PathPlan.vue";
 import PathResult from "./PathResult.vue";
 import PathStart from "./PathStart.vue";
+import PathTopics from "./PathTopics.vue";
 import ToggleChip from "./ToggleChip.vue";
 
 /**
- * The way in is one: how to study, where the learner stands, the level found with the goal and the pace, the plan. What
+ * The way in is one: how to study, where the learner stands, the level found with the goal and the pace, the topics, the plan. What
  * is known already is not asked again.
  * `inSheet`: one of the first steps, over the page the learner is on; the sheet has the title.
  */
@@ -90,6 +94,7 @@ const page = ref<HTMLElement | null>(null);
 const testing = ref<string | null>(null);
 /** The level was found a moment ago. */
 const arrived = ref(false);
+const topicsOpen = ref(false);
 const saving = ref(false);
 const chosen = ref(localStorage.getItem(PATH_LANG_KEY));
 const current = computed(() => languages.value?.find(({ lang }) => lang === chosen.value) ?? languages.value?.[0] ?? null);
@@ -108,8 +113,14 @@ async function show(lang: string): Promise<void> {
   await turnTo("path-level");
 }
 
+function openTopics(): Promise<void> {
+  topicsOpen.value = true;
+  return turnTo("path-topics");
+}
+
 function openPlan(): Promise<void> {
   arrived.value = false;
+  topicsOpen.value = false;
   return turnTo("path-today");
 }
 

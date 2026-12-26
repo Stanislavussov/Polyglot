@@ -6,7 +6,7 @@
     </div>
     <template v-else>
       <component :is="here?.done ? CircleCheck : FlagTriangleRight" class="size-6 shrink-0 max-[359px]:hidden" aria-hidden="true" />
-      <p class="min-w-0 flex-1 text-sm font-semibold md:text-base" aria-live="polite">{{ text }}<span v-if="here?.done" class="sr-only"> – {{ t("web.path.done") }}</span></p>
+      <p class="min-w-0 flex-1 text-sm font-semibold md:text-base" aria-live="polite">{{ text }}<span v-if="here?.done" class="sr-only"> – {{ t("web.path.done") }}</span><span v-if="topic" class="block truncate text-sm font-normal">{{ t("web.path.topics.today", { topic: topicName(topic) }) }}</span></p>
       <button v-if="training" type="button" class="btn-secondary !px-4" @click="practiced"><Check class="size-5 shrink-0" aria-hidden="true" />{{ t("web.common.done") }}</button>
       <a v-else :href="next.href" :class="[here?.done ? 'btn-primary' : 'btn-secondary', 'shrink-0 !px-4']" :aria-label="`${next.label}: ${next.title}`" @click="open">
         {{ next.label }}<ChevronRight class="size-5" aria-hidden="true" />
@@ -26,6 +26,7 @@ import { markStep } from "../lib/first-steps";
 import { dockHeight, pathBarHeight } from "../lib/mobile-dock";
 import { isPlainClick } from "../lib/navigation";
 import { currentStep, nextStage, PATH_LANG_KEY, type PathStage, planInUse, stageHref, stageOfPage } from "../lib/path-stage";
+import { topicName, topicsFrom } from "../lib/path-topics";
 import { refreshAfterWrites } from "../lib/server-writes";
 import { toast } from "../lib/toast";
 import type { PageName, PathLanguage, PathPlan } from "../lib/types";
@@ -76,6 +77,9 @@ const training = computed(() => {
   return step && t(`web.path.step.${step.id}`);
 });
 const text = computed(() => training.value ?? (here.value ? taskText(here.value) : t("web.learn.hub.path.title")));
+
+/** Words and practice are about the topic of the day; the cards to repeat are not. */
+const topic = computed(() => (at.value === "words" || at.value === "practice" ? (topicsFrom()[0] ?? null) : null));
 
 const next = computed(() => {
   const task = plan.value && (at.value ? nextStage(plan.value, at.value) : due.value);

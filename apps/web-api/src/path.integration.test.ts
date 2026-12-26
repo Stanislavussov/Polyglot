@@ -6,6 +6,7 @@
  * - a language the learner does not learn, and answers that fit no test, are refused;
  * - after the test there is a plan: a goal, things for today and steps, and what the learner ticks is kept;
  * - the learner chooses the Path or studies without it, and can change their mind: without it no level is asked;
+ * - the learner says what they want to get better at, in our words or their own, and any device knows it;
  * - a day begun on one device goes on and ends on another, and is put away on both;
  * - the bot shows the result taken on the site: one set of rules, one result.
  */
@@ -160,6 +161,21 @@ describe("web level test", () => {
     await choose(true);
     expect(await me()).toMatchObject({ learnsByPath: true, firstSteps: { levelTested: true, planBegun: true } });
     expect(await choose("yes")).toBe(400);
+  });
+
+  it("keeps the topics the learner named, for any device", async () => {
+    const { call } = await setUp("tester");
+    const topics = async () => ((await call("GET", "/api/me")).body as { learningTopics: string[] }).learningTopics;
+    expect(await topics()).toEqual([]);
+    const own = ["it", " Морская  биология ", "IT", "a", "b", "c", "d"];
+    expect((await call("PUT", "/api/path/topics", { topics: own })).status).toBe(204);
+    expect(await topics()).toEqual(["it", "Морская биология", "a", "b", "c"]);
+    expect((await call("PUT", "/api/path/topics", { topics: "it" })).status).toBe(400);
+    expect((await call("PUT", "/api/path/topics", { topics: [] })).status).toBe(204);
+    expect(await topics()).toEqual([]);
+
+    const stranger = await setUp("product");
+    expect((await stranger.call("PUT", "/api/path/topics", { topics: ["it"] })).status).toBe(403);
   });
 
   it("refuses what is no test of this learner", async () => {

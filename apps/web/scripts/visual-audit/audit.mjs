@@ -16,6 +16,7 @@
  * VIEWS=all takes every screen of @docs/agents/web-design.md, "Every screen and platform", instead of the four.
  *
  * PATH_STARTED=1 has the day's plan under way, so its bar leads over every page.
+ * TOPICS=1 has the learner's topics chosen.
  * PATH_DONE=1 has everything of the day's plan done.
  * Narrow it with env: PAGES=translate,review VIEWS=390x844 THEMES=dark LENS=phrasal UI=ru WORKERS=4 OUT=dir PORT=4399.
  * ACCESS='{"snake":"locked","feed":"off"}' shows features moved to a dearer plan or kept to testers.
@@ -683,6 +684,17 @@ async function lockWalk(page, shot) {
 }
 
 /** The plan (goal and time open, a step ticked), then the level test: a double tap must answer only one, back, the end. */
+/** Up to the limit, the last one in the learner's own words; full, no other can be pressed. */
+async function chooseOwnTopic(place) {
+  const pressed = place.locator("[aria-labelledby=path-topics] .filter-chip[aria-pressed=true]");
+  while ((await pressed.count()) > 0) await pressed.first().click();
+  for (const n of [1, 3, 5, 7]) await place.locator("[aria-labelledby=path-topics] .filter-chip").nth(n).click();
+  await place.locator("#path-own-topic").fill("Gemeinschaftsproduktionsgesellschaften");
+  await place.locator("#path-own-topic").press("Enter");
+  if ((await pressed.count()) !== 5) throw new Error("the learner's own topic was not added");
+  if (!(await place.locator("[aria-labelledby=path-topics] .filter-chip[aria-pressed=false]").first().isDisabled())) throw new Error("a sixth topic can be chosen");
+}
+
 async function pathWalk(page, shot) {
   const states = {};
   const check = async (state) => {
@@ -696,6 +708,15 @@ async function pathWalk(page, shot) {
   await page.locator("[aria-current=step] button").click();
   if ((await page.locator("li > button[aria-pressed=true]").count()) !== 2) throw new Error("a ticked step did not show as done");
   await check("plan");
+  await page.locator("[aria-labelledby=path-my-topics] button").click();
+  await page.locator("#path-topics").waitFor();
+  if (!(await page.locator("#path-topics").evaluate((heading) => heading === document.activeElement))) throw new Error("the topics did not take the focus");
+  await chooseOwnTopic(page);
+  await check("topics");
+  await page.locator(".page-action .btn-primary").click();
+  await page.locator("#path-today").waitFor();
+  if ((await page.locator("[aria-labelledby=path-my-topics] li").count()) !== 5) throw new Error("the topics chosen are not on the plan");
+  await check("topics_chosen");
   const done = () => page.locator("[role=progressbar]").getAttribute("aria-valuenow");
   await page.locator(".filter-chip").nth(1).click();
   await page.locator("#path-where").waitFor();
@@ -1173,6 +1194,10 @@ async function stepsWalk(page, shot) {
   await sheet.locator("#path-level").waitFor();
   await check("level_done");
   await sheet.locator(".page-action .btn-primary").click();
+  await sheet.locator("#path-topics").waitFor();
+  await chooseOwnTopic(sheet);
+  await check("topics");
+  await sheet.locator(".page-action .btn-primary").click();
   await sheet.locator("#path-today").waitFor();
   if (!(await sheet.locator("#path-today").evaluate((heading) => heading === document.activeElement))) throw new Error("the plan did not take the focus");
   await check("plan");
@@ -1217,7 +1242,8 @@ const inspect = async (page) => ({ ...(await page.evaluate(pageChecks)), contras
 
 /** Other topics dealt without moving the button, then a topic opened: its words, with "Save all" and "More words" floating over them on a phone. */
 async function pickWalk(page, shot) {
-  const topic = page.locator("li button.state-layer").first();
+  // Under the learner's own topics, which stay where they are.
+  const topic = page.locator("section > ul:has(+ button) button.state-layer").first();
   const others = page.locator("section > ul + button");
   const before = { topic: await topic.innerHTML(), box: await others.boundingBox() };
   await others.click();

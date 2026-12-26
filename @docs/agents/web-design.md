@@ -599,8 +599,8 @@ Saving the monster closes the sheet; every step is ticked the moment it is done.
 ## The Ascent (`PathView`)
 
 One question a screen, and what is known already is not asked again: how to study (`PathChoice`), where are you now
-(`PathStart`: the test, or "just starting"), the level found with the goal and the pace (`PathResult`), the plan
-(`PathPlan`). Every one of them is a `ClimbCard`: the same picture of the ridge (`ClimbPicture`, `lib/climb.ts`), then the
+(`PathStart`: the test, or "just starting"), the level found with the goal and the pace (`PathResult`), what to talk
+about (`PathTopics`), the plan (`PathPlan`). Every one of them is a `ClimbCard`: the same picture of the ridge (`ClimbPicture`, `lib/climb.ts`), then the
 question or the day, then one floating button.
 
 - **The picture says where the learner is:** marks for the levels, the flag on the goal, a light between two marks that
@@ -610,6 +610,11 @@ question or the day, then one floating button.
   *step* one "I can", the *plan* what to do today. No "programme", "training" or "path" on the screen.
 - **Today comes first,** the steps to the next level under it, the goal and the pace folded away. The only button leads to
   the next thing to do; the practice of the step takes turns by the day (`stageHref`), so there is no list of modes.
+
+- **The learner's topics run through all of it** (`lib/path-topics.ts`, core `learning-topics`): up to five, from the list or
+  in their own words. One is the topic of the day; the plan and the bar name it. New words, phrases, the mentor, a talk and
+  the games on the dictionary (snake, feed, explain) follow them. Games and lessons written beforehand do not, and no
+  screen says they do. Studying freely, the learner is not followed by them; they are kept for the way back.
 
 ## Install guide (`InstallGuide`)
 

@@ -6,6 +6,7 @@ import {
   logger,
   type SupportedLang,
   t,
+  topicsInUse,
   type UserLanguageSettings,
 } from "@polyglot/core";
 import { keyboardWithoutTappedButton, nudgedWord } from "../../notifications/notification.callbacks.js";
@@ -51,6 +52,7 @@ async function showExpression(ctx: BotContext, settings: UserLanguageSettings | 
         // On demand there is no slot to stay stable for, so every tap rolls a new angle.
         seed: Math.floor(Math.random() * 2 ** 31),
         avoid,
+        topics: topicsInUse(settings),
       },
       { generateObjectFn: ctx.services.ai.generateObject, modelId: model },
     );

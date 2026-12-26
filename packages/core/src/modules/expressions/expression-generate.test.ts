@@ -33,6 +33,21 @@ describe("generateExpression", () => {
     expect(result.expression).toBe("Be a goldfish");
   });
 
+  it("is about one of the learner's topics, in a language they learn", async () => {
+    const seen = new Set<string>();
+    for (let seed = 0; seed < 30; seed++) {
+      const ai = fakeAi();
+      const { lang } = await generateExpression(
+        { userId: 1, nativeLang: "ru", learningLangs: ["en", "de"], seed, avoid: [], topics: ["biology", "chess"] },
+        { generateObjectFn: ai, modelId: "m" },
+      );
+      expect(["en", "de"]).toContain(lang);
+      const theme = /^Theme: (.*)$/m.exec(String(ai.mock.calls[0]?.[0]))?.[1] ?? "";
+      seen.add(theme.includes("genetics") ? "biology" : theme);
+    }
+    expect(seen).toEqual(new Set(["biology", '"chess"']));
+  });
+
   it("drops the translation when the expression is in the native language", async () => {
     const result = await generateExpression(
       { userId: 1, nativeLang: "ru", learningLangs: [], seed: 5, avoid: [] },

@@ -16,6 +16,7 @@ import {
   resolveMentorModels,
   TRANSLATION_HARD_TIMEOUT_MS,
   t,
+  topicsInUse,
   type User,
 } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
@@ -131,6 +132,7 @@ export function learnPracticeRoutes(app: FastifyInstance, services: WebServices,
           // On demand there is no slot to stay stable for, so every request rolls a new angle.
           seed: Math.floor(Math.random() * 2 ** 31),
           avoid: parsed.data.avoid ?? [],
+          topics: topicsInUse(settings),
         },
         { generateObjectFn: services.ai.generateObject, modelId: model },
       );

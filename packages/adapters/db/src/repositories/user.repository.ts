@@ -175,6 +175,13 @@ export const userRepository = {
       .where(eq(userLanguageSettings.userId, userId));
   },
 
+  async setLearningTopics(userId: number, topics: string[]): Promise<void> {
+    await getDb()
+      .update(userLanguageSettings)
+      .set({ learningTopics: topics, updatedAt: new Date() })
+      .where(eq(userLanguageSettings.userId, userId));
+  },
+
   /** Get user language settings by user ID. */
   async getSettings(userId: number): Promise<UserLanguageSettings | null> {
     const db = getDb();

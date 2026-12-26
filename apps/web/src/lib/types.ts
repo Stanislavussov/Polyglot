@@ -46,6 +46,8 @@ export interface Me {
   offersLevelTest?: boolean;
   /** Studies by the Path or without it; null until they choose. */
   learnsByPath?: boolean | null;
+  /** What they want to get better at: ids of the ready topics, or their own words. */
+  learningTopics?: string[];
   /** An admin is trying the site as this throwaway learner. */
   testAccount?: boolean;
 }

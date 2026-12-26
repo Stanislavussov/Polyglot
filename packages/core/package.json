@@ -49,6 +49,11 @@
       "types": "./dist/modules/web-release.d.ts",
       "import": "./dist/modules/web-release.js"
     },
+    "./learning-topics": {
+      "source": "./src/modules/learning-topics/learning-topics.ts",
+      "types": "./dist/modules/learning-topics/learning-topics.d.ts",
+      "import": "./dist/modules/learning-topics/learning-topics.js"
+    },
     "./word-link": {
       "source": "./src/modules/shared-words/link-token.ts",
       "types": "./dist/modules/shared-words/link-token.d.ts",

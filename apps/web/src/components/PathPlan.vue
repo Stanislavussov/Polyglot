@@ -8,6 +8,7 @@
         <span class="min-w-0">
           <span :class="task.done ? 'text-ink-muted' : task === nextTask && 'font-semibold'">{{ t(`web.path.task.${task.id}`, { count: task.count, target: task.target }) }}<span v-if="task.done" class="sr-only"> – {{ t("web.path.done") }}</span></span>
           <span v-if="task.id === 'practice' && current" class="block text-sm text-ink-muted">{{ t(`web.path.step.${current.id}`) }}</span>
+          <span v-if="task.id === 'words' && topic" class="block break-words text-sm text-ink-muted">{{ t("web.path.topics.today", { topic: topicName(topic) }) }}</span>
         </span>
       </li>
     </ul>
@@ -19,6 +20,15 @@
       <a :href="stageHref(lang, plan, 'practice')" class="btn-secondary mt-4">{{ t("web.path.more") }}</a>
     </template>
   </ClimbCard>
+
+  <article class="card" aria-labelledby="path-my-topics">
+    <h2 id="path-my-topics" class="text-xl font-bold">{{ t("web.path.topics.mine") }}</h2>
+    <ul v-if="topic" class="mt-3 flex flex-wrap gap-2">
+      <li v-for="item in myTopics" :key="item" class="max-w-full break-words rounded-xl bg-surface-muted px-4 py-2 text-base">{{ topicName(item) }}</li>
+    </ul>
+    <p v-else class="mt-1 text-base text-ink-muted">{{ t("web.path.topics.invite") }}</p>
+    <button type="button" class="btn-secondary mt-4" @click="emit('topics')">{{ t(topic ? "web.path.topics.change" : "web.path.topics.choose") }}</button>
+  </article>
 
   <article class="card" aria-labelledby="path-steps">
     <h2 id="path-steps" class="text-xl font-bold">{{ t("web.path.program", { level: plan.level }) }}</h2>
@@ -55,16 +65,18 @@ import { computed } from "vue";
 import { t } from "../lib/i18n";
 import { longDate } from "../lib/long-date";
 import { currentStep, stageHref } from "../lib/path-stage";
+import { myTopics, topicName, topicsFrom } from "../lib/path-topics";
 import type { LevelSummary, PathPatch, PathPlan } from "../lib/types";
 import CardFold from "./CardFold.vue";
 import ClimbCard from "./ClimbCard.vue";
 import PathPace from "./PathPace.vue";
 
 const props = defineProps<{ lang: string; level: LevelSummary; plan: PathPlan; opensAt: string | null }>();
-const emit = defineEmits<{ save: [patch: PathPatch]; reload: []; test: []; leave: [] }>();
+const emit = defineEmits<{ save: [patch: PathPatch]; reload: []; test: []; topics: []; leave: [] }>();
 
 const nextTask = computed(() => props.plan.tasks.find(({ done }) => !done) ?? null);
 const underWay = computed(() => props.plan.started || props.plan.tasks.some(({ done }) => done));
+const topic = computed(() => topicsFrom()[0] ?? null);
 const current = computed(() => currentStep(props.plan));
 
 function toggle(id: string): void {
