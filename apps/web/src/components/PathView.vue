@@ -38,7 +38,7 @@
                 <LangFlag :code="item.lang" />{{ languageName(item.lang) }}
               </ToggleChip>
             </div>
-            <PathTopics v-if="topicsOpen" :setting-out="arrived" @next="openPlan" />
+            <PathTopics v-if="topicsOpen" @next="openPlan" />
             <template v-else-if="pickingShort && current.plan">
               <BackLink inside href="/path/" :label="t('web.path.choice.title')" @click.prevent="chooseWay" />
               <PathShort :key="current.lang" :plan="current.plan" @choose="walk" />
@@ -62,10 +62,9 @@
               :plan="current.plan"
               :tested="current.tested"
               :opens-at="current.opensAt"
-              @save="save"
+              @save="saveFromPlan"
               @reload="load"
               @test="testing = current.lang"
-              @topics="openTopics"
               @leave="chooseWay"
               @open="go"
             />
@@ -97,7 +96,8 @@ import { rememberPlace } from "../lib/path-place";
 import { nextStage, PATH_LANG_KEY, pathSkills, planInUse, skillAfter, skillHref, stageHref } from "../lib/path-stage";
 import { myTopics } from "../lib/path-topics";
 import { languageName } from "../lib/settings-store";
-import type { PathLanguage, ScenePlayed } from "../lib/types";
+import { toastFailure } from "../lib/toast";
+import type { PathLanguage, PathPatch, ScenePlayed } from "../lib/types";
 import { usePath } from "../lib/use-path";
 import BackLink from "./BackLink.vue";
 import DoneSoFar from "./DoneSoFar.vue";
@@ -148,6 +148,12 @@ const current = computed(() => {
 });
 /** Without the Ascent there is no plan but a route, so a language that has none is asked for its length. */
 const pickingShort = computed(() => shortOpen.value || (!hasAscent.value && current.value?.plan?.short === null));
+
+/** The plan is set in sheets over the page, which hide the page's own message. */
+async function saveFromPlan(patch: PathPatch): Promise<void> {
+  await save(patch);
+  if (failed.value) toastFailure(t("web.common.error"));
+}
 
 function choose(lang: string): void {
   chosen.value = lang;
