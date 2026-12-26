@@ -3,6 +3,7 @@
   <section>
     <BackLink href="/path/" :label="t('web.learn.hub.path.title')" />
     <h1 class="page-title mt-2">{{ t("web.path.history.title") }}</h1>
+    <a href="/progress/" class="btn-secondary mt-4"><Award class="size-5" aria-hidden="true" />{{ t("web.nav.progress") }}</a>
 
     <div v-if="months.length === 0 && !failed" class="mt-6 space-y-4" role="status" :aria-label="t('web.common.loading')">
       <div v-for="height in ['h-32', 'h-24', 'h-40']" :key="height" class="card"><div :class="['skeleton rounded-xl', height]" /></div>
@@ -27,6 +28,7 @@
 </template>
 
 <script setup lang="ts">
+import { Award } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref } from "vue";
 import { api } from "../lib/api";
 import { t } from "../lib/i18n";

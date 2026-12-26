@@ -1,5 +1,9 @@
 # The Path and Progress are one page
 
+**Changed 2026-12-26:** the owner asked for the page of the Ascent to be very simple, "with no needless texts and elements".
+For whoever has the plan the figures and achievements are now only on `/progress/`, one tap from the history. Without the
+plan both addresses show them as before.
+
 **Decision:** One page serves `/path/` and `/progress/`. The plan (goal, today, steps) shows only where the feature `path` is open; three figures and the achievements show to everyone. The rest of the old Progress page is removed.
 
 **Why:** The owner (2026-12-25) found Progress too heavy and the Path without any next step.

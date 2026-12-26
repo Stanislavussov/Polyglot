@@ -244,6 +244,7 @@ import { featureAccess, planRowIn, plansFor, showPlansFor } from "../lib/paid-fe
 import PathBar from "./PathBar.vue";
 import PathHistoryView from "./PathHistoryView.vue";
 import PathView from "./PathView.vue";
+import ProgressView from "./ProgressView.vue";
 import PlanView from "./PlanView.vue";
 import PromoView from "./PromoView.vue";
 import ReportSheet from "./ReportSheet.vue";
@@ -285,7 +286,7 @@ const views = {
   translate: TranslateView,
   dictionary: DictionaryView,
   review: ReviewView,
-  progress: PathView,
+  progress: ProgressView,
   welcome: WelcomeView,
   settings: SettingsView,
   plan: PlanView,

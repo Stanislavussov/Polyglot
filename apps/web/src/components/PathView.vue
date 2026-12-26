@@ -64,8 +64,8 @@
             <PathStart v-else :busy="saving" @test="testing = current.lang" @beginner="begin(current.lang)" />
           </template>
         </template>
-        <!-- Under the plan, so it comes after it: otherwise the plan would push it down. Not beside a question of the way in. -->
-        <DoneSoFar v-if="settled && !inSheet && !(settingOut || arrived || topicsOpen)" />
+        <!-- For whoever has no plan here; with one, the figures and rewards are a page away and the day stands alone. -->
+        <DoneSoFar v-if="me && !inSheet && (!open || free)" />
       </template>
     </template>
   </section>
@@ -245,11 +245,6 @@ watch(
   },
   { immediate: true },
 );
-
-/** Chosen, with the level of this language still to be found. */
-const settingOut = computed(() => open.value && !asking.value && current.value !== null && !current.value.plan);
-/** Who the learner is may come after the page; until then nobody knows whether there is a plan above the figures. */
-const settled = computed(() => me.value !== null && (!open.value || asking.value || (languages.value !== null && friendsKnown.value) || failed.value));
 
 /** Their card stands in the middle of the plan: coming after it, it would push the rest down. */
 const friendsKnown = ref(props.inSheet || companions.value !== null);

@@ -954,11 +954,25 @@ async function chooseOwnTopic(place) {
   if (!(await place.locator("[aria-labelledby=path-topics] .filter-chip[aria-pressed=false]").first().isDisabled())) throw new Error("a sixth topic can be chosen");
 }
 
-/** A row of the plan that is folded away, opened. */
-async function openPlanRow(page, index) {
-  const row = page.locator("article details:has(> summary)").nth(index);
+/** A row of the plan that is folded away, opened, with the row it lies in. */
+async function openPlanRow(page, id) {
+  const row = page.locator(`#plan-${id}`);
+  await row.waitFor({ state: "attached" });
+  if (["pace", "topics", "reminders"].includes(id)) await openPlanRow(page, "settings");
   if ((await row.getAttribute("open")) === null) await row.locator("> summary").click();
   return row;
+}
+
+/** The page of the Ascent says what to do today and no more (owner, 2026-12-26: "very simple"): the day, then one card of short rows. */
+async function staysSimple(page) {
+  const wrong = await page.evaluate(() => {
+    const cards = document.querySelectorAll("main .card");
+    const rows = cards[1]?.children.length ?? 0;
+    const open = document.querySelectorAll("main details[open]:not(#plan-together)").length;
+    const main = document.querySelectorAll("main .btn-primary").length - document.querySelectorAll("#plan-together .btn-primary").length;
+    return [cards.length !== 2 && `${cards.length} cards`, rows > 5 && `${rows} rows`, open > 0 && `${open} rows open`, main !== 1 && `${main} main buttons`].filter(Boolean);
+  });
+  if (wrong.length) throw new Error(`the page of the Ascent is not simple: ${wrong.join(", ")}`);
 }
 
 /** The words of the day in a game: the link sets the day going, the game is in the plan's language, its way back leads to the day. */
@@ -1002,6 +1016,7 @@ async function pathWalk(page, shot) {
     states[state] = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
     await shot(state);
   };
+  await staysSimple(page);
   await check("today");
   // The learner's own words are behind the picture, and nowhere else.
   const picture = page.locator(".climb-view > button");
@@ -1020,15 +1035,15 @@ async function pathWalk(page, shot) {
   await page.locator("[role=dialog]").waitFor({ state: "detached" });
   if (["review", "learn"].includes(process.env.PATH_NEXT)) await playForTheDay(page);
   await climbTogetherWalk(page, check);
-  await openPlanRow(page, 0);
-  await openPlanRow(page, 2);
+  await openPlanRow(page, "steps");
+  await openPlanRow(page, "pace");
   // Another time a day plans the day anew, at the tap and right under it.
   const pace = page.locator("[aria-labelledby=path-minutes]");
   const planned = pace.locator("xpath=following-sibling::div").locator("li").first();
   await pace.locator("button").last().click();
   if (!(await planned.textContent()).includes("40")) throw new Error("the day was not planned anew for the new time");
   // The reminders of the day's plan are set here too; which words come at the other times is not asked.
-  const reminders = await openPlanRow(page, 3);
+  const reminders = await openPlanRow(page, "reminders");
   const enabled = reminders.locator("[role=switch]");
   await enabled.waitFor();
   if (await page.locator("#notif-type").count()) throw new Error("the Ascent asks which words to send");
@@ -1036,7 +1051,7 @@ async function pathWalk(page, shot) {
   await enabled.click();
   await page.locator("#study-tz").waitFor({ state: "detached", timeout: 1000 });
   await reminders.locator("> summary").click();
-  const topics = await openPlanRow(page, 1);
+  const topics = await openPlanRow(page, "topics");
   await noFalseButtons(page);
   await check("plan");
   await topics.locator("button").click();
@@ -1046,7 +1061,7 @@ async function pathWalk(page, shot) {
   await check("topics");
   await page.locator(".page-action .btn-primary").click();
   await page.locator("#path-today").waitFor();
-  if ((await (await openPlanRow(page, 1)).locator("li").count()) !== 5) throw new Error("the topics chosen are not on the plan");
+  if ((await (await openPlanRow(page, "topics")).locator("li").count()) !== 5) throw new Error("the topics chosen are not on the plan");
   await noFalseButtons(page);
   await check("topics_chosen");
   const done = () => page.locator("[role=progressbar]").getAttribute("aria-valuenow");
@@ -1079,17 +1094,17 @@ async function pathWalk(page, shot) {
     await route.fulfill({ response, json: body });
   });
   await page.reload();
-  await page.locator("article details[open] .btn-secondary").waitFor();
+  await page.locator("#plan-steps[open] .btn-secondary").waitFor();
   await check("steps_done");
-  await page.locator("article details[open] .btn-secondary").click();
+  await page.locator("#plan-steps[open] .btn-secondary").click();
   await page.locator("[role=progressbar]").waitFor();
   return states;
 }
 
 /** A friend is asked, shown as asked at once, and the learner goes on alone. The answers are held back: nothing may wait for them. */
 async function climbTogetherWalk(page, check) {
-  const card = page.locator("[aria-labelledby=path-together]");
-  await card.locator("> .btn-secondary").click();
+  const card = page.locator("#plan-together");
+  await card.locator("> div > .btn-secondary").click();
   const sheet = page.locator("[role=dialog]");
   const ask = sheet.locator("li button");
   await ask.waitFor();
@@ -1107,13 +1122,13 @@ async function climbTogetherWalk(page, check) {
   answer();
   await page.keyboard.press("Escape");
   await sheet.waitFor({ state: "detached" });
-  await page.waitForFunction(() => document.querySelectorAll("[aria-labelledby=path-together] li").length === 1);
+  await page.waitForFunction(() => document.querySelectorAll("#plan-together li").length === 1);
   await check("together_asked");
   await card.locator("li button").click();
   await page.locator("[role=menuitem]").click();
   await card.locator("li").waitFor({ state: "detached" });
   await page.waitForTimeout(300);
-  if (!(await page.locator("#path-together").evaluate((heading) => heading === document.activeElement))) throw new Error("the focus is lost after going on alone");
+  if (!(await page.locator("#plan-together > summary").evaluate((row) => row === document.activeElement))) throw new Error("the focus is lost after going on alone");
   await check("together_none");
 }
 
@@ -1121,7 +1136,7 @@ async function climbTogetherWalk(page, check) {
 async function pathSceneWalk(page, shot) {
   const check = stageChecker(page, shot);
   const title = page.locator("main h1");
-  const skill = (await openPlanRow(page, 0)).locator("li a").nth(2);
+  const skill = (await openPlanRow(page, "steps")).locator("li a").nth(2);
   const name = (await skill.locator("> span.min-w-0").textContent()).split(" – ")[0];
   await skill.click();
   await page.waitForURL("**/path/?lang=en&skill=*");

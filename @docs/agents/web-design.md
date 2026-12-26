@@ -630,8 +630,12 @@ question or the day, then one floating button.
   colours are those of the other pictures (`styles/picture.css`); all it says stands in words beside it.
 - **One set of words:** the Ascent is the whole, the *level* where the learner is, the *goal* the level they choose, a
   *step* one "I can", the *plan* what to do today. No "programme", "training" or "path" on the screen.
-- **Today comes first,** and all else is one card of folded rows: the steps to the next level, the topics, the goal and
-  the pace, the reminders, the test. The day has at most three parts (`dayParts`): repeating, new words (saving them, then learning them),
+- **The page is very simple** (owner, 2026-12-26: "clear, with no needless texts and elements"): the day with its one button,
+  then one card of at most five short rows, all shut: the summary when there is one, the steps (with the test at their end),
+  climbing together, the history, the plan's settings (goal and pace, topics, reminders). Only a friend waiting for an answer
+  opens a row by itself. Something new goes inside a row, never into a card of its own; `staysSimple` in the audit counts.
+  The figures and the achievements are on `/progress/` (`ProgressView`), one tap from the history.
+- **Today comes first.** The day has at most three parts (`dayParts`): repeating, new words (saving them, then learning them),
   the scene of the current step (`PathScene`). Only the one to do now has its count beside it. So there is no list of modes.
   Under the button one quiet link does the words to repeat or to learn in a game instead (`gameOf` in `lib/path-stage.ts`):
   the snake to repeat, "Feed the monster" to learn, in the language of the plan and under the same `?path=`.
@@ -659,13 +663,13 @@ question or the day, then one floating button.
   one to do now. A new step gets its picture there; a test asks for it. Where the lines come in turn the
   class `trail` joins them, as on the picture. Rings, filled circles and tonal plates are for what can be pressed.
 - **Friends climb together** (core `climb-together`, `PathTogether`; owner, 2026-12-26). Their faces stand on the ridge where
-  they are (`climbersOn` keeps them apart), and the card under the plan says the same in words. Nobody is shown before both
+  they are (`climbersOn` keeps them apart), and the row under the plan says the same in words. Nobody is shown before both
   have said yes, and what each will see is written beside the yes (`web.climb.sees`), on the plan, on Friends and on the
-  page of a link. A no is not told to the other. The friends are read together with the plan, or their card would push it down.
+  page of a link. A no is not told to the other. The friends are read together with the plan, or their row would push the others down.
 - **The reminders are set here too** (owner, 2026-12-26): a folded row with `NotificationForm study`, the times, the time zone
   and the channel. It is the one schedule of Settings, not a second; which words come at the other times is left to Settings.
 - **The week and the month are summed up in words** (core `learning-path/advice.ts`, `PathSummary`; owner, 2026-12-26). Once
-  each in their own time at most the model says what was done and what comes next; with both there, two chips choose. The
+  each in their own time at most the model says what was done and what comes next; with both there they stand in one row, the week first. The
   week also corrects the plan: up to three steps first, and another pace on a button. No figure, no mark, no message while
   it is thinking or when it fails. Nothing is said early: the first words wait for seven days of study by the plan (study
   before it does not count), a week needs four days of study in it, a month twelve. A skill practised is told as
