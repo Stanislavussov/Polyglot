@@ -37,7 +37,7 @@ words a day late.
 still be reviewed from the menu.
 
 **Then, same day:** each part still to do can be begun by pressing its own line, "not only with the button below" (the owner).
-The button stays and leads to the part whose turn it is. A part done is not a link: "Study more" is there once the day is over.
+The button stays and leads to the part whose turn it is. A part done is not a link: "Study more" is there once the day is over (since then a random activity, see below).
 
 **And simpler to look at:** "so that there is no noise and just one explicit action" (the owner). The line "Or in a game" under
 the button is gone, with the arrows, the joining lines and the lines between the rows below. Games are one tap away in the
@@ -47,3 +47,8 @@ or that it is for new words, as it did from the link; the games still understand
 **The picture follows the learner's clock** (the owner: "a sun by day, a moon by night, and by the season"). The night used to
 mean that the day's plan was done; the tent alone says so now, or the sky would contradict the window. The hours of light are
 longer in summer (`lib/sky.ts`). **Known limit:** the hemisphere is read from the time zone, from a list of southern ones.
+
+**After the day is done, a random activity** ("study more or a random activity: choose at random", the owner). One button takes
+the place of "Practise some more", which always led to the scene: it opens any game, activity or the scene that this learner may open now
+(`lib/random-activity.ts`), never the same twice running. Left out: the children's section, and own mistakes, videos and
+articles, which may be empty. **Read as:** one button, not two side by side, by the rule of one explicit action.
