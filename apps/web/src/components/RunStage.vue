@@ -16,7 +16,7 @@
 
     <div v-if="hud" class="hud absolute inset-x-0 top-0 mx-auto flex max-w-2xl flex-col gap-2 p-2 sm:p-3" :inert="paused">
       <GameStatus class="status" :done="hud.done" :total="hud.total" :sound-on="soundOn" @leave="emit('leave')" @sound="onSound" @pause="pause">
-        <p class="game-plate flex h-9 shrink-0 items-center gap-0.5 rounded-full px-2.5" role="img" :aria-label="t('web.feed.lives', { count: hud.lives })">
+        <p v-if="hud.lives !== null" class="lives game-plate flex h-9 shrink-0 items-center gap-0.5 rounded-full px-2.5" role="img" :aria-label="t('web.feed.lives', { count: hud.lives })">
           <Heart v-for="n in LIVES" :key="n" :class="['size-5', n <= hud.lives ? 'fill-current text-hue-red' : 'text-control-line']" aria-hidden="true" />
         </p>
         <p class="coins game-plate flex h-9 shrink-0 items-center gap-1 rounded-full px-2.5 text-sm font-semibold tabular-nums" role="img" :aria-label="t('web.run.coins', { count: hud.coins })">
@@ -107,9 +107,9 @@ const props = defineProps<{
   soundOn: boolean;
   /** Hints left in the bag. */
   hints: number;
-  pace: Pick<RunEngineOptions, "calm" | "teach" | "stackTips" | "dashTips" | "start" | "met" | "spare" | "shield" | "trail">;
+  pace: Pick<RunEngineOptions, "calm" | "teach" | "threeLives" | "stackTips" | "dashTips" | "start" | "met" | "missed" | "spare" | "shield" | "trail">;
 }>();
-const emit = defineEmits<{ started: []; leave: []; end: [result: RunResult]; failed: []; tip: [name: "stackTips" | "dashTips"]; met: [phraseId: string]; coins: [count: number]; spend: [item: BagItem]; sound: [on: boolean] }>();
+const emit = defineEmits<{ started: []; leave: []; end: [result: RunResult]; failed: []; tip: [name: "stackTips" | "dashTips"]; met: [phraseId: string, right: boolean]; coins: [count: number]; spend: [item: BagItem]; sound: [on: boolean] }>();
 
 /** Shorter than this a finger's travel is a tap. */
 const SWIPE = 16;
@@ -240,7 +240,7 @@ async function begin(): Promise<void> {
       }
       hud.value = next;
     },
-    onMet: (phraseId) => emit("met", phraseId),
+    onMet: (phraseId, right) => emit("met", phraseId, right),
     onCoins: (count) => emit("coins", count),
     onSpend: (item) => emit("spend", item),
     onEnd: (result) => emit("end", result),

@@ -1,7 +1,7 @@
 import { RUN_TOPICS } from "@polyglot/core/run-phrases";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FIRST_BAG, TRAILS } from "./shop";
-import { loadRun, STACK_TIPS, saveRun } from "./store";
+import { loadRun, remembered, STACK_TIPS, saveRun } from "./store";
 
 function storage(value: string | null) {
   const kept = { value };
@@ -42,6 +42,28 @@ describe("what the run remembers", () => {
     expect(loadRun()).toMatchObject({ coins: 0, bag: FIRST_BAG, trail: 0 });
     storage('{"coins":70,"bag":{"life":0},"trail":9}');
     expect(loadRun()).toMatchObject({ coins: 70, bag: { ...FIRST_BAG, life: 0 }, trail: TRAILS.length });
+  });
+
+  it("has no lives until the learner asks for them, and keeps what an older page saved", () => {
+    storage('{"runs":3,"coins":70,"bag":{"life":4},"met":["b1-1","b1-2"]}');
+    expect(loadRun()).toMatchObject({
+      threeLives: false,
+      coins: 70,
+      bag: { life: 4 },
+      met: ["b1-1", "b1-2"],
+      missed: [],
+    });
+    saveRun({ ...loadRun(), threeLives: true });
+    expect(loadRun().threeLives).toBe(true);
+  });
+
+  it("keeps a missed phrase until it is right the first time in a run, the last missed at the end", () => {
+    const after = (missed: readonly string[], id: string, right: boolean) =>
+      remembered({ met: ["a", "b", "c"], missed }, id, right);
+    expect(after([], "a", false)).toEqual({ met: ["b", "c", "a"], missed: ["a"] });
+    expect(after(["a", "b"], "a", false).missed).toEqual(["b", "a"]);
+    expect(after(["a", "b"], "a", true).missed).toEqual(["b"]);
+    expect(after(["b"], "a", true)).toEqual({ met: ["b", "c", "a"], missed: ["b"] });
   });
 
   it("starts afresh from a broken record, an unknown level or no storage at all", () => {

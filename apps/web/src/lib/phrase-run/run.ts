@@ -25,6 +25,8 @@ const LESSONS = ["jjj", "sss", "TTT"] as const;
 
 export const LIVES = 3;
 const PHRASES_PER_STEP = 4;
+/** Half of a stretch: a run after a hard one still brings something new. */
+const MISSED_PER_STEP = 2;
 export const STACK = 9;
 export const ROOF = 3.07;
 const JUMP = 10;
@@ -50,6 +52,8 @@ const MAGNET = 2;
 const WORTH_STEP = 3;
 const MOST_WORTH = 3;
 const RIGHT_COINS = 5;
+/** What a wrong word or a crash takes in a run without lives: no more than a right word brings. */
+const MISTAKE_COINS = 5;
 export const HUNT_COINS = 30;
 /** At least eight phrases follow the first stretch, one letter in each: two may be missed. */
 const HUNTED = /^[a-z]{3,6}$/i;
@@ -124,6 +128,10 @@ export interface RunOptions {
   teach?: boolean;
   /** Phrases finished in earlier runs, the longest ago first: the others come before them. */
   met?: readonly string[];
+  /** Those of them that were missed and not right the first time since, the longest ago first. */
+  missed?: readonly string[];
+  /** The third mistake ends the run. Without it every run goes on to the end: whoever knows least must not meet the fewest phrases. */
+  threeLives?: boolean;
   /** A spare life and a shield from the learner's bag: spent only when they save the run. */
   spare?: boolean;
   shield?: boolean;
@@ -163,7 +171,8 @@ export class Run {
   slide = 0;
   /** Seconds in which nothing can be hit, right after a hit. */
   safe = 0;
-  lives = LIVES;
+  /** Without the rule of three lives there is no end to them. */
+  lives: number;
   coins = 0;
   gates = 0;
   right = 0;
@@ -179,7 +188,7 @@ export class Run {
   magnet = 0;
   /** Until the words appear nothing stands in the way. */
   rocket = false;
-  /** Right words in a row. A crash does not end it, unlike the streak that gives a life. */
+  /** Right words in a row. With three lives a crash does not end it, unlike the streak that gives a life: it has cost a life already. */
   chain = 0;
   hunt: Hunt | null = null;
   things: Thing[] = [];
@@ -196,6 +205,8 @@ export class Run {
   private readonly returned = new Set<string>();
   private clean = true;
   private streak = 0;
+  /** Coins of the finished phrases: a mistake does not reach them. */
+  private banked = 0;
   private slowed = 0;
   private ownShield: boolean;
   /** On the way up to a roof: a press at the last moment must not end in the front of the stack. */
@@ -212,17 +223,23 @@ export class Run {
     this.teach = options.teach ?? false;
     this.random = options.random ?? Math.random;
     this.on = options.on ?? (() => undefined);
-    this.spare = options.spare ?? false;
+    this.lives = options.threeLives ? LIVES : Number.POSITIVE_INFINITY;
+    this.spare = (options.threeLives && options.spare) ?? false;
     this.shield = options.shield ?? false;
     this.ownShield = this.shield;
-    const met = new Map(options.met?.map((id, turn) => [id, turn]));
-    const turnOf = ({ id }: RunPhrase): number => met.get(id) ?? -1;
+    const missed = new Set(options.missed);
+    const turns = new Map(
+      [...missed, ...(options.met ?? []).filter((id) => !missed.has(id))].map((id, turn) => [id, turn]),
+    );
+    const turnOf = ({ id }: RunPhrase): number => turns.get(id) ?? -1;
     this.stretches = STEPS.map((_, step) => {
       const waiting = shuffled(
         phrases.filter((phrase) => phrase.step === step),
         this.random,
       ).sort((a, b) => turnOf(a) - turnOf(b));
-      return shuffled(waiting.slice(0, PHRASES_PER_STEP), this.random);
+      const again = waiting.filter(({ id }) => missed.has(id)).slice(0, MISSED_PER_STEP);
+      const others = waiting.filter((phrase) => !again.includes(phrase));
+      return shuffled([...again, ...others].slice(0, PHRASES_PER_STEP), this.random);
     });
     this.phrases = this.stretches.flat();
     this.queue = [...(this.stretches[0] ?? [])];
@@ -469,7 +486,13 @@ export class Run {
     this.on({ type: "word", word: hunt.word });
   }
 
-  private loseLife(): void {
+  /** The price of a wrong word or a crash. */
+  private pay(): void {
+    if (this.lives === Number.POSITIVE_INFINITY) {
+      this.coins = Math.max(this.banked, this.coins - MISTAKE_COINS);
+      this.chain = 0;
+      return;
+    }
     this.lives -= 1;
     if (this.lives > 0 || !this.spare) return;
     this.spare = false;
@@ -486,7 +509,7 @@ export class Run {
       this.ownShield = false;
       return;
     }
-    if (!thing.lesson) this.loseLife();
+    if (!thing.lesson) this.pay();
     this.streak = 0;
     this.safe = 1.5;
     this.slowed = 0.9;
@@ -583,7 +606,7 @@ export class Run {
       this.best = Math.max(this.best, this.chain);
       this.coins += RIGHT_COINS * this.worth * (gate.dashed ? 2 : 1);
     } else {
-      this.loseLife();
+      this.pay();
       this.streak = 0;
       this.chain = 0;
       this.slowed = 1;
@@ -609,6 +632,7 @@ export class Run {
     } else this.solved += 1;
     this.gapIndex = 0;
     this.clean = true;
+    this.banked = this.coins;
     this.magnet = Math.max(0, this.magnet - 1);
     this.on({ type: "phrase", phrase, clean, back });
     if (this.lives <= 0) {

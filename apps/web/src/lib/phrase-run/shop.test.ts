@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buy, FIRST_BAG, priceOf, SHOP, spend, TRAILS, type Wallet } from "./shop";
+import { buy, FIRST_BAG, goodsFor, priceOf, SHOP, spend, TRAILS, type Wallet } from "./shop";
 
 /**
  * Spec:
  * - Buying takes the price off the coins and puts one more into the bag; never on credit, never past the most one can hold.
  * - Trails are bought one after another until the last one.
+ * - A spare life is sold only to who plays with three lives: in any other run it would do nothing.
  * - Spending takes one away and never goes below none.
  */
 const wallet = (more: Partial<Wallet> = {}): Wallet => ({ coins: 10_000, bag: FIRST_BAG, trail: 0, ...more });
@@ -37,6 +38,11 @@ describe("the shop of the run", () => {
     }
     expect(now?.trail).toBe(TRAILS.length);
     expect(priceOf(now as Wallet, "trail")).toBeNull();
+  });
+
+  it("offers a spare life only for runs with three lives", () => {
+    expect(goodsFor(true)).toEqual(SHOP);
+    expect(goodsFor(false)).toEqual(["hint", "shield", "trail"]);
   });
 
   it("spends one at a time and never more than there is", () => {

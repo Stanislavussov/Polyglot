@@ -55,7 +55,7 @@
       <button type="button" class="btn-secondary max-sm:w-full" @click="shopping = true">
         <Coins class="size-5" aria-hidden="true" />{{ t("web.run.shop.open", { count: saved.coins }) }}
       </button>
-      <RunShop :open="shopping" :wallet="saved" @buy="purchase" @close="shopping = false" />
+      <RunShop :open="shopping" :wallet="saved" :three-lives="saved.threeLives" @buy="purchase" @close="shopping = false" />
 
       <div class="space-y-2">
         <p class="text-base font-medium">{{ t("web.run.topics") }}</p>
@@ -73,6 +73,14 @@
         <label class="flex min-h-11 cursor-pointer items-center justify-between gap-4">
           <span class="min-w-0 text-base">{{ t("web.feed.calm") }}</span>
           <input type="checkbox" role="switch" class="switch" :checked="calm" @change="change({ calm: checked($event) })" />
+        </label>
+        <label class="flex min-h-11 cursor-pointer items-center justify-between gap-4 py-1">
+          <span class="min-w-0">
+            <span class="block text-base">{{ t("web.games.threeLives") }}</span>
+            <span class="mt-1 block text-sm text-ink-muted">{{ t("web.games.threeLivesHint") }}</span>
+            <span v-if="lifeKept" class="mt-1 block text-sm text-ink-muted">{{ t("web.run.shop.life.kept", { count: saved.bag.life }) }}</span>
+          </span>
+          <input type="checkbox" role="switch" class="switch" :checked="saved.threeLives" @change="change({ threeLives: checked($event) })" />
         </label>
         <label class="flex min-h-11 cursor-pointer items-center justify-between gap-4">
           <span class="min-w-0 text-base">{{ t("web.run.sound") }}</span>
@@ -103,9 +111,9 @@ import { loadPart } from "../lib/load-part";
 import { ownMonster } from "../lib/own-monster";
 import type { RunResult } from "../lib/phrase-run/engine";
 import { fullPhrase, phrasesFor, RUN_LEVELS, RUN_TOPICS, type RunPhrase, type RunTopic } from "@polyglot/core/run-phrases";
-import { type BagItem, buy, type ShopItem, spend } from "../lib/phrase-run/shop";
+import { type BagItem, buy, FIRST_BAG, type ShopItem, spend } from "../lib/phrase-run/shop";
 import { RunSound } from "../lib/phrase-run/sound";
-import { loadRun, type RunSettings, saveRun } from "../lib/phrase-run/store";
+import { loadRun, remembered, type RunSettings, saveRun } from "../lib/phrase-run/store";
 import { practiceStep } from "../lib/practice-log";
 import { settings } from "../lib/settings-store";
 import type { PlayedPhrase } from "../lib/use-game-phrases";
@@ -169,6 +177,8 @@ function purchase(item: ShopItem): void {
   const after = buy({ coins, bag, trail }, item);
   if (after) change(after);
 }
+/** Paid for and out of the shop's sight: say where they are. Not of the one everybody begins with. */
+const lifeKept = computed(() => !saved.value.threeLives && saved.value.bag.life > FIRST_BAG.life);
 const earn = (count: number): void => change({ coins: saved.value.coins + count });
 const use = (item: BagItem): void => change({ bag: spend(saved.value.bag, item) });
 
@@ -179,10 +189,12 @@ const sound = shallowRef<RunSound | null>(null);
 const pace = shallowRef({
   calm: false,
   teach: false,
+  threeLives: false,
   stackTips: 0,
   dashTips: 0,
   start: 0,
   met: [] as readonly string[],
+  missed: [] as readonly string[],
   spare: false,
   shield: false,
   trail: 0,
@@ -212,7 +224,7 @@ async function begin(): Promise<void> {
   sound.value?.close();
   // Before the first wait: a phone lets sound out only from inside the tap.
   sound.value = new RunSound(saved.value.voice, saved.value.sound);
-  const { taught, stackTips, dashTips, runs, met, bag, trail } = saved.value;
+  const { taught, stackTips, dashTips, runs, met, missed, threeLives, bag, trail } = saved.value;
   try {
     const all = (await loadPart("run-phrases", () => import("@polyglot/core/run-phrases.json")))
       .default as unknown as readonly RunPhrase[];
@@ -224,10 +236,12 @@ async function begin(): Promise<void> {
   pace.value = {
     calm: calm.value,
     teach: !taught,
+    threeLives,
     stackTips,
     dashTips,
     start: runs * PLACES_PER_RUN,
     met,
+    missed,
     spare: bag.life > 0,
     shield: bag.shield > 0,
     trail,
@@ -253,9 +267,9 @@ function usedTip(name: "stackTips" | "dashTips"): void {
 }
 
 /** At once, not at the end: a run left halfway counts too. */
-function remember(phraseId: string): void {
+function remember(phraseId: string, right: boolean): void {
   finished.add(phraseId);
-  change({ met: [...saved.value.met.filter((id) => id !== phraseId), phraseId] });
+  change(remembered(saved.value, phraseId, right));
 }
 
 async function end(outcome: RunResult): Promise<void> {

@@ -36,15 +36,15 @@
 import { Coins, HeartPlus, Lightbulb, Shield, Sparkles } from "lucide-vue-next";
 import { type Component, computed } from "vue";
 import { t } from "../lib/i18n";
-import { priceOf, SHOP, type ShopItem, type Wallet } from "../lib/phrase-run/shop";
+import { goodsFor, priceOf, type ShopItem, type Wallet } from "../lib/phrase-run/shop";
 import BottomSheet from "./BottomSheet.vue";
 
-const props = defineProps<{ open: boolean; wallet: Wallet }>();
+const props = defineProps<{ open: boolean; wallet: Wallet; threeLives: boolean }>();
 const emit = defineEmits<{ buy: [item: ShopItem]; close: [] }>();
 
 const ICONS: Readonly<Record<ShopItem, Component>> = { hint: Lightbulb, shield: Shield, life: HeartPlus, trail: Sparkles };
 const rows = computed(() =>
-  SHOP.map((item) => ({
+  goodsFor(props.threeLives).map((item) => ({
     item,
     icon: ICONS[item],
     price: priceOf(props.wallet, item),
