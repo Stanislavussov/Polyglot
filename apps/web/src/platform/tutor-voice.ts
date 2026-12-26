@@ -1,24 +1,10 @@
-/**
- * Plays the tutor's sentences one after another as they stream in. One audio element for the
- * whole call: iOS lets a page play sound only from an element first started inside a tap.
- */
-export interface TalkPlayer {
-  /** Call inside the tap that starts the call. */
-  unlock(): void;
-  enqueue(base64: string | null): void;
-  stop(): void;
-  /** Falls silent but keeps its place: the sound that interrupted may turn out to be a cough. */
-  pause(): void;
-  resume(): void;
-  /** True while there is something to say, paused or not. */
-  playing(): boolean;
-  onIdle(callback: () => void): void;
-}
+import type { TutorVoice, TutorVoices } from "../client/voice-ports";
 
 // The shortest valid WAV: playing it inside the tap unlocks the element for later sentences.
 const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
 
-export function createTalkPlayer(): TalkPlayer {
+/** One audio element for the whole call: iOS lets a page play sound only from an element first started inside a tap. */
+function open(): TutorVoice {
   const audio = new Audio();
   const queue: string[] = [];
   let current: string | null = null;
@@ -85,3 +71,5 @@ export function createTalkPlayer(): TalkPlayer {
     },
   };
 }
+
+export const tutorVoices: TutorVoices = { open };

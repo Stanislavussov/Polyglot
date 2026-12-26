@@ -10,7 +10,6 @@ import type { Access } from "./access";
 import { createWatch, NO_NOTICES, type Notices, noticeOf, withSaved } from "./extraction";
 import type { LearnApi } from "./learn-api";
 import type { Offers } from "./offers";
-import type { Clock } from "./ports";
 import type { Practice } from "./practice";
 import { createStore, type Store } from "./store";
 
@@ -133,9 +132,8 @@ export function createVideos(ports: {
   practice: Pick<Practice, "step">;
   access: Pick<Access, "opensPlans">;
   offers: Pick<Offers, "show">;
-  clock: Clock;
 }): Videos {
-  const { learnApi, practice, access, offers, clock } = ports;
+  const { learnApi, practice, access, offers } = ports;
   const { get, set, subscribe } = createStore<VideosState>({
     ...NO_NOTICES,
     url: "",
@@ -322,7 +320,7 @@ export function createVideos(ports: {
         // Left with Back while the answer was on its way: the video goes on in the list.
         if (screen() === "pending" && get().pending?.video.id === video.id) {
           // The work begins now, not when the video was picked.
-          const createdAt = new Date(clock.now()).toISOString();
+          const createdAt = new Date().toISOString();
           const started: Video = { ...video, status: "processing", createdAt };
           set({
             pending: null,

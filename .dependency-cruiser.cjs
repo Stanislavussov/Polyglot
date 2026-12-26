@@ -29,7 +29,6 @@ const webNotMovedYet = [
   "components/FriendWordsView.vue",
   "components/FriendsView.vue",
   "components/InviteSheet.vue",
-  "components/LessonView.vue",
   "components/LoginView.vue",
   "components/LookupSectionsEditor.vue",
   "components/MonsterEditor.vue",
@@ -39,9 +38,7 @@ const webNotMovedYet = [
   "components/RenewalOffSheet.vue",
   "components/ReportSheet.vue",
   "components/SignInMethods.vue",
-  "components/TalkView.vue",
   "components/TestAccounts.vue",
-  "components/VoiceSampleButton.vue",
   "components/WelcomeView.vue",
   "lib/install-app.ts",
   "lib/long-date.ts",
@@ -52,8 +49,6 @@ const webNotMovedYet = [
   "lib/second-way.ts",
   "lib/sign-out.ts",
   "lib/test-accounts.ts",
-  "lib/use-lesson-recording.ts",
-  "lib/use-talk-call.ts",
 ].map((file) => `^apps/web/src/${file.replaceAll(".", "\\.")}$`);
 
 /** @type {import('dependency-cruiser').IConfiguration} */

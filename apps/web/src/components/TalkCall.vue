@@ -1,6 +1,6 @@
 <template>
   <div class="card flex flex-col gap-5">
-    <TalkTranscript :lines="call.lines.value" :show-mistakes="showMistakes" :waiting="waiting" aria-live="polite" />
+    <TalkTranscript :lines="lines" :show-mistakes="showMistakes" :waiting="waiting" aria-live="polite" />
 
     <!-- Pinned to the foot of the screen, over the phone's quick buttons: what the call is doing and the buttons stay
          in view however long the talk grows. At the end of the page it settles back in place under the last line. -->
@@ -12,17 +12,17 @@
       <p v-if="failedText" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ failedText }}</p>
 
       <div class="flex flex-wrap items-center gap-3">
-        <template v-if="call.phase.value === 'failed'">
-          <button v-if="call.connected.value" type="button" class="btn-primary" @click="call.retry()">
+        <template v-if="phase === 'failed'">
+          <button v-if="connected" type="button" class="btn-primary" @click="call.retry()">
             <RotateCcw class="size-4" aria-hidden="true" />{{ t("web.talk.retry") }}
           </button>
           <button v-else type="button" class="btn-primary" @click="emit('close')">{{ t("web.talk.back") }}</button>
         </template>
         <button
-          v-else-if="call.pushToTalk.value"
+          v-else-if="pushToTalk"
           type="button"
           class="btn-primary select-none"
-          :aria-pressed="call.phase.value === 'speaking'"
+          :aria-pressed="phase === 'speaking'"
           :disabled="!canTalk"
           @pointerdown.prevent="call.holdStart()"
           @pointerup.prevent="call.holdEnd()"
@@ -34,18 +34,18 @@
         <button v-else type="button" class="btn-primary" :disabled="!canFinish" @click="call.finishTurn()">
           <Check class="size-4" aria-hidden="true" />{{ t("web.talk.done") }}
         </button>
-        <span class="hidden text-sm text-ink-muted sm:inline">{{ t(call.pushToTalk.value ? "web.talk.holdHint" : "web.talk.doneHint") }}</span>
+        <span class="hidden text-sm text-ink-muted sm:inline">{{ t(pushToTalk ? "web.talk.holdHint" : "web.talk.doneHint") }}</span>
 
         <label class="flex min-h-11 items-center gap-2 text-sm sm:ml-auto">
-          <input v-model="call.pushToTalk.value" type="checkbox" role="switch" class="switch" />
+          <input v-model="pushToTalk" type="checkbox" role="switch" class="switch" />
           {{ t("web.talk.pushToTalk") }}
         </label>
-        <button type="button" class="btn-secondary" :disabled="call.phase.value === 'ending'" @click="call.end()">
+        <button type="button" class="btn-secondary" :disabled="phase === 'ending'" @click="call.end()">
           <PhoneOff class="size-4" aria-hidden="true" />{{ t("web.talk.end") }}
         </button>
       </div>
-      <p v-if="call.phase.value === 'ending'" role="status" class="text-sm text-ink-muted">{{ t("web.talk.reviewing") }}</p>
-      <div v-if="call.phase.value === 'reviewFailed'" class="flex flex-wrap items-center gap-3">
+      <p v-if="phase === 'ending'" role="status" class="text-sm text-ink-muted">{{ t("web.talk.reviewing") }}</p>
+      <div v-if="phase === 'reviewFailed'" class="flex flex-wrap items-center gap-3">
         <p role="alert" class="min-w-0 flex-1 text-sm text-danger">{{ t("web.talk.reviewFailed") }}</p>
         <button type="button" class="btn-secondary" @click="emit('openHistory')">{{ t("web.talk.history") }}</button>
       </div>
@@ -58,7 +58,8 @@ import { Check, Mic, PhoneOff, RotateCcw } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, watch } from "vue";
 import { t } from "../vue/i18n";
 import type { TalkDetail } from "../lib/talk-types";
-import { type CallTiming, useTalkCall } from "../lib/use-talk-call";
+import { type CallTiming, createTalkCall, shownPhase } from "../client/talk-call";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import TalkTranscript from "./TalkTranscript.vue";
 import VoiceWave from "./VoiceWave.vue";
 
@@ -72,16 +73,15 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ review: [detail: TalkDetail]; close: []; openHistory: []; micDenied: [] }>();
 
-const call = useTalkCall(props.timing, (detail) => emit("review", detail));
+const call = useScreen(createTalkCall, props.timing, (detail) => emit("review", detail));
+const { phase, lines, pending, errorCode, connected } = fieldsOf(call);
+const pushToTalk = computed({ get: () => call.get().pushToTalk, set: call.setPushToTalk });
 
-// A part is sent at every short pause. Until the silence is long enough to mean "finished", the screen
-// goes on listening: switching to "sending" and back at each breath made the call jump about.
-const shownPhase = computed(() =>
-  call.phase.value === "sending" && call.settling.value ? "speaking" : call.phase.value,
-);
-const busy = computed(() => ["connecting", "sending", "ending"].includes(shownPhase.value));
-const canTalk = computed(() => ["listening", "thinking", "speaking", "tutor"].includes(call.phase.value));
-const canFinish = computed(() => ["speaking", "thinking"].includes(shownPhase.value));
+// A part is sent at every short pause: switching to "sending" and back at each breath made the call jump about.
+const shown = computed(() => shownPhase(call.get()));
+const busy = computed(() => ["connecting", "sending", "ending"].includes(shown.value));
+const canTalk = computed(() => ["listening", "thinking", "speaking", "tutor"].includes(phase.value));
+const canFinish = computed(() => ["speaking", "thinking"].includes(shown.value));
 
 const STATUS: Record<string, string> = {
   connecting: "web.talk.connecting",
@@ -95,27 +95,27 @@ const STATUS: Record<string, string> = {
   reviewFailed: "web.talk.ended",
 };
 const statusText = computed(() => {
-  if (shownPhase.value === "sending" && !call.pending.value) return t("web.talk.replying");
-  return t(STATUS[shownPhase.value] ?? "web.talk.listening");
+  if (shown.value === "sending" && !pending.value) return t("web.talk.replying");
+  return t(STATUS[shown.value] ?? "web.talk.listening");
 });
 // The wave is the learner's voice only: it lies flat while the tutor is thinking.
 const level = () => (busy.value ? 0 : call.level());
 
 // Shown from the first short pause, while the status line still says "listening": the learner sees that
 // they were heard, and nothing tells them to stop.
-const waiting = computed(() => ["connecting", "sending"].includes(call.phase.value));
+const waiting = computed(() => ["connecting", "sending"].includes(phase.value));
 
 // Every new line brings the foot of the talk into view: the call is followed hands-free.
 function scrollToEnd(): void {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.scrollTo({ top: document.documentElement.scrollHeight, behavior: reduce ? "auto" : "smooth" });
 }
-watch(() => call.lines.value, () => void nextTick(scrollToEnd));
+watch(lines, () => void nextTick(scrollToEnd));
 
 const failedText = computed(() => {
-  if (call.phase.value !== "failed") return null;
-  if (call.errorCode.value === "talk_limit") return t("web.talk.limitReached");
-  if (call.errorCode.value === "no_language") return t("web.talk.noLanguage");
+  if (phase.value !== "failed") return null;
+  if (errorCode.value === "talk_limit") return t("web.talk.limitReached");
+  if (errorCode.value === "no_language") return t("web.talk.noLanguage");
   return t("web.talk.failed");
 });
 
@@ -126,11 +126,11 @@ function typing(target: EventTarget | null): boolean {
 function onKeyDown(event: KeyboardEvent): void {
   if (event.code !== "Space" || event.repeat || typing(event.target)) return;
   event.preventDefault();
-  if (call.pushToTalk.value) call.holdStart();
+  if (pushToTalk.value) call.holdStart();
   else call.finishTurn();
 }
 function onKeyUp(event: KeyboardEvent): void {
-  if (event.code !== "Space" || typing(event.target) || !call.pushToTalk.value) return;
+  if (event.code !== "Space" || typing(event.target) || !pushToTalk.value) return;
   event.preventDefault();
   call.holdEnd();
 }

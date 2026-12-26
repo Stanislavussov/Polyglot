@@ -25,7 +25,8 @@
  *     and the next interruption takes a louder voice.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { TalkEvent } from "./talk-transcript";
+import type { TalkEvent } from "../lib/talk-transcript";
+import { createTalkCall } from "./talk-call";
 
 const TICK = 50;
 const PRE_ROLL_MS = 340;
@@ -91,29 +92,28 @@ function open(kind: OpenStream["kind"], onEvent: (event: TalkEvent) => void, ext
   });
 }
 
-vi.mock("./wav-recorder", () => ({
-  startTalkMic: async () => ({
-    ...mic,
-    take: () => {
-      const taken = mic.take();
-      lastTaken = taken.seconds;
-      return taken;
-    },
-  }),
-}));
-vi.mock("./talk-player", () => ({ createTalkPlayer: () => player }));
-vi.mock("../platform/talk-api", () => ({
-  talkApi: {
-    start: (_body: unknown, onEvent: (event: TalkEvent) => void) => open("start", onEvent),
-    turn: (_id: string, _wav: Blob, flags: { merge: boolean; over: boolean }, onEvent: (event: TalkEvent) => void) =>
-      open("turn", onEvent, { merge: flags.merge, over: flags.over, seconds: lastTaken }),
-    reply: (_id: string, onEvent: (event: TalkEvent) => void) => open("reply", onEvent),
-    help: (_id: string, onEvent: (event: TalkEvent) => void) => open("help", onEvent),
-    end: async () => ({}),
+const ports: Parameters<typeof createTalkCall>[0] = {
+  clock: { now: () => performance.now() },
+  callMicrophone: {
+    open: async () => ({
+      ...mic,
+      take: () => {
+        const taken = mic.take();
+        lastTaken = taken.seconds;
+        return taken;
+      },
+    }),
   },
-}));
-
-const { useTalkCall } = await import("./use-talk-call");
+  tutorVoices: { open: () => player },
+  talkApi: {
+    start: (_body, onEvent) => open("start", onEvent),
+    turn: (_id, _wav, flags, onEvent) =>
+      open("turn", onEvent, { merge: flags.merge, over: flags.over, seconds: lastTaken }),
+    reply: (_id, onEvent) => open("reply", onEvent),
+    help: (_id, onEvent) => open("help", onEvent),
+    end: () => Promise.reject(new Error("No review here")),
+  },
+};
 
 const timing = { pauseMs: 700, helpAfterMs: 8000, maxTurnSec: 60 };
 
@@ -122,12 +122,12 @@ async function pass(ms: number, loud: boolean): Promise<void> {
   await vi.advanceTimersByTimeAsync(ms);
 }
 
-const SAY: TalkEvent = { type: "say", turnId: 1, text: "Hello! How are you?", audio: "AQID" };
+const SAY: Extract<TalkEvent, { type: "say" }> = { type: "say", turnId: 1, text: "Hello! How are you?", audio: "AQID" };
 const DONE: TalkEvent = { type: "done", remainingSec: 500, wrapUp: false };
 
 /** A call past the tutor's greeting, with the learner's first part ("I think that") in flight. */
 async function callWithPartInFlight() {
-  const call = useTalkCall(timing, () => undefined);
+  const call = createTalkCall(ports, timing, () => undefined);
   void call.start({ topic: null });
   await pass(TICK, false);
   const opening = streams.at(-1)!;
@@ -137,11 +137,11 @@ async function callWithPartInFlight() {
   opening.close();
   await pass(2000, false);
   player.finish();
-  expect(call.phase.value).toBe("listening");
+  expect(call.get().phase).toBe("listening");
 
   await pass(1000, true);
   await pass(700 + TICK, false);
-  expect(call.phase.value).toBe("sending");
+  expect(call.get().phase).toBe("sending");
   const part = streams.at(-1)!;
   expect(part).toMatchObject({ kind: "turn", merge: false });
   return { call, part };
@@ -154,7 +154,7 @@ async function tutorReplying() {
   part.emit({ type: "heard", turnId: 2, text: "I think so." });
   part.emit({ ...SAY, turnId: 3, text: "Great!" });
   await pass(TICK, false);
-  expect(call.phase.value).toBe("tutor");
+  expect(call.get().phase).toBe("tutor");
   return { call, part };
 }
 
@@ -181,7 +181,7 @@ describe("a live call while a part of the turn is being sent", () => {
     part.emit({ type: "wait", reason: "trailing_connector" });
     part.close();
     await pass(TICK, false);
-    expect(call.phase.value).toBe("speaking");
+    expect(call.get().phase).toBe("speaking");
 
     await pass(400, true);
     await pass(1000, false);
@@ -219,8 +219,8 @@ describe("a live call while a part of the turn is being sent", () => {
     await pass(400, true);
 
     expect(player.enqueue).toHaveBeenCalledTimes(1); // the greeting only
-    expect(call.phase.value).toBe("speaking");
-    expect(call.lines.value.map((line) => line.role)).toEqual(["assistant", "user"]);
+    expect(call.get().phase).toBe("speaking");
+    expect(call.get().lines.map((line) => line.role)).toEqual(["assistant", "user"]);
 
     await pass(700 + TICK, false);
     const next = streams.at(-1)!;
@@ -237,7 +237,7 @@ describe("a live call while a part of the turn is being sent", () => {
     part.emit(DONE);
     part.close();
     await pass(TICK, false);
-    expect(call.phase.value).toBe("tutor");
+    expect(call.get().phase).toBe("tutor");
     expect(player.enqueue).toHaveBeenCalledTimes(2);
 
     await pass(3000, false);
@@ -257,15 +257,15 @@ describe("an answer the learner talked over", () => {
     part.emit({ type: "heard", turnId: 2, text: "I think so." });
     part.emit({ ...SAY, turnId: 3 });
     await pass(300, false);
-    expect(call.phase.value).toBe("tutor");
+    expect(call.get().phase).toBe("tutor");
 
     await pass(400, true);
-    expect(call.phase.value).toBe("speaking");
+    expect(call.get().phase).toBe("speaking");
     part.emit(DONE);
     part.emit({ type: "error", code: "talk_failed" });
     part.close();
     await pass(400, true);
-    expect(call.phase.value).toBe("speaking");
+    expect(call.get().phase).toBe("speaking");
 
     await pass(700 + TICK, false);
     const next = streams.at(-1)!;
@@ -287,7 +287,7 @@ describe("an answer begun over the tutor's last words", () => {
     await pass(2000, false);
     await pass(800, true);
     player.finish();
-    expect(call.phase.value).toBe("speaking");
+    expect(call.get().phase).toBe("speaking");
 
     await pass(500, true);
     await pass(700 + TICK, false);
@@ -309,16 +309,16 @@ describe("a reply that is ready before the learner has surely finished", () => {
     part.emit({ ...SAY, turnId: 3 });
     part.emit(DONE);
     await pass(500, false);
-    expect(call.phase.value).toBe("sending");
-    expect(call.settling.value).toBe(true);
+    expect(call.get().phase).toBe("sending");
+    expect(call.get().settling).toBe(true);
     expect(player.enqueue).toHaveBeenCalledTimes(1);
 
     await pass(1000, false);
-    expect(call.phase.value).toBe("tutor");
-    expect(call.settling.value).toBe(false);
+    expect(call.get().phase).toBe("tutor");
+    expect(call.get().settling).toBe(false);
     expect(player.enqueue).toHaveBeenCalledTimes(2);
     player.finish();
-    expect(call.phase.value).toBe("listening");
+    expect(call.get().phase).toBe("listening");
   });
 
   it("is dropped unheard when the learner goes on after thinking", async () => {
@@ -329,9 +329,9 @@ describe("a reply that is ready before the learner has surely finished", () => {
     part.emit(DONE);
     await pass(600, false);
     await pass(500, true);
-    expect(call.phase.value).toBe("speaking");
+    expect(call.get().phase).toBe("speaking");
     expect(player.enqueue).toHaveBeenCalledTimes(1);
-    expect(call.lines.value.map((line) => line.role)).toEqual(["assistant", "user"]);
+    expect(call.get().lines.map((line) => line.role)).toEqual(["assistant", "user"]);
 
     await pass(700 + TICK, false);
     expect(streams.at(-1)).toMatchObject({ kind: "turn", merge: true });
@@ -342,9 +342,9 @@ describe("a reply that is ready before the learner has surely finished", () => {
     part.emit(heard);
     part.emit(MAY_GO_ON);
     part.emit({ ...SAY, turnId: 3 });
-    expect(call.phase.value).toBe("sending");
+    expect(call.get().phase).toBe("sending");
     call.finishTurn();
-    expect(call.phase.value).toBe("tutor");
+    expect(call.get().phase).toBe("tutor");
   });
 
   it("answers after all when I'm done was pressed and the server says wait", async () => {
@@ -359,7 +359,7 @@ describe("a reply that is ready before the learner has surely finished", () => {
     const { call, part } = await callWithPartInFlight();
     part.emit({ type: "wait", reason: "silence" });
     part.close();
-    expect(call.phase.value).toBe("listening");
+    expect(call.get().phase).toBe("listening");
     await pass(1000, true);
     await pass(700 + TICK, false);
     expect(streams.at(-1)).toMatchObject({ kind: "turn", merge: false });
@@ -374,14 +374,14 @@ describe("cutting in on the tutor", () => {
     expect(player.paused).toBe(true);
     await pass(500, false);
     expect(player.paused).toBe(false);
-    expect(call.phase.value).toBe("tutor");
+    expect(call.get().phase).toBe("tutor");
   });
 
   it("stops the voice for words, writes the rest of the reply out, and takes a turn of its own", async () => {
     const { call, part } = await tutorReplying();
     await pass(1500, false);
     await pass(800, true);
-    expect(call.phase.value).toBe("speaking");
+    expect(call.get().phase).toBe("speaking");
     expect(player.paused).toBe(true);
 
     await pass(700 + TICK, false);
@@ -393,8 +393,8 @@ describe("cutting in on the tutor", () => {
     part.emit({ ...SAY, turnId: 3, text: "What did you see?" });
     part.emit(DONE);
     part.close();
-    expect(call.phase.value).toBe("sending");
-    expect(call.lines.value.map((line) => line.text)).toEqual([
+    expect(call.get().phase).toBe("sending");
+    expect(call.get().lines.map((line) => line.text)).toEqual([
       "Hello! How are you?",
       "I think so.",
       "Great! What did you see?",
@@ -407,20 +407,20 @@ describe("cutting in on the tutor", () => {
     await pass(1500, false);
     mic.loud = 0.35;
     await vi.advanceTimersByTimeAsync(800);
-    expect(call.phase.value).toBe("speaking");
+    expect(call.get().phase).toBe("speaking");
     await pass(700 + TICK, false);
     part.emit(DONE);
     streams.at(-1)!.emit({ type: "wait", reason: "silence" });
     streams.at(-1)!.close();
 
-    expect(call.phase.value).toBe("tutor");
+    expect(call.get().phase).toBe("tutor");
     expect(player.paused).toBe(false);
     expect(player.playing()).toBe(true);
     mic.loud = 0.35;
     await vi.advanceTimersByTimeAsync(800);
-    expect(call.phase.value).toBe("tutor");
+    expect(call.get().phase).toBe("tutor");
 
     player.finish();
-    expect(call.phase.value).toBe("listening");
+    expect(call.get().phase).toBe("listening");
   });
 });

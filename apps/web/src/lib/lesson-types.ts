@@ -33,3 +33,12 @@ export interface LessonLine {
   text: string;
   mistakes: TalkMistake[];
 }
+
+export type CaptureFailure = "share_cancelled" | "no_share_audio" | "mic_denied" | "unsupported";
+
+export class LessonCaptureError extends Error {
+  constructor(readonly reason: CaptureFailure) {
+    super(reason);
+    this.name = "LessonCaptureError";
+  }
+}

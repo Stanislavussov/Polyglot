@@ -1,5 +1,6 @@
-import { createSegmenter, SEGMENT_THRESHOLD } from "./lesson-segmenter";
-import type { CapturedPhrase, LessonSource, TrackId } from "./lesson-types";
+import type { LessonCapture, LessonEars, LessonHears } from "../client/voice-ports";
+import { createSegmenter, SEGMENT_THRESHOLD } from "../lib/lesson-segmenter";
+import { type CaptureFailure, LessonCaptureError, type LessonSource, type TrackId } from "../lib/lesson-types";
 import { downsample, encodeWav, loudness } from "./wav-recorder";
 
 /**
@@ -7,34 +8,6 @@ import { downsample, encodeWav, loudness } from "./wav-recorder";
  * screen, the learner's microphone beside it — or one microphone for the whole room — each cut
  * into phrases on its own.
  */
-
-export interface LessonCaptureEvents {
-  phrase(track: TrackId, phrase: CapturedPhrase): void;
-  /** Speech was heard on this track just now. */
-  heard(track: TrackId, at: number): void;
-  /** Sharing stopped, or the microphone went away. */
-  ended(track: TrackId): void;
-}
-
-export interface LessonCapture {
-  tracks: readonly TrackId[];
-  level(track: TrackId): number;
-  /** Milliseconds since the recording started: the clock every phrase is placed on. */
-  elapsed(): number;
-  /** Share the tab or screen again after sharing stopped; call it from the button's click. */
-  reshare(): Promise<void>;
-  /** Stops listening and hands over the phrases still being spoken. */
-  stop(): void;
-}
-
-export type CaptureFailure = "share_cancelled" | "no_share_audio" | "mic_denied" | "unsupported";
-
-export class LessonCaptureError extends Error {
-  constructor(readonly reason: CaptureFailure) {
-    super(reason);
-    this.name = "LessonCaptureError";
-  }
-}
 
 interface UaData {
   mobile?: boolean;
@@ -95,7 +68,7 @@ interface Pipe {
 }
 
 /** Must be called straight from the click: the share picker opens only on a tap. */
-export async function startLessonCapture(source: LessonSource, events: LessonCaptureEvents): Promise<LessonCapture> {
+async function listen(source: LessonSource, events: LessonHears): Promise<LessonCapture> {
   let share = source === "mic" ? null : await shareStream(source);
   let mic: MediaStream;
   try {
@@ -180,3 +153,8 @@ export async function startLessonCapture(source: LessonSource, events: LessonCap
     },
   };
 }
+
+export const lessonEars: LessonEars = {
+  hearsOthers: () => canShareAudio(navigator as Navigator & { userAgentData?: UaData }),
+  listen,
+};

@@ -1,4 +1,5 @@
-import { openMicStream } from "./mic-stream";
+import type { CallMicrophone, OpenMicrophone } from "../client/voice-ports";
+import { openMicStream, releaseMicStream } from "./mic-stream";
 
 // The transcription provider takes ogg/mp3/wav, while MediaRecorder gives webm (Chrome)
 // or mp4 (Safari). Recording raw PCM and writing a WAV ourselves works in every browser.
@@ -139,21 +140,11 @@ export async function startWavRecording(): Promise<WavRecording> {
   };
 }
 
-/** An open microphone for a conversation: the learner's speech is cut into turns without re-asking for the mic. */
-export interface TalkMic {
-  level(): number;
-  /** Everything heard since the last take or drop, as WAV, with its length in seconds. */
-  take(): { wav: Blob; seconds: number } | null;
-  /** Forget what was heard (the tutor was talking, or the learner was silent). */
-  drop(): void;
-  close(): void;
-}
-
 // About a third of a second kept from before the voice crossed the threshold: the first
 // syllable is quieter than the rest and would otherwise be clipped off the transcript.
 const PRE_ROLL_CHUNKS = 4;
 
-export async function startTalkMic(): Promise<TalkMic> {
+async function openForCall(): Promise<OpenMicrophone> {
   const stream = await openMicStream();
   const context = new AudioContext();
   const source = context.createMediaStreamSource(stream);
@@ -186,3 +177,5 @@ export async function startTalkMic(): Promise<TalkMic> {
     },
   };
 }
+
+export const callMicrophone: CallMicrophone = { open: openForCall, release: releaseMicStream };

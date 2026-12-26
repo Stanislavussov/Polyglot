@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { placeLine } from "./use-lesson-recording";
+import { placeLine } from "./lesson-recording";
 
 const line = (turnId: number, at: number, role: "user" | "assistant" = "user") => ({
   turnId,

@@ -8,6 +8,7 @@ import type { LessonApi } from "./lesson-api";
 import type { StreamHandlers } from "./news-stream";
 import type { Store } from "./store";
 import type { TalkApi } from "./talk-api";
+import type { Attention, CallMicrophone, LessonEars, TutorVoices } from "./voice-ports";
 
 // What the screens need from outside, by what it is for and never by who does it. Each app gives its own (the site in
 // `platform/web-ports.ts`). A port, or a method of one, is added when a screen needs it, not before.
@@ -217,6 +218,10 @@ export interface Ports {
   recorder: Recorder;
   player: Player;
   speakers: Speakers;
+  callMicrophone: CallMicrophone;
+  tutorVoices: TutorVoices;
+  lessonEars: LessonEars;
+  attention: Attention;
   look: Look;
   lockLibrary: LockLibrary;
   gameBooks: GameBooks;

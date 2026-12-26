@@ -8,14 +8,14 @@
       </div>
 
       <ul class="space-y-3">
-        <li v-for="track in recording.tracks.value" :key="track" class="space-y-2">
-          <VoiceWave :level="recording.level(track)" :processing="false" :label="recording.label(track)" />
-          <div v-if="recording.warnings.value[track]" role="alert" class="space-y-3 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
+        <li v-for="track in tracks" :key="track" class="space-y-2">
+          <VoiceWave :level="() => recording.level(track)" :processing="false" :label="t(`web.lesson.track.${track}`)" />
+          <div v-if="warnings[track]" role="alert" class="space-y-3 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
             <p class="flex items-start gap-3">
               <TriangleAlert class="size-5 shrink-0" aria-hidden="true" />
-              <span class="min-w-0">{{ t(`web.lesson.warn.${track}.${recording.warnings.value[track]}`) }}</span>
+              <span class="min-w-0">{{ t(`web.lesson.warn.${track}.${warnings[track]}`) }}</span>
             </p>
-            <button v-if="track === 'teacher' && recording.warnings.value[track] === 'ended'" type="button" class="btn-secondary" @click="reshare">
+            <button v-if="track === 'teacher' && warnings[track] === 'ended'" type="button" class="btn-secondary" @click="recording.reshare()">
               <ScreenShare class="size-4" aria-hidden="true" />{{ t("web.lesson.reshare") }}
             </button>
           </div>
@@ -23,10 +23,10 @@
       </ul>
 
       <p v-if="reshareFailed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.lesson.error.share_cancelled") }}</p>
-      <p v-if="recording.stoppedCode.value" role="alert" class="rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
-        {{ t(recording.stoppedCode.value === "too_long" ? "web.lesson.tooLong" : "web.lesson.stopped") }}
+      <p v-if="stoppedCode" role="alert" class="rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
+        {{ t(stoppedCode === "too_long" ? "web.lesson.tooLong" : "web.lesson.stopped") }}
       </p>
-      <p v-if="recording.lost.value > 0" role="status" class="rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">{{ t("web.lesson.lost") }}</p>
+      <p v-if="isIncomplete" role="status" class="rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">{{ t("web.lesson.lost") }}</p>
 
       <div class="flex flex-wrap items-center gap-3">
         <div v-if="phase === 'recording'" class="page-action">
@@ -49,39 +49,36 @@
 
     <section class="card space-y-4" :aria-label="t('web.lesson.transcriptLive')">
       <h2 class="text-xl font-semibold">{{ t("web.lesson.transcriptLive") }}</h2>
-      <p v-if="recording.lines.value.length === 0" class="text-ink-muted">{{ t("web.lesson.transcriptEmpty") }}</p>
-      <TalkTranscript v-else :lines="recording.lines.value" :show-mistakes="false" kind="lesson" aria-live="polite" />
+      <p v-if="lines.length === 0" class="text-ink-muted">{{ t("web.lesson.transcriptEmpty") }}</p>
+      <TalkTranscript v-else :lines="lines" :show-mistakes="false" kind="lesson" aria-live="polite" />
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
 import { RotateCcw, ScreenShare, Square, TriangleAlert } from "lucide-vue-next";
-import { computed, nextTick, onMounted, ref } from "vue";
+import { computed, nextTick, onMounted, useTemplateRef } from "vue";
+import { type LessonRecording, recordingWarnings } from "../client/lesson-recording";
 import { t } from "../vue/i18n";
-import type { useLessonRecording } from "../lib/use-lesson-recording";
+import { fieldsOf } from "../vue/use-screen";
 import MonsterLoader from "./MonsterLoader.vue";
 import TalkTranscript from "./TalkTranscript.vue";
 import VoiceWave from "./VoiceWave.vue";
 
-const props = defineProps<{ recording: ReturnType<typeof useLessonRecording> }>();
+const { recording } = defineProps<{ recording: LessonRecording }>();
 const emit = defineEmits<{ close: [] }>();
-const heading = ref<HTMLElement | null>(null);
-const reshareFailed = ref(false);
+const heading = useTemplateRef("heading");
 
-const phase = computed(() => props.recording.phase.value);
+const { phase, lines, tracks, elapsedMs, isIncomplete, stoppedCode, reshareFailed } = fieldsOf(recording);
+const warnings = computed(() => recordingWarnings(recording.get()));
 
 const clock = computed(() => {
-  const total = Math.floor(props.recording.elapsedMs.value / 1000);
+  const total = Math.floor(elapsedMs.value / 1000);
   const hours = Math.floor(total / 3600);
   const minutes = String(Math.floor((total % 3600) / 60)).padStart(2, "0");
   const seconds = String(total % 60).padStart(2, "0");
   return hours > 0 ? `${hours}:${minutes}:${seconds}` : `${minutes}:${seconds}`;
 });
-
-async function reshare(): Promise<void> {
-  reshareFailed.value = !(await props.recording.reshare());
-}
 
 // The recording replaces the setup: focus follows it, so a screen reader starts from its title.
 onMounted(() => nextTick(() => heading.value?.focus()));

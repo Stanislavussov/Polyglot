@@ -1,6 +1,7 @@
 import type { DeviceStorage, Ports } from "../client/ports";
 import { replacePage } from "../lib/came-from";
 import { api } from "./api";
+import { attention } from "./attention";
 import { openFriendStream } from "./friend-stream";
 import { gameBooks } from "./game-books";
 import { gameStages } from "./game-stages";
@@ -10,6 +11,7 @@ import { createKidsMusic } from "./kids-music";
 import { createKidsVoice } from "./kids-voice";
 import { learnApi } from "./learn-api";
 import { lessonApi } from "./lesson-api";
+import { lessonEars } from "./lesson-capture";
 import { lockLibrary } from "./lock-books";
 import { photos } from "./photos";
 import { gameSounds } from "./phrase-run/sound";
@@ -24,6 +26,8 @@ import { onServerWrite } from "./server-writes";
 import { speakers } from "./speakers";
 import { talkApi } from "./talk-api";
 import { look } from "./theme";
+import { tutorVoices } from "./tutor-voice";
+import { callMicrophone } from "./wav-recorder";
 
 type Messages = Record<string, string>;
 // Lazy per-language chunks: a learner downloads only English and their own language.
@@ -99,6 +103,10 @@ export const webPorts: Ports = {
   recorder,
   player,
   speakers,
+  callMicrophone,
+  tutorVoices,
+  lessonEars,
+  attention,
   look,
   lockLibrary,
   gameBooks,
