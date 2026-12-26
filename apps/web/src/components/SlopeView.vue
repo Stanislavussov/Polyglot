@@ -3,25 +3,15 @@
     <BackLink href="/learn/games/" :label="t('web.learn.hub.group.play')" />
     <h1 class="page-title">{{ t("web.slope.title") }}</h1>
 
-    <div v-if="!english" class="card space-y-4">
+    <div v-if="!isLearnt()" class="card space-y-4">
       <p class="text-base">{{ t("web.run.onlyEnglish") }}</p>
       <a href="/settings/" class="btn-primary w-full sm:w-auto">{{ t("web.nav.settings") }}</a>
     </div>
 
     <SlopeStage
-      v-else-if="phase === 'riding' && sound"
+      v-else-if="phase === 'riding'"
       :key="game"
-      :families="families"
-      :known="known"
-      :calm="calm"
-      :hint-lang="hintLang"
-      :sound="sound"
-      :sound-on="saved.sound"
-      @started="practiceStep('slope', 'started')"
-      @leave="leave"
-      @end="end"
-      @failed="fail"
-      @sound="turnSound"
+      :ride="ride"
     />
 
     <div v-else class="card space-y-5">
@@ -34,10 +24,10 @@
           </div>
         </div>
         <div class="page-action">
-          <button type="button" class="btn-primary max-sm:w-full" @click="begin">{{ t("web.slope.again") }}</button>
+          <button type="button" class="btn-primary max-sm:w-full" @click="ride.begin">{{ t("web.slope.again") }}</button>
         </div>
         <GameNext game="slope" language="en" />
-        <GamePhrases :key="game" game="slope" :missed="result.missed.map(shown)" :right="right.map(shown)" @listen="sound?.sayNow($event)" />
+        <GamePhrases :key="game" game="slope" :missed="ride.missed()" :right="ride.right()" @listen="ride.listen" />
       </template>
       <template v-else>
         <p class="text-base">{{ t("web.slope.intro") }}</p>
@@ -48,7 +38,7 @@
         <legend class="text-base font-medium">{{ t("web.slope.who") }}</legend>
         <div class="grid gap-2 sm:grid-cols-2">
           <label v-for="topic in TOPICS" :key="topic.kind" class="choice">
-            <input type="radio" name="slope-topic" class="size-5 shrink-0" :checked="saved.kind === topic.kind" @change="change({ kind: topic.kind })" />
+            <input type="radio" name="slope-topic" class="size-5 shrink-0" :checked="saved.kind === topic.kind" @change="ride.pickKind(topic.kind)" />
             <span class="min-w-0">
               <span class="block text-base font-semibold">{{ t(`web.slope.${topic.kind}`) }}</span>
               <span lang="en" class="block text-sm font-semibold">{{ topic.example }}</span>
@@ -56,40 +46,32 @@
           </label>
         </div>
       </fieldset>
-      <GameLevel :levels="PAIR_LEVELS" :model-value="level" @update:model-value="change({ level: $event })" />
+      <GameLevel :levels="PAIR_LEVELS" :model-value="level()" @update:model-value="ride.pickLevel" />
       <div>
         <label class="flex min-h-11 cursor-pointer items-center justify-between gap-4">
           <span class="min-w-0 text-base">{{ t("web.feed.calm") }}</span>
-          <input type="checkbox" role="switch" class="switch" :checked="calm" @change="change({ calm: checked($event) })" />
+          <input type="checkbox" role="switch" class="switch" :checked="calm()" @change="ride.setCalm(checked($event))" />
         </label>
         <label class="flex min-h-11 cursor-pointer items-center justify-between gap-4">
           <span class="min-w-0 text-base">{{ t("web.run.sound") }}</span>
-          <input type="checkbox" role="switch" class="switch" :checked="saved.sound" @change="turnSound(checked($event))" />
+          <input type="checkbox" role="switch" class="switch" :checked="saved.sound" @change="ride.turnSound(checked($event))" />
         </label>
       </div>
       <p v-if="phase === 'failed'" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.slope.failed") }}</p>
       <div v-if="phase !== 'done'" class="page-action">
-        <button ref="play" type="button" class="btn-primary max-sm:w-full" @click="begin">{{ t("web.slope.start") }}</button>
+        <button ref="play" type="button" class="btn-primary max-sm:w-full" @click="ride.begin">{{ t("web.slope.start") }}</button>
       </div>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef } from "vue";
-import { gameLevel } from "../lib/game-level";
-import { lang, t } from "../vue/i18n";
-import { dayOf } from "../lib/kids-memory";
-import { loadPart } from "../platform/load-part";
+import { PAIR_LEVELS, type PairKind } from "@polyglot/core/slope-pairs";
+import { nextTick, ref, watch } from "vue";
+import { createSlopeGame } from "../client/slope-game";
+import { t } from "../vue/i18n";
 import { ownMonster } from "../vue/own-monster";
-import { RunSound } from "../lib/phrase-run/sound";
-import { practiceStep } from "../vue/practice-log";
-import { settings } from "../vue/settings";
-import type { SlopeResult } from "../lib/slope/game";
-import { fullPair, meaningOf, PAIR_LEVELS, type PairKind, type WordPair } from "@polyglot/core/slope-pairs";
-import { chooseFamilies, type Family } from "../lib/slope/ride";
-import { loadSlope, rememberRide, type SlopeSettings, saveSlope } from "../lib/slope/store";
-import type { PlayedPhrase } from "../lib/learn-types";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import BackLink from "./BackLink.vue";
 import GameLevel from "./GameLevel.vue";
 import GameNext from "./GameNext.vue";
@@ -102,86 +84,21 @@ const TOPICS: readonly { kind: PairKind; example: string }[] = [
   { kind: "collocation", example: "make a mistake, make friends" },
 ];
 
-const english = computed(() => settings.value?.learningLangs.includes("en") ?? false);
-const hintLang = computed(() => settings.value?.nativeLang ?? lang.value);
-
-const saved = shallowRef(loadSlope());
-const level = computed(() => saved.value.level ?? gameLevel(PAIR_LEVELS, settings.value?.levels?.en));
-const calm = computed(() => saved.value.calm ?? window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const ride = useScreen(createSlopeGame);
+const { game, phase, result, saved } = fieldsOf(ride);
+const { calm, isLearnt, level } = ride;
 const checked = (event: Event): boolean => (event.target as HTMLInputElement).checked;
-function change(patch: Partial<SlopeSettings>): void {
-  saved.value = { ...saved.value, ...patch };
-  saveSlope(saved.value);
-}
 
-const phase = ref<"intro" | "riding" | "done" | "failed">("intro");
-const game = ref(0);
-const families = shallowRef<readonly Family[]>([]);
-const known = shallowRef<ReadonlySet<string>>(new Set());
-const sound = shallowRef<RunSound | null>(null);
-const result = shallowRef<SlopeResult | null>(null);
-const right = computed(() => {
-  const { played, missed = [] } = result.value ?? {};
-  const wrong = new Set(missed.map(({ id }) => id));
-  return families.value.flatMap(({ partners }) => partners).filter(({ id }) => played?.has(id) && !wrong.has(id));
-});
-
-const shown = (pair: WordPair): PlayedPhrase => ({
-  id: pair.id,
-  text: fullPair(pair),
-  meaning: meaningOf(pair, hintLang.value),
-  example: pair.example,
-  // An explanation in English is no translation: a card needs the learner's own language.
-  savable: hintLang.value !== "en" && Boolean(pair.meanings[hintLang.value]),
-});
 const play = ref<HTMLElement | null>(null);
 const doneTitle = ref<HTMLElement | null>(null);
-
-async function begin(): Promise<void> {
-  sound.value?.close();
-  // Before the first wait: a phone lets sound out only from inside the tap.
-  sound.value = new RunSound(true, saved.value.sound, "/slope/audio");
-  const { kind, known: knowledge } = saved.value;
-  try {
-    const all = (await loadPart("slope-pairs", () => import("@polyglot/core/slope-pairs.json")))
-      .default as unknown as readonly WordPair[];
-    const fitting = all.filter((pair) => pair.kind === kind && pair.level === level.value);
-    families.value = chooseFamilies(fitting, knowledge, dayOf(new Date()), Math.random);
-  } catch {
-    fail();
-    return;
-  }
-  known.value = new Set(Object.keys(knowledge));
-  game.value += 1;
-  phase.value = "riding";
-}
-
-function turnSound(on: boolean): void {
-  change({ sound: on });
-  sound.value?.turn(on);
-}
-
-async function end(outcome: SlopeResult): Promise<void> {
-  change({ known: rememberRide(saved.value.known, outcome.played, dayOf(new Date())) });
-  result.value = outcome;
-  phase.value = "done";
-  practiceStep("slope", "finished");
-  await nextTick();
-  doneTitle.value?.focus({ preventScroll: true });
-  window.scrollTo({ top: 0 });
-}
-
-function fail(): void {
-  sound.value?.hush();
-  phase.value = "failed";
-}
-
-async function leave(): Promise<void> {
-  sound.value?.hush();
-  phase.value = "intro";
-  await nextTick();
-  play.value?.focus({ preventScroll: true });
-}
-
-onBeforeUnmount(() => sound.value?.close());
+watch(
+  () => phase.value,
+  async (now) => {
+    await nextTick();
+    if (now === "intro") play.value?.focus({ preventScroll: true });
+    if (now !== "done") return;
+    doneTitle.value?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
+  },
+);
 </script>

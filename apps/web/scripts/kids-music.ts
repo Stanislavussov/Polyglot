@@ -4,8 +4,8 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { KIDS_TUNE_SECONDS, KIDS_TUNES, type KidsTune } from "../src/lib/kids-content.ts";
-import { TUNE_MARGIN_SECONDS } from "../src/lib/kids-music.ts";
+import { KIDS_TUNE_SECONDS, KIDS_TUNES, type KidsTune } from "../src/lib/kids-sounds.ts";
+import { TUNE_MARGIN_SECONDS } from "../src/platform/kids-music.ts";
 
 const OUT = fileURLToPath(new URL("../public/kids/music", import.meta.url));
 const RATE = 32000;

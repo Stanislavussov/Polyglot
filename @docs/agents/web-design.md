@@ -508,7 +508,7 @@ or punctuation: dictation makes slips of its own (owner, 2026-12-25). Then only 
 The box empties on sending, but a text not judged yet comes back when the page is opened again; the save button stands by the word. Voice and typing work as everywhere else.
 A judged word is said aloud, with `GameVoiceSwitch` beside the language. After the game the words nobody guessed stand first.
 "Run by the phrase" is the one 3D screen, with the same card rule. Its scenery paints with its own colours
-(`lib/phrase-run/scenery`), the same in both themes, since WebGL reads no stylesheet; every text and button over it uses the
+(`platform/phrase-run/scenery`), the same in both themes, since WebGL reads no stylesheet; every text and button over it uses the
 tokens. It must look like Polyglot Monster and no other runner (owner, 2026-12-25): a paved way instead of rails, stacks of books instead of
 trains, a pencil and a ruler as barriers, the monster's head on the coins. The monster there is the learner's own drawing, cut out flat: the owner turned down a rounded one (2026-12-24). Cities on
 the way belong only to the languages being learned, shown by one small flag and no names, and alternate with nature, so nobody takes
@@ -572,12 +572,12 @@ again more easily in the same lesson, and a lesson opens with two familiar thing
 day always brings something new, the others only while little waits to be repeated. Lessons stay under 15 steps. One left
 halfway, or lost with the browser, goes on the same day where it stopped; on another day its things are asked for, not
 shown again. After the third lesson of a day the monster falls asleep: the way on is still there, but small and still.
-Music plays behind (`lib/kids-music.ts`), another tune each lesson, much quieter while anything is said, and stops when
+Music plays behind (`platform/kids-music.ts`), another tune each lesson, much quieter while anything is said, and stops when
 nobody answers. The parent turns it off on the page or by the note beside the cross; the voice stays. The tunes are our
 own, played by `scripts/kids-music.ts`.
 Every question is heard, at every level: who reads their own language does not read English yet, so a written word is
 never asked in silence (owner, 2026-12-24). A new word is said twice; its picture says it again, only the arrow goes on.
-The pace is `PACE` in `lib/use-kids-game.ts`, one row per level: silences to look, to say a word along and to rest after the
+The pace is `PACE` in `client/kids-game.ts`, one row per level: silences to look, to say a word along and to rest after the
 joy. At the first level it should feel a little too slow to a grown-up, and a tap counts only after the word was heard.
 Nothing on the child's screen has a frame drawn on answering: the right tile turns green, a hint yellow, as a whole. All
 that moves keeps a layer of its own (`will-change`), or Safari leaves scraps of its edges behind.
@@ -588,7 +588,7 @@ One voice, the monster's, with nothing to choose (owner, 2026-12-25). It says th
 the child's own language, praise included (`lib/kids-lines.ts`), always the same few lines. `scripts/kids-lines.py` records both. At the first level it says what to do before every new question. Its language is the parent's own until the parent picks one.
 The lessons are one list, `lib/kids-content.ts`. After adding to it, record the new clips with
 `scripts/kids-lines.py <folder> words` and listen to them; a test fails while a clip or a picture is missing. Recorded something anew under
-the same name? Raise `KIDS_SOUND_VERSION`, or the saved copy plays once more.
+the same name? Raise `KIDS_SOUND_VERSION` (`lib/kids-sounds.ts`), or the saved copy plays once more.
 Nothing about the child leaves the device: no account, no requests, progress in `localStorage` only.
 
 ## Sign-in buttons (`SignInButtons`)

@@ -2,6 +2,7 @@ import type { LockBook, LockLang } from "@polyglot/core/lock-books";
 import type { Picture } from "../lib/photo-image";
 import type { PlacedWord } from "../lib/photo-selection";
 import type { Api } from "./api";
+import type { GameBooks, GameSounds, GameStages, KidsSounds, Radios } from "./game-ports";
 import type { LearnApi } from "./learn-api";
 import type { LessonApi } from "./lesson-api";
 import type { StreamHandlers } from "./news-stream";
@@ -75,6 +76,8 @@ export interface Texts {
   load: (code: string) => Promise<Readonly<Record<string, string>>>;
   /** The app speaks this language now: for whoever reads it aloud. */
   speaks: (code: string) => void;
+  /** The language of the learner's device: a guess, for whoever is not known yet. */
+  ofDevice: () => string;
 }
 
 /** The pages of the app, by the addresses the site gives them. */
@@ -134,6 +137,8 @@ export interface Look {
   /** Puts it on, and keeps it. */
   wear: (theme: ThemeChoice) => void;
   deviceIsDark: () => boolean;
+  /** The learner asked their device for less motion. */
+  deviceIsCalm: () => boolean;
 }
 
 /** The riddles of "Crack the code", a book for each language: too large to come with the app at once. */
@@ -214,6 +219,11 @@ export interface Ports {
   speakers: Speakers;
   look: Look;
   lockLibrary: LockLibrary;
+  gameBooks: GameBooks;
+  gameSounds: GameSounds;
+  gameStages: GameStages;
+  radios: Radios;
+  kidsSounds: KidsSounds;
   photos: Photos;
   serverPlan: ServerPlan;
   serverWrites: ServerWrites;

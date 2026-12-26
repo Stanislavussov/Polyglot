@@ -1993,7 +1993,7 @@ function withShareSheet() {
 
 /** Headless browsers may lack the codec or the speaker, and real speech takes minutes: each clip ends at once. */
 function instantSpeech() {
-  // A lesson is slow on purpose; its silences (PACE in use-kids-game.ts) are cut short here, but not the count of the
+  // A lesson is slow on purpose; its silences (PACE in client/kids-game.ts) are cut short here, but not the count of the
   // way out, which `kidsWayOut` watches.
   const later = window.setTimeout;
   window.setTimeout = (run, ms = 0, ...rest) => later(run, !window.unhurried && ms >= 400 && ms <= 2000 ? ms / 10 : ms, ...rest);

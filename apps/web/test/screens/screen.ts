@@ -53,6 +53,15 @@ function described(body: BodyInit | null | undefined): string {
   return typeof body === "string" ? ` ${body}` : ` <${body instanceof Blob ? body.type : body.constructor.name}>`;
 }
 
+/** It says its own name, which is what is then heard of it. Read at once: a real body would come at a time of its own. */
+const recordingOf = (name: string) =>
+  ({
+    ok: true,
+    status: 200,
+    arrayBuffer: async () => new TextEncoder().encode(name).buffer,
+    blob: async () => new Blob([name]),
+  }) as Response;
+
 function fakeServer(answers: Answers, log: string[]): typeof fetch {
   return async (input, init = {}) => {
     const url = new URL(String(input instanceof Request ? input.url : input), window.location.origin);
@@ -61,6 +70,7 @@ function fakeServer(answers: Answers, log: string[]): typeof fetch {
     // The zone is the machine's, not the scenario's.
     url.searchParams.delete("tz");
     log.push(`> ${key}${url.search}${described(init.body)}`);
+    if (url.pathname.endsWith(".mp3") && !(key in answers)) return recordingOf(url.pathname);
     let answer = key in answers ? answers[key] : method === "GET" ? new Refusal(404) : null;
     const sent: unknown = typeof init.body === "string" ? JSON.parse(init.body) : init.body;
     if (typeof answer === "function") answer = answer(sent as never, url);
@@ -177,6 +187,50 @@ function prepareBrowser(answers: Answers, log: string[]): void {
   vi.spyOn(window.location, "reload").mockImplementation(() => go("the same page"));
 }
 
+/** Every sound that begins, by the address of its recording; it is over in a second. */
+class FakeAudioContext {
+  readonly currentTime = 0;
+  readonly sampleRate = 100;
+  readonly destination = {};
+  state = "running";
+  async resume(): Promise<void> {}
+  async suspend(): Promise<void> {}
+  async close(): Promise<void> {}
+  async decodeAudioData(recording: ArrayBuffer): Promise<object> {
+    return { recording: new TextDecoder().decode(recording) };
+  }
+  createBuffer(_: number, length: number): object {
+    return { getChannelData: () => new Float32Array(length) };
+  }
+  createBufferSource(): object {
+    let end: ReturnType<typeof setTimeout> | undefined;
+    const source = {
+      buffer: null as { recording?: string } | null,
+      onended: null as (() => void) | null,
+      connect: <Node>(to: Node) => to,
+      start() {
+        if (!source.buffer?.recording) return;
+        FakeAudio.log.push(`> plays ${source.buffer.recording}`);
+        end = setTimeout(() => source.onended?.(), 1000);
+      },
+      stop: () => clearTimeout(end),
+    };
+    return source;
+  }
+  createGain = (): object => this.node({ gain: this.dial() });
+  createBiquadFilter = (): object => this.node({ frequency: this.dial(), Q: this.dial(), type: "" });
+  createOscillator = (): object => this.node({ frequency: this.dial(), start() {}, stop() {}, type: "" });
+  private readonly node = (own: object): object => ({ ...own, connect: <Node>(to: Node) => to });
+  private readonly dial = (): object => ({
+    value: 0,
+    setTargetAtTime() {},
+    setValueAtTime() {},
+    exponentialRampToValueAtTime() {},
+  });
+}
+/** For a page whose sounds are mixed, with or without a Web Audio of its own. */
+export const withAudioContext = (): void => void vi.stubGlobal("AudioContext", FakeAudioContext);
+
 /** The one place that knows what draws the site. */
 async function mount(page: string, host: Element): Promise<() => void> {
   // Every page is its own visit: nothing a module remembers comes from the scenario before.
@@ -217,6 +271,8 @@ export async function openScreen(page: string, address: string, options: OpenOpt
   for (const [key, value] of Object.entries(options.kept ?? {})) localStorage.setItem(key, value);
   (window as unknown as { happyDOM: DetachedWindowAPI }).happyDOM.setURL(`https://polyglot.test${address}`);
   prepareBrowser(answers, log);
+  const onStandIn = ({ detail }: Event & { detail?: string }) => void log.push(detail ?? "");
+  window.addEventListener("stand-in", onStandIn);
   options.before?.();
 
   const host = document.getElementById("app");
@@ -268,6 +324,8 @@ export async function openScreen(page: string, address: string, options: OpenOpt
   leave = () => {
     leave = () => undefined;
     unmount();
+    window.removeEventListener("stand-in", onStandIn);
+    for (const told of ["hidden", "visibilityState"]) Reflect.deleteProperty(document, told);
     vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
@@ -310,6 +368,13 @@ export async function openScreen(page: string, address: string, options: OpenOpt
     has: (name) => read().some((line) => line.includes(name)),
     story: () => steps.join("\n\n"),
   };
+}
+
+/** The learner puts the page away, or comes back to it. */
+export function putAway(hidden: boolean): void {
+  Object.defineProperty(document, "hidden", { configurable: true, value: hidden });
+  Object.defineProperty(document, "visibilityState", { configurable: true, value: hidden ? "hidden" : "visible" });
+  document.dispatchEvent(new Event("visibilitychange"));
 }
 
 export function expectStory(screen: Screen): void {

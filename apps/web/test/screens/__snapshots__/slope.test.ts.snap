@@ -1,0 +1,1023 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`is set up and left, and says when it cannot open > kept 1`] = `
+{
+  "calm": false,
+  "kind": "collocation",
+  "known": {},
+  "level": "A2",
+  "sound": false,
+}
+`;
+
+exports[`is set up and left, and says when it cannot open 1`] = `
+"
+== open /learn/slope/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"slope","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.group.play" [/learn/games/]
+# web.slope.title
+web.slope.intro
+web.slope.controls
+web.slope.who
+radio "web.slope.phrasalgive up, wake up, grow up" [checked]
+web.slope.phrasalgive up, wake up, grow up
+radio "web.slope.collocationmake a mistake, make friends" [unchecked]
+web.slope.collocationmake a mistake, make friends
+web.run.level
+button "A1" [pressed=false]
+button "A2" [pressed=false]
+button "B1" [pressed=true]
+button "B2" [pressed=false]
+button "C1" [pressed=false]
+B1 · web.level.B1
+web.feed.calm
+switch "web.feed.calm" [checked]
+web.run.sound
+switch "web.run.sound" [checked]
+button "web.slope.start"
+
+== press web.slope.collocation
+- radio "web.slope.phrasalgive up, wake up, grow up" [checked]
++ radio "web.slope.phrasalgive up, wake up, grow up" [unchecked]
+- radio "web.slope.collocationmake a mistake, make friends" [unchecked]
++ radio "web.slope.collocationmake a mistake, make friends" [checked]
+
+== press A2
+- button "A2" [pressed=false]
+- button "B1" [pressed=true]
++ button "A2" [pressed=true]
++ button "B1" [pressed=false]
+- B1 · web.level.B1
++ A2 · web.level.A2
+
+== press web.feed.calm
+- switch "web.feed.calm" [checked]
++ switch "web.feed.calm" [unchecked]
+
+== press web.run.sound
+- switch "web.run.sound" [checked]
++ switch "web.run.sound" [unchecked]
+
+== press web.slope.start
+> scrolls to web.slope.title
+> GET /slope/audio/c-best.mp3
+> GET /slope/audio/c-homework.mp3
+> GET /slope/audio/c-dishes.mp3
+> GET /slope/audio/c-attention.mp3
+> GET /slope/audio/c-lie.mp3
+> GET /slope/audio/c-by-card.mp3
+> GET /slope/audio/c-bill.mp3
+> GET /slope/audio/c-train.mp3
+> GET /slope/audio/c-medicine.mp3
+> GET /slope/audio/c-bed.mp3
+> GET /slope/audio/c-phone-call.mp3
+> GET /slope/audio/c-mistake.mp3
+> GET /slope/audio/c-shopping.mp3
+> POST /practice/steps {"mode":"slope","step":"started","at":"2026-12-05T10:00:00.500Z"}
+- web.slope.intro
+- web.slope.controls
+- web.slope.who
+- radio "web.slope.phrasalgive up, wake up, grow up" [unchecked]
+- web.slope.phrasalgive up, wake up, grow up
+- radio "web.slope.collocationmake a mistake, make friends" [checked]
+- web.slope.collocationmake a mistake, make friends
+- web.run.level
+- button "A1" [pressed=false]
+- button "A2" [pressed=true]
+- button "B1" [pressed=false]
+- button "B2" [pressed=false]
+- button "C1" [pressed=false]
+- A2 · web.level.A2
+- web.feed.calm
+- switch "web.feed.calm" [unchecked]
+- web.run.sound
+- switch "web.run.sound" [unchecked]
+- button "web.slope.start"
++ button "web.feed.leave"
++ img "web.run.progress(done=0, total=24)"
++ switch "web.run.sound" [checked=false]
++ button "web.feed.pause"
++ web.slope.hold
++ do
++ web.slope.hint
++ button "web.slope.jump"
+focus web.slope.hold do web.slope.hint
+
+== the key Escape
++ web.feed.paused
++ button "web.feed.resume"
++ button "web.feed.leave"
+focus web.feed.resume
+
+== press web.feed.leave
+- button "web.feed.leave"
+- img "web.run.progress(done=0, total=24)"
+- switch "web.run.sound" [checked=false]
+- button "web.feed.pause"
+- web.slope.hold
+- do
+- web.slope.hint
+- button "web.slope.jump"
+- web.feed.paused
+- button "web.feed.resume"
+- button "web.feed.leave"
++ web.slope.intro
++ web.slope.controls
++ web.slope.who
++ radio "web.slope.phrasalgive up, wake up, grow up" [unchecked]
++ web.slope.phrasalgive up, wake up, grow up
++ radio "web.slope.collocationmake a mistake, make friends" [checked]
++ web.slope.collocationmake a mistake, make friends
++ web.run.level
++ button "A1" [pressed=false]
++ button "A2" [pressed=true]
++ button "B1" [pressed=false]
++ button "B2" [pressed=false]
++ button "C1" [pressed=false]
++ A2 · web.level.A2
++ web.feed.calm
++ switch "web.feed.calm" [unchecked]
++ web.run.sound
++ switch "web.run.sound" [unchecked]
++ button "web.slope.start"
+focus web.slope.start
+"
+`;
+
+exports[`rides to the end, jumping at some words > kept 1`] = `
+{
+  "calm": null,
+  "kind": "phrasal",
+  "known": {
+    "p-be-late-for": {
+      "due": 20793,
+      "good": 0,
+    },
+    "p-fill-up": {
+      "due": 20793,
+      "good": 1,
+    },
+    "p-go-out": {
+      "due": 20793,
+      "good": 1,
+    },
+    "p-help-out": {
+      "due": 20793,
+      "good": 1,
+    },
+    "p-knock-on": {
+      "due": 20793,
+      "good": 1,
+    },
+    "p-lie-down": {
+      "due": 20793,
+      "good": 0,
+    },
+    "p-put-on": {
+      "due": 20793,
+      "good": 1,
+    },
+    "p-stay-up": {
+      "due": 20793,
+      "good": 1,
+    },
+    "p-take-off": {
+      "due": 20793,
+      "good": 0,
+    },
+    "p-turn-on": {
+      "due": 20793,
+      "good": 0,
+    },
+    "p-wake-up": {
+      "due": 20793,
+      "good": 1,
+    },
+    "p-watch-out": {
+      "due": 20793,
+      "good": 1,
+    },
+  },
+  "level": null,
+  "sound": true,
+}
+`;
+
+exports[`rides to the end, jumping at some words 1`] = `
+"
+== open /learn/slope/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"slope","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.group.play" [/learn/games/]
+# web.slope.title
+web.slope.intro
+web.slope.controls
+web.slope.who
+radio "web.slope.phrasalgive up, wake up, grow up" [checked]
+web.slope.phrasalgive up, wake up, grow up
+radio "web.slope.collocationmake a mistake, make friends" [unchecked]
+web.slope.collocationmake a mistake, make friends
+web.run.level
+button "A1" [pressed=false]
+button "A2" [pressed=true]
+button "B1" [pressed=false]
+button "B2" [pressed=false]
+button "C1" [pressed=false]
+A2 · web.level.A2
+web.feed.calm
+switch "web.feed.calm" [unchecked]
+web.run.sound
+switch "web.run.sound" [checked]
+button "web.slope.start"
+
+== press web.slope.start
+> scrolls to web.slope.title
+> GET /slope/audio/p-stay-up.mp3
+> GET /slope/audio/p-fill-up.mp3
+> GET /slope/audio/p-wake-up.mp3
+> GET /slope/audio/p-lie-down.mp3
+> GET /slope/audio/p-turn-on.mp3
+> GET /slope/audio/p-help-out.mp3
+> GET /slope/audio/p-watch-out.mp3
+> GET /slope/audio/p-go-out.mp3
+> GET /slope/audio/p-take-off.mp3
+> GET /slope/audio/p-put-on.mp3
+> GET /slope/audio/p-knock-on.mp3
+> GET /slope/audio/p-be-late-for.mp3
+> POST /practice/steps {"mode":"slope","step":"started","at":"2026-12-05T10:00:00.100Z"}
+- web.slope.intro
+- web.slope.controls
+- web.slope.who
+- radio "web.slope.phrasalgive up, wake up, grow up" [checked]
+- web.slope.phrasalgive up, wake up, grow up
+- radio "web.slope.collocationmake a mistake, make friends" [unchecked]
+- web.slope.collocationmake a mistake, make friends
+- web.run.level
+- button "A1" [pressed=false]
+- button "A2" [pressed=true]
+- button "B1" [pressed=false]
+- button "B2" [pressed=false]
+- button "C1" [pressed=false]
+- A2 · web.level.A2
+- web.feed.calm
+- switch "web.feed.calm" [unchecked]
+- web.run.sound
+- switch "web.run.sound" [checked]
+- button "web.slope.start"
++ button "web.feed.leave"
++ img "web.run.progress(done=0, total=24)"
++ switch "web.run.sound" [checked=true]
++ button "web.feed.pause"
++ web.slope.hold
++ up
++ web.slope.hint
++ button "web.slope.jump"
+focus web.slope.hold up web.slope.hint
+
+== the key Space
+
+== the key KeyM
+- switch "web.run.sound" [checked=true]
++ switch "web.run.sound" [checked=false]
+
+== the key KeyP
++ web.feed.paused
++ button "web.feed.resume"
++ button "web.feed.leave"
+focus web.feed.resume
+
+== press web.feed.resume
+- web.feed.paused
+- button "web.feed.resume"
+- button "web.feed.leave"
+focus web.slope.hold up web.slope.hint
+
+== the key KeyM
+- switch "web.run.sound" [checked=false]
++ switch "web.run.sound" [checked=true]
+
+== wait 3000 ms
+> plays /slope/audio/p-fill-up.mp3
+- web.slope.hold
+- up
+- web.slope.hint
++ залить полный бак
++ fill up the tank
++ web.slope.new
+
+== press web.slope.jump
+
+== wait 3000 ms
+- img "web.run.progress(done=0, total=24)"
++ img "web.run.progress(done=1, total=24)"
+- web.slope.new
++ Fill up the tank before the trip.
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-wake-up.mp3
+- залить полный бак
+- fill up the tank
+- Fill up the tank before the trip.
++ проснуться
++ wake up
++ web.slope.new
+
+== press web.slope.jump
+
+== wait 3000 ms
+- img "web.run.progress(done=1, total=24)"
++ img "web.run.progress(done=2, total=24)"
+- web.slope.new
++ I wake up at seven every day.
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-stay-up.mp3
+- проснуться
+- wake up
+- I wake up at seven every day.
++ не ложиться допоздна
++ stay up late
++ web.slope.new
+
+== press web.slope.jump
+
+== wait 3000 ms
+- img "web.run.progress(done=2, total=24)"
++ img "web.run.progress(done=3, total=24)"
+- web.slope.new
++ I stay up late on Fridays.
+
+== press web.slope.jump
+
+== wait 3000 ms
+- не ложиться допоздна
+- stay up late
+- I stay up late on Fridays.
++ включить свет
++ turn up? the light
++ web.slope.hint
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-turn-on.mp3
+- turn up? the light
+- web.slope.hint
++ turn on the light
++ Turn on the light, it's dark.
+
+== press web.slope.jump
+
+== wait 3000 ms
+- включить свет
+- turn on the light
+- Turn on the light, it's dark.
++ залить полный бак
++ fill up? the tank
++ web.slope.hint
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-fill-up.mp3
+- img "web.run.progress(done=3, total=24)"
++ img "web.run.progress(done=4, total=24)"
+- fill up? the tank
+- web.slope.hint
++ fill up the tank
++ Fill up the tank before the trip.
+
+== press web.slope.jump
+
+== wait 3000 ms
+- залить полный бак
+- fill up the tank
+- Fill up the tank before the trip.
++ прилечь
++ lie up?
++ web.slope.hint
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-lie-down.mp3
+- lie up?
+- web.slope.hint
++ lie down
++ Lie down if you feel sick.
+
+== press web.slope.jump
+
+== wait 3000 ms
+- прилечь
+- lie down
+- Lie down if you feel sick.
++ включить свет
++ turn up? the light
++ web.slope.hint
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-turn-on.mp3
+- img "web.run.progress(done=4, total=24)"
++ img "web.run.progress(done=5, total=24)"
+- turn up? the light
+- web.slope.hint
++ turn on the light
++ Turn on the light, it's dark.
+
+== press web.slope.jump
+
+== wait 3000 ms
+- включить свет
+- turn on the light
+- Turn on the light, it's dark.
++ проснуться
++ wake up?
++ web.slope.hint
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-wake-up.mp3
+- img "web.run.progress(done=5, total=24)"
++ img "web.run.progress(done=6, total=24)"
+- wake up?
+- web.slope.hint
++ wake up
++ I wake up at seven every day.
+
+== press web.slope.jump
+
+== wait 3000 ms
+- проснуться
+- wake up
+- I wake up at seven every day.
++ прилечь
++ lie up?
++ web.slope.hint
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-lie-down.mp3
+- img "web.run.progress(done=6, total=24)"
++ img "web.run.progress(done=7, total=24)"
+- lie up?
+- web.slope.hint
++ lie down
++ Lie down if you feel sick.
+
+== press web.slope.jump
+
+== wait 3000 ms
+- прилечь
+- lie down
+- Lie down if you feel sick.
++ не ложиться допоздна
++ stay up? late
++ web.slope.hint
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-stay-up.mp3
+- img "web.run.progress(done=7, total=24)"
++ img "web.run.progress(done=8, total=24)"
+- stay up? late
+- web.slope.hint
++ stay up late
++ I stay up late on Fridays.
+
+== press web.slope.jump
+
+== wait 3000 ms
+- не ложиться допоздна
+- stay up late
+- I stay up late on Fridays.
++ web.slope.hold
++ out
++ web.slope.hint
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-watch-out.mp3
+- web.slope.hold
+- out
+- web.slope.hint
++ остеречься, быть осторожнее
++ watch out
++ web.slope.new
+
+== press web.slope.jump
+
+== wait 3000 ms
+- img "web.run.progress(done=8, total=24)"
++ img "web.run.progress(done=9, total=24)"
+- web.slope.new
++ Watch out, there's ice on the road!
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-help-out.mp3
+- остеречься, быть осторожнее
+- watch out
+- Watch out, there's ice on the road!
++ помогать на кухне
++ help out in the kitchen
++ web.slope.new
+
+== press web.slope.jump
+
+== wait 3000 ms
+- img "web.run.progress(done=9, total=24)"
++ img "web.run.progress(done=10, total=24)"
+- web.slope.new
++ The children help out in the kitchen.
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-go-out.mp3
+- помогать на кухне
+- help out in the kitchen
+- The children help out in the kitchen.
++ пойти развлечься с друзьями
++ go out with friends
++ web.slope.new
+
+== press web.slope.jump
+
+== wait 3000 ms
+- img "web.run.progress(done=10, total=24)"
++ img "web.run.progress(done=11, total=24)"
+- web.slope.new
++ Let's go out with friends tonight.
+
+== press web.slope.jump
+
+== wait 3000 ms
+- пойти развлечься с друзьями
+- go out with friends
+- Let's go out with friends tonight.
++ остеречься, быть осторожнее
++ watch out?
++ web.slope.hint
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-watch-out.mp3
+- img "web.run.progress(done=11, total=24)"
++ img "web.run.progress(done=12, total=24)"
+- watch out?
+- web.slope.hint
++ watch out
++ Watch out, there's ice on the road!
+
+== press web.slope.jump
+
+== wait 3000 ms
+- остеречься, быть осторожнее
+- watch out
+- Watch out, there's ice on the road!
++ снять обувь
++ take out? your shoes
++ web.slope.hint
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-take-off.mp3
+- take out? your shoes
+- web.slope.hint
++ take off your shoes
++ Take off your shoes at the door.
+
+== press web.slope.jump
+
+== wait 3000 ms
+- снять обувь
+- take off your shoes
+- Take off your shoes at the door.
++ пойти развлечься с друзьями
++ go out? with friends
++ web.slope.hint
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-go-out.mp3
+- img "web.run.progress(done=12, total=24)"
++ img "web.run.progress(done=13, total=24)"
+- go out? with friends
+- web.slope.hint
++ go out with friends
++ Let's go out with friends tonight.
+
+== press web.slope.jump
+
+== wait 3000 ms
+- пойти развлечься с друзьями
+- go out with friends
+- Let's go out with friends tonight.
++ помогать на кухне
++ help out? in the kitchen
++ web.slope.hint
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-help-out.mp3
+- img "web.run.progress(done=13, total=24)"
++ img "web.run.progress(done=14, total=24)"
+- help out? in the kitchen
+- web.slope.hint
++ help out in the kitchen
++ The children help out in the kitchen.
+
+== press web.slope.jump
+
+== wait 3000 ms
+- помогать на кухне
+- help out in the kitchen
+- The children help out in the kitchen.
++ снять обувь
++ take out? your shoes
++ web.slope.hint
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-take-off.mp3
+- img "web.run.progress(done=14, total=24)"
++ img "web.run.progress(done=15, total=24)"
+- take out? your shoes
+- web.slope.hint
++ take off your shoes
++ Take off your shoes at the door.
+
+== press web.slope.jump
+
+== wait 3000 ms
+- снять обувь
+- take off your shoes
+- Take off your shoes at the door.
++ проснуться
++ wake out?
++ web.slope.hint
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-wake-up.mp3
+- wake out?
+- web.slope.hint
++ wake up
++ I wake up at seven every day.
+
+== press web.slope.jump
+
+== wait 3000 ms
+- wake up
+- I wake up at seven every day.
++ wake out?
++ web.slope.hint
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-wake-up.mp3
+- img "web.run.progress(done=15, total=24)"
++ img "web.run.progress(done=16, total=24)"
+- wake out?
+- web.slope.hint
++ wake up
++ I wake up at seven every day.
+
+== press web.slope.jump
+
+== wait 3000 ms
+- проснуться
+- wake up
+- I wake up at seven every day.
++ web.slope.hold
++ on
++ web.slope.hint
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-turn-on.mp3
+- web.slope.hold
+- on
+- web.slope.hint
++ включить свет
++ turn on the light
++ web.slope.new
+
+== press web.slope.jump
+
+== wait 3000 ms
+- img "web.run.progress(done=16, total=24)"
++ img "web.run.progress(done=17, total=24)"
+- web.slope.new
++ Turn on the light, it's dark.
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-put-on.mp3
+- включить свет
+- turn on the light
+- Turn on the light, it's dark.
++ надеть пальто
++ put on a coat
++ web.slope.new
+
+== press web.slope.jump
+
+== wait 3000 ms
+- img "web.run.progress(done=17, total=24)"
++ img "web.run.progress(done=18, total=24)"
+- web.slope.new
++ Put on a coat, it's cold.
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-knock-on.mp3
+- надеть пальто
+- put on a coat
+- Put on a coat, it's cold.
++ постучать в дверь
++ knock on the door
++ web.slope.new
+
+== press web.slope.jump
+
+== wait 3000 ms
+- img "web.run.progress(done=18, total=24)"
++ img "web.run.progress(done=19, total=24)"
+- web.slope.new
++ Knock on the door before you come in.
+
+== press web.slope.jump
+
+== wait 3000 ms
+- постучать в дверь
+- knock on the door
+- Knock on the door before you come in.
++ опоздать на встречу
++ be late on? the meeting
++ web.slope.hint
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-be-late-for.mp3
+- be late on? the meeting
+- web.slope.hint
++ be late for the meeting
++ I don't want to be late for the meeting.
+
+== press web.slope.jump
+
+== wait 3000 ms
+- опоздать на встречу
+- be late for the meeting
+- I don't want to be late for the meeting.
++ надеть пальто
++ put on? a coat
++ web.slope.hint
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-put-on.mp3
+- img "web.run.progress(done=19, total=24)"
++ img "web.run.progress(done=20, total=24)"
+- put on? a coat
+- web.slope.hint
++ put on a coat
++ Put on a coat, it's cold.
+
+== press web.slope.jump
+
+== wait 3000 ms
+- надеть пальто
+- put on a coat
+- Put on a coat, it's cold.
++ прилечь
++ lie on?
++ web.slope.hint
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-lie-down.mp3
+- lie on?
+- web.slope.hint
++ lie down
++ Lie down if you feel sick.
+
+== press web.slope.jump
+
+== wait 3000 ms
+- прилечь
+- lie down
+- Lie down if you feel sick.
++ опоздать на встречу
++ be late on? the meeting
++ web.slope.hint
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-be-late-for.mp3
+- img "web.run.progress(done=20, total=24)"
++ img "web.run.progress(done=21, total=24)"
+- be late on? the meeting
+- web.slope.hint
++ be late for the meeting
++ I don't want to be late for the meeting.
+
+== press web.slope.jump
+
+== wait 3000 ms
+- опоздать на встречу
+- be late for the meeting
+- I don't want to be late for the meeting.
++ включить свет
++ turn on? the light
++ web.slope.hint
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-turn-on.mp3
+- img "web.run.progress(done=21, total=24)"
++ img "web.run.progress(done=22, total=24)"
+- turn on? the light
+- web.slope.hint
++ turn on the light
++ Turn on the light, it's dark.
+
+== press web.slope.jump
+
+== wait 3000 ms
+- включить свет
+- turn on the light
+- Turn on the light, it's dark.
++ прилечь
++ lie on?
++ web.slope.hint
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-lie-down.mp3
+- img "web.run.progress(done=22, total=24)"
++ img "web.run.progress(done=23, total=24)"
+- lie on?
+- web.slope.hint
++ lie down
++ Lie down if you feel sick.
+
+== press web.slope.jump
+
+== wait 3000 ms
+- прилечь
+- lie down
+- Lie down if you feel sick.
++ постучать в дверь
++ knock on? the door
++ web.slope.hint
+
+== press web.slope.jump
+
+== wait 3000 ms
+> plays /slope/audio/p-knock-on.mp3
+- img "web.run.progress(done=23, total=24)"
++ img "web.run.progress(done=24, total=24)"
+- knock on? the door
+- web.slope.hint
++ knock on the door
++ Knock on the door before you come in.
+
+== press web.slope.jump
+
+== wait 3000 ms
+> POST /practice/steps {"mode":"slope","step":"finished","at":"2026-12-05T10:03:20.752Z"}
+> POST /games/slope/phrases/saved {"ids":["p-turn-on","p-lie-down","p-take-off","p-wake-up","p-be-late-for","p-stay-up","p-fill-up","p-help-out","p-watch-out","p-go-out","p-put-on","p-knock-on"]}
+- button "web.feed.leave"
+- img "web.run.progress(done=24, total=24)"
+- switch "web.run.sound" [checked=true]
+- button "web.feed.pause"
+- постучать в дверь
++ ## web.slope.done
++ web.slope.result(right=9, total=15, streak=5)
++ button "web.slope.again"
++ web.games.next.other
++ link "web.learn.hub.run.title" [/learn/run/]
++ ### web.run.missed
++ turn on the light
++ включить свет
++ Turn on the light, it's dark.
++ button "web.audio.listenLabel(text=Turn on the light, it's dark.)"
++ button "web.translate.saved: turn on the light" [disabled=true]
++ lie down
++ прилечь
++ Lie down if you feel sick.
++ button "web.audio.listenLabel(text=Lie down if you feel sick.)"
++ button "web.translate.save: lie down"
++ take off your shoes
++ снять обувь
++ Take off your shoes at the door.
++ button "web.audio.listenLabel(text=Take off your shoes at the door.)"
++ button "web.translate.save: take off your shoes"
++ wake up
++ проснуться
++ I wake up at seven every day.
++ button "web.audio.listenLabel(text=I wake up at seven every day.)"
++ button "web.translate.save: wake up"
++ be late for the meeting
++ опоздать на встречу
++ I don't want to be late for the meeting.
++ button "web.audio.listenLabel(text=I don't want to be late for the meeting.)"
++ button "web.translate.save: be late for the meeting"
++ button "web.run.right(count=7)"
++ stay up late
++ не ложиться допоздна
++ I stay up late on Fridays.
++ button "web.audio.listenLabel(text=I stay up late on Fridays.)"
++ button "web.translate.save: stay up late"
++ fill up the tank
++ залить полный бак
++ Fill up the tank before the trip.
++ button "web.audio.listenLabel(text=Fill up the tank before the trip.)"
++ button "web.translate.save: fill up the tank"
++ help out in the kitchen
++ помогать на кухне
++ The children help out in the kitchen.
++ button "web.audio.listenLabel(text=The children help out in the kitchen.)"
++ button "web.translate.save: help out in the kitchen"
++ watch out
++ остеречься, быть осторожнее
++ Watch out, there's ice on the road!
++ button "web.audio.listenLabel(text=Watch out, there's ice on the road!)"
++ button "web.translate.save: watch out"
++ go out with friends
++ пойти развлечься с друзьями
++ Let's go out with friends tonight.
++ button "web.audio.listenLabel(text=Let's go out with friends tonight.)"
++ button "web.translate.save: go out with friends"
++ put on a coat
++ надеть пальто
++ Put on a coat, it's cold.
++ button "web.audio.listenLabel(text=Put on a coat, it's cold.)"
++ button "web.translate.save: put on a coat"
++ постучать в дверь
+- button "web.slope.jump"
++ button "web.audio.listenLabel(text=Knock on the door before you come in.)"
++ button "web.translate.save: knock on the door"
++ web.slope.who
++ radio "web.slope.phrasalgive up, wake up, grow up" [checked]
++ web.slope.phrasalgive up, wake up, grow up
++ radio "web.slope.collocationmake a mistake, make friends" [unchecked]
++ web.slope.collocationmake a mistake, make friends
++ web.run.level
++ button "A1" [pressed=false]
++ button "A2" [pressed=true]
++ button "B1" [pressed=false]
++ button "B2" [pressed=false]
++ button "C1" [pressed=false]
++ A2 · web.level.A2
++ web.feed.calm
++ switch "web.feed.calm" [unchecked]
++ web.run.sound
++ switch "web.run.sound" [checked]
+focus web.slope.done
+
+== press web.audio.listen
+> plays /slope/audio/p-turn-on.mp3
+
+== press web.translate.save: 
+> POST /games/slope/phrases {"id":"p-lie-down"}
+> POST /practice/steps {"mode":"slope","step":"saved","at":"2026-12-05T10:03:22.300Z"}
+- button "web.translate.save: lie down"
++ button "web.translate.saved: lie down" [disabled=true]
+"
+`;

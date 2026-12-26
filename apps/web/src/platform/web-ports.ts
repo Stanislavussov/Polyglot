@@ -2,14 +2,20 @@ import type { DeviceStorage, Ports } from "../client/ports";
 import { replacePage } from "../lib/came-from";
 import { api } from "./api";
 import { openFriendStream } from "./friend-stream";
+import { gameBooks } from "./game-books";
+import { gameStages } from "./game-stages";
 import { haptic } from "./haptics";
 import { keptToday } from "./kept-today";
+import { createKidsMusic } from "./kids-music";
+import { createKidsVoice } from "./kids-voice";
 import { learnApi } from "./learn-api";
 import { lessonApi } from "./lesson-api";
 import { lockLibrary } from "./lock-books";
 import { photos } from "./photos";
+import { gameSounds } from "./phrase-run/sound";
 import { player } from "./player";
 import { presence } from "./presence";
+import { radios } from "./radio-sound";
 import { recorder } from "./recorder";
 import { release } from "./required-update";
 import { request } from "./server";
@@ -81,6 +87,7 @@ export const webPorts: Ports = {
     speaks(code) {
       document.documentElement.lang = code;
     },
+    ofDevice: () => navigator.language,
   },
   pages: { origin: () => window.location.origin, replace: replacePage },
   clipboard: {
@@ -94,6 +101,11 @@ export const webPorts: Ports = {
   speakers,
   look,
   lockLibrary,
+  gameBooks,
+  gameSounds,
+  gameStages,
+  radios,
+  kidsSounds: { voice: createKidsVoice, music: createKidsMusic },
   photos,
   serverPlan: { follow: (listener) => onServerPlan(listener) },
   serverWrites: { follow: (listener) => onServerWrite(listener) },

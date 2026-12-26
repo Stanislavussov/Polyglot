@@ -40,4 +40,5 @@ export const look: Look = {
   theme: readThemeChoice,
   wear: applyThemeChoice,
   deviceIsDark: () => window.matchMedia("(prefers-color-scheme: dark)").matches,
+  deviceIsCalm: () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
 };

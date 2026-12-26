@@ -1,0 +1,873 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`is for who learns English 1`] = `
+"
+== open /learn/run/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"run","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.group.play" [/learn/games/]
+# web.run.title
+web.run.onlyEnglish
+link "web.nav.settings" [/settings/]
+"
+`;
+
+exports[`is left halfway, and stands still while nobody watches > kept 1`] = `
+{
+  "bag": {
+    "hint": 0,
+    "life": 3,
+    "shield": 1,
+  },
+  "best": {},
+  "calm": null,
+  "coins": 0,
+  "dashTips": 3,
+  "level": "A1",
+  "met": [],
+  "missed": [],
+  "runs": 3,
+  "skipped": [],
+  "sound": true,
+  "stackTips": 4,
+  "taught": true,
+  "threeLives": true,
+  "trail": 0,
+  "voice": true,
+}
+`;
+
+exports[`is left halfway, and stands still while nobody watches 1`] = `
+"
+== open /learn/run/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"run","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.group.play" [/learn/games/]
+# web.run.title
+web.run.intro
+web.run.controls
+button "web.run.shop.open(count=0)"
+web.run.topics
+button "web.run.topics: web.run.topics.all" [expanded=false]
+web.run.level
+button "A1" [pressed=true]
+button "A2" [pressed=false]
+button "B1" [pressed=false]
+button "B2" [pressed=false]
+button "C1" [pressed=false]
+A1 · web.level.A1
+web.feed.calm
+switch "web.feed.calm" [unchecked]
+web.games.threeLivesweb.games.threeLivesHint
+switch "web.games.threeLivesweb.games.threeLivesHint" [checked]
+web.run.sound
+switch "web.run.sound" [checked]
+web.run.voice
+switch "web.run.voice" [checked]
+button "web.run.start"
+link "web.monster.title" [/monster/]
+
+== press web.run.start
+> scrolls to web.run.title
+> runs {"phrases":["a1-sentence-1","a1-sentence-2","a1-sentence-3"],"calm":false,"teach":false,"threeLives":true,"stackTips":4,"dashTips":3,"start":8,"met":[],"missed":[],"spare":true,"shield":true,"trail":0,"languages":["de","en"],"still":false}
+> POST /practice/steps {"mode":"run","step":"started","at":"2026-12-05T10:00:00.100Z"}
+- web.run.intro
+- web.run.controls
+- button "web.run.shop.open(count=0)"
+- web.run.topics
+- button "web.run.topics: web.run.topics.all" [expanded=false]
+- web.run.level
+- button "A1" [pressed=true]
+- button "A2" [pressed=false]
+- button "B1" [pressed=false]
+- button "B2" [pressed=false]
+- button "C1" [pressed=false]
+- A1 · web.level.A1
+- web.feed.calm
+- switch "web.feed.calm" [unchecked]
+- web.games.threeLivesweb.games.threeLivesHint
+- switch "web.games.threeLivesweb.games.threeLivesHint" [checked]
+- web.run.sound
+- switch "web.run.sound" [checked]
+- web.run.voice
+- switch "web.run.voice" [checked]
+- button "web.run.start"
+- link "web.monster.title" [/monster/]
++ web.common.loading
+focus lost
+
+== the run shows itself
+- web.common.loading
++ button "web.feed.leave"
++ img "web.run.progress(done=0, total=10)"
++ img "web.feed.lives(count=3)"
++ img "web.run.coins(count=0)"
++ 0
++ switch "web.run.sound" [checked=true]
++ button "web.feed.pause"
++ Я пью воду каждый день
++ I drink … every day.
++ button "" [pressed=false]
++ button "" [pressed=true]
++ button "" [pressed=false]
++ img "web.run.shop.life"
+
+== puts the page away
+> run pauses
++ web.feed.paused
++ button "web.feed.resume"
++ button "web.feed.leave"
+focus web.feed.resume
+
+== press web.feed.leave
+> run is over
+- button "web.feed.leave"
+- img "web.run.progress(done=0, total=10)"
+- img "web.feed.lives(count=3)"
+- img "web.run.coins(count=0)"
+- 0
+- switch "web.run.sound" [checked=true]
+- button "web.feed.pause"
+- Я пью воду каждый день
+- I drink … every day.
+- button "" [pressed=false]
+- button "" [pressed=true]
+- button "" [pressed=false]
+- img "web.run.shop.life"
+- web.feed.paused
+- button "web.feed.resume"
+- button "web.feed.leave"
++ web.run.intro
++ web.run.controls
++ button "web.run.shop.open(count=0)"
++ web.run.topics
++ button "web.run.topics: web.run.topics.all" [expanded=false]
++ web.run.level
++ button "A1" [pressed=true]
++ button "A2" [pressed=false]
++ button "B1" [pressed=false]
++ button "B2" [pressed=false]
++ button "C1" [pressed=false]
++ A1 · web.level.A1
++ web.feed.calm
++ switch "web.feed.calm" [unchecked]
++ web.games.threeLivesweb.games.threeLivesHint
++ switch "web.games.threeLivesweb.games.threeLivesHint" [checked]
++ web.run.sound
++ switch "web.run.sound" [checked]
++ web.run.voice
++ switch "web.run.voice" [checked]
++ button "web.run.start"
++ link "web.monster.title" [/monster/]
+focus web.run.start
+"
+`;
+
+exports[`is set up: the level, the topics, the switches and the shop > kept 1`] = `
+{
+  "bag": {
+    "hint": 2,
+    "life": 2,
+    "shield": 0,
+  },
+  "best": {},
+  "calm": true,
+  "coins": 50,
+  "dashTips": 3,
+  "level": "B2",
+  "met": [],
+  "missed": [],
+  "runs": 1,
+  "skipped": [
+    "sentence",
+    "phrasal",
+    "irregular",
+    "collocation",
+    "preposition",
+    "confusing",
+    "grammar",
+  ],
+  "sound": false,
+  "stackTips": 4,
+  "taught": true,
+  "threeLives": true,
+  "trail": 1,
+  "voice": false,
+}
+`;
+
+exports[`is set up: the level, the topics, the switches and the shop 1`] = `
+"
+== open /learn/run/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"run","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.group.play" [/learn/games/]
+# web.run.title
+web.run.intro
+web.run.controls
+button "web.run.shop.open(count=900)"
+web.run.topics
+button "web.run.topics: web.run.topics.all" [expanded=false]
+web.run.level
+button "A1" [pressed=false]
+button "A2" [pressed=true]
+button "B1" [pressed=false]
+button "B2" [pressed=false]
+button "C1" [pressed=false]
+A2 · web.level.A2
+web.feed.calm
+switch "web.feed.calm" [unchecked]
+web.games.threeLivesweb.games.threeLivesHintweb.run.shop.life.kept(count=2)
+switch "web.games.threeLivesweb.games.threeLivesHintweb.run.shop.life.kept(count=2)" [unchecked]
+web.run.sound
+switch "web.run.sound" [checked]
+web.run.voice
+switch "web.run.voice" [checked]
+button "web.run.start"
+link "web.monster.title" [/monster/]
+
+== press web.run.shop.open
++ dialog ""
++ ## web.run.shop.title
++ button "web.dictionary.close"
++ 900
++ web.run.shop.hint
++ web.run.shop.hint.text
++ web.run.shop.have(count=1)
++ button "web.run.shop.buy(item=web.run.shop.hint, price=50)" [disabled=false]
++ web.run.shop.shield
++ web.run.shop.shield.text
++ button "web.run.shop.buy(item=web.run.shop.shield, price=80)" [disabled=false]
++ web.run.shop.trail
++ web.run.shop.trail.text
++ button "web.run.shop.buy(item=web.run.shop.trail, price=800)" [disabled=false]
++ web.run.shop.how
++ button "web.dictionary.close"
+focus web.dictionary.close
+
+== press web.run.shop.buy(item=web.run.shop.hint
+- button "web.run.shop.open(count=900)"
++ button "web.run.shop.open(count=850)"
+- 900
++ 850
+- web.run.shop.have(count=1)
++ web.run.shop.have(count=2)
+
+== press web.run.shop.buy(item=web.run.shop.trail
+- button "web.run.shop.open(count=850)"
++ button "web.run.shop.open(count=50)"
+- 850
++ 50
+- button "web.run.shop.buy(item=web.run.shop.shield, price=80)" [disabled=false]
++ button "web.run.shop.buy(item=web.run.shop.shield, price=80)" [disabled=true]
+- button "web.run.shop.buy(item=web.run.shop.trail, price=800)" [disabled=false]
++ web.run.shop.have(count=1)
++ button "web.run.shop.buy(item=web.run.shop.trail, price=2000)" [disabled=true]
+
+== press web.run.shop.buy(item=web.run.shop.shield
+
+== key Escape
+- dialog ""
+- ## web.run.shop.title
+- button "web.dictionary.close"
+- 50
+- web.run.shop.hint
+- web.run.shop.hint.text
+- web.run.shop.have(count=2)
+- button "web.run.shop.buy(item=web.run.shop.hint, price=50)" [disabled=false]
+- web.run.shop.shield
+- web.run.shop.shield.text
+- button "web.run.shop.buy(item=web.run.shop.shield, price=80)" [disabled=true]
+- web.run.shop.trail
+- web.run.shop.trail.text
+- web.run.shop.have(count=1)
+- button "web.run.shop.buy(item=web.run.shop.trail, price=2000)" [disabled=true]
+- web.run.shop.how
+- button "web.dictionary.close"
+focus web.run.shop.open(count=50)
+
+== press web.run.topics: web.run.topics.all
+- button "web.run.topics: web.run.topics.all" [expanded=false]
++ button "web.run.topics: web.run.topics.all" [expanded=true]
++ dialog ""
++ checkbox "web.run.topics.all" [checked]
++ web.run.topics.all
++ checkbox "web.run.topic.sentence take an umbrella" [checked]
++ web.run.topic.sentence take an umbrella
++ checkbox "web.run.topic.phrasal give up, look after" [checked]
++ web.run.topic.phrasal give up, look after
++ checkbox "web.run.topic.irregular go, went, gone" [checked]
++ web.run.topic.irregular go, went, gone
++ checkbox "web.run.topic.collocation make a decision" [checked]
++ web.run.topic.collocation make a decision
++ checkbox "web.run.topic.preposition good at, depend on" [checked]
++ web.run.topic.preposition good at, depend on
++ checkbox "web.run.topic.idiom a piece of cake" [checked]
++ web.run.topic.idiom a piece of cake
++ checkbox "web.run.topic.confusing lend, borrow" [checked]
++ web.run.topic.confusing lend, borrow
++ checkbox "web.run.topic.grammar if I had time" [checked]
++ web.run.topic.grammar if I had time
+focus web.run.topics.all
+
+== press web.run.topics.all
+- button "web.run.topics: web.run.topics.all" [expanded=true]
++ button "web.run.topics: web.run.topics.none" [expanded=true]
+- button "web.run.start"
++ button "web.run.start" [disabled]
+- checkbox "web.run.topics.all" [checked]
++ checkbox "web.run.topics.all" [unchecked]
+- checkbox "web.run.topic.sentence take an umbrella" [checked]
++ checkbox "web.run.topic.sentence take an umbrella" [unchecked]
+- checkbox "web.run.topic.phrasal give up, look after" [checked]
++ checkbox "web.run.topic.phrasal give up, look after" [unchecked]
+- checkbox "web.run.topic.irregular go, went, gone" [checked]
++ checkbox "web.run.topic.irregular go, went, gone" [unchecked]
+- checkbox "web.run.topic.collocation make a decision" [checked]
++ checkbox "web.run.topic.collocation make a decision" [unchecked]
+- checkbox "web.run.topic.preposition good at, depend on" [checked]
++ checkbox "web.run.topic.preposition good at, depend on" [unchecked]
+- checkbox "web.run.topic.idiom a piece of cake" [checked]
++ checkbox "web.run.topic.idiom a piece of cake" [unchecked]
+- checkbox "web.run.topic.confusing lend, borrow" [checked]
++ checkbox "web.run.topic.confusing lend, borrow" [unchecked]
+- checkbox "web.run.topic.grammar if I had time" [checked]
++ checkbox "web.run.topic.grammar if I had time" [unchecked]
+
+== press web.run.topic.idiom
+- button "web.run.topics: web.run.topics.none" [expanded=true]
++ button "web.run.topics: web.run.topic.idiom" [expanded=true]
+- button "web.run.start" [disabled]
++ button "web.run.start"
+- checkbox "web.run.topic.idiom a piece of cake" [unchecked]
++ checkbox "web.run.topic.idiom a piece of cake" [checked]
+
+== key Escape
+- button "web.run.topics: web.run.topic.idiom" [expanded=true]
++ button "web.run.topics: web.run.topic.idiom" [expanded=false]
+- dialog ""
+- checkbox "web.run.topics.all" [unchecked]
+- web.run.topics.all
+- checkbox "web.run.topic.sentence take an umbrella" [unchecked]
+- web.run.topic.sentence take an umbrella
+- checkbox "web.run.topic.phrasal give up, look after" [unchecked]
+- web.run.topic.phrasal give up, look after
+- checkbox "web.run.topic.irregular go, went, gone" [unchecked]
+- web.run.topic.irregular go, went, gone
+- checkbox "web.run.topic.collocation make a decision" [unchecked]
+- web.run.topic.collocation make a decision
+- checkbox "web.run.topic.preposition good at, depend on" [unchecked]
+- web.run.topic.preposition good at, depend on
+- checkbox "web.run.topic.idiom a piece of cake" [checked]
+- web.run.topic.idiom a piece of cake
+- checkbox "web.run.topic.confusing lend, borrow" [unchecked]
+- web.run.topic.confusing lend, borrow
+- checkbox "web.run.topic.grammar if I had time" [unchecked]
+- web.run.topic.grammar if I had time
+focus web.run.topics: web.run.topic.idiom
+
+== press B2
+- button "A2" [pressed=true]
++ button "A2" [pressed=false]
+- button "B2" [pressed=false]
++ button "B2" [pressed=true]
+- A2 · web.level.A2
++ B2 · web.level.B2
+
+== press web.feed.calm
+- switch "web.feed.calm" [unchecked]
++ switch "web.feed.calm" [checked]
+
+== press web.games.threeLives
+- web.games.threeLivesweb.games.threeLivesHintweb.run.shop.life.kept(count=2)
+- switch "web.games.threeLivesweb.games.threeLivesHintweb.run.shop.life.kept(count=2)" [unchecked]
++ web.games.threeLivesweb.games.threeLivesHint
++ switch "web.games.threeLivesweb.games.threeLivesHint" [checked]
+
+== press web.run.voice
+- switch "web.run.voice" [checked]
++ switch "web.run.voice" [unchecked]
+
+== press web.run.sound
+- switch "web.run.sound" [checked]
+- web.run.voice
+- switch "web.run.voice" [unchecked]
++ switch "web.run.sound" [unchecked]
+
+== press web.run.start
+> scrolls to web.run.title
+> runs {"phrases":["b2-13","b2-18","b2-idiom-1"],"calm":true,"teach":true,"threeLives":true,"stackTips":4,"dashTips":3,"start":0,"met":[],"missed":[],"spare":true,"shield":false,"trail":1,"languages":["de","en"],"still":false}
+> POST /practice/steps {"mode":"run","step":"started","at":"2026-12-05T10:00:01.500Z"}
+- web.run.intro
+- web.run.controls
+- button "web.run.shop.open(count=50)"
+- web.run.topics
+- button "web.run.topics: web.run.topic.idiom" [expanded=false]
+- web.run.level
+- button "A1" [pressed=false]
+- button "A2" [pressed=false]
+- button "B1" [pressed=false]
+- button "B2" [pressed=true]
+- button "C1" [pressed=false]
+- B2 · web.level.B2
+- web.feed.calm
+- switch "web.feed.calm" [checked]
+- web.games.threeLivesweb.games.threeLivesHint
+- switch "web.games.threeLivesweb.games.threeLivesHint" [checked]
+- web.run.sound
+- switch "web.run.sound" [unchecked]
+- button "web.run.start"
+- link "web.monster.title" [/monster/]
++ web.common.loading
+focus lost
+"
+`;
+
+exports[`runs, with the words of a gate, a hint, a pause and the sound turned off, to a new record > kept 1`] = `
+{
+  "bag": {
+    "hint": 0,
+    "life": 1,
+    "shield": 0,
+  },
+  "best": {
+    "A2": 1,
+  },
+  "calm": null,
+  "coins": 30,
+  "dashTips": 2,
+  "level": null,
+  "met": [
+    "a2-sentence-1",
+    "a2-sentence-2",
+  ],
+  "missed": [
+    "a2-sentence-2",
+  ],
+  "runs": 1,
+  "skipped": [],
+  "sound": true,
+  "stackTips": 3,
+  "taught": true,
+  "threeLives": false,
+  "trail": 0,
+  "voice": true,
+}
+`;
+
+exports[`runs, with the words of a gate, a hint, a pause and the sound turned off, to a new record 1`] = `
+"
+== open /learn/run/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"run","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.group.play" [/learn/games/]
+# web.run.title
+web.run.intro
+web.run.controls
+button "web.run.shop.open(count=0)"
+web.run.topics
+button "web.run.topics: web.run.topics.all" [expanded=false]
+web.run.level
+button "A1" [pressed=false]
+button "A2" [pressed=true]
+button "B1" [pressed=false]
+button "B2" [pressed=false]
+button "C1" [pressed=false]
+A2 · web.level.A2
+web.feed.calm
+switch "web.feed.calm" [unchecked]
+web.games.threeLivesweb.games.threeLivesHint
+switch "web.games.threeLivesweb.games.threeLivesHint" [unchecked]
+web.run.sound
+switch "web.run.sound" [checked]
+web.run.voice
+switch "web.run.voice" [checked]
+button "web.run.start"
+link "web.monster.title" [/monster/]
+
+== press web.run.start
+> scrolls to web.run.title
+> runs {"phrases":["a2-sentence-1","a2-sentence-2","a2-sentence-3"],"calm":false,"teach":true,"threeLives":false,"stackTips":4,"dashTips":3,"start":0,"met":[],"missed":[],"spare":true,"shield":false,"trail":0,"languages":["de","en"],"still":false}
+> POST /practice/steps {"mode":"run","step":"started","at":"2026-12-05T10:00:00.100Z"}
+- web.run.intro
+- web.run.controls
+- button "web.run.shop.open(count=0)"
+- web.run.topics
+- button "web.run.topics: web.run.topics.all" [expanded=false]
+- web.run.level
+- button "A1" [pressed=false]
+- button "A2" [pressed=true]
+- button "B1" [pressed=false]
+- button "B2" [pressed=false]
+- button "C1" [pressed=false]
+- A2 · web.level.A2
+- web.feed.calm
+- switch "web.feed.calm" [unchecked]
+- web.games.threeLivesweb.games.threeLivesHint
+- switch "web.games.threeLivesweb.games.threeLivesHint" [unchecked]
+- web.run.sound
+- switch "web.run.sound" [checked]
+- web.run.voice
+- switch "web.run.voice" [checked]
+- button "web.run.start"
+- link "web.monster.title" [/monster/]
++ web.common.loading
+focus lost
+
+== the run shows itself
+- web.common.loading
++ button "web.feed.leave"
++ img "web.run.progress(done=0, total=10)"
++ img "web.run.coins(count=0)"
++ 0
++ switch "web.run.sound" [checked=true]
++ button "web.feed.pause"
++ Суп слишком горячий
++ The soup is too ….
++ button "" [pressed=false]
++ button "" [pressed=true]
++ button "" [pressed=false]
++ img "web.run.shop.life"
++ button "web.run.hint(count=1)" [disabled]
+
+== a gate comes
+- button "" [pressed=false]
+- button "" [pressed=true]
+- button "" [pressed=false]
++ button "at" [pressed=true]
++ button "" [disabled pressed=false]
++ button "on" [pressed=false]
+- button "web.run.hint(count=1)" [disabled]
++ button "web.run.hint(count=1)"
++ web.run.note.dash
+
+== press on
+> run steers to 2
+
+== the word is chosen
+- button "at" [pressed=true]
++ button "at" [pressed=false]
+- button "on" [pressed=false]
++ button "on" [pressed=true]
+- web.run.note.dash
++ web.run.note.stackAgain
+
+== press on
+> run moves jump
+
+== press web.run.hint(
+> run hints
+
+== the hint is used
+- button "web.run.hint(count=1)"
+focus lost
+
+== the key ArrowLeft
+> run moves left
+
+== the key KeyD
+> run moves right
+
+== the key Space
+> run moves jump
+
+== the key KeyS
+> run moves duck
+
+== the key KeyM
+- switch "web.run.sound" [checked=true]
++ switch "web.run.sound" [checked=false]
+
+== the key KeyP
+> run pauses
+- web.run.note.stackAgain
++ web.feed.paused
++ button "web.feed.resume"
++ button "web.feed.leave"
+focus web.feed.resume
+
+== press web.feed.resume
+> run goes on
+- web.feed.paused
+- button "web.feed.resume"
+- button "web.feed.leave"
++ web.run.note.stackAgain
+focus Суп слишком горячий The soup is too ….
+
+== press web.run.sound
+- switch "web.run.sound" [checked=false]
++ switch "web.run.sound" [checked=true]
+
+== says a line
+> GET /run/audio/good1.mp3
+> plays /run/audio/good1.mp3
+
+== gathers
+
+== gets one right
+
+== misses one
+
+== looks different
+- img "web.run.coins(count=0)"
+- 0
++ img "web.feed.lives(count=2)"
++ img "web.run.coins(count=30)"
++ 30
+- The soup is too ….
+- button "at" [pressed=false]
+- button "" [disabled pressed=false]
+- button "on" [pressed=true]
+- img "web.run.shop.life"
+- web.run.note.stackAgain
++ The soup is too hot.
++ button "" [pressed=false]
++ button "" [pressed=true]
++ button "" [pressed=false]
++ img "web.run.worth(count=2)"
++ ×2
++ img "web.run.shop.shield"
++ img "web.run.magnet"
++ web.run.note.word(word=moon, count=30)
+
+== spells a word
+- img "web.feed.lives(count=2)"
+- img "web.run.coins(count=30)"
+- 30
++ img "web.run.coins(count=0)"
++ 0
+- The soup is too hot.
++ The soup is too ….
+- img "web.run.worth(count=2)"
+- ×2
+- img "web.run.shop.shield"
+- img "web.run.magnet"
+- web.run.note.word(word=moon, count=30)
++ img "web.run.shop.life"
++ m o _ _
+
+== ends
+> POST /practice/steps {"mode":"run","step":"finished","at":"2026-12-05T10:00:02.300Z"}
+> run is over
+> POST /games/run/phrases/saved {"ids":["a2-sentence-2","a2-sentence-1"]}
+- button "web.feed.leave"
+- img "web.run.progress(done=0, total=10)"
+- img "web.run.coins(count=0)"
+- 0
+- switch "web.run.sound" [checked=true]
+- button "web.feed.pause"
++ ## web.run.won
++ web.run.record
++ web.run.result(right=1, total=2, streak=1, coins=30)
++ button "web.run.again"
++ web.games.next.other
++ link "web.learn.hub.snake.title" [/learn/snake/]
++ ### web.run.missed
++ Can I pay by card?
++ Можно оплатить картой?
++ button "web.audio.listenLabel(text=Can I pay by card?)"
++ button "web.translate.saved: Can I pay by card?" [disabled=true]
++ button "web.run.right(count=1)"
++ The soup is too hot.
+- The soup is too ….
+- button "" [pressed=false]
+- button "" [pressed=true]
+- button "" [pressed=false]
+- img "web.run.shop.life"
+- m o _ _
++ button "web.audio.listenLabel(text=The soup is too hot.)"
++ button "web.translate.save: The soup is too hot."
++ button "web.run.shop.open(count=30)"
++ web.run.topics
++ button "web.run.topics: web.run.topics.all" [expanded=false]
++ web.run.level
++ button "A1" [pressed=false]
++ button "A2" [pressed=true]
++ button "B1" [pressed=false]
++ button "B2" [pressed=false]
++ button "C1" [pressed=false]
++ A2 · web.level.A2
++ web.feed.calm
++ switch "web.feed.calm" [unchecked]
++ web.games.threeLivesweb.games.threeLivesHint
++ switch "web.games.threeLivesweb.games.threeLivesHint" [unchecked]
++ web.run.sound
++ switch "web.run.sound" [checked]
++ web.run.voice
++ switch "web.run.voice" [checked]
++ link "web.monster.title" [/monster/]
+focus web.run.won
+
+== press web.audio.listen
+> GET /run/audio/a2-sentence-2.mp3
+> plays /run/audio/a2-sentence-2.mp3
+
+== press web.translate.save: 
+> POST /games/run/phrases {"id":"a2-sentence-1"}
+> POST /practice/steps {"mode":"run","step":"saved","at":"2026-12-05T10:00:02.500Z"}
+- button "web.translate.save: The soup is too hot."
++ button "web.translate.saved: The soup is too hot." [disabled=true]
+
+== press web.run.again
+> scrolls to web.run.title
+> runs {"phrases":["a2-sentence-1","a2-sentence-2","a2-sentence-3"],"calm":false,"teach":false,"threeLives":false,"stackTips":3,"dashTips":2,"start":4,"met":["a2-sentence-1","a2-sentence-2"],"missed":["a2-sentence-2"],"spare":true,"shield":false,"trail":0,"languages":["de","en"],"still":false}
+> POST /practice/steps {"mode":"run","step":"started","at":"2026-12-05T10:00:02.600Z"}
+- ## web.run.won
+- web.run.record
+- web.run.result(right=1, total=2, streak=1, coins=30)
+- button "web.run.again"
+- web.games.next.other
+- link "web.learn.hub.snake.title" [/learn/snake/]
+- ### web.run.missed
+- Can I pay by card?
+- Можно оплатить картой?
+- button "web.audio.listenLabel(text=Can I pay by card?)"
+- button "web.translate.saved: Can I pay by card?" [disabled=true]
+- button "web.run.right(count=1)"
+- The soup is too hot.
+- Суп слишком горячий
+- button "web.audio.listenLabel(text=The soup is too hot.)"
+- button "web.translate.saved: The soup is too hot." [disabled=true]
+- button "web.run.shop.open(count=30)"
+- web.run.topics
+- button "web.run.topics: web.run.topics.all" [expanded=false]
+- web.run.level
+- button "A1" [pressed=false]
+- button "A2" [pressed=true]
+- button "B1" [pressed=false]
+- button "B2" [pressed=false]
+- button "C1" [pressed=false]
+- A2 · web.level.A2
+- web.feed.calm
+- switch "web.feed.calm" [unchecked]
+- web.games.threeLivesweb.games.threeLivesHint
+- switch "web.games.threeLivesweb.games.threeLivesHint" [unchecked]
+- web.run.sound
+- switch "web.run.sound" [checked]
+- web.run.voice
+- switch "web.run.voice" [checked]
+- link "web.monster.title" [/monster/]
++ web.common.loading
+focus lost
+
+== press web.learn.hub.group.play
+> run pauses
++ web.feed.paused
++ button "web.feed.resume"
++ button "web.feed.leave"
+
+== leaves the page
+"
+`;
+
+exports[`says that the dictionary did not take a phrase 1`] = `
+"
+== open /learn/run/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"run","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.group.play" [/learn/games/]
+# web.run.title
+web.run.intro
+web.run.controls
+button "web.run.shop.open(count=0)"
+web.run.topics
+button "web.run.topics: web.run.topics.all" [expanded=false]
+web.run.level
+button "A1" [pressed=false]
+button "A2" [pressed=true]
+button "B1" [pressed=false]
+button "B2" [pressed=false]
+button "C1" [pressed=false]
+A2 · web.level.A2
+web.feed.calm
+switch "web.feed.calm" [unchecked]
+web.games.threeLivesweb.games.threeLivesHint
+switch "web.games.threeLivesweb.games.threeLivesHint" [unchecked]
+web.run.sound
+switch "web.run.sound" [checked]
+web.run.voice
+switch "web.run.voice" [checked]
+button "web.run.start"
+link "web.monster.title" [/monster/]
+
+== press web.run.start
+> scrolls to web.run.title
+> runs {"phrases":["a2-sentence-1","a2-sentence-2","a2-sentence-3"],"calm":false,"teach":true,"threeLives":false,"stackTips":4,"dashTips":3,"start":0,"met":[],"missed":[],"spare":true,"shield":false,"trail":0,"languages":["de","en"],"still":false}
+> POST /practice/steps {"mode":"run","step":"started","at":"2026-12-05T10:00:00.100Z"}
+- web.run.intro
+- web.run.controls
+- button "web.run.shop.open(count=0)"
+- web.run.topics
+- button "web.run.topics: web.run.topics.all" [expanded=false]
+- web.run.level
+- button "A1" [pressed=false]
+- button "A2" [pressed=true]
+- button "B1" [pressed=false]
+- button "B2" [pressed=false]
+- button "C1" [pressed=false]
+- A2 · web.level.A2
+- web.feed.calm
+- switch "web.feed.calm" [unchecked]
+- web.games.threeLivesweb.games.threeLivesHint
+- switch "web.games.threeLivesweb.games.threeLivesHint" [unchecked]
+- web.run.sound
+- switch "web.run.sound" [checked]
+- web.run.voice
+- switch "web.run.voice" [checked]
+- button "web.run.start"
+- link "web.monster.title" [/monster/]
++ web.common.loading
+focus lost
+
+== ends
+> POST /practice/steps {"mode":"run","step":"finished","at":"2026-12-05T10:00:00.200Z"}
+> run is over
+> POST /games/run/phrases/saved {"ids":["a2-sentence-1"]}
+- web.common.loading
++ ## web.run.over
++ web.run.result(right=0, total=1, streak=0, coins=0)
++ button "web.run.again"
++ web.games.next.other
++ link "web.learn.hub.snake.title" [/learn/snake/]
++ ### web.run.missed
++ The soup is too hot.
++ Суп слишком горячий
++ button "web.audio.listenLabel(text=The soup is too hot.)"
++ button "web.translate.save: The soup is too hot."
++ button "web.run.shop.open(count=0)"
++ web.run.topics
++ button "web.run.topics: web.run.topics.all" [expanded=false]
++ web.run.level
++ button "A1" [pressed=false]
++ button "A2" [pressed=true]
++ button "B1" [pressed=false]
++ button "B2" [pressed=false]
++ button "C1" [pressed=false]
++ A2 · web.level.A2
++ web.feed.calm
++ switch "web.feed.calm" [unchecked]
++ web.games.threeLivesweb.games.threeLivesHint
++ switch "web.games.threeLivesweb.games.threeLivesHint" [unchecked]
++ web.run.sound
++ switch "web.run.sound" [checked]
++ web.run.voice
++ switch "web.run.voice" [checked]
++ link "web.monster.title" [/monster/]
+focus web.run.over
+
+== press web.translate.save: 
+> POST /games/run/phrases {"id":"a2-sentence-1"}
++ alert ""
++ web.common.error
+"
+`;

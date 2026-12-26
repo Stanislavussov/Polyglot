@@ -1,6 +1,7 @@
 import { headOf, PAIR_KINDS, PAIR_LEVELS, type WordPair } from "@polyglot/core/slope-pairs";
 import pairsJson from "@polyglot/core/slope-pairs.json";
 import { describe, expect, it } from "vitest";
+import { rememberRide } from "../../client/slope-store";
 import {
   type Answer,
   chooseFamilies,
@@ -11,7 +12,6 @@ import {
   type RideOptions,
   type Word,
 } from "./ride";
-import { rememberRide } from "./store";
 
 /**
  * Spec:

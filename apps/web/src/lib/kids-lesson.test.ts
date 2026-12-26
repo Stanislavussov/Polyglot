@@ -19,16 +19,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import {
-  KIDS_GOODNIGHT,
-  KIDS_LESSONS,
-  KIDS_SOUNDS,
-  KIDS_STICKERS,
-  KIDS_TUNES,
-  kidsClips,
-  kidsItem,
-  kidsPictureFiles,
-} from "./kids-content";
+import { KIDS_LESSONS, KIDS_STICKERS, kidsClips, kidsItem, kidsPictureFiles } from "./kids-content";
 import {
   grown,
   KIDS_LEVELS,
@@ -42,6 +33,7 @@ import {
 } from "./kids-lesson";
 import { KIDS_VOICE_LANGS, kidsLineClips } from "./kids-lines";
 import type { KidsKnowledge } from "./kids-memory";
+import { KIDS_GOODNIGHT, KIDS_SOUNDS, KIDS_TUNES } from "./kids-sounds";
 
 const LONGEST_LESSON = 14;
 const DAY = 100;

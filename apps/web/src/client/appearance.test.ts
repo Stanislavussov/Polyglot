@@ -18,7 +18,7 @@ describe("sceneTimeOf", () => {
 describe("the look of the app", () => {
   it("puts a theme on at once, and gives a game its own time of day for good", () => {
     const storage = keptIn(new Map());
-    const look = { theme: () => "dark" as const, wear: vi.fn(), deviceIsDark: () => false };
+    const look = { theme: () => "dark" as const, wear: vi.fn(), deviceIsDark: () => false, deviceIsCalm: () => false };
     const first = createAppearance({ look, storage });
     first.pickTheme("light");
     expect(look.wear).toHaveBeenCalledWith("light");

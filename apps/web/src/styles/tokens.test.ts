@@ -9,7 +9,7 @@ const SCANNED_EXTENSIONS = /\.(vue|astro|ts|css)$/;
 // 3, 4, 6 and 8 digit forms; the boundary keeps words such as "#content" out.
 // The scenery of the phrase run: paint of 3D shapes, the same in both themes, which a stylesheet cannot reach. Its texts
 // and buttons lie outside this folder and take their colours from the tokens like everything else.
-const SCENERY = /^lib\/phrase-run\/(?:scenery\/|engine\.ts$)/;
+const SCENERY = /^platform\/phrase-run\/(?:scenery\/|engine\.ts$)/;
 const HEX_COLOR = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b/;
 
 type TokenMap = Record<string, string>;

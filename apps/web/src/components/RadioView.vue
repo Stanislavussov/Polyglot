@@ -3,7 +3,7 @@
     <BackLink href="/learn/games/" :label="t('web.learn.hub.group.play')" />
     <h1 class="page-title">{{ t("web.learn.hub.radio.title") }}</h1>
 
-    <div v-if="settings && !english" class="card space-y-4">
+    <div v-if="settings && !isLearnt()" class="card space-y-4">
       <p class="text-base">{{ t("web.run.onlyEnglish") }}</p>
       <a href="/settings/" class="btn-primary w-full sm:w-auto">{{ t("web.nav.settings") }}</a>
     </div>
@@ -11,14 +11,14 @@
     <div v-else-if="wave" class="card game space-y-4">
       <div class="flex items-center justify-between gap-4">
         <StepProgress :current="index + 1" :total="waves.length" />
-        <button type="button" role="switch" :aria-checked="saved.sound" class="btn-icon shrink-0" :aria-label="t('web.run.sound')" :title="t('web.run.sound')" @click="turnSound(!saved.sound)">
+        <button type="button" role="switch" :aria-checked="saved.sound" class="btn-icon shrink-0" :aria-label="t('web.run.sound')" :title="t('web.run.sound')" @click="radio.turnSound(!saved.sound)">
           <component :is="saved.sound ? Volume2 : VolumeX" class="size-5" aria-hidden="true" />
         </button>
       </div>
 
       <div :class="['table gap-6', { seeking: stage === 'seek' }]">
-        <RadioSet ref="radio" :at="at" :near="near" :status="status" :tuning="stage === 'seek'" @tune="tune">
-          <template v-if="!mute" #default><div class="flex flex-wrap justify-center gap-2">
+        <RadioSet ref="set" :at="at" :near="radio.near()" :status="radio.status()" :tuning="stage === 'seek'" @tune="radio.tune">
+          <template v-if="!mute()" #default><div class="flex flex-wrap justify-center gap-2">
             <button type="button" class="btn-secondary flex-1 !px-3" @click="hear()"><Volume2 class="size-4 shrink-0" aria-hidden="true" />{{ t("web.audio.listen") }}</button>
             <button type="button" class="btn-secondary flex-1 !px-3" @click="hear(true)"><Turtle class="size-4 shrink-0" aria-hidden="true" />{{ t("web.radio.slow") }}</button>
           </div></template>
@@ -26,21 +26,21 @@
 
         <div v-if="stage === 'seek'" class="min-w-0 space-y-2">
           <h2 class="text-2xl font-semibold">{{ t("web.radio.seek") }}</h2>
-          <p class="text-base">{{ t(mute ? "web.radio.seek.mute" : "web.radio.seek.how") }}</p>
+          <p class="text-base">{{ t(mute() ? "web.radio.seek.mute" : "web.radio.seek.how") }}</p>
         </div>
 
-        <form v-else-if="stage === 'build'" class="min-w-0 space-y-4" @submit.prevent="check">
+        <form v-else-if="stage === 'build'" class="min-w-0 space-y-4" @submit.prevent="radio.check">
           <div class="space-y-1">
-            <h2 id="radio-task" ref="heading" tabindex="-1" class="scroll-mt-20 text-xl font-semibold outline-none">{{ t(mute ? "web.radio.ask.mute" : "web.radio.ask") }}</h2>
+            <h2 id="radio-task" ref="heading" tabindex="-1" class="scroll-mt-20 text-xl font-semibold outline-none">{{ t(mute() ? "web.radio.ask.mute" : "web.radio.ask") }}</h2>
             <p v-if="noClip" role="alert" class="text-sm text-danger">{{ t("web.radio.noClip") }}</p>
-            <p v-if="mute && meaning" :lang="meaning.lang" class="break-words text-xl">{{ meaning.text }}</p>
+            <p v-if="mute() && meaning" :lang="meaning.lang" class="break-words text-xl">{{ meaning.text }}</p>
           </div>
-          <SentenceTiles :key="index" :model-value="placed" :tiles="wave.tiles" lang="en" task-id="radio-task" :wrong="wrong" @update:model-value="place" />
+          <SentenceTiles :key="index" :model-value="placed" :tiles="wave.tiles" lang="en" task-id="radio-task" :wrong="wrong" @update:model-value="radio.place($event as readonly Tile[])" />
           <!-- The height of two lines is held, so the buttons stay where the finger left them. -->
-          <p role="status" class="flex min-h-12 items-center text-base">{{ hint }}</p>
+          <p role="status" class="flex min-h-12 items-center text-base">{{ radio.message() }}</p>
           <div class="page-action flex flex-wrap gap-2">
             <button type="submit" class="btn-primary flex-1" :disabled="placed.length === 0">{{ t("web.rules.check") }}</button>
-            <button type="button" class="btn-secondary" @click="giveUp">{{ t("web.radio.show") }}</button>
+            <button type="button" class="btn-secondary" @click="radio.giveUp">{{ t("web.radio.show") }}</button>
           </div>
         </form>
 
@@ -52,7 +52,7 @@
               <span class="tick grid size-11 shrink-0 place-items-center rounded-full bg-hue-green text-hue-green-soft"><Check class="size-7" :stroke-width="3" aria-hidden="true" /></span>
               {{ t("web.snake.solved") }}
             </p>
-            <h2 ref="heading" tabindex="-1" lang="en" class="scroll-mt-40 break-words text-2xl font-semibold outline-none">{{ said }}</h2>
+            <h2 ref="heading" tabindex="-1" lang="en" class="scroll-mt-40 break-words text-2xl font-semibold outline-none">{{ radio.said() }}</h2>
             <p v-if="meaning" :lang="meaning.lang" class="break-words text-base">{{ meaning.text }}</p>
           </div>
           <div class="space-y-2">
@@ -65,19 +65,19 @@
                 class="filter-chip !text-base"
                 :aria-pressed="words.saved.value.has(word)"
                 :aria-label="`${t(words.saved.value.has(word) ? 'web.translate.saved' : 'web.translate.save')}: ${word}`"
-                @click="keep(word)"
+                @click="radio.keep(word)"
               >
                 <span lang="en">{{ word }}</span>
                 <component :is="words.saved.value.has(word) ? Check : BookmarkPlus" class="size-4 shrink-0" aria-hidden="true" />
               </button>
             </div>
-            <template v-if="failedWord">
+            <template v-if="failedWord()">
               <LimitNotice v-if="words.limit.value" :reset-at="words.limit.value.resetAt" />
-              <p v-else role="alert" class="text-sm text-danger">{{ failedWord }}: {{ t("web.common.error") }}</p>
+              <p v-else role="alert" class="text-sm text-danger">{{ failedWord() }}: {{ t("web.common.error") }}</p>
             </template>
           </div>
           <div class="page-action">
-            <button type="button" class="btn-primary w-full sm:w-auto" @click="goOn">{{ t(index === waves.length - 1 ? "web.welcome.finish" : "web.radio.next") }}</button>
+            <button type="button" class="btn-primary w-full sm:w-auto" @click="radio.next">{{ t(index === waves.length - 1 ? "web.welcome.finish" : "web.radio.next") }}</button>
           </div>
         </div>
       </div>
@@ -89,18 +89,18 @@
           <MonsterFigure class="h-20 shrink-0" :monster="ownMonster" face="happy" />
           <h2 ref="heading" tabindex="-1" class="min-w-0 text-2xl font-semibold outline-none">{{ t("web.radio.done") }}</h2>
         </div>
-        <GamePhrases :key="game" game="radio" :missed="played(false)" :right="played(true)" @listen="sound?.say($event)" />
+        <GamePhrases :key="game" game="radio" :missed="radio.missed()" :right="radio.right()" @listen="radio.listen" />
       </template>
       <p v-else class="text-base">{{ t("web.radio.intro") }}</p>
 
-      <GameLevel :levels="RUN_LEVELS" :model-value="level" @update:model-value="change({ level: $event })" />
+      <GameLevel :levels="RUN_LEVELS" :model-value="radio.level()" @update:model-value="radio.pickLevel" />
       <label class="flex min-h-11 cursor-pointer items-center justify-between gap-4">
         <span class="min-w-0 text-base">{{ t("web.run.sound") }}</span>
-        <input type="checkbox" role="switch" class="switch" :checked="saved.sound" @change="change({ sound: ($event.target as HTMLInputElement).checked })" />
+        <input type="checkbox" role="switch" class="switch" :checked="saved.sound" @change="radio.setSound(($event.target as HTMLInputElement).checked)" />
       </label>
       <p v-if="phase === 'failed'" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.slope.failed") }}</p>
       <div class="page-action">
-        <button type="button" class="btn-primary w-full sm:w-auto" @click="begin">{{ t(phase === "done" ? "web.snake.again" : "web.radio.start") }}</button>
+        <button type="button" class="btn-primary w-full sm:w-auto" @click="radio.begin">{{ t(phase === "done" ? "web.snake.again" : "web.radio.start") }}</button>
       </div>
       <GameNext v-if="phase === 'done'" game="radio" language="en" />
     </div>
@@ -108,23 +108,15 @@
 </template>
 
 <script setup lang="ts">
-import { fullPhrase, phrasesFor, RUN_LEVELS, RUN_TOPICS, type RunPhrase } from "@polyglot/core/run-phrases";
+import { RUN_LEVELS } from "@polyglot/core/run-phrases";
 import { BookmarkPlus, Check, Turtle, Volume2, VolumeX } from "lucide-vue-next";
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef } from "vue";
-import { gameLevel } from "../lib/game-level";
-import { haptic } from "../vue/haptics";
-import { lang, t } from "../vue/i18n";
-import { dayOf, remember } from "../lib/kids-memory";
-import { learnApi } from "../platform/learn-api";
-import { loadPart } from "../platform/load-part";
+import { computed, nextTick, useTemplateRef, watch } from "vue";
+import { createRadioGame } from "../client/radio-game";
+import type { Tile } from "../lib/radio/radio";
+import { t } from "../vue/i18n";
 import { ownMonster } from "../vue/own-monster";
-import { practiceStep } from "../vue/practice-log";
-import { DIAL, dealWaves, judge, nearness, signalOf, type Tile, type Verdict, type Wave } from "../lib/radio/radio";
-import { RadioSound } from "../lib/radio/sound";
-import { loadRadio, type RadioSettings, saveRadio } from "../lib/radio/store";
 import { settings } from "../vue/settings";
-import type { PlayedPhrase } from "../lib/learn-types";
-import { useSaves } from "../vue/use-saves";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import BackLink from "./BackLink.vue";
 import GameLevel from "./GameLevel.vue";
 import GameNext from "./GameNext.vue";
@@ -135,216 +127,21 @@ import RadioSet from "./RadioSet.vue";
 import SentenceTiles, { type SentenceTile } from "./SentenceTiles.vue";
 import StepProgress from "./StepProgress.vue";
 
-/** The hand must rest on the wave: a knob swept past it catches nothing. */
-const HOLD_MS = 650;
+const radio = useScreen(createRadioGame);
+const { at, game, index, noClip, phase, placed, saved, shown, stage, waves, wrong } = fieldsOf(radio);
+const { failedWord, hear, isLearnt, mute } = radio;
+const wave = computed(radio.wave);
+const meaning = computed(radio.meaning);
+const words = fieldsOf(radio.words);
 
-const english = computed(() => settings.value?.learningLangs.includes("en") ?? false);
-const saved = shallowRef(loadRadio());
-const level = computed(() => saved.value.level ?? gameLevel(RUN_LEVELS, settings.value?.levels?.en));
-function change(patch: Partial<RadioSettings>): void {
-  saved.value = { ...saved.value, ...patch };
-  saveRadio(saved.value);
-}
-
-const phase = ref<"intro" | "playing" | "done" | "failed">("intro");
-const stage = ref<"seek" | "build" | "caught">("seek");
-const game = ref(0);
-const waves = shallowRef<readonly Wave[]>([]);
-const index = ref(0);
-const wave = computed(() => (phase.value === "playing" ? waves.value[index.value] : undefined));
-const at = ref<number>(DIAL.middle);
-const near = computed(() => (wave.value ? nearness(at.value, wave.value.at) : 0));
-const signal = computed(() => signalOf(near.value));
-const status = computed(() => t(`web.radio.signal.${stage.value === "seek" ? signal.value : "caught"}`));
-
-const placed = shallowRef<readonly Tile[]>([]);
-const verdict = ref<Verdict | null>(null);
-const wrong = ref<number[]>([]);
-/** Phrases put together at the first try, without the answer. */
-const clean = shallowRef<ReadonlyMap<string, boolean>>(new Map());
-const missed = ref(false);
-const shown = ref(false);
-
-const sound = shallowRef<RadioSound | null>(null);
-const noClip = ref(false);
-/** Played by the bar and the translation: the sound is off, or this recording did not come. */
-const mute = computed(() => !saved.value.sound || noClip.value);
-
-const radio = useTemplateRef<InstanceType<typeof RadioSet>>("radio");
+const set = useTemplateRef<InstanceType<typeof RadioSet>>("set");
 const heading = useTemplateRef<HTMLElement>("heading");
-async function focusHeading(): Promise<void> {
+watch([phase, stage, index, game], async () => {
+  if (phase.value === "intro" || phase.value === "failed") return;
   await nextTick();
+  if (phase.value === "playing" && stage.value === "seek") return set.value?.takeUp();
   heading.value?.focus();
-}
-
-const said = computed(() => (wave.value ? fullPhrase(wave.value.phrase) : ""));
-function meaningOf({ hints }: RunPhrase): { lang: string; text: string } | undefined {
-  const code = [settings.value?.nativeLang ?? "", lang.value].find((candidate) => hints[candidate]);
-  return code ? { lang: code, text: hints[code] as string } : undefined;
-}
-const meaning = computed(() => (wave.value ? meaningOf(wave.value.phrase) : undefined));
-
-const hint = computed(() => {
-  if (!verdict.value || verdict.value === "right") return "";
-  if (verdict.value === "decoy") return t(mute.value ? "web.radio.hint.decoy.mute" : "web.radio.hint.decoy");
-  return t(`web.radio.hint.${verdict.value}`);
-});
-
-const played = (right: boolean): PlayedPhrase[] =>
-  waves.value
-    .filter(({ phrase }) => clean.value.get(phrase.id) === right)
-    .map(({ phrase }) => {
-      const own = meaningOf(phrase);
-      return {
-        id: phrase.id,
-        text: fullPhrase(phrase),
-        ...(own ? { meaning: own } : {}),
-        // A card needs the learner's own language, not only that of the site.
-        savable: Boolean(phrase.hints[settings.value?.nativeLang ?? ""]),
-      };
-    });
-
-async function begin(): Promise<void> {
-  sound.value?.close();
-  // Before the first wait: a phone lets sound out only from inside the tap.
-  sound.value = new RadioSound();
-  try {
-    const all = (await loadPart("run-phrases", () => import("@polyglot/core/run-phrases.json")))
-      .default as unknown as readonly RunPhrase[];
-    waves.value = dealWaves(phrasesFor(all, level.value, RUN_TOPICS), saved.value.known, dayOf(new Date()), Math.random);
-  } catch {
-    phase.value = "failed";
-    return;
-  }
-  game.value += 1;
-  index.value = 0;
-  at.value = DIAL.middle;
-  clean.value = new Map();
-  phase.value = "playing";
-  practiceStep("radio", "started");
-  await seek();
-}
-
-async function seek(): Promise<void> {
-  stage.value = "seek";
-  placed.value = [];
-  verdict.value = null;
-  wrong.value = [];
-  missed.value = shown.value = noClip.value = false;
-  void playWave();
-  await nextTick();
-  radio.value?.takeUp();
-}
-
-/** What is to be heard at this moment: the voice in the noise, or the caught phrase. */
-async function playWave(): Promise<void> {
-  const { value: now } = wave;
-  if (!now || !sound.value) return;
-  if (!saved.value.sound) return sound.value.hush();
-  const playing = stage.value === "seek" ? sound.value.seek(now.phrase.id) : sound.value.say(now.phrase.id);
-  if (stage.value === "seek") sound.value.near(near.value);
-  if (!(await playing) && wave.value === now) {
-    noClip.value = true;
-    sound.value?.hush();
-  }
-}
-
-async function hear(slowly = false): Promise<void> {
-  const { value: now } = wave;
-  if (!now || !sound.value) return;
-  const heard = slowly ? sound.value.saySlowly(now.phrase.id) : sound.value.say(now.phrase.id);
-  if (!(await heard) && wave.value === now) noClip.value = true;
-}
-
-function turnSound(on: boolean): void {
-  change({ sound: on });
-  if (on) noClip.value = false;
-  void playWave();
-}
-
-let holding: ReturnType<typeof setTimeout> | undefined;
-function tune(to: number): void {
-  if (stage.value !== "seek") return;
-  at.value = to;
-  if (!mute.value) sound.value?.near(near.value);
-  clearTimeout(holding);
-  if (signal.value === "hold") holding = setTimeout(capture, HOLD_MS);
-}
-
-function capture(): void {
-  if (!wave.value || stage.value !== "seek") return;
-  at.value = wave.value.at;
-  stage.value = "build";
-  haptic("success");
-  void playWave();
-  void focusHeading();
-}
-
-function place(tiles: readonly SentenceTile[]): void {
-  placed.value = tiles as readonly Tile[];
-  // The words struck out stay marked until they are taken back; what was said of the old answer goes.
-  wrong.value = wrong.value.filter((index) => tiles.some((tile) => tile.index === index));
-  verdict.value = null;
-}
-
-function check(): void {
-  if (!wave.value) return;
-  verdict.value = judge(wave.value, placed.value);
-  if (verdict.value === "right") return settle();
-  missed.value = true;
-  wrong.value = placed.value.filter(({ decoy }) => decoy).map((tile) => tile.index);
-  haptic("error");
-  if (!mute.value) void hear();
-}
-
-function giveUp(): void {
-  shown.value = true;
-  settle();
-  if (!mute.value) void hear();
-}
-
-/** At once, not at the end: a game left halfway counts too. */
-function settle(): void {
-  if (!wave.value) return;
-  const { id } = wave.value.phrase;
-  const right = !missed.value && !shown.value;
-  clean.value = new Map([...clean.value, [id, right]]);
-  change({ known: remember(saved.value.known, new Map([[id, right]]), dayOf(new Date())) });
-  stage.value = "caught";
-  if (!shown.value) haptic("success");
-  void focusHeading();
-}
-
-function goOn(): void {
-  sound.value?.hush();
-  if (index.value < waves.value.length - 1) {
-    index.value += 1;
-    void seek();
-    return;
-  }
-  phase.value = "done";
-  practiceStep("radio", "finished");
-  void focusHeading().then(() => window.scrollTo({ top: 0 }));
-}
-
-const words = useSaves({ atOnce: true });
-const failedWord = computed(() => (wave.value?.words.includes(words.failed.value ?? "") ? words.failed.value : null));
-function keep(word: string): void {
-  const { value: now } = wave;
-  if (!now) return;
-  void words.save(word, async () => {
-    await learnApi.saveHeardWord(now.phrase.id, word);
-    practiceStep("radio", "saved");
-  });
-}
-
-// Nobody listens in a hidden tab.
-const onHidden = (): void => (document.hidden ? sound.value?.rest() : sound.value?.wake());
-onMounted(() => document.addEventListener("visibilitychange", onHidden));
-onBeforeUnmount(() => {
-  document.removeEventListener("visibilitychange", onHidden);
-  clearTimeout(holding);
-  sound.value?.close();
+  if (phase.value === "done") window.scrollTo({ top: 0 });
 });
 </script>
 

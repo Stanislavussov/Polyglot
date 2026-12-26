@@ -3,7 +3,7 @@
 //   pnpm --filter @polyglot/web kids:sounds
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { KIDS_GOODNIGHT, KIDS_SOUNDS, type KidsSound } from "../src/lib/kids-content.ts";
+import { KIDS_GOODNIGHT, KIDS_SOUNDS, type KidsSound } from "../src/lib/kids-sounds.ts";
 
 const OUT = fileURLToPath(new URL("../public/kids/audio", import.meta.url));
 const RATE = 24000;

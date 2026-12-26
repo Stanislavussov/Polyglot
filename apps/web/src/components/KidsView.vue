@@ -10,13 +10,13 @@
       </div>
       <div class="space-y-2">
         <label for="kids-voice" class="block text-base font-medium">{{ t("web.kids.voice") }}</label>
-        <AppSelect id="kids-voice" :model-value="voiceLang" :options="voices" @update:model-value="pickVoice" />
+        <AppSelect id="kids-voice" :model-value="voiceLang" :options="voices" @update:model-value="game.pickVoice" />
         <p class="text-sm text-ink-muted">{{ t("web.kids.voiceNote") }}</p>
       </div>
       <SceneTime />
       <label class="flex min-h-11 cursor-pointer items-center justify-between gap-4">
         <span class="min-w-0 text-base">{{ t("web.kids.music") }}</span>
-        <input :checked="musicOn" type="checkbox" role="switch" class="switch" @change="setMusic(($event.target as HTMLInputElement).checked)" />
+        <input :checked="music" type="checkbox" role="switch" class="switch" @change="game.setMusic(($event.target as HTMLInputElement).checked)" />
       </label>
       <p v-if="phase === 'failed'" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
       <div class="page-action">
@@ -31,72 +31,30 @@
       </ul>
     </div>
 
-    <KidsStage
-      v-if="phase === 'lesson' || phase === 'won' || (phase === 'loading' && inside)"
-      :phase="phase"
-      :step="step"
-      :index="index"
-      :count="steps.length"
-      :slot="slot"
-      :options="options"
-      :mood="mood"
-      :busy="busy"
-      :asking="asking"
-      :cheers="cheers"
-      :prize="prize"
-      :wrong="wrong"
-      :hint="hint"
-      :sticker="sticker"
-      :sleepy="sleepy"
-      :tried="tried"
-      :open="open"
-      :matched="matched"
-      :card-hint="cardHint"
-      :placed="placed"
-      :misfit="misfit"
-      :tile-hint="tileHint"
-      @leave="end"
-      @start="start"
-      @repeat="repeat"
-      @next="next"
-      @tap="tap"
-      @turn="turn"
-      @put="put"
-    />
+    <KidsStage v-if="phase === 'lesson' || phase === 'won' || (phase === 'loading' && inside)" :game="game" @leave="end" />
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { lang, t } from "../vue/i18n";
+import { computed, nextTick, ref, watch } from "vue";
+import { createKidsGame } from "../client/kids-game";
 import { KIDS_STICKERS } from "../lib/kids-content";
-import { KIDS_VOICE_LANGS, type KidsVoiceLang } from "../lib/kids-lines";
-import { musicOn, refreshMusic, setMusic } from "../lib/kids-music";
-import { loadKidsVoiceLang, saveKidsVoiceLang } from "../lib/kids-store";
-import { languageName, settings } from "../vue/settings";
-import { useKidsGame } from "../lib/use-kids-game";
+import { KIDS_VOICE_LANGS } from "../lib/kids-lines";
+import { t } from "../vue/i18n";
+import { languageName } from "../vue/settings";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import AppSelect from "./AppSelect.vue";
 import BackLink from "./BackLink.vue";
 import FeedMonster from "./FeedMonster.vue";
 import KidsStage from "./KidsStage.vue";
 import SceneTime from "./SceneTime.vue";
 
-const { asking, busy, cardHint, cheers, done, hint, hush, index, leave, matched, misfit, mood, next, open, options, phase, placed, prize, put, repeat, resume, sleepy, slot, speak, start, step, steps, sticker, tap, tileHint, tried, turn, wrong } = useKidsGame();
-
-refreshMusic();
-
-const voiceLang = ref(loadKidsVoiceLang(settings.value?.nativeLang, lang.value, navigator.language));
-speak(voiceLang.value);
+const game = useScreen(createKidsGame);
+const { music, phase, voiceLang } = fieldsOf(game);
 const voices = computed(() => KIDS_VOICE_LANGS.map((code) => ({ value: code, label: languageName(code), lang: code })));
 
-function pickVoice(code: KidsVoiceLang): void {
-  voiceLang.value = code;
-  saveKidsVoiceLang(code);
-  speak(code);
-}
-
 const play = ref<HTMLElement | null>(null);
-const stickers = computed(() => KIDS_STICKERS.slice(0, done.value));
+const stickers = computed(() => KIDS_STICKERS.slice(0, game.done()));
 
 // The next lesson loads while the child still looks at the sticker: closing the stage would show the grown-up's page.
 const inside = ref(false);
@@ -108,20 +66,13 @@ watch(phase, (now) => {
 function begin(): void {
   // Android hides its own bars this way; an iPhone has no such call and plays inside the browser.
   void document.documentElement.requestFullscreen?.().catch(() => undefined);
-  void start();
+  void game.start();
 }
 
 async function end(): Promise<void> {
-  leave();
+  game.leave();
   if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
   await nextTick();
   play.value?.focus();
 }
-
-const onVisibility = (): void => {
-  if (document.hidden) hush();
-  else resume();
-};
-onMounted(() => document.addEventListener("visibilitychange", onVisibility));
-onBeforeUnmount(() => document.removeEventListener("visibilitychange", onVisibility));
 </script>

@@ -1,5 +1,6 @@
 import { KIDS_LESSONS, KIDS_STICKERS, type KidsLesson, type KidsSentence, kidsItem } from "./kids-content";
 import { type KidsKnowledge, toRepeat } from "./kids-memory";
+import { KIDS_TUNES, type KidsTune } from "./kids-sounds";
 
 /**
  * `meet`: look and listen. `find`: tap what you hear. `build`: put the pictures of a sentence in, one after another.
@@ -84,6 +85,9 @@ export function lessonOf({ next, lastDay, today }: KidsPlace, knowledge: KidsKno
   const longAway = lastDay !== null && day - lastDay >= LONG_AWAY && waiting > 0;
   return KIDS_LESSONS[next] && (first ? !longAway : waiting <= BACKLOG) ? KIDS_LESSONS[next] : { kind: "review" };
 }
+/** The next lesson, the next tune: the same one all evening is what drives a parent mad. */
+export const tuneOf = (lesson: number): KidsTune => KIDS_TUNES[lesson % KIDS_TUNES.length] as KidsTune;
+
 export const stickerAt = (lesson: number): string => KIDS_STICKERS[lesson % KIDS_STICKERS.length] as string;
 
 function shuffled<T>(list: readonly T[], random: Random): T[] {

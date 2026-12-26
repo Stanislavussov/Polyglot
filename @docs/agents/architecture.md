@@ -228,6 +228,9 @@ Five folders, each knowing only what stands above it; `pnpm lint:deps` breaks th
   any function of a screen. React would subscribe by hand: `useSyncExternalStore(store.subscribe, store.get)`.
 - What the whole site reads (`me`, `settings`, `t`) comes from `vue/` as refs over the client's stores: no logic there.
 - Which of its pictures a screen shows is decided there too (`reviewScreen`), and texts leave it as keys.
+- **A moving picture is a port too** (`client/game-ports.ts`): the component hands over a `Surface`, a canvas on the site, the
+  screen passes it to whoever draws there (`gameStages`), and hears of the game only through callbacks. The sound is opened by
+  the screen inside the tap, before its first wait.
 - Scrolling, focus, keys and open popovers' places stay in the component: each renderer has its own.
 - **Pin a screen before moving it.** `apps/web/test/screens` opens a whole page, presses what is on it by name, answers for
   the server and keeps what was shown and asked as a snapshot. A scenario knows nothing of Vue but one `mount`, so it checks
@@ -288,22 +291,22 @@ Five folders, each knowing only what stands above it; `pnpm lint:deps` breaks th
   (`word_explain` setting, zero credits). The server grades a guessed word; a miss is no grade.
 
 - "Run by the phrase" needs the server only to save a phrase: its 491 English phrases (`run-phrases.json`, prepared by a model, with their meaning in every
-  site language) and the host's recordings (`public/run/audio`, made by `run:audio`) ship with the site. All but the phrases is in `apps/web/src/lib/phrase-run`:
-  `run.ts` holds the rules and is tested by playing whole runs, `engine.ts` draws them. `engine.ts` is imported when a run begins,
+  site language) and the host's recordings (`public/run/audio`, made by `run:audio`) ship with the site. In `apps/web/src`, `lib/phrase-run/run.ts`
+  holds the rules and is tested by playing whole runs, `client/run-game.ts` what a run is given and what it leaves behind, and `platform/phrase-run/engine.ts` draws it. The engine is imported when a run begins,
   because it brings three.js; the service worker leaves that file out of what every visitor saves. Phrases are not the learner's
   words, so a run grades nothing. Each phrase has one topic (`RUN_TOPICS`), and every topic has at least four phrases for each stretch of each
   level, so a run can be made of one topic alone; a new topic needs that many. A run reports only `started`, `finished` and `saved`.
   Its finds and its shop serve the words: a rocket ends before the words appear, a shield never takes a wrong word, coins are worth more for right
   words in a row, and the letters on the way spell a word of the first stretch, already met (a missed one first), so no gate is given away. A press up at an open gate is
-  a dash to the chosen word: the time to choose is cut short only by the learner. Coins and the bag are kept on the device (`shop.ts`, `store.ts`);
+  a dash to the chosen word: the time to choose is cut short only by the learner. Coins and the bag are kept on the device (`lib/phrase-run/shop.ts`, `client/run-store.ts`);
   a helper from the bag is spent when it takes a blow, not when the run begins. No mistake ends a run: it costs coins of the current phrase and the
   streak, so whoever knows least meets all twelve phrases too. Three lives are a switch, off by default; without it nothing about lives is shown or sold, and
-  spare lives stay in the bag. A phrase missed is asked again in the next runs, up to half of each stretch, until it is right the first time in a run (`missed` in `store.ts`).
+  spare lives stay in the bag. A phrase missed is asked again in the next runs, up to half of each stretch, until it is right the first time in a run (`missed` in `client/run-store.ts`).
 - "Word slope" needs the server only for that too: a skier trains English phrasal verbs or collocations. The 332 pairs, thirty or more of each kind at each level from A1 to C1, come in families that
   share a word: give, wake, grow with "up", and some words have one partner. Every such word needs three pairs of its level and kind that list it as wrong,
   or it cannot be held; a wrong word is never the right one for the same partner in another pair, at any level (`slope-pairs.json`, prepared by a model, with their meaning in every site language) with a recorded example (`public/slope/audio`,
-  `pnpm --filter @polyglot/web slope:audio`). All but the pairs is in `apps/web/src/lib/slope`: `ride.ts` holds the rules and is tested by
-  riding whole slopes, `painter.ts` draws them in a plain 2D canvas, `game.ts` joins the two. When a pair comes back is kept on
+  `pnpm --filter @polyglot/web slope:audio`). In `apps/web/src`, `lib/slope/ride.ts` holds the rules and is tested by
+  riding whole slopes, `client/slope-game.ts` which pairs come and what is kept of them, and `platform/slope` draws it in a plain 2D canvas (`painter.ts`; `game.ts` joins it to the rules). When a pair comes back is kept on
   the device, on the schedule of kids mode (`lib/kids-memory.ts`), in the order the pairs were last met (`rememberRide`). It reports only `started`, `finished` and `saved`.
 - `packages/core/src/modules/meme-talk` ("English in memes", an activity, for testers until it is opened in the admin panel): the learner
   looks at a real meme and describes it in English; `describeMeme` answers with a comment, fixes, a native speaker's version and words to
@@ -316,8 +319,8 @@ Five folders, each knowing only what stands above it; `pnpm lint:deps` breaks th
   (`apps/web/src/vue/tried-out.ts`), or its tile would push the page down on every visit.
 - "Radio intercept" (for testers until it is opened in the admin panel) is a listening game: turn a knob until a voice comes through the noise,
   then put its sentence together. It says the phrases of the run and plays the run's recordings (`public/run/audio`), a clip fetched only when its
-  wave comes, so listening costs nothing on any plan. `apps/web/src/lib/radio`: `radio.ts` holds the rules (the dial, the tiles, the verdict),
-  `sound-alikes.ts` the words an ear confuses, `sound.ts` the noise and the voice. Two tiles of every wave only sound like a word that was said; a word that
+  wave comes, so listening costs nothing on any plan. In `apps/web/src`, `lib/radio/radio.ts` holds the rules (the dial, the tiles, the verdict),
+  `lib/radio/sound-alikes.ts` the words an ear confuses, `client/radio-game.ts` the game and `platform/radio-sound.ts` the noise and the voice. Two tiles of every wave only sound like a word that was said; a word that
   sounds *the same* must never be one, and a test asks for two for every phrase the game may deal, so a new phrase may need a new group there.
   A single word is saved through `POST /api/games/radio/words`, only if it stands in that phrase, which is also its context.
 - The phrases of the run (the radio says them too) and the slope, and the books of "Crack the code" live in `packages/core/src/modules/game-phrases`, because both sides

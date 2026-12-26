@@ -35,3 +35,20 @@ export function cannedAnswers(): Plugin {
     },
   };
 }
+
+const DRAWN: readonly [RegExp, string][] = [
+  [/\/phrase-run\/engine\.ts$/, "run-engine.ts"],
+  [/\/slope\/painter\.ts$/, "slope-painter.ts"],
+];
+
+/** The make-believe browser draws no canvas: what paints the games has a stand-in, wherever it is kept. */
+export function withoutPainters(): Plugin {
+  return {
+    name: "without-painters",
+    enforce: "pre",
+    load(id) {
+      const [, standIn] = DRAWN.find(([file]) => file.test(id)) ?? [];
+      return standIn ? readFileSync(new URL(`./stand-ins/${standIn}`, import.meta.url), "utf8") : null;
+    },
+  };
+}

@@ -11,10 +11,10 @@
             <div class="h-full rounded-full bg-hue-green transition-[width]" :style="{ width: `${progress * 100}%` }" />
           </div>
           <!-- The surprise the way leads to: only its outline, so the child wants to see the rest. -->
-          <span v-if="phase !== 'won'" class="prize"><span class="block size-full" :style="{ '--picture': `url(/kids/pictures/${prize}.svg)` }" /></span>
+          <span v-if="phase !== 'won'" class="prize"><span class="block size-full" :style="{ '--picture': `url(/kids/pictures/${prize()}.svg)` }" /></span>
         </div>
         <!-- Here too, not only on the page before: it is in the middle of a lesson that a grown-up has had enough of it. -->
-        <button type="button" class="music" :aria-pressed="musicOn" :aria-label="t('web.kids.music')" :title="t('web.kids.music')" @click="setMusic(!musicOn)">
+        <button type="button" class="music" :aria-pressed="music" :aria-label="t('web.kids.music')" :title="t('web.kids.music')" @click="game.setMusic(!music)">
           <Music class="size-5" aria-hidden="true" />
         </button>
         <!-- On the right: in full screen an iPad puts its own cross over the left corner. -->
@@ -22,23 +22,23 @@
       </div>
 
       <div v-if="phase === 'won'" class="scene-body">
-        <div class="sticker"><img :src="`/kids/pictures/${sticker}.svg`" alt="" draggable="false" class="size-full" /></div>
+        <div class="sticker"><img :src="`/kids/pictures/${sticker()}.svg`" alt="" draggable="false" class="size-full" /></div>
         <p role="status" :class="sleepy ? 'goodnight' : 'sr-only'">{{ t(sleepy ? "web.kids.goodnight" : "web.kids.won") }}</p>
         <div class="flex items-end gap-6">
           <div :class="['h-28', { 'hop endless': !sleepy }]"><FeedMonster :mood="sleepy ? 'sleep' : 'smile'" /></div>
           <!-- Asleep, the monster still wakes for one more: a way on, but small and still, so the evening can end here. -->
-          <button ref="go" type="button" :class="['go', { small: sleepy }]" :aria-label="t(sleepy ? 'web.kids.more' : 'web.kids.next')" :title="t(sleepy ? 'web.kids.more' : 'web.kids.next')" @click="emit('start')"><Play :class="['fill-current', sleepy ? 'size-6' : 'size-12']" aria-hidden="true" /></button>
+          <button ref="go" type="button" :class="['go', { small: sleepy }]" :aria-label="t(sleepy ? 'web.kids.more' : 'web.kids.next')" :title="t(sleepy ? 'web.kids.more' : 'web.kids.next')" @click="game.start()"><Play :class="['fill-current', sleepy ? 'size-6' : 'size-12']" aria-hidden="true" /></button>
         </div>
       </div>
 
       <div v-else class="scene-body">
-        <button type="button" class="monster" :aria-label="t('web.kids.repeat')" :title="t('web.kids.repeat')" @click="emit('repeat')">
+        <button type="button" class="monster" :aria-label="t('web.kids.repeat')" :title="t('web.kids.repeat')" @click="game.repeat()">
           <span :key="cheers" :class="['block h-full', cheers > 0 && MOVES[cheers % MOVES.length]]"><FeedMonster :mood="mood" /></span>
           <span :class="['speaker', { asking }]"><Volume2 class="size-6" aria-hidden="true" /></span>
         </button>
 
         <template v-if="step?.type === 'meet'">
-          <button :key="step.item" type="button" class="tile meet" lang="en" @click="emit('repeat')">
+          <button :key="step.item" type="button" class="tile meet" lang="en" @click="game.repeat()">
             <span class="flex items-center justify-center gap-2">
               <span class="meet-picture"><KidsPicture :id="step.item" /></span>
               <span v-if="met?.example" class="meet-picture"><KidsPicture :id="met.example" /></span>
@@ -46,16 +46,16 @@
             <span class="stage-text block">{{ met?.example ? kidsItem(met.example).text : met?.text }}</span>
           </button>
           <!-- A picture says its word, the arrow goes on: a child taps a picture to hear it, and must not lose it by that. -->
-          <button type="button" :class="['go', { invisible: busy }]" :aria-label="t('web.kids.next')" @click="emit('next')"><Play class="size-12 fill-current" aria-hidden="true" /></button>
+          <button type="button" :class="['go', { invisible: busy }]" :aria-label="t('web.kids.next')" @click="game.next()"><Play class="size-12 fill-current" aria-hidden="true" /></button>
         </template>
 
         <ul v-else-if="step?.type === 'pairs'" :key="`pairs-${index}`" :class="['tiles cards', { written: step.words }]" lang="en">
           <li v-for="(id, at) in step.cards" :key="at">
             <button
               type="button"
-              :class="['tile choice-tile', { back: !faceUp(at), right: matched.includes(at), hint: at === cardHint }]"
+              :class="['tile choice-tile', { back: !faceUp(at), right: matched.includes(at), hint: at === cardHint() }]"
               :aria-label="faceUp(at) ? kidsItem(id).text : t('web.kids.card', { number: at + 1 })"
-              @click="answerAt($event, () => emit('turn', at))"
+              @click="answerAt($event, () => game.turn(at))"
             ><span v-if="faceUp(at) && step.words?.includes(at)" class="card-word" :style="{ '--letters': kidsItem(id).text.length }">{{ kidsItem(id).text }}</span><KidsPicture v-else-if="faceUp(at)" :id="id" /><PawPrint v-else class="size-full fill-current" aria-hidden="true" /></button>
           </li>
         </ul>
@@ -73,9 +73,9 @@
             <li v-for="(tile, at) in step.tiles" :key="at">
               <button
                 type="button"
-                :class="['piece', { used: placed.includes(at), wrong: at === misfit, hint: at === tileHint && at !== misfit }]"
+                :class="['piece', { used: placed.includes(at), wrong: at === misfit, hint: at === tileHint() && at !== misfit }]"
                 :aria-disabled="placed.includes(at)"
-                @click="answerAt($event, () => emit('put', at))"
+                @click="answerAt($event, () => game.put(at))"
               >{{ tile }}</button>
             </li>
           </ul>
@@ -90,11 +90,11 @@
               <span :class="['slot', { current: at === slot }]"><KidsPicture v-if="at < slot" :id="id" :color="at === 1 ? sentenceColor : null" /></span>
             </template>
           </p>
-          <ul :key="`${index}-${slot}`" :class="['tiles', { three: options.length > 2 }]" lang="en">
-            <li v-for="id in options" :key="id">
+          <ul :key="`${index}-${slot}`" :class="['tiles', { three: options().length > 2 }]" lang="en">
+            <li v-for="id in options()" :key="id">
               <button
                 type="button"
-                :class="['tile choice-tile', { 'word-tile': inWords, wrong: id === wrong, tried: tried.includes(id), right: busy && id === fed, other: busy && fed !== null && id !== fed, hint: !busy && id === hint && id !== wrong }]"
+                :class="['tile choice-tile', { 'word-tile': inWords, wrong: id === wrong, tried: tried.includes(id), right: busy && id === fed, other: busy && fed !== null && id !== fed, hint: !busy && id === hint() && id !== wrong }]"
                 :aria-label="kidsItem(id).text"
                 :aria-disabled="tried.includes(id)"
                 @click="answerAt($event, () => choose(id))"
@@ -115,40 +115,21 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { openAddress } from "../lib/came-from";
 import { t } from "../vue/i18n";
 import { KIDS_COLORS, KIDS_TREATS, type KidsColor, kidsItem } from "../lib/kids-content";
-import type { KidsStep } from "../lib/kids-lesson";
-import { musicOn, setMusic } from "../lib/kids-music";
+import type { KidsGame } from "../client/kids-game";
 import { client } from "../vue/client";
+import { fieldsOf } from "../vue/use-screen";
 import FeedMonster from "./FeedMonster.vue";
 import FeedScene from "./FeedScene.vue";
 import HoldButton from "./HoldButton.vue";
 import KidsBurst from "./KidsBurst.vue";
 import KidsPicture from "./KidsPicture.vue";
 
-const props = defineProps<{
-  phase: string;
-  step: KidsStep | null;
-  index: number;
-  count: number;
-  slot: number;
-  options: string[];
-  mood: "open" | "smile" | "yuck";
-  busy: boolean;
-  asking: boolean;
-  cheers: number;
-  prize: string;
-  wrong: string | null;
-  hint: string | null;
-  sticker: string;
-  sleepy: boolean;
-  tried: string[];
-  open: number[];
-  matched: number[];
-  cardHint: number | null;
-  placed: number[];
-  misfit: number | null;
-  tileHint: number | null;
-}>();
-const emit = defineEmits<{ leave: []; start: []; repeat: []; next: []; tap: [option: string]; turn: [at: number]; put: [at: number] }>();
+const { game } = defineProps<{ game: KidsGame }>();
+const emit = defineEmits<{ leave: [] }>();
+const { asking, busy, cheers, index, matched, misfit, mood, music, open, phase, placed, sleepy, slot, steps, tried, wrong } =
+  fieldsOf(game);
+const { cardHint, hint, options, prize, sticker, tileHint } = game;
+const step = computed(game.step);
 
 /** How the monster fools around when it is fed the right word. */
 const MOVES = ["hop", "spin", "wiggle"];
@@ -160,39 +141,46 @@ const fed = ref<string | null>(null);
 /** The middle of what was tapped last: the joy flies from there. */
 const from = ref({ x: 0, y: 0 });
 
-const progress = computed(() => (props.phase === "won" ? 1 : props.count ? props.index / props.count : 0));
-const met = computed(() => (props.step?.type === "meet" ? kidsItem(props.step.item) : null));
+const progress = computed(() => (phase.value === "won" ? 1 : steps.value.length ? index.value / steps.value.length : 0));
+const met = computed(() => {
+  const { value: now } = step;
+  return now?.type === "meet" ? kidsItem(now.item) : null;
+});
 /** "A red car": once red is in place, the cars on offer are red as well. */
 const sentenceColor = computed<KidsColor | null>(() => {
-  if (props.step?.type !== "build" || props.slot === 0) return null;
-  const first = props.step.sentence.slots[0];
+  const { value: now } = step;
+  if (now?.type !== "build" || slot.value === 0) return null;
+  const first = now.sentence.slots[0];
   return KIDS_COLORS.find((color) => first === `color-${color}`) ?? null;
 });
 
 /** The picture is shown, its word is to be found. */
-const inWords = computed(() => props.step?.type === "find" && props.step.cue === "picture");
+const inWords = computed(() => {
+  const { value: now } = step;
+  return now?.type === "find" && now.cue === "picture";
+});
 const arrangedColor = computed(() => {
-  const step = props.step;
-  return step?.type === "arrange" ? (KIDS_COLORS.find((color) => step.pictures[0] === `color-${color}`) ?? null) : null;
+  const { value: now } = step;
+  return now?.type === "arrange" ? (KIDS_COLORS.find((color) => now.pictures[0] === `color-${color}`) ?? null) : null;
 });
 
-const faceUp = (at: number): boolean => props.open.includes(at) || props.matched.includes(at);
+const faceUp = (at: number): boolean => open.value.includes(at) || matched.value.includes(at);
 
 function answerAt(event: MouseEvent, answer: () => void): void {
   const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
-  if (!props.busy) from.value = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+  if (!busy.value) from.value = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
   answer();
 }
 
 function choose(id: string): void {
-  if (props.busy) return;
+  if (busy.value) return;
   fed.value = id;
-  emit("tap", id);
+  void game.tap(id);
 }
 
 // The last answer must not frame the same picture when the next question brings it back.
 watch(
-  () => [props.phase, props.index, props.slot],
+  () => [phase.value, index.value, slot.value],
   () => (fed.value = null),
 );
 
@@ -202,7 +190,7 @@ watch(hinted, (now) => {
   if (now) hintTimer = setTimeout(() => (hinted.value = false), 3000);
 });
 watch(
-  () => props.phase,
+  phase,
   async (now) => {
     if (now !== "won") return;
     await nextTick();

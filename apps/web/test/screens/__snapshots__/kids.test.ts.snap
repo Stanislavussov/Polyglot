@@ -1,0 +1,1512 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`asks again when nobody answers, is left by holding the cross and found again > kept 1`] = `
+{
+  "done": 0,
+  "knowledge": {},
+  "lastDay": null,
+  "level": "pictures",
+  "next": 0,
+  "pull": 0,
+  "today": 0,
+  "unfinished": {
+    "day": 20792,
+    "index": 0,
+    "isNew": true,
+    "played": [],
+    "steps": [
+      {
+        "item": "cat",
+        "type": "meet",
+      },
+      {
+        "item": "dog",
+        "type": "meet",
+      },
+      {
+        "item": "dog",
+        "options": [
+          "cat",
+          "dog",
+        ],
+        "type": "find",
+      },
+      {
+        "item": "fish",
+        "type": "meet",
+      },
+      {
+        "item": "fish",
+        "options": [
+          "dog",
+          "fish",
+          "cat",
+        ],
+        "type": "find",
+      },
+      {
+        "item": "cat",
+        "options": [
+          "cat",
+          "fish",
+          "dog",
+        ],
+        "type": "find",
+      },
+      {
+        "item": "dog",
+        "options": [
+          "cat",
+          "dog",
+          "fish",
+        ],
+        "type": "find",
+      },
+      {
+        "item": "fish",
+        "options": [
+          "dog",
+          "fish",
+          "cat",
+        ],
+        "type": "find",
+      },
+      {
+        "cards": [
+          "dog",
+          "cat",
+          "fish",
+          "dog",
+          "cat",
+          "fish",
+        ],
+        "type": "pairs",
+      },
+    ],
+  },
+}
+`;
+
+exports[`asks again when nobody answers, is left by holding the cross and found again 1`] = `
+"
+== open /learn/kids/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"kids","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.kids.title
+web.kids.about
+web.kids.voice
+combobox "Русский" [expanded=false]
+web.kids.voiceNote
+button "web.scene.day" [pressed=true]
+button "web.scene.night" [pressed=false]
+web.kids.music
+switch "web.kids.music" [checked]
+button "web.kids.start"
+
+== press web.kids.start
+> sound
+> sound
+> GET /kids/audio/cat.mp3?v=3
+> GET /kids/audio/dog.mp3?v=3
+> GET /kids/audio/fish.mp3?v=3
+> GET /kids/audio/boing.mp3?v=3
+> GET /kids/audio/giggle.mp3?v=3
+> GET /kids/audio/xylophone.mp3?v=3
+> GET /kids/audio/babble.mp3?v=3
+> GET /kids/audio/whistle.mp3?v=3
+> GET /kids/audio/bubbles.mp3?v=3
+> GET /kids/audio/fanfare.mp3?v=3
+> GET /kids/audio/goodnight.mp3?v=3
+> GET /kids/audio/ru/lets-play.mp3?v=3
+> GET /kids/audio/ru/meet.mp3?v=3
+> GET /kids/audio/ru/find.mp3?v=3
+> GET /kids/audio/ru/build.mp3?v=3
+> GET /kids/audio/ru/pairs.mp3?v=3
+> GET /kids/audio/ru/arrange.mp3?v=3
+> GET /kids/audio/ru/oops.mp3?v=3
+> GET /kids/audio/ru/you-did-it.mp3?v=3
+> GET /kids/audio/ru/show.mp3?v=3
+> GET /kids/audio/ru/well-done.mp3?v=3
+> GET /kids/audio/ru/great.mp3?v=3
+> GET /kids/audio/ru/super.mp3?v=3
+> GET /kids/audio/ru/right.mp3?v=3
+> GET /kids/audio/ru/bye.mp3?v=3
+> GET /kids/audio/ru/yum.mp3?v=3
+> GET /kids/audio/ru/wow.mp3?v=3
+> GET /kids/audio/ru/tada.mp3?v=3
+> POST /practice/steps {"mode":"kids","step":"started","at":"2026-12-05T10:00:00.100Z"}
+> GET /kids/music/bounce.mp3?v=3
+> sound
+> plays /kids/music/bounce.mp3
++ button "web.kids.music" [pressed=true]
++ button "web.kids.hold"
++ button "web.kids.repeat"
++ button "cat"
++ button "web.kids.next"
+
+== wait 9000 ms
+> sound
+
+== press web.kids.next
+
+== wait 60000 ms
+> sound
+> sound
+> sound
+> sound
+> sound
+
+== press web.kids.repeat
+> sound
+
+== press web.kids.music
+- switch "web.kids.music" [checked]
++ switch "web.kids.music" [unchecked]
+- button "web.kids.music" [pressed=true]
++ button "web.kids.music" [pressed=false]
+
+== presses the cross shortly
++ web.kids.hold
+
+== puts the page away and comes back
+
+== holds the cross
++ web.kids.hold
+
+== wait 2500 ms
+> sound
+- web.kids.hold
+- button "web.kids.music" [pressed=false]
+- button "web.kids.hold"
+- web.kids.hold
+- button "web.kids.repeat"
+- button "cat"
+- button "web.kids.next"
+focus web.kids.start
+"
+`;
+
+exports[`asks again when nobody answers, is left by holding the cross and found again 2`] = `
+"
+== open /learn/kids/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"kids","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.kids.title
+web.kids.about
+web.kids.voice
+combobox "Русский" [expanded=false]
+web.kids.voiceNote
+button "web.scene.day" [pressed=true]
+button "web.scene.night" [pressed=false]
+web.kids.music
+switch "web.kids.music" [checked]
+button "web.kids.start"
+
+== press web.kids.start
+> sound
+> sound
+> GET /kids/audio/cat.mp3?v=3
+> GET /kids/audio/dog.mp3?v=3
+> GET /kids/audio/fish.mp3?v=3
+> GET /kids/audio/boing.mp3?v=3
+> GET /kids/audio/giggle.mp3?v=3
+> GET /kids/audio/xylophone.mp3?v=3
+> GET /kids/audio/babble.mp3?v=3
+> GET /kids/audio/whistle.mp3?v=3
+> GET /kids/audio/bubbles.mp3?v=3
+> GET /kids/audio/fanfare.mp3?v=3
+> GET /kids/audio/goodnight.mp3?v=3
+> GET /kids/audio/ru/lets-play.mp3?v=3
+> GET /kids/audio/ru/meet.mp3?v=3
+> GET /kids/audio/ru/find.mp3?v=3
+> GET /kids/audio/ru/build.mp3?v=3
+> GET /kids/audio/ru/pairs.mp3?v=3
+> GET /kids/audio/ru/arrange.mp3?v=3
+> GET /kids/audio/ru/oops.mp3?v=3
+> GET /kids/audio/ru/you-did-it.mp3?v=3
+> GET /kids/audio/ru/show.mp3?v=3
+> GET /kids/audio/ru/well-done.mp3?v=3
+> GET /kids/audio/ru/great.mp3?v=3
+> GET /kids/audio/ru/super.mp3?v=3
+> GET /kids/audio/ru/right.mp3?v=3
+> GET /kids/audio/ru/bye.mp3?v=3
+> GET /kids/audio/ru/yum.mp3?v=3
+> GET /kids/audio/ru/wow.mp3?v=3
+> GET /kids/audio/ru/tada.mp3?v=3
+> GET /kids/music/bounce.mp3?v=3
+> sound
+> plays /kids/music/bounce.mp3
++ button "web.kids.music" [pressed=true]
++ button "web.kids.hold"
++ button "web.kids.repeat"
++ button "cat"
++ button "web.kids.next"
+"
+`;
+
+exports[`is played to the sticker, with a mistake on the way, and goes on to the next lesson > kept 1`] = `
+{
+  "done": 1,
+  "knowledge": {
+    "cat": {
+      "due": 20793,
+      "good": 1,
+    },
+    "dog": {
+      "due": 20793,
+      "good": 1,
+    },
+    "fish": {
+      "due": 20793,
+      "good": 1,
+    },
+  },
+  "lastDay": 20792,
+  "level": "pictures",
+  "next": 1,
+  "pull": 1,
+  "today": 1,
+  "unfinished": null,
+}
+`;
+
+exports[`is played to the sticker, with a mistake on the way, and goes on to the next lesson 1`] = `
+"
+== open /learn/kids/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"kids","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.kids.title
+web.kids.about
+web.kids.voice
+combobox "Русский" [expanded=false]
+web.kids.voiceNote
+button "web.scene.day" [pressed=true]
+button "web.scene.night" [pressed=false]
+web.kids.music
+switch "web.kids.music" [checked]
+button "web.kids.start"
+
+== press web.kids.start
+> sound
+> sound
+> GET /kids/audio/cat.mp3?v=3
+> GET /kids/audio/dog.mp3?v=3
+> GET /kids/audio/fish.mp3?v=3
+> GET /kids/audio/boing.mp3?v=3
+> GET /kids/audio/giggle.mp3?v=3
+> GET /kids/audio/xylophone.mp3?v=3
+> GET /kids/audio/babble.mp3?v=3
+> GET /kids/audio/whistle.mp3?v=3
+> GET /kids/audio/bubbles.mp3?v=3
+> GET /kids/audio/fanfare.mp3?v=3
+> GET /kids/audio/goodnight.mp3?v=3
+> GET /kids/audio/ru/lets-play.mp3?v=3
+> GET /kids/audio/ru/meet.mp3?v=3
+> GET /kids/audio/ru/find.mp3?v=3
+> GET /kids/audio/ru/build.mp3?v=3
+> GET /kids/audio/ru/pairs.mp3?v=3
+> GET /kids/audio/ru/arrange.mp3?v=3
+> GET /kids/audio/ru/oops.mp3?v=3
+> GET /kids/audio/ru/you-did-it.mp3?v=3
+> GET /kids/audio/ru/show.mp3?v=3
+> GET /kids/audio/ru/well-done.mp3?v=3
+> GET /kids/audio/ru/great.mp3?v=3
+> GET /kids/audio/ru/super.mp3?v=3
+> GET /kids/audio/ru/right.mp3?v=3
+> GET /kids/audio/ru/bye.mp3?v=3
+> GET /kids/audio/ru/yum.mp3?v=3
+> GET /kids/audio/ru/wow.mp3?v=3
+> GET /kids/audio/ru/tada.mp3?v=3
+> POST /practice/steps {"mode":"kids","step":"started","at":"2026-12-05T10:00:00.100Z"}
+> GET /kids/music/bounce.mp3?v=3
+> sound
+> plays /kids/music/bounce.mp3
++ button "web.kids.music" [pressed=true]
++ button "web.kids.hold"
++ button "web.kids.repeat"
++ button "cat"
++ button "web.kids.next"
+
+== wait 9000 ms
+> sound
+
+== press web.kids.next
+
+== wait 9000 ms
+> sound
+
+== press web.kids.next
+
+== wait 9000 ms
+> sound
+
+== press web.kids.next
+
+== wait 9000 ms
+
+== press web.kids.next
+- button "cat"
++ button "dog"
+
+== wait 9000 ms
+> sound
+> sound
+
+== press web.kids.next
+
+== wait 9000 ms
+> sound
+
+== press web.kids.next
+
+== wait 9000 ms
+
+== press web.kids.next
+- button "dog"
+- button "web.kids.next"
++ button "cat" [disabled=false]
++ button "dog" [disabled=false]
+focus lost
+
+== wait 9000 ms
+> sound
+> sound
+
+== taps a wrong one
+
+== wait 9000 ms
+> sound
+
+== taps dog
+> sound
+
+== wait 9000 ms
+> sound
+> sound
+
+== taps dog
+
+== wait 9000 ms
+> sound
+- button "cat" [disabled=false]
+- button "dog" [disabled=false]
++ button "fish"
++ button "web.kids.next"
+
+== press web.kids.next
+
+== wait 9000 ms
+> sound
+
+== press web.kids.next
+
+== wait 9000 ms
+> sound
+
+== press web.kids.next
+- button "fish"
+- button "web.kids.next"
++ button "dog" [disabled=false]
++ button "fish" [disabled=false]
++ button "cat" [disabled=false]
+focus lost
+
+== wait 9000 ms
+> sound
+> sound
+
+== taps fish
+
+== wait 9000 ms
+> sound
+
+== taps fish
+> sound
+
+== wait 9000 ms
+> sound
+> sound
+
+== taps fish
+
+== wait 9000 ms
+> sound
+- button "dog" [disabled=false]
+- button "fish" [disabled=false]
++ button "fish" [disabled=false]
++ button "dog" [disabled=false]
+
+== taps cat
+
+== wait 9000 ms
+> sound
+
+== taps cat
+> sound
+
+== wait 9000 ms
+> sound
+> sound
+
+== taps cat
+
+== wait 9000 ms
+> sound
+- button "fish" [disabled=false]
++ button "fish" [disabled=false]
+
+== taps dog
+
+== wait 9000 ms
+> sound
+
+== taps dog
+> sound
+
+== wait 9000 ms
+> sound
+> sound
+
+== taps dog
+
+== wait 9000 ms
+> sound
+- button "cat" [disabled=false]
++ button "cat" [disabled=false]
+
+== taps fish
+
+== wait 9000 ms
+> sound
+
+== taps fish
+> sound
+
+== wait 9000 ms
+> sound
+> sound
+
+== taps fish
+
+== wait 9000 ms
+> sound
+- button "dog" [disabled=false]
+- button "fish" [disabled=false]
+- button "cat" [disabled=false]
++ button "web.kids.card(number=1)"
++ button "web.kids.card(number=2)"
++ button "web.kids.card(number=3)"
++ button "web.kids.card(number=4)"
++ button "web.kids.card(number=5)"
++ button "web.kids.card(number=6)"
+
+== turns card 1
+> sound
+- button "web.kids.card(number=1)"
++ button "dog"
+
+== wait 1000 ms
+
+== turns card 4
+> sound
+- button "web.kids.card(number=4)"
++ button "dog"
+
+== wait 1000 ms
+
+== wait 9000 ms
+> sound
+> sound
+
+== turns card 2
+
+== wait 1000 ms
+
+== turns card 5
+
+== wait 1000 ms
+
+== wait 9000 ms
+
+== turns card 2
+> sound
+- button "web.kids.card(number=2)"
++ button "cat"
+
+== wait 1000 ms
+
+== turns card 5
+> sound
+- button "web.kids.card(number=5)"
++ button "cat"
+
+== wait 1000 ms
+
+== wait 9000 ms
+> sound
+> sound
+
+== turns card 3
+
+== wait 1000 ms
+
+== turns card 6
+
+== wait 1000 ms
+
+== wait 9000 ms
+
+== turns card 3
+> sound
+- button "web.kids.card(number=3)"
++ button "fish"
+
+== wait 1000 ms
+
+== turns card 6
+> sound
+- button "web.kids.card(number=6)"
++ button "fish"
+
+== wait 1000 ms
+
+== wait 9000 ms
+> sound
+> sound
+
+== turns card 1
+
+== wait 1000 ms
+
+== turns card 1
+
+== wait 1000 ms
+
+== wait 9000 ms
+> POST /practice/steps {"mode":"kids","step":"finished","at":"2026-12-05T10:05:00.000Z"}
+> sound
+> sound
++ ## web.kids.stickers(count=1, total=116)
+- button "web.kids.repeat"
+- button "dog"
+- button "cat"
+- button "fish"
+- button "dog"
+- button "cat"
+- button "fish"
++ web.kids.won
++ button "web.kids.next"
+focus web.kids.next
+
+== press web.kids.next
+> sound
+> sound
+> GET /kids/audio/apple.mp3?v=3
+> GET /kids/audio/banana.mp3?v=3
+> GET /kids/audio/egg.mp3?v=3
+> POST /practice/steps {"mode":"kids","step":"started","at":"2026-12-05T10:05:08.300Z"}
+> GET /kids/music/jungle.mp3?v=3
+> sound
+> plays /kids/music/jungle.mp3
+- web.kids.won
+- button "web.kids.next"
++ button "web.kids.repeat"
++ button "fish" [disabled=false]
++ button "cat" [disabled=false]
++ button "dog" [disabled=false]
+focus lost
+"
+`;
+
+exports[`is written: words, pairs and letters to arrange 1`] = `
+"
+== open /learn/kids/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"kids","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.kids.title
+web.kids.about
+web.kids.voice
+combobox "Русский" [expanded=false]
+web.kids.voiceNote
+button "web.scene.day" [pressed=true]
+button "web.scene.night" [pressed=false]
+web.kids.music
+switch "web.kids.music" [checked]
+button "web.kids.start"
+## web.kids.stickers(count=4, total=116)
+
+== press web.kids.start
+> sound
+> sound
+> GET /kids/audio/see-cat-dog.mp3?v=3
+> GET /kids/audio/cat.mp3?v=3
+> GET /kids/audio/fish.mp3?v=3
+> GET /kids/audio/dog.mp3?v=3
+> GET /kids/audio/see-dog-fish.mp3?v=3
+> GET /kids/audio/see-fish-cat.mp3?v=3
+> GET /kids/audio/boing.mp3?v=3
+> GET /kids/audio/giggle.mp3?v=3
+> GET /kids/audio/xylophone.mp3?v=3
+> GET /kids/audio/babble.mp3?v=3
+> GET /kids/audio/whistle.mp3?v=3
+> GET /kids/audio/bubbles.mp3?v=3
+> GET /kids/audio/fanfare.mp3?v=3
+> GET /kids/audio/goodnight.mp3?v=3
+> GET /kids/audio/ru/lets-play.mp3?v=3
+> GET /kids/audio/ru/meet.mp3?v=3
+> GET /kids/audio/ru/find.mp3?v=3
+> GET /kids/audio/ru/build.mp3?v=3
+> GET /kids/audio/ru/pairs.mp3?v=3
+> GET /kids/audio/ru/arrange.mp3?v=3
+> GET /kids/audio/ru/oops.mp3?v=3
+> GET /kids/audio/ru/you-did-it.mp3?v=3
+> GET /kids/audio/ru/show.mp3?v=3
+> GET /kids/audio/ru/well-done.mp3?v=3
+> GET /kids/audio/ru/great.mp3?v=3
+> GET /kids/audio/ru/super.mp3?v=3
+> GET /kids/audio/ru/right.mp3?v=3
+> GET /kids/audio/ru/bye.mp3?v=3
+> GET /kids/audio/ru/yum.mp3?v=3
+> GET /kids/audio/ru/wow.mp3?v=3
+> GET /kids/audio/ru/tada.mp3?v=3
+> POST /practice/steps {"mode":"kids","step":"started","at":"2026-12-05T10:00:00.100Z"}
+> GET /kids/music/bounce.mp3?v=3
+> sound
+> plays /kids/music/bounce.mp3
++ button "web.kids.music" [pressed=true]
++ button "web.kids.hold"
++ button "web.kids.repeat"
++ I see aand a
++ button "cat" [disabled=false]
++ button "fish" [disabled=false]
+
+== wait 9000 ms
+> sound
+
+== taps cat
+> sound
+
+== wait 5000 ms
+
+== taps cat
+
+== wait 5000 ms
+> sound
+- I see aand a
+- button "cat" [disabled=false]
++ I see a
++ and a
++ button "dog" [disabled=false]
+
+== taps dog
+> sound
+- button "fish" [disabled=false]
+- button "dog" [disabled=false]
+
+== wait 5000 ms
+
+== taps dog
+
+== wait 5000 ms
+> sound
+
+== taps dog
+
+== wait 5000 ms
+> sound
+> sound
+
+== taps dog
+
+== wait 5000 ms
+> sound
+- I see a
+- and a
++ I see aand a
++ button "dog" [disabled=false]
++ button "cat" [disabled=false]
+
+== taps dog
+> sound
+
+== wait 5000 ms
+
+== taps dog
+
+== wait 5000 ms
+> sound
+- I see aand a
+- button "dog" [disabled=false]
++ I see a
++ and a
++ button "fish" [disabled=false]
+
+== taps fish
+> sound
+- button "fish" [disabled=false]
+- button "cat" [disabled=false]
+
+== wait 5000 ms
+
+== taps fish
+
+== wait 5000 ms
+> sound
+
+== taps fish
+
+== wait 5000 ms
+> sound
+> sound
+
+== taps fish
+
+== wait 5000 ms
+> sound
+- I see a
+- and a
++ I see aand a
++ button "dog" [disabled=false]
++ button "fish" [disabled=false]
+
+== taps fish
+> sound
+
+== wait 5000 ms
+
+== taps fish
+
+== wait 5000 ms
+> sound
+- I see aand a
++ I see a
++ and a
+- button "fish" [disabled=false]
++ button "cat" [disabled=false]
+
+== taps cat
+> sound
+- button "dog" [disabled=false]
+- button "cat" [disabled=false]
+
+== wait 5000 ms
+
+== taps cat
+
+== wait 5000 ms
+> sound
+
+== taps cat
+
+== wait 5000 ms
+> sound
+> sound
+
+== taps cat
+
+== wait 5000 ms
+> sound
+- I see a
+- and a
++ button "dog" [disabled=false]
++ button "I" [disabled=false]
++ button "cat" [disabled=false]
++ button "and" [disabled=false]
++ button "see" [disabled=false]
++ button "a" [disabled=false]
++ button "a" [disabled=false]
+
+== puts tile 2
++ I
+- button "I" [disabled=false]
++ button "I" [disabled=true]
+
+== wait 5000 ms
+
+== puts tile 5
+- I
++ Isee
+- button "see" [disabled=false]
++ button "see" [disabled=true]
+
+== wait 5000 ms
+
+== puts tile 6
+- Isee
++ Iseea
+- button "a" [disabled=false]
++ button "a" [disabled=true]
+
+== wait 5000 ms
+
+== puts tile 3
+- Iseea
++ Iseeacat
+- button "cat" [disabled=false]
++ button "cat" [disabled=true]
+
+== wait 5000 ms
+
+== puts tile 4
+- Iseeacat
++ Iseeacatand
+- button "and" [disabled=false]
++ button "and" [disabled=true]
+
+== wait 5000 ms
+
+== puts tile 7
+- Iseeacatand
++ Iseeacatanda
+- button "a" [disabled=false]
++ button "a" [disabled=true]
+
+== wait 5000 ms
+
+== puts tile 1
+> sound
+- Iseeacatanda
+- button "dog" [disabled=false]
++ Iseeacatandadog
++ button "dog" [disabled=true]
+
+== wait 5000 ms
+
+== puts tile 0
+
+== wait 5000 ms
+> sound
+> sound
+
+== puts tile 0
+
+== wait 5000 ms
+> sound
+- Iseeacatandadog
+- button "dog" [disabled=true]
+- button "I" [disabled=true]
+- button "cat" [disabled=true]
+- button "and" [disabled=true]
+- button "see" [disabled=true]
+- button "a" [disabled=true]
+- button "a" [disabled=true]
++ button "fish" [disabled=false]
++ button "see" [disabled=false]
++ button "a" [disabled=false]
++ button "I" [disabled=false]
++ button "and" [disabled=false]
++ button "a" [disabled=false]
++ button "dog" [disabled=false]
+
+== puts tile 4
++ I
+- button "I" [disabled=false]
++ button "I" [disabled=true]
+
+== wait 5000 ms
+
+== puts tile 2
+- I
++ Isee
+- button "see" [disabled=false]
++ button "see" [disabled=true]
+
+== wait 5000 ms
+
+== puts tile 3
+- Isee
++ Iseea
+- button "a" [disabled=false]
++ button "a" [disabled=true]
+
+== wait 5000 ms
+
+== puts tile 7
+- Iseea
++ Iseeadog
+- button "dog" [disabled=false]
++ button "dog" [disabled=true]
+
+== wait 5000 ms
+
+== puts tile 5
+- Iseeadog
++ Iseeadogand
+- button "and" [disabled=false]
++ button "and" [disabled=true]
+
+== wait 5000 ms
+
+== puts tile 6
+- Iseeadogand
++ Iseeadoganda
+- button "a" [disabled=false]
++ button "a" [disabled=true]
+
+== wait 5000 ms
+
+== puts tile 1
+> sound
+- Iseeadoganda
+- button "fish" [disabled=false]
++ Iseeadogandafish
++ button "fish" [disabled=true]
+
+== wait 5000 ms
+
+== puts tile 0
+
+== wait 5000 ms
+> sound
+> sound
+
+== puts tile 0
+
+== wait 5000 ms
+> sound
+- Iseeadogandafish
+- button "fish" [disabled=true]
+- button "see" [disabled=true]
+- button "a" [disabled=true]
+- button "I" [disabled=true]
+- button "and" [disabled=true]
+- button "a" [disabled=true]
+- button "dog" [disabled=true]
++ button "cat" [disabled=false]
++ button "a" [disabled=false]
++ button "I" [disabled=false]
++ button "a" [disabled=false]
++ button "and" [disabled=false]
++ button "see" [disabled=false]
++ button "fish" [disabled=false]
+
+== puts tile 3
++ I
+- button "I" [disabled=false]
++ button "I" [disabled=true]
+
+== wait 5000 ms
+
+== puts tile 6
+- I
++ Isee
+- button "see" [disabled=false]
++ button "see" [disabled=true]
+
+== wait 5000 ms
+
+== puts tile 2
+- Isee
++ Iseea
+- button "a" [disabled=false]
++ button "a" [disabled=true]
+
+== wait 5000 ms
+
+== puts tile 7
+- Iseea
++ Iseeafish
+- button "fish" [disabled=false]
++ button "fish" [disabled=true]
+
+== wait 5000 ms
+
+== puts tile 5
+- Iseeafish
++ Iseeafishand
+- button "and" [disabled=false]
++ button "and" [disabled=true]
+
+== wait 5000 ms
+
+== puts tile 4
+- Iseeafishand
++ Iseeafishanda
+- button "a" [disabled=false]
++ button "a" [disabled=true]
+
+== wait 5000 ms
+
+== puts tile 1
+> sound
+- Iseeafishanda
+- button "cat" [disabled=false]
++ Iseeafishandacat
++ button "cat" [disabled=true]
+
+== wait 5000 ms
+
+== puts tile 0
+
+== wait 5000 ms
+> sound
+> sound
+
+== puts tile 0
+
+== wait 5000 ms
+> POST /practice/steps {"mode":"kids","step":"finished","at":"2026-12-05T10:04:00.500Z"}
+> sound
+> sound
+- ## web.kids.stickers(count=4, total=116)
++ ## web.kids.stickers(count=5, total=116)
+- button "web.kids.repeat"
+- Iseeafishandacat
+- button "cat" [disabled=true]
+- button "a" [disabled=true]
+- button "I" [disabled=true]
+- button "a" [disabled=true]
+- button "and" [disabled=true]
+- button "see" [disabled=true]
+- button "fish" [disabled=true]
++ web.kids.won
++ button "web.kids.next"
+focus web.kids.next
+"
+`;
+
+exports[`says so when the voice does not come 1`] = `
+"
+== open /learn/kids/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"kids","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.kids.title
+web.kids.about
+web.kids.voice
+combobox "Русский" [expanded=false]
+web.kids.voiceNote
+button "web.scene.day" [pressed=true]
+button "web.scene.night" [pressed=false]
+web.kids.music
+switch "web.kids.music" [checked]
+button "web.kids.start"
+
+== press web.kids.start
+> sound
+> sound
+> GET /kids/audio/cat.mp3?v=3
+> GET /kids/audio/dog.mp3?v=3
+> GET /kids/audio/fish.mp3?v=3
+> GET /kids/audio/boing.mp3?v=3
+> GET /kids/audio/giggle.mp3?v=3
+> GET /kids/audio/xylophone.mp3?v=3
+> GET /kids/audio/babble.mp3?v=3
+> GET /kids/audio/whistle.mp3?v=3
+> GET /kids/audio/bubbles.mp3?v=3
+> GET /kids/audio/fanfare.mp3?v=3
+> GET /kids/audio/goodnight.mp3?v=3
+> GET /kids/audio/ru/lets-play.mp3?v=3
+> GET /kids/audio/ru/meet.mp3?v=3
+> GET /kids/audio/ru/find.mp3?v=3
+> GET /kids/audio/ru/build.mp3?v=3
+> GET /kids/audio/ru/pairs.mp3?v=3
+> GET /kids/audio/ru/arrange.mp3?v=3
+> GET /kids/audio/ru/oops.mp3?v=3
+> GET /kids/audio/ru/you-did-it.mp3?v=3
+> GET /kids/audio/ru/show.mp3?v=3
+> GET /kids/audio/ru/well-done.mp3?v=3
+> GET /kids/audio/ru/great.mp3?v=3
+> GET /kids/audio/ru/super.mp3?v=3
+> GET /kids/audio/ru/right.mp3?v=3
+> GET /kids/audio/ru/bye.mp3?v=3
+> GET /kids/audio/ru/yum.mp3?v=3
+> GET /kids/audio/ru/wow.mp3?v=3
+> GET /kids/audio/ru/tada.mp3?v=3
+> POST /practice/steps {"mode":"kids","step":"started","at":"2026-12-05T10:00:00.100Z"}
+> GET /kids/music/bounce.mp3?v=3
+> sound
+> plays /kids/music/bounce.mp3
++ button "web.kids.music" [pressed=true]
++ button "web.kids.hold"
++ button "web.kids.repeat"
++ button "cat"
++ button "web.kids.next"
+"
+`;
+
+exports[`speaks the language the parent picked, and falls asleep after the third lesson of a day 1`] = `
+"
+== open /learn/kids/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"kids","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.kids.title
+web.kids.about
+web.kids.voice
+combobox "Русский" [expanded=false]
+web.kids.voiceNote
+button "web.scene.day" [pressed=true]
+button "web.scene.night" [pressed=false]
+web.kids.music
+switch "web.kids.music" [checked]
+button "web.kids.start"
+## web.kids.stickers(count=4, total=116)
+
+== press Русский
+- combobox "Русский" [expanded=false]
++ combobox "Русский" [expanded=true]
++ listbox ""
++ option "Čeština" [selected=false]
++ option "Deutsch" [selected=false]
++ option "English" [selected=false]
++ option "Spanish" [selected=false]
++ option "French" [selected=false]
++ option "Italian" [selected=false]
++ option "Қазақ тілі" [selected=false]
++ option "Polish" [selected=false]
++ option "Portuguese" [selected=false]
++ option "Русский" [selected=true]
++ option "Ukrainian" [selected=false]
+focus Русский
+
+== key Enter on Deutsch
+- combobox "Русский" [expanded=true]
++ combobox "Deutsch" [expanded=false]
+- listbox ""
+- option "Čeština" [selected=false]
+- option "Deutsch" [selected=false]
+- option "English" [selected=false]
+- option "Spanish" [selected=false]
+- option "French" [selected=false]
+- option "Italian" [selected=false]
+- option "Қазақ тілі" [selected=false]
+- option "Polish" [selected=false]
+- option "Portuguese" [selected=false]
+- option "Русский" [selected=true]
+- option "Ukrainian" [selected=false]
+focus Deutsch
+
+== press web.kids.music
+- switch "web.kids.music" [checked]
++ switch "web.kids.music" [unchecked]
+
+== press web.kids.start
+> sound
+> sound
+> GET /kids/audio/see-cat-dog.mp3?v=3
+> GET /kids/audio/cat.mp3?v=3
+> GET /kids/audio/fish.mp3?v=3
+> GET /kids/audio/dog.mp3?v=3
+> GET /kids/audio/see-dog-fish.mp3?v=3
+> GET /kids/audio/see-fish-cat.mp3?v=3
+> GET /kids/audio/boing.mp3?v=3
+> GET /kids/audio/giggle.mp3?v=3
+> GET /kids/audio/xylophone.mp3?v=3
+> GET /kids/audio/babble.mp3?v=3
+> GET /kids/audio/whistle.mp3?v=3
+> GET /kids/audio/bubbles.mp3?v=3
+> GET /kids/audio/fanfare.mp3?v=3
+> GET /kids/audio/goodnight.mp3?v=3
+> GET /kids/audio/de/lets-play.mp3?v=3
+> GET /kids/audio/de/meet.mp3?v=3
+> GET /kids/audio/de/find.mp3?v=3
+> GET /kids/audio/de/build.mp3?v=3
+> GET /kids/audio/de/pairs.mp3?v=3
+> GET /kids/audio/de/arrange.mp3?v=3
+> GET /kids/audio/de/oops.mp3?v=3
+> GET /kids/audio/de/you-did-it.mp3?v=3
+> GET /kids/audio/de/show.mp3?v=3
+> GET /kids/audio/de/well-done.mp3?v=3
+> GET /kids/audio/de/great.mp3?v=3
+> GET /kids/audio/de/super.mp3?v=3
+> GET /kids/audio/de/right.mp3?v=3
+> GET /kids/audio/de/bye.mp3?v=3
+> GET /kids/audio/de/yum.mp3?v=3
+> GET /kids/audio/de/wow.mp3?v=3
+> GET /kids/audio/de/tada.mp3?v=3
+> POST /practice/steps {"mode":"kids","step":"started","at":"2026-12-05T10:00:00.400Z"}
+> sound
++ button "web.kids.music" [pressed=false]
++ button "web.kids.hold"
++ button "web.kids.repeat"
++ I see aand a
++ button "cat" [disabled=false]
++ button "fish" [disabled=false]
+
+== wait 9000 ms
+> sound
+
+== taps cat
+> sound
+
+== wait 5000 ms
+
+== taps cat
+
+== wait 5000 ms
+> sound
+- I see aand a
+- button "cat" [disabled=false]
++ I see a
++ and a
++ button "dog" [disabled=false]
+
+== taps dog
+> sound
+- button "dog" [disabled=false]
+- button "fish" [disabled=false]
+
+== wait 5000 ms
+
+== taps dog
+
+== wait 5000 ms
+> sound
+
+== taps dog
+
+== wait 5000 ms
+> sound
+> sound
+
+== taps dog
+
+== wait 5000 ms
+> sound
+- I see a
+- and a
++ I see aand a
++ button "dog" [disabled=false]
++ button "cat" [disabled=false]
+
+== taps dog
+> sound
+
+== wait 5000 ms
+
+== taps dog
+
+== wait 5000 ms
+> sound
+- I see aand a
+- button "dog" [disabled=false]
++ I see a
++ and a
++ button "fish" [disabled=false]
+
+== taps fish
+> sound
+- button "fish" [disabled=false]
+- button "cat" [disabled=false]
+
+== wait 5000 ms
+
+== taps fish
+
+== wait 5000 ms
+> sound
+
+== taps fish
+
+== wait 5000 ms
+> sound
+> sound
+
+== taps fish
+
+== wait 5000 ms
+> sound
+- I see a
+- and a
++ I see aand a
++ button "dog" [disabled=false]
++ button "fish" [disabled=false]
+
+== taps fish
+> sound
+
+== wait 5000 ms
+
+== taps fish
+
+== wait 5000 ms
+> sound
+- I see aand a
++ I see a
++ and a
++ button "cat" [disabled=false]
+- button "fish" [disabled=false]
+
+== taps cat
+> sound
+- button "cat" [disabled=false]
+- button "dog" [disabled=false]
+
+== wait 5000 ms
+
+== taps cat
+
+== wait 5000 ms
+> sound
+
+== taps cat
+
+== wait 5000 ms
+> sound
+> sound
+
+== taps cat
+
+== wait 5000 ms
+> sound
+- I see a
+- and a
++ I see aand a
++ button "cat" [disabled=false]
++ button "fish" [disabled=false]
+
+== taps cat
+> sound
+
+== wait 5000 ms
+
+== taps cat
+
+== wait 5000 ms
+> sound
+- I see aand a
+- button "cat" [disabled=false]
++ I see a
++ and a
++ button "dog" [disabled=false]
+
+== taps dog
+> sound
+- button "dog" [disabled=false]
+- button "fish" [disabled=false]
+
+== wait 5000 ms
+
+== taps dog
+
+== wait 5000 ms
+> sound
+
+== taps dog
+
+== wait 5000 ms
+> sound
+> sound
+
+== taps dog
+
+== wait 5000 ms
+> sound
+- I see a
+- and a
++ I see aand a
++ button "dog" [disabled=false]
++ button "cat" [disabled=false]
+
+== taps dog
+> sound
+
+== wait 5000 ms
+
+== taps dog
+
+== wait 5000 ms
+> sound
+- I see aand a
+- button "dog" [disabled=false]
++ I see a
++ and a
++ button "fish" [disabled=false]
+
+== taps fish
+> sound
+- button "fish" [disabled=false]
+- button "cat" [disabled=false]
+
+== wait 5000 ms
+
+== taps fish
+
+== wait 5000 ms
+> sound
+
+== taps fish
+
+== wait 5000 ms
+> sound
+> sound
+
+== taps fish
+
+== wait 5000 ms
+> sound
+- I see a
+- and a
++ I see aand a
++ button "fish" [disabled=false]
++ button "dog" [disabled=false]
+
+== taps fish
+> sound
+
+== wait 5000 ms
+
+== taps fish
+
+== wait 5000 ms
+> sound
+- I see aand a
+- button "fish" [disabled=false]
++ I see a
++ and a
++ button "cat" [disabled=false]
+
+== taps cat
+> sound
+- button "cat" [disabled=false]
+- button "dog" [disabled=false]
+
+== wait 5000 ms
+
+== taps cat
+
+== wait 5000 ms
+> sound
+
+== taps cat
+
+== wait 5000 ms
+> sound
+> sound
+
+== taps cat
+
+== wait 5000 ms
+> POST /practice/steps {"mode":"kids","step":"finished","at":"2026-12-05T10:03:15.100Z"}
+> sound
+> sound
+- ## web.kids.stickers(count=4, total=116)
++ ## web.kids.stickers(count=5, total=116)
+- button "web.kids.repeat"
+- I see a
+- and a
++ web.kids.goodnight
++ button "web.kids.more"
+focus web.kids.more
+
+== wait 9000 ms
+> sound
+"
+`;

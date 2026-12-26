@@ -15,7 +15,7 @@
     <canvas ref="canvas" class="absolute inset-0 size-full font-display" aria-hidden="true" />
 
     <div v-if="hud" class="hud absolute inset-x-0 top-0 mx-auto flex max-w-2xl flex-col gap-2 p-2 sm:p-3" :inert="paused">
-      <GameStatus class="status" :done="hud.done" :total="hud.total" :sound-on="soundOn" @leave="emit('leave')" @sound="onSound" @pause="pause">
+      <GameStatus class="status" :done="hud.done" :total="hud.total" :sound-on="saved.sound" @leave="run.leave" @sound="onSound" @pause="run.pause">
         <p v-if="hud.lives !== null" class="lives game-plate flex h-9 shrink-0 items-center gap-0.5 rounded-full px-2.5" role="img" :aria-label="t('web.feed.lives', { count: hud.lives })">
           <Heart v-for="n in LIVES" :key="n" :class="['size-5', n <= hud.lives ? 'fill-current text-hue-red' : 'text-control-line']" aria-hidden="true" />
         </p>
@@ -24,7 +24,7 @@
         </p>
       </GameStatus>
       <div ref="phrase" tabindex="-1" role="status" class="phrase game-plate rounded-2xl px-3 py-2 text-center outline-none">
-        <p v-if="hint" class="hint text-sm text-ink-muted" :lang="hintLang">{{ hint }}</p>
+        <p v-if="hint" class="hint text-sm text-ink-muted" :lang="run.hintLang()">{{ hint }}</p>
         <p lang="en" class="sentence break-words font-semibold"><span>
           <template v-for="(part, i) in hud.phrase.parts" :key="i">
             <template v-if="typeof part === 'string'">{{ part }}</template>
@@ -77,39 +77,24 @@
     </p>
 
     <div v-if="!hud" class="absolute inset-0 grid place-content-center bg-surface-muted p-4"><MonsterLoader :label="t('web.common.loading')" compact /></div>
-    <GamePaused v-if="paused" @resume="resume" @leave="emit('leave')" />
+    <GamePaused v-if="paused" @resume="resume" @leave="run.leave" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { DEFAULT_MONSTER } from "@polyglot/core/learner-profile";
 import { Coins, Heart, HeartPlus, Lightbulb, Magnet, Shield } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
-import { t } from "../vue/i18n";
-import { loadPart } from "../platform/load-part";
-import { ownMonster } from "../vue/own-monster";
-import type { RunEngine, RunEngineOptions, RunHud, RunMove, RunResult } from "../lib/phrase-run/engine";
-import type { RunPhrase } from "@polyglot/core/run-phrases";
+import type { RunGame } from "../client/run-game";
+import type { RunMove } from "../lib/phrase-run/hud";
 import { HUNT_COINS, LIVES } from "../lib/phrase-run/run";
-import type { BagItem } from "../lib/phrase-run/shop";
-import type { RunSound } from "../lib/phrase-run/sound";
+import { t } from "../vue/i18n";
 import { useGamePause } from "../vue/use-game-pause";
+import { fieldsOf } from "../vue/use-screen";
 import GamePaused from "./GamePaused.vue";
 import GameStatus from "./GameStatus.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 
-const props = defineProps<{
-  phrases: readonly RunPhrase[];
-  languages: readonly string[];
-  /** The language the meaning of a phrase is given in. */
-  hintLang: string;
-  sound: RunSound;
-  soundOn: boolean;
-  /** Hints left in the bag. */
-  hints: number;
-  pace: Pick<RunEngineOptions, "calm" | "teach" | "threeLives" | "stackTips" | "dashTips" | "start" | "met" | "missed" | "spare" | "shield" | "trail">;
-}>();
-const emit = defineEmits<{ started: []; leave: []; end: [result: RunResult]; failed: []; tip: [name: "stackTips" | "dashTips"]; met: [phraseId: string, right: boolean]; coins: [count: number]; spend: [item: BagItem]; sound: [on: boolean] }>();
+const { run } = defineProps<{ run: RunGame }>();
 
 /** Shorter than this a finger's travel is a tap. */
 const SWIPE = 16;
@@ -119,11 +104,11 @@ const SECOND_SWIPE = 90;
 const root = ref<HTMLElement | null>(null);
 const canvas = ref<HTMLCanvasElement | null>(null);
 const phrase = ref<HTMLElement | null>(null);
-const hud = shallowRef<RunHud | null>(null);
-let engine: RunEngine | null = null;
-let gone = false;
+const { hud, paused, saved } = fieldsOf(run);
+/** Hints left in the bag. */
+const hints = computed(() => saved.value.bag.hint);
 
-const hint = computed(() => hud.value?.phrase.hints[props.hintLang]);
+const hint = computed(() => hud.value?.phrase.hints[run.hintLang()]);
 const huntShown = computed(() => {
   const { word = "", got = 0 } = hud.value?.hunt ?? {};
   return [...word].map((letter, i) => (i < got ? letter : "_")).join(" ");
@@ -131,11 +116,12 @@ const huntShown = computed(() => {
 const gapAt = (part: number): number =>
   (hud.value?.phrase.parts ?? []).slice(0, part).filter((other) => typeof other !== "string").length;
 
-const { paused, pause, resume: goOn } = useGamePause(root, () => engine);
+const focusPhrase = (): void => phrase.value?.focus({ preventScroll: true });
+useGamePause(root, run);
 // The pressed button is gone afterwards, so focus goes back to the phrase.
 function resume(): void {
-  goOn();
-  void nextTick(() => phrase.value?.focus({ preventScroll: true }));
+  run.resume();
+  void nextTick(focusPhrase);
 }
 
 // By the key's place, not its character: WASD is written with other letters on a French or Cyrillic keyboard.
@@ -153,21 +139,21 @@ const KEYS: Readonly<Record<string, RunMove>> = {
 function onKey(event: KeyboardEvent): void {
   if (event.ctrlKey || event.metaKey || event.altKey || paused.value) return;
   if (event.code === "Escape" || event.code === "KeyP") {
-    pause();
+    run.pause();
     return;
   }
   if (event.code === "KeyM") {
-    if (!event.repeat) emit("sound", !props.soundOn);
+    if (!event.repeat) run.turnSound(!saved.value.sound);
     return;
   }
   if (event.code === "KeyH") {
-    if (!event.repeat && props.hints > 0) engine?.hint();
+    if (!event.repeat && hints.value > 0) run.hint();
     return;
   }
   const move = KEYS[event.code];
   if (!move || (event.code === "Space" && event.target instanceof HTMLButtonElement)) return;
   event.preventDefault();
-  if (!event.repeat) engine?.move(move);
+  if (!event.repeat) run.move(move);
 }
 
 const swipe = shallowRef<{ id: number; x: number; y: number; last: RunMove | null } | null>(null);
@@ -189,7 +175,7 @@ function onMove(event: PointerEvent): void {
   // The finger may stay down: each new turn of it is a new swipe.
   swipe.value = { ...from, x: event.clientX, y: event.clientY, last: move };
   swiped = true;
-  engine?.move(move);
+  run.move(move);
 }
 /** A tap without movement jumps too. With words on the gate it points at one: a tap on the board itself must not dash past it. */
 function onUp(event: PointerEvent): void {
@@ -198,75 +184,32 @@ function onUp(event: PointerEvent): void {
   if (!from || from.id !== event.pointerId || swiped) return;
   if (event.target instanceof Element && event.target.closest("button")) return;
   const box = root.value?.getBoundingClientRect();
-  if (hud.value?.words && box) choose(Math.floor(((event.clientX - box.left) / box.width) * 3));
-  else engine?.move("jump");
-}
-/** The second tap on a word says that the choice is made: no need to wait for the gate. */
-function choose(lane: number): void {
-  if (hud.value?.lane === lane) engine?.move("jump");
-  else engine?.steer(lane);
+  if (hud.value?.words && box) run.choose(Math.floor(((event.clientX - box.left) / box.width) * 3));
+  else run.move("jump");
 }
 function onLane(lane: number): void {
-  if (!swiped) choose(lane);
+  if (!swiped) run.choose(lane);
 }
 function onHint(event: MouseEvent): void {
-  engine?.hint();
+  run.hint();
   // After a click with the mouse the space bar must jump again; the button itself is disabled now.
-  if (event.detail > 0) phrase.value?.focus({ preventScroll: true });
+  if (event.detail > 0) focusPhrase();
 }
-
 function onSound(event: MouseEvent): void {
-  emit("sound", !props.soundOn);
+  run.turnSound(!saved.value.sound);
   // After a click with the mouse the space bar must jump again, not press this button once more.
-  if (event.detail > 0) phrase.value?.focus({ preventScroll: true });
+  if (event.detail > 0) focusPhrase();
 }
 
-async function begin(): Promise<void> {
-  if (!canvas.value) return;
-  const { startRunEngine } = await loadPart("run-engine", () => import("../lib/phrase-run/engine"));
-  if (gone) return;
-  const started = await startRunEngine({
-    ...props.pace,
-    canvas: canvas.value,
-    monster: ownMonster.value ?? DEFAULT_MONSTER,
-    languages: props.languages,
-    phrases: props.phrases,
-    still: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    sound: props.sound,
-    onHud: (next) => {
-      if (next.note !== hud.value?.note) {
-        if (next.note === "stackAgain") emit("tip", "stackTips");
-        if (next.note === "dash") emit("tip", "dashTips");
-      }
-      hud.value = next;
-    },
-    onMet: (phraseId, right) => emit("met", phraseId, right),
-    onCoins: (count) => emit("coins", count),
-    onSpend: (item) => emit("spend", item),
-    onEnd: (result) => emit("end", result),
-  });
-  // Left while the game was loading.
-  if (gone) {
-    started.dispose();
-    return;
-  }
-  engine = started;
-  emit("started");
-  await nextTick();
-  phrase.value?.focus({ preventScroll: true });
-  if (document.hidden) pause();
-}
-
-onMounted(() => {
+onMounted(async () => {
   root.value?.scrollIntoView({ block: "start" });
   window.addEventListener("keydown", onKey);
-  begin().catch(() => {
-    if (!gone) emit("failed");
-  });
+  if (canvas.value) await run.draw(canvas.value);
+  await nextTick();
+  if (!paused.value) focusPhrase();
 });
 onBeforeUnmount(() => {
-  gone = true;
-  engine?.dispose();
+  run.putAway();
   window.removeEventListener("keydown", onKey);
 });
 </script>
