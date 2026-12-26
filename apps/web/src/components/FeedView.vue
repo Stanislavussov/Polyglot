@@ -122,6 +122,7 @@ import { Heart, Pause, SkipForward, Star, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { t } from "../lib/i18n";
 import { feedWordKey } from "../lib/feed-store";
+import { pathStageIn } from "../lib/path-stage";
 import { sceneTime } from "../lib/scene-time";
 import { languageName } from "../lib/settings-store";
 import { useFeedGame } from "../lib/use-feed-game";
@@ -163,7 +164,7 @@ const {
   threeLives,
   unsaved,
   view,
-} = useFeedGame();
+} = useFeedGame(pathStageIn(window.location.search));
 
 const table = ref<HTMLElement | null>(null);
 const clue = ref<HTMLElement | null>(null);

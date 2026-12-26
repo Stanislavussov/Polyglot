@@ -1,4 +1,4 @@
-import type { SrsDueVocabularyCard } from "../../ports/vocabulary.repository.js";
+import type { SrsDueVocabularyCard, VocabularyRepository } from "../../ports/vocabulary.repository.js";
 import { topicWordsFirst } from "../learning-topics/topic-words.js";
 import { findStarterWord, starterWords } from "../starter-words/starter-words.js";
 import { seededRandom, shuffled } from "../word-snake/board.js";
@@ -11,7 +11,9 @@ import { takeInTurn } from "../word-snake/turns.js";
 import { type FeedWord, fitsFeed, withOptions, withoutNotes } from "./options.js";
 import { createFeedSession, type FeedOption, type FeedSession } from "./session.js";
 
-export type WordFeedDeps = WordSnakeDeps;
+export interface WordFeedDeps extends Omit<WordSnakeDeps, "vocabularyRepository"> {
+  vocabularyRepository: Pick<VocabularyRepository, "findDueForSrs" | "findAheadForSrs" | "findUnlearnt">;
+}
 
 export const FEED_ITEMS_PER_GAME = 15;
 /** Words that only serve as traps, so a short dictionary still has some that mean something else. */
@@ -28,6 +30,8 @@ export interface FeedRequest {
   /** Missed in an earlier game: they come first, whatever their schedule. */
   again?: readonly number[];
   againStarters?: readonly string[];
+  /** The learning of the day: saved words never recalled yet come before all others. */
+  unlearnt?: boolean;
 }
 
 /** The card's text in each language the learner studies, for the entry it belongs to. */
@@ -76,14 +80,16 @@ export async function startWordFeed(
   deps: WordFeedDeps,
   userId: number,
   now: Date,
-  { seen = [], seenStarters = [], again = [], againStarters = [], language: asked }: FeedRequest = {},
+  { seen = [], seenStarters = [], again = [], againStarters = [], unlearnt = false, language: asked }: FeedRequest = {},
 ): Promise<FeedSession | null> {
   const rows = CANDIDATE_ROWS + seen.length;
-  const [settings, levels, due, ahead, played] = await Promise.all([
+  const [settings, levels, due, ahead, newest, played] = await Promise.all([
     deps.userRepository.getSettings(userId),
     deps.userRepository.getLanguageLevels(userId),
     deps.vocabularyRepository.findDueForSrs(userId, now, rows),
     deps.vocabularyRepository.findAheadForSrs(userId, now, rows),
+    // Asked for by themselves: a word saved today is due tomorrow, and a large dictionary's `ahead` may not reach it.
+    unlearnt ? deps.vocabularyRepository.findUnlearnt(userId, rows) : [],
     playedBefore(deps.wordReviewRepository, userId),
   ]);
   const codes = new Map(deps.languageCache.getAllLangs().map((l) => [l.id, l.code]));
@@ -94,9 +100,10 @@ export async function startWordFeed(
   const learningLangs = asked === ALL_LANGUAGES || !single ? studied : [single];
   const learning = new Set(learningLangs);
 
-  const missed = new Set(again);
+  const toLearn = new Set(newest.map((card) => card.entryId));
+  const missed = new Set([...toLearn, ...again]);
   const missedStarters = new Set(againStarters);
-  const saved = [...due, ...ahead];
+  const saved = [...new Map([...due, ...newest, ...ahead].map((card) => [card.translationId, card])).values()];
   const clues = nativeLang ? nativeClues(saved, nativeLang, codeOf, MAX_CLUE_LETTERS) : null;
   const askable = (card: SrsDueVocabularyCard) => !clues || clues.has(card.entryId);
   const cards = saved.filter(askable);
@@ -112,7 +119,8 @@ export async function startWordFeed(
     const picked = pickSnakeItems(
       {
         due: [
-          ...cards.filter((card) => missed.has(card.entryId)),
+          ...cards.filter((card) => toLearn.has(card.entryId)),
+          ...cards.filter((card) => missed.has(card.entryId) && !toLearn.has(card.entryId)),
           ...topicsFirst(due).filter((card) => askable(card) && !missed.has(card.entryId)),
         ],
         ahead: anyOrder.filter((card) => askable(card) && !missed.has(card.entryId)),

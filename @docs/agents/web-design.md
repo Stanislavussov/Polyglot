@@ -465,7 +465,8 @@ News from friends (`lib/friend-news.ts`: friend requests, unseen words, dictiona
 
 ## Word games (`SnakeView`, `SnakeBoard`, `FeedView`, `FeedStage`, `RunView`, `RunStage`, `SlopeView`, `SlopeStage`, `LockView`, `WordLock`, `CodeLock`, `RadioView`, `RadioSet`)
 
-Games live on their own page (`GamesView`). They wear the app's own parts — `.card`, `StepProgress`, `LangBadge`,
+Games live on their own page (`GamesView`). On the tiles of the games that play the learner's own words (snake, feed, explain) one line says how
+many wait for review, or whose words they are when none do (`lib/own-words.ts`); its place is kept until it is known. They wear the app's own parts — `.card`, `StepProgress`, `LangBadge`,
 the buttons — and outlined tiles like every other pickable thing. The snake's body lies *under* the tiles and shows only
 in the gaps, so it never covers a letter; its eyes sit on the top edge of the last tile. The built word and every
 message share one fixed-height row above the board, where the playing hand does not hide them.
@@ -622,7 +623,8 @@ question or the day, then one floating button.
   *step* one "I can", the *plan* what to do today. No "programme", "training" or "path" on the screen.
 - **Today comes first,** the steps to the next level under it, the goal and the pace folded away. The only button leads to
   the next thing to do: words to repeat, new ones to save, saved ones to learn (`/review/?path=en.learn` deals only those), then the scene of
-  the current step (`PathScene`). So there is no list of modes.
+  the current step (`PathScene`). So there is no list of modes. Under it one quiet link does the words to repeat or to learn in a game instead
+  (`gameOf` in `lib/path-stage.ts`): the snake to repeat, "Feed the monster" to learn, in the language of the plan and under the same `?path=`.
 - **The plan corrects itself** (core `learning-path/advice.ts`): once a week at most the model says in a few words how it
   goes, puts up to three steps first and may offer another pace on a button. No figure, no mark, no message while it is
   thinking or when it fails. Two weeks later the words are gone from the page.

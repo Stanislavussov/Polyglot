@@ -7,6 +7,7 @@
         <span class="block min-w-0 p-5 sm:p-6">
           <span class="flex items-center gap-2 text-xl font-semibold"><span class="min-w-0">{{ t(`web.learn.hub.${mode.page}.title`) }}</span><PaidBadge v-if="needsPlan(mode.page)" /></span>
           <span class="mt-1 block text-base text-ink-muted">{{ t(`web.learn.hub.${mode.page}.desc`) }}</span>
+          <span v-if="notes[mode.page] !== undefined" class="mt-2 block min-h-6 text-base font-semibold">{{ notes[mode.page] }}</span>
         </span>
       </a>
     </li>
@@ -22,7 +23,8 @@ import ActivityPicture from "./ActivityPicture.vue";
 import GamePicture from "./GamePicture.vue";
 import PaidBadge from "./PaidBadge.vue";
 
-defineProps<{ modes: readonly LearnMode[] }>();
+/** `notes`: one more line on a tile; an empty one keeps its place until it is known. */
+const { notes = {} } = defineProps<{ modes: readonly LearnMode[]; notes?: Partial<Record<LearnMode["page"], string>> }>();
 
 function onClick(event: MouseEvent, mode: LearnMode): void {
   const locked = needsPlan(mode.page);
