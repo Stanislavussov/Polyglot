@@ -1667,24 +1667,6 @@ export const featureGrants = pgTable(
   ],
 );
 
-// Nothing reads it since 2026-12-26. Kept for one release, as the image before it still does (expand/contract):
-// the next release takes the table out.
-export const translationPresets = pgTable("translation_presets", {
-  name: varchar("name", { length: 100 }).primaryKey(),
-  label: varchar("label", { length: 255 }).notNull(),
-  config: jsonb("config")
-    .$type<{
-      synonyms: boolean;
-      examples: boolean;
-      alternatives: boolean;
-      equivalentNote: boolean;
-      connotationWarning: boolean;
-    }>()
-    .notNull(),
-  isActive: boolean("is_active").default(true).notNull(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
-});
-
 // ─────────────────────────────────────────────
 // User learning languages — per-language proficiency level
 // Extends the text[] learningLangs in userLanguageSettings with per-language metadata

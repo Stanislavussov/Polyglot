@@ -122,9 +122,7 @@ Each step is a task of its own, ships alone and leaves the panel working.
      `apps/admin/src/styles/tailwind.css`. A test fails on a table without it, or on a cell that does not say what it is.
    - Taken out on 2026-12-26, because nothing in the product read them: the page **Translation presets**, the **Review
      schedule** settings, three of the notification settings (default kind, days until inactive, most times a day) and
-     "Videos a month".
-   - **Left for the next release:** the table `translation_presets` leaves `schema.ts` once this release is on
-     production, not before (expand/contract, `@docs/agents/deployment.md`).
+     "Videos a month". The table `translation_presets` went a release later, the same day.
 5. **Insights:** prompt, schema, saved summaries, the button.
 6. **Health and keys:** the Loki adapter, credit forecast, provider failures.
 7. **Clean up:** merge the duplicate statistics pages, remove what the owner agreed to remove.
