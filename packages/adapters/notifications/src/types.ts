@@ -235,6 +235,12 @@ export interface SchedulerDeps {
    */
   getLastSentWord: (userId: number) => Promise<string | null>;
 
+  /**
+   * The send of "time to study" for a learner whose plan of the day is not done, instead of the word of this slot; null
+   * for everybody else, and once it went out today.
+   */
+  pickPlanReminder?: (user: NotificationUser) => Promise<(() => Promise<void>) | null>;
+
   /** Get users eligible for notification at the given UTC hour/minute. */
   getUsersForWindow: (hour: number, minute?: number) => Promise<NotificationUser[]>;
 

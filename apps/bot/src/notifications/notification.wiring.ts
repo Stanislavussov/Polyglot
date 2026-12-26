@@ -4,16 +4,25 @@ import {
   getAllLangs,
   getLang,
   identityRepository,
+  learningMistakeRepository,
+  learningPathRepository,
   momentumRepository,
   notificationDeliveryRepository,
   notificationRepository,
   onboardingDemoCardRepository,
+  placementRepository,
+  planFeatureAccessRepository,
+  productEventRepository,
+  progressRepository,
+  promoRepository,
   pushSubscriptionRepository,
   settingsAdapter,
   subscriptionRepository,
+  testAccountRepository,
   userRepository,
   vocabularyRepository,
   wordPackRepository,
+  wordReviewRepository,
 } from "@polyglot/adapter-db";
 import {
   createExpressionPicker,
@@ -30,10 +39,12 @@ import {
 import {
   type AIFailover,
   type CardsDeckCard,
+  createFeatureAccess,
   createSubscriptionService,
   errorFields,
   type GenerateObjectFn,
   isSupported,
+  localDayBounds,
   localDayKey,
   logEvent,
   logger,
@@ -41,6 +52,7 @@ import {
   type ServiceContainer,
   SettingsService,
   type SupportedLang,
+  studyReminder,
   t,
   type UserLanguageSettings,
   type WebPushSender,
@@ -64,6 +76,7 @@ import {
   SELF_CHECK_KEYS,
 } from "./notification.formatter.js";
 import { notificationSchedule } from "./notification-schedule.js";
+import { buildPlanReminderKeyboard, formatPlanReminder, formatPlanReminderPush } from "./plan-reminder.formatter.js";
 import {
   formatEmptyDictionaryPush,
   formatReEngagementPush,
@@ -196,6 +209,8 @@ export interface NotificationSchedulingOverrides {
    * delivery off. Tests pass a fake so no request leaves for a real push service.
    */
   webPushSender?: WebPushSender | null;
+  /** Where the website is. Without it there is no plan to link to, so nobody is reminded of theirs. */
+  webAppOrigin?: string;
 }
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -450,7 +465,7 @@ Return translations as JSON array.`;
     settings: Pick<UserLanguageSettings, "notificationChannel"> | null,
     message: WebPushMessage,
     journal: {
-      kind: "word_card" | "expression" | "re_engagement" | "dictionary_empty";
+      kind: "word_card" | "expression" | "re_engagement" | "dictionary_empty" | "plan_reminder";
       meta?: Record<string, string | number | null>;
     },
   ): Promise<boolean> => {
@@ -586,6 +601,63 @@ Return translations as JSON array.`;
     await weeklyProof?.commit();
   };
 
+  const featureAccess = createFeatureAccess({
+    settings,
+    planFeatureAccess: planFeatureAccessRepository,
+    grants: promoRepository,
+    testAccounts: testAccountRepository,
+  });
+  const pathDeps = {
+    languageCache: { getAllLangs, getLang },
+    learningMistakeRepository,
+    learningPathRepository,
+    placementRepository,
+    productEventRepository,
+    progressRepository,
+    userRepository,
+    vocabularyRepository,
+    wordReviewRepository,
+  };
+
+  const pickPlanReminder: SchedulerDeps["pickPlanReminder"] = async ({ userId, timezone, interfaceLang }) => {
+    const { webAppOrigin } = overrides;
+    if (!webAppOrigin) return null;
+    const user = await userRepository.findById(userId);
+    if (!user || !(await featureAccess.checkFeatureAccess(user, "path")).hasAccess) return null;
+    const at = now();
+    // Once a day, at the first of the learner's times; the others stay words.
+    const { start } = localDayBounds(timezone, at);
+    if (await notificationDeliveryRepository.hasSentSince(userId, "plan_reminder", start)) return null;
+    const reminder = await studyReminder(pathDeps, userId, timezone, at);
+    if (!reminder) return null;
+
+    const lang: SupportedLang = isSupported(interfaceLang) ? interfaceLang : "en";
+    return async () => {
+      const settings = await userRepository.getSettings(userId);
+      const push = formatPlanReminderPush(reminder, lang);
+      if (await deliverToWeb(userId, settings, push, { kind: "plan_reminder" })) return;
+      const telegramId = await resolveTelegramId(userId);
+      if (telegramId === null) {
+        countDelivery("delivery_skipped");
+        return;
+      }
+      const text = formatPlanReminder(reminder, lang);
+      const sent = await withDeliveryMetrics(() =>
+        api.sendMessage(telegramId, text, {
+          parse_mode: "HTML",
+          reply_markup: buildPlanReminderKeyboard(lang, webAppOrigin),
+        }),
+      );
+      await logDelivery(notificationDeliveryRepository, {
+        userId,
+        kind: "plan_reminder",
+        text,
+        parseMode: "HTML",
+        telegramMessageId: sent.message_id,
+      });
+    };
+  };
+
   const reEngagementSendFn = async (userId: number, message: string): Promise<void> => {
     const settings = await userRepository.getSettings(userId);
     if (await deliverToWeb(userId, settings, formatReEngagementPush(message), { kind: "re_engagement" })) return;
@@ -655,6 +727,7 @@ Return translations as JSON array.`;
 
   const schedulerDeps: SchedulerDeps = {
     schedule: notificationSchedule,
+    pickPlanReminder,
     getUsersForWindow: (hour: number, minute = 0) => notificationRepository.getUsersForWindow(hour, minute),
     getLastSentWord: (userId: number) => notificationRepository.getLastSentWord(userId),
     pickPresetWord: (user, recentWords) => presetPicker(user, recentWords),
@@ -712,8 +785,12 @@ Return translations as JSON array.`;
 export async function wireNotificationScheduler(
   api: Api<RawApi>,
   whileDatabaseAwake: () => Promise<void>,
+  webAppOrigin: string | undefined,
 ): Promise<void> {
-  const { sendFn, reEngagementSendFn, deps } = await buildNotificationScheduling(api);
+  const { sendFn, reEngagementSendFn, deps } = await buildNotificationScheduling(
+    api,
+    webAppOrigin ? { webAppOrigin } : {},
+  );
   startScheduler(sendFn, reEngagementSendFn, { ...deps, whileDatabaseAwake });
   logger.info("Notification scheduler wired and started");
 }

@@ -1,5 +1,5 @@
 import type { SQL } from "drizzle-orm";
-import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
+import { and, desc, eq, gte, ilike, or, sql } from "drizzle-orm";
 import { getDb } from "../connection.js";
 import { escapeLikePattern } from "../like-escape.js";
 import { type NotificationDeliveryKind, notificationDeliveries, notificationInteractions, users } from "../schema.js";
@@ -94,6 +94,21 @@ export const notificationDeliveryRepository = {
       meta: input.meta ?? null,
       telegramMessageId: input.telegramMessageId ?? null,
     });
+  },
+
+  async hasSentSince(userId: number, kind: NotificationDeliveryKind, since: Date): Promise<boolean> {
+    const [row] = await getDb()
+      .select({ id: notificationDeliveries.id })
+      .from(notificationDeliveries)
+      .where(
+        and(
+          eq(notificationDeliveries.userId, userId),
+          gte(notificationDeliveries.sentAt, since),
+          eq(notificationDeliveries.kind, kind),
+        ),
+      )
+      .limit(1);
+    return row !== undefined;
   },
 
   /** Null, with nothing written, when the tapped message was not a journaled notification. */

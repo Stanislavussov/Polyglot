@@ -111,7 +111,7 @@ async function main(): Promise<void> {
   const sweepWhileDatabaseAwake = async (): Promise<void> => {
     await Promise.all([deliverTalkReviews(), deliverFriendWords(), runPendingAnnouncements(bot.api)]);
   };
-  await wireNotificationScheduler(bot.api, sweepWhileDatabaseAwake);
+  await wireNotificationScheduler(bot.api, sweepWhileDatabaseAwake, webAppOrigin);
   wireTelemetryRetention();
   wireActivationNudge(bot.api);
   wireTrialLifecycle(bot.api);

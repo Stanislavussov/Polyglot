@@ -616,6 +616,9 @@ question or the day, then one floating button.
 - **Once a week the AI looks at the progress** (`path-checkup.ts`): what works, what next, and at most two changes to the
   plan, the load and the practice that leads. The page asks for it when the server says it is time and waits for nothing;
   the card is there from the next day, with "keep the plan as it was" beside it. No number in it grades the learner.
+- **The plan calls by itself:** at the first of the learner's own reminder times the bot, or the installed site, says that it
+  is time to study, what is left of the day and where the plan is. It takes the place of that slot's word, once a day, and
+  stays away once the day is done (`study-reminder.ts`).
 - **The plan says why it changed** in words ("fewer new words today: first let the saved ones settle"), never with a grade.
 
 - **The learner's topics run through all of it** (`lib/path-topics.ts`, core `learning-topics`): up to five, from the list or

@@ -1119,6 +1119,7 @@ export const NOTIFICATION_DELIVERY_KINDS = [
   "release_announcement",
   "expression",
   "friend_word",
+  "plan_reminder",
 ] as const;
 
 export type NotificationDeliveryKind = (typeof NOTIFICATION_DELIVERY_KINDS)[number];

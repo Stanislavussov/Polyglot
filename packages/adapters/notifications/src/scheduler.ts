@@ -81,15 +81,14 @@ async function retryWithBackoff<T>(
 }
 
 async function sendWithRetry(
-  sendFn: SendFn,
+  send: () => Promise<void>,
   userId: number,
-  payload: NotificationPayload,
   isPermanent?: (err: unknown) => boolean,
 ): Promise<void> {
   const logger = getLogger();
   for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
     try {
-      await sendFn(userId, payload);
+      await send();
       return;
     } catch (err) {
       // A permanent failure (e.g. the user blocked the bot, Telegram 403) will
@@ -221,6 +220,16 @@ async function deckHistory(user: NotificationUser, deps: SchedulerDeps, lastSent
   return lastSent ? dedupe([lastSent, ...words]) : words;
 }
 
+/** A plan that cannot be read costs nobody their word: the ordinary notification goes instead. */
+async function planReminder(user: NotificationUser, deps: SchedulerDeps): Promise<(() => Promise<void>) | null> {
+  try {
+    return (await deps.pickPlanReminder?.(user)) ?? null;
+  } catch (err) {
+    getLogger().error({ err, userId: user.userId }, "Failed to read the plan of the day — sending a word");
+    return null;
+  }
+}
+
 /** The deck's first card as the word the history and the logs know a notification by. */
 function deckLeadWord(card: CardsDeckCard): SuggestedWord {
   const headword = card.sourceUsage?.headword?.trim();
@@ -333,6 +342,12 @@ async function runNotificationBatch(sendFn: SendFn, deps: SchedulerDeps): Promis
       async (): Promise<"sent" | "error" | "skipped"> => {
         try {
           logger.info({ userId: user.userId }, "Processing user");
+          const remind = await planReminder(user, deps);
+          if (remind) {
+            await sendWithRetry(remind, user.userId, deps.isUserBlocked);
+            logEvent("notification.sent", { userId: user.userId, type: "plan" });
+            return "sent";
+          }
           const since = new Date(Date.now() - DEDUP_WINDOW_MS);
           const windowWords = await retryWithBackoff(
             () => deps.getSentWordsSince(user.userId, since),
@@ -363,9 +378,8 @@ async function runNotificationBatch(sendFn: SendFn, deps: SchedulerDeps): Promis
           );
           const payload = buildNotificationPayload(user, word);
           await sendWithRetry(
-            sendFn,
+            () => sendFn(user.userId, deck.length > 0 ? { ...payload, deck } : payload),
             user.userId,
-            deck.length > 0 ? { ...payload, deck } : payload,
             deps.isUserBlocked,
           );
 
@@ -532,7 +546,11 @@ async function runLapsedUserSweep(
           const word = await pickLapsedWord(user, deps, seenWords, lastSent);
 
           if (word) {
-            await sendWithRetry(sendFn, user.userId, buildNotificationPayload(user, word), deps.isUserBlocked);
+            await sendWithRetry(
+              () => sendFn(user.userId, buildNotificationPayload(user, word)),
+              user.userId,
+              deps.isUserBlocked,
+            );
             await deps
               .recordSentWord(user.userId, word.original, word.source ?? "preset")
               .catch((err: unknown) =>
