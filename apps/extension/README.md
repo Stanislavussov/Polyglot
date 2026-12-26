@@ -3,6 +3,8 @@
 Select a word on any page → right-click → **Translate with Polyglot** (or `Alt+Shift+P`) → a small
 card with a short translation and **Save**. The toolbar button opens a window with a text field.
 
+On our own website the extension steps aside: the site helps with words by itself, and the shortcut or the menu only opens that help.
+
 ## Build
 
 ```bash

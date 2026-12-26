@@ -4,7 +4,7 @@
     <li v-for="(line, index) in lines" :key="index" :class="['flex flex-col gap-2', line.role === 'user' ? 'items-end' : 'items-start']">
       <div :class="['max-w-[85%] min-w-0 rounded-2xl px-4 py-3 text-base [overflow-wrap:anywhere]', line.role === 'user' ? 'bg-primary-soft text-primary-soft-fg' : 'bg-surface-muted']">
         <span v-if="line.role === 'user'" class="sr-only">{{ t("web.talk.you") }}: </span>
-        <p class="whitespace-pre-line" :lang="lang">{{ line.content }}</p>
+        <p class="whitespace-pre-line" :lang="lang" v-bind="line.role === 'user' ? {} : READABLE">{{ line.content }}</p>
         <p v-if="line.meaning && translated.has(index)" class="mt-2 border-t border-line pt-2">{{ line.meaning }}</p>
       </div>
       <button v-if="line.meaning && !translated.has(index)" type="button" class="filter-reset -my-1 min-h-11" @click="translated.add(index)">{{ t("web.games.reveal") }}</button>
@@ -24,6 +24,7 @@ import { Check } from "lucide-vue-next";
 import { reactive } from "vue";
 import { t } from "../lib/i18n";
 import type { SceneLine } from "../lib/types";
+import { READABLE } from "../lib/word-help";
 
 defineProps<{ lines: SceneLine[]; lang: string; aims: string[] }>();
 

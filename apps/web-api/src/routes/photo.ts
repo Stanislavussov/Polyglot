@@ -4,6 +4,7 @@ import {
   errorFields,
   FEATURE_KEYS,
   logEvent,
+  MAX_CONTEXT_LENGTH,
   MAX_QUICK_LOOKUP_LENGTH,
   runPhotoTranslate,
   runPhotoWords,
@@ -21,6 +22,11 @@ const MAX_JPEG_BYTES = 4 * 1024 * 1024;
 const wordSchema = z.object({
   text: z.string().trim().min(1).max(MAX_QUICK_LOOKUP_LENGTH),
   sourceLang: z.string().min(2).max(8),
+  /** The sentence around it. Generous on purpose: core cuts a longer one. */
+  context: z
+    .string()
+    .max(MAX_CONTEXT_LENGTH * 10)
+    .optional(),
 });
 
 /** The language the learner named, when the detected one was wrong; any language, not only those we teach. */
@@ -108,13 +114,14 @@ export function photoRoutes(app: FastifyInstance, services: WebServices): void {
     }
   });
 
-  // Any other word on the photo, tapped by the learner: the extension's quick translation and its allowance.
+  // A word on the photo or anywhere on the site, picked by the learner: the extension's quick translation and its allowance.
   app.post("/api/photo/lookup", perMinute(60), async (request, reply) => {
     const parsed = wordSchema.safeParse(request.body);
     if (!parsed.success) return reply.status(400).send({ code: "invalid_text" });
+    const { text, sourceLang: pageLang, context } = parsed.data;
     try {
       const outcome = await runQuickLookup(
-        { user: request.learner, text: parsed.data.text, pageLang: parsed.data.sourceLang, channel: "web" },
+        { user: request.learner, text, pageLang, channel: "web", ...(context ? { context } : {}) },
         {
           settings: services.settings,
           translationRequests: services.translationRequestRepository,
@@ -135,6 +142,8 @@ export function photoRoutes(app: FastifyInstance, services: WebServices): void {
         text: outcome.text,
         sourceLang: outcome.sourceLang,
         translation: outcome.translations.map((entry) => entry.text).join(", "),
+        saved: outcome.savedEntryId !== null,
+        canSave: outcome.canSave,
       };
     } catch (err) {
       if (err instanceof AITimeoutError || err instanceof AICircuitOpenError) {
@@ -147,6 +156,7 @@ export function photoRoutes(app: FastifyInstance, services: WebServices): void {
   app.post("/api/photo/save", perMinute(60), async (request, reply) => {
     const parsed = wordSchema.safeParse(request.body);
     if (!parsed.success) return reply.status(400).send({ code: "invalid_text" });
-    return saveWordAsCard(services, request.learner, reply, parsed.data, "web");
+    const { context, ...word } = parsed.data;
+    return saveWordAsCard(services, request.learner, reply, { ...word, ...(context ? { context } : {}) }, "web");
   });
 }

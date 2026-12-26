@@ -98,7 +98,7 @@ describe("words from a photo", () => {
     const word = { text: "úroda", sourceLang: "cs" };
     expect(await web.call(cookie, "POST", "/api/photo/lookup", word)).toEqual({
       status: 200,
-      body: { ...word, translation: "harvest" },
+      body: { ...word, translation: "harvest", saved: false, canSave: true },
     });
     expect(await credits()).toBe(0);
 
@@ -111,6 +111,14 @@ describe("words from a photo", () => {
     expect(saved).toMatchObject({ status: 200, body: { entryId: expect.any(Number) } });
     expect(await web.call(cookie, "POST", "/api/photo/save", word)).toEqual(saved);
     expect(await credits()).toBe(1);
+
+    // Met again in a lesson, with its sentence: the card is there already.
+    const met = { ...word, context: "Letos byla dobrá úroda." };
+    expect(await web.call(cookie, "POST", "/api/photo/lookup", met)).toMatchObject({
+      status: 200,
+      body: { saved: true },
+    });
+    expect(await web.call(cookie, "POST", "/api/photo/save", met)).toEqual(saved);
   });
 });
 

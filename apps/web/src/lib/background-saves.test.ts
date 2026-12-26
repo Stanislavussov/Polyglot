@@ -121,7 +121,7 @@ describe("saveInBackground", () => {
     lookup.mockResolvedValueOnce({ text: "okno", sourceLang: "cs", translation: "window" });
     saveInBackground([{ text: "okno", sourceLang: "de", translation: "" }], vi.fn());
     await flush();
-    expect(send).toHaveBeenCalledWith("okno", "cs");
+    expect(send).toHaveBeenCalledWith("okno", "cs", undefined);
 
     send.mockClear();
     lookup.mockRejectedValueOnce(new ApiError(422, { code: "unknown_word" }));

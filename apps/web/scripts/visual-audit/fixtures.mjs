@@ -411,7 +411,7 @@ export function fixtures(long, ui = "en") {
         ["Çıkış", "Выход", 0.36, 0.56, 0.28, 0.07],
       ].map(([text, translation, x, y, width, height]) => ({ text, translation, box: { x, y, width, height } })),
     },
-    "POST /photo/lookup": { text: "Knödeln", sourceLang: "de", translation: "кнедлики" },
+    "POST /photo/lookup": { text: "Knödeln", sourceLang: "de", translation: "кнедлики", saved: false, canSave: true },
     "POST /photo/save": { entryId: 1 },
     "POST /translate/etymology": { etymology: W.sentence },
     ...grammarFixtures(long, ui),

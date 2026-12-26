@@ -22,7 +22,10 @@
 
     <template v-else-if="step.kind === 'notice' && lesson?.notice">
       <StudyExercise :key="run.at.value" :exercise="asChoice(step.question)" :words="lesson" :lang="lang" :prompt-lang="lesson.inEnglish ? 'en' : uiLang" @next="next">
-        <p class="text-xl leading-relaxed" :lang="lang">{{ lesson.notice.text }}</p>
+        <div class="group space-y-2">
+          <p :id="hintId" class="text-sm text-ink-muted">{{ t("web.help.hint") }} <span class="sr-only group-has-[:focus-visible]:not-sr-only">{{ t("web.help.keys") }}</span></p>
+          <p class="text-xl leading-relaxed" :lang="lang" v-bind="READABLE" :aria-describedby="hintId">{{ lesson.notice.text }}</p>
+        </div>
       </StudyExercise>
     </template>
 
@@ -45,7 +48,7 @@
       </div>
       <div v-if="compared" ref="samples" tabindex="-1" class="space-y-2 rounded-2xl bg-surface-muted px-4 py-3 outline-none">
         <h3 class="text-xl font-semibold">{{ t("web.rules.compare") }}</h3>
-        <p v-for="sample in lesson.own.samples" :key="sample" class="text-xl" :lang="lang">{{ sample }}</p>
+        <p v-for="sample in lesson.own.samples" :key="sample" class="text-xl" :lang="lang" v-bind="READABLE">{{ sample }}</p>
       </div>
     </section>
 
@@ -74,6 +77,7 @@ import { featureAccess } from "../lib/paid-features";
 import { practiceStep } from "../lib/practice-log";
 import { rulesApi, type StudyLesson, type TopicReturn } from "../lib/rules-api";
 import { useStudyRun } from "../lib/use-study-run";
+import { READABLE } from "../lib/word-help";
 import BottomSheet from "./BottomSheet.vue";
 import GrammarCheck from "./GrammarCheck.vue";
 import LangBadge from "./LangBadge.vue";
@@ -97,6 +101,7 @@ const run = useStudyRun(props.lang, props.source, {
 const step = run.step;
 
 const ownId = useId();
+const hintId = useId();
 const own = ref("");
 const compared = ref(false);
 const checking = ref(false);

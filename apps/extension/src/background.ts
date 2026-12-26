@@ -259,7 +259,16 @@ async function openCardIn(tabId: number, frameId: number, message: OpenCard): Pr
   await chrome.tabs.sendMessage(tabId, message, { frameId });
 }
 
+/** Our own site helps with words by itself, in every browser and on every phone: one card, never two. */
+async function askOurSite(tabId: number): Promise<void> {
+  await chrome.scripting.executeScript({
+    target: { tabId },
+    func: () => window.dispatchEvent(new Event("polyglot-word-help")),
+  });
+}
+
 async function translateIn(tab: chrome.tabs.Tab | undefined, selection?: { text?: string; frameId?: number }) {
+  if (tab?.id !== undefined && tab.url && new URL(tab.url).origin === __SITE__) return askOurSite(tab.id);
   const message: OpenCard = { type: "open-card", ...(selection?.text ? { text: selection.text } : {}) };
   if (tab?.id !== undefined && tab.id >= 0) {
     const frameId = selection?.frameId ?? (await frameWithSelection(tab.id));

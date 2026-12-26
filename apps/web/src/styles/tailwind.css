@@ -450,6 +450,12 @@
     transform: translate(1.25rem, -50%) scale(1.5);
   }
 
+  /* A text whose words can be tapped (`WordHelp`). The pointer is not only a look: without it an iPhone sends no click
+     from plain text to a listener on the page. */
+  [data-word-help] {
+    @apply cursor-pointer rounded [-webkit-tap-highlight-color:transparent];
+  }
+
   /* What floats over the page (M3 menu): level 2, the large corner, no outline. Its rows are .menu-item. */
   .menu {
     @apply rounded-2xl bg-surface-overlay shadow-level2;

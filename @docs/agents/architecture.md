@@ -476,6 +476,8 @@ Two friends see each other's place on the Ascent once both have said yes (`climb
 - The sentence around the word goes with a lookup, a section and a save. The shared tables keep only its hash
   (`context_key`): never store the sentence there, other learners read those rows. A sentence is never
   taken from a field someone types in (`apps/extension/src/lib/context.ts`).
+- On our own site the extension opens no card: it sends the page `polyglot-word-help`, and the site's own help (`WordHelp`,
+  `POST /api/photo/lookup` with the same `runQuickLookup`) answers. It works without the extension, on every device.
 - AI answers, sections included, have their own daily allowance per plan: the `quick_lookup` row of `system_settings`,
   default in `quick-lookup-config.ts`. It never touches the normal translation limit.
 - The extension can be opened for one person on top of any plan: the `extension` key of a grant or a promo code, with

@@ -1,10 +1,9 @@
 /**
  * Spec: the card stays inside the window — under the word when it fits, else above, else as low as
- * it can; it does not change sides once told to stay; every refusal of the server becomes one plain
- * sentence; and the sentence around a word is found, whole when it is short enough to send.
+ * it can; it does not change sides once told to stay; and every refusal of the server becomes one plain
+ * sentence.
  */
 import { describe, expect, it } from "vitest";
-import { sentenceAround } from "./context.js";
 import { failureOf } from "./failure.js";
 import { placeCard } from "./place.js";
 
@@ -33,28 +32,6 @@ describe("placeCard with a side to keep", () => {
     const grown = { width: 320, height: 300 };
     expect(placeCard(word, grown, view).top).toBe(42);
     expect(placeCard(word, grown, view, "below").top).toBe(292);
-  });
-});
-
-describe("sentenceAround", () => {
-  const around = (text: string, word: string) => {
-    const start = text.indexOf(word);
-    return sentenceAround(text, start, start + word.length);
-  };
-  it.each([
-    ["the one that holds it", "First one. Every pod gets an IP.  Last one.", "pod", "Every pod gets an IP."],
-    ["over line breaks in the page's code", "Every\n    pod gets\n an IP.", "pod", "Every pod gets an IP."],
-    ["both, when the selection spans two", "One cat. Two dogs. Three.", "cat. Two", "One cat. Two dogs."],
-    ["all there is without a full stop", "Pod lifecycle", "Pod", "Pod lifecycle"],
-  ])("finds %s", (_name, text, word, expected) => {
-    expect(around(text, word)).toBe(expected);
-  });
-
-  it("cuts a very long one around the word", () => {
-    const text = `${"before ".repeat(100)}pod ${"after ".repeat(100)}`;
-    const found = around(text, "pod");
-    expect(found).toContain("before pod after");
-    expect(found.length).toBeLessThanOrEqual(300);
   });
 });
 

@@ -96,6 +96,7 @@
     <FirstStepSheet :step="stepOpen === 'reminders' ? null : stepOpen" @close="stepOpen = null" />
     <NotificationSheet :open="stepOpen === 'reminders'" @close="stepOpen = null" @close-auto-focus="returnToFirstSteps" />
     <ShareWordSheet />
+    <WordHelp />
     <ReportSheet />
     <PaidFeatureSheet :feature="plansFor" @close="plansFor = null" />
   </div>
@@ -188,6 +189,7 @@ import WordPickerView from "./WordPickerView.vue";
 import WelcomeView from "./WelcomeView.vue";
 import UserMenu from "./UserMenu.vue";
 import SidebarTip from "./SidebarTip.vue";
+import WordHelp from "./WordHelp.vue";
 import { useSidebar } from "../lib/use-sidebar";
 
 const props = defineProps<{ page: PageName }>();

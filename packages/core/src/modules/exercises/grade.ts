@@ -77,6 +77,26 @@ export function gradeText(lang: string, answer: string, accept: readonly string[
   return given.some((text) => wanted.some((want) => isSlip(text, want))) ? "close" : "other";
 }
 
+const wordsOf = (text: string): string[] => plain(text).split(" ").filter(Boolean);
+
+/** The gap filled together with words that stand beside it already: "I was crossing" for "I ___ the road". */
+function withoutNeighbours(answer: string, prompt: string): string[] {
+  const [before = "", after = ""] = prompt.split(/___|\[[^\]]+\]/);
+  const given = answer.trim().split(/\s+/);
+  const same = (words: string[], beside: string[]) => wordsOf(words.join(" ")).join(" ") === beside.join(" ");
+  const led = given
+    .map((_, count) => count)
+    .filter((n) => n === 0 || same(given.slice(0, n), wordsOf(before).slice(-n)));
+  return led.flatMap((start) => {
+    const rest = given.slice(start);
+    return rest.flatMap((_, n) =>
+      n === 0 || same(rest.slice(rest.length - n), wordsOf(after).slice(0, n))
+        ? [rest.slice(0, rest.length - n).join(" ")]
+        : [],
+    );
+  });
+}
+
 /** An answer is one string: the option, the text, the tiles joined by spaces, or for `sort` a digit an item. */
 export function grade(lang: string, exercise: Exercise, answer: string): Verdict {
   switch (exercise.kind) {
@@ -90,6 +110,11 @@ export function grade(lang: string, exercise: Exercise, answer: string): Verdict
         // The start stands on the page already: with it or without it is the same answer.
         ...(exercise.start ? exercise.accept.map((text) => withoutStart(text, exercise.start ?? "")) : []),
       ]);
+    case "form":
+    case "fix": {
+      const verdicts = withoutNeighbours(answer, exercise.prompt).map((text) => gradeText(lang, text, exercise.accept));
+      return (["right", "close"] as const).find((verdict) => verdicts.includes(verdict)) ?? "other";
+    }
     default:
       return gradeText(lang, answer, exercise.accept);
   }

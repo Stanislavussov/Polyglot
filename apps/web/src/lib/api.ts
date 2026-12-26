@@ -400,11 +400,16 @@ export const api = {
   /** `from`: the language the learner named; null lets the server find it out. */
   photoTranslate: (jpeg: Blob, from: string | null) =>
     sendPhoto<PhotoTranslation>(`/photo/translate${from ? `?from=${from}` : ""}`, jpeg),
-  photoLookup: (text: string, sourceLang: string) =>
-    request<{ text: string; sourceLang: string; translation: string }>("POST", "/photo/lookup", { text, sourceLang }),
-  photoSave: (text: string, sourceLang: string) =>
+  /** `context`: the sentence around the word, which decides between its meanings. */
+  photoLookup: (text: string, sourceLang: string, context?: string) =>
+    request<{ text: string; sourceLang: string; translation: string; saved: boolean; canSave: boolean }>(
+      "POST",
+      "/photo/lookup",
+      { text, sourceLang, context },
+    ),
+  photoSave: (text: string, sourceLang: string, context?: string) =>
     // Kept alive: the learner was told "saved" and may leave the page the next moment.
-    request<{ entryId: number }>("POST", "/photo/save", { text, sourceLang }, { keepalive: true }),
+    request<{ entryId: number }>("POST", "/photo/save", { text, sourceLang, context }, { keepalive: true }),
   etymology: (card: { original: string; sourceLang: string; inputType: "word" | "phrase" }) =>
     request<{ etymology: string }>("POST", "/translate/etymology", card),
   /** One folded part of a shown card, asked with the signed card itself. */

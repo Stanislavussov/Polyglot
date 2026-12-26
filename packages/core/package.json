@@ -111,6 +111,11 @@
       "source": "./src/modules/word-snake/session.ts",
       "types": "./dist/modules/word-snake/session.d.ts",
       "import": "./dist/modules/word-snake/session.js"
+    },
+    "./sentence-around": {
+      "source": "./src/modules/quick-lookup/sentence-around.ts",
+      "types": "./dist/modules/quick-lookup/sentence-around.d.ts",
+      "import": "./dist/modules/quick-lookup/sentence-around.js"
     }
   },
   "scripts": {

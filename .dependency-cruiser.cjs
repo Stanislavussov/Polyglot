@@ -217,6 +217,13 @@ module.exports = {
       to: { pathNot: "^packages/core/src/modules/meme-talk/types\\.ts$" },
     },
     {
+      name: "sentence-around-browser-safe",
+      comment: "@polyglot/core/sentence-around ships to the browser and into every page the extension reads: it imports nothing.",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/quick-lookup/sentence-around\\.ts$" },
+      to: { path: "." },
+    },
+    {
       name: "word-explain-types-browser-safe",
       comment: "@polyglot/core/word-explain (types.ts) ships to the browser: beside types it imports nothing.",
       severity: "error",

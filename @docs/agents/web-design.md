@@ -249,6 +249,24 @@ An iPhone's keyboard covers the page **without resizing it**: `innerHeight`, `dv
 Only `visualViewport` does, so a tall popover, or one with a field, takes its place from `lib/visible-spot.ts`. The audit
 imitates that keyboard; the real one still needs an iPhone.
 
+## Help with a word
+
+Any foreign word on the site can be asked about where it stands (`WordHelp`; owner, 2026-12-26: "like the extension, only for all devices"):
+selected anywhere, or tapped in a text one came to read. A small card by the word has its meaning in that sentence and Save.
+
+- **A text to read** gets `v-bind="READABLE"` (`lib/word-help.ts`) on the element that holds the text itself: one tap is enough there, and
+  the arrow keys and Enter do the same. A new reading text, example or line of a partner gets it; a question or a control does not.
+- **Its `lang` must be right**: the learner's own language is left alone, and the word is looked up in the marked one.
+- **No help in the level test**: `data-no-word-help` on whatever measures the learner.
+- **The browser extension never opens its own card on our site.** Called there, it sends `polyglot-word-help` to the page, and this help answers.
+- An iPhone shows its own menu over a selection, so the card stands under the word whenever there is room.
+
+| Try | Must happen | Checked by |
+|---|---|---|
+| Tap a word, then another, then beside the text | The card moves to the new word, then closes; it never lies over its word or leaves the screen | `wordHelpScenario` |
+| Focus the text, press an arrow, Enter, Enter, Escape | Next word, Save, saved, back in the text | `wordHelpScenario` |
+| Select a word in an open sheet and save it | The sheet stays open | by hand |
+
 ## Do not make the learner wait for a save
 
 A plain save, one whose answer nothing on the screen needs, is **optimistic** (owner, 2026-12-25): the screen shows it done at

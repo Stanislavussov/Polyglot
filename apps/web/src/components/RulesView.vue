@@ -55,7 +55,7 @@
                   <span class="block text-base font-medium">{{ item.title }}</span>
                   <span class="block text-sm text-ink-muted" :lang="home.lang">{{ item.form }}</span>
                 </span>
-                <span v-if="item.progress !== 'new'" class="inline-flex shrink-0 items-center gap-1 text-sm text-ink-muted"><Check v-if="item.progress !== 'begun'" class="size-4" aria-hidden="true" />{{ t(`web.rules.progress.${item.progress}`) }}</span>
+                <span v-if="item.progress !== 'new'" :class="['inline-flex shrink-0 items-center gap-1 text-sm font-medium', item.progress === 'begun' ? 'text-hue-yellow' : 'text-hue-green']"><Check v-if="item.progress !== 'begun'" class="size-4" aria-hidden="true" />{{ t(`web.rules.progress.${item.progress}`) }}</span>
                 <ChevronRight class="size-5 shrink-0 text-ink-muted" aria-hidden="true" />
               </a>
             </section>

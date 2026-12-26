@@ -301,3 +301,5 @@
 - Topics in “Pick” now change every day, starting with the ones you have not opened yet. “Other topics” shows the next ones at once, and every topic has its own icon.
 - Six new topics in “Pick”: words with a dark past, words that contradict themselves, phrases that say one thing and mean another, and three more. Which ones you see depends on the language you learn: the dark past is there only for English so far.
 - The back link above a page’s title now takes you to where you came from: to the dictionary, say, on the same page with the same search. Opened a page directly? It leads to the section above, as before.
+- Any word on the website can now be translated on the spot: tap it in a lesson's text or select it anywhere, and its meaning and Save appear beside it, on a phone and on a computer.
+- Grammar exercises now accept a fuller answer too: you can write "I was crossing" where "was crossing" would do.

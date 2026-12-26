@@ -10,6 +10,8 @@ export interface WordToSave {
   sourceLang: string;
   /** Without one nobody has said yet that this is a word, or of which language: that is asked first. */
   translation: string;
+  /** The sentence it was met in: the card is then made of that meaning. */
+  context?: string;
 }
 
 interface Job {
@@ -34,7 +36,12 @@ const storeKey = (userId: number) => `polyglot.unsettled-saves.${userId}`;
 
 function remember(): void {
   if (!me.value) return;
-  const words = [...unsettled].map(({ text, sourceLang, translation }) => ({ text, sourceLang, translation }));
+  const words = [...unsettled].map(({ text, sourceLang, translation, context }) => ({
+    text,
+    sourceLang,
+    translation,
+    context,
+  }));
   try {
     if (words.length > 0) sessionStorage.setItem(storeKey(me.value.id), JSON.stringify(words));
     else sessionStorage.removeItem(storeKey(me.value.id));
@@ -57,9 +64,9 @@ export function resumeSaves(userId: number): void {
 const isLimit = (error: unknown): error is ApiError => error instanceof ApiError && error.code === "limit";
 
 async function ask(word: WordToSave): Promise<void> {
-  const { text } = word;
-  const sourceLang = word.translation ? word.sourceLang : (await lookUp(text, word.sourceLang)).sourceLang;
-  await api.photoSave(text, sourceLang);
+  const { text, context } = word;
+  const sourceLang = word.translation ? word.sourceLang : (await lookUp(text, word.sourceLang, context)).sourceLang;
+  await api.photoSave(text, sourceLang, context);
 }
 
 async function send(word: WordToSave): Promise<void> {

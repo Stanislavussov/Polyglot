@@ -21,7 +21,7 @@
       <h3 class="text-xl font-semibold">{{ t("web.rules.examples") }}</h3>
       <ul class="space-y-3">
         <li v-for="example in rule.examples" :key="example.text">
-          <p class="text-xl" :lang="lang">{{ example.text }}</p>
+          <p class="text-xl" :lang="lang" v-bind="READABLE">{{ example.text }}</p>
           <p class="text-base text-ink-muted" :lang="textLang">{{ example.meaning }}</p>
         </li>
       </ul>
@@ -46,6 +46,7 @@
 import { computed } from "vue";
 import { lang as uiLang, t } from "../lib/i18n";
 import type { RuleText } from "../lib/rules-api";
+import { READABLE } from "../lib/word-help";
 import CardFold from "./CardFold.vue";
 
 const props = defineProps<{ rule: RuleText; lang: string }>();

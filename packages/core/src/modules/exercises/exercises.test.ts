@@ -4,7 +4,8 @@
  * 2. A slip of the finger in the stem is taken as close; one in the ending, where the form being learned is, is not.
  * 3. A lost diacritic is close.
  * 4. Nothing given is no answer.
- * 5. Mixing is the same for the same exercise and never leaves the order it was written in.
+ * 5. A gap filled together with the words beside it, up to the whole sentence, is the same answer; other words are not.
+ * 6. Mixing is the same for the same exercise and never leaves the order it was written in.
  */
 import { describe, expect, it } from "vitest";
 import { grade, gradeText } from "./grade.js";
@@ -69,6 +70,31 @@ describe("each kind", () => {
   it.each(cases)("%j", (exercise, right, other) => {
     expect(grade("en", exercise, right)).toBe("right");
     expect(grade("en", exercise, other)).toBe("other");
+  });
+});
+
+describe("more of the sentence than was asked for", () => {
+  const base = { id: "l1/1", reason: "r1" };
+  const form: Exercise = {
+    ...base,
+    kind: "form",
+    prompt: "I ___ the road when a driver shouted.",
+    base: "cross",
+    accept: ["was crossing"],
+  };
+  const fix: Exercise = { ...base, kind: "fix", prompt: "She [was calling] me three times.", accept: ["called"] };
+  it.each([
+    [form, "I was crossing", "right"],
+    [form, "was crossing the road", "right"],
+    [form, "I was crossing the road when a driver shouted", "right"],
+    [form, "I crossed the road", "other"],
+    [form, "he was crossing", "other"],
+    [form, "I", "other"],
+    [form, "", "other"],
+    [fix, "She called me three times.", "right"],
+    [fix, "She was calling me", "other"],
+  ] as const)("%j: %s is %s", (exercise, answer, verdict) => {
+    expect(grade("en", exercise, answer)).toBe(verdict);
   });
 });
 

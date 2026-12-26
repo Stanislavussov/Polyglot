@@ -1,5 +1,5 @@
 <template>
-  <article class="card space-y-6" aria-live="polite">
+  <article class="card space-y-6" aria-live="polite" data-no-word-help>
     <TaskProgress :in-sheet="inSheet" :value="test.progress.value" :label="t('web.path.level.progress')" @close="emit('close')">
       <button v-if="test.canGoBack.value" type="button" class="btn-icon" :title="t('web.welcome.back')" :aria-label="t('web.welcome.back')" @click="test.back()">
         <ChevronLeft class="size-4" aria-hidden="true" />

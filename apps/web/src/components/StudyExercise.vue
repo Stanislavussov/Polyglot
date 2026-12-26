@@ -74,10 +74,10 @@
     <div v-if="verdict" class="space-y-3">
       <div :id="feedbackId" ref="feedback" class="scroll-mb-4 max-md:scroll-mb-[calc(var(--dock-h,0px)+6rem)] space-y-2 rounded-2xl bg-surface-muted px-4 py-3 [overflow-wrap:anywhere]">
         <p class="flex items-center gap-2 text-xl font-semibold">
-          <component :is="verdict === 'other' ? Lightbulb : Check" class="size-5 shrink-0 text-primary" aria-hidden="true" />
+          <component :is="verdict === 'other' && !claimed ? Lightbulb : Check" :class="['size-5 shrink-0', verdict === 'other' && !claimed ? 'text-hue-yellow' : 'text-hue-green']" aria-hidden="true" />
           {{ claimed ? t("web.rules.mineDone") : t(`web.rules.${verdict}`) }}
         </p>
-        <p v-if="exercise.kind !== 'sort' && exercise.kind !== 'choose'" class="text-xl" :lang="lang">{{ shownAnswer }}</p>
+        <p v-if="exercise.kind !== 'sort' && exercise.kind !== 'choose'" class="text-xl" :lang="lang" v-bind="READABLE">{{ shownAnswer }}</p>
         <p v-if="reason" class="text-base">{{ reason }}</p>
       </div>
       <div v-if="exercise.hash" class="flex flex-wrap gap-x-3">
@@ -96,6 +96,7 @@ import { Check, Lightbulb } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref, useId } from "vue";
 import { t, lang as uiLang } from "../lib/i18n";
 import type { ExerciseWords } from "../lib/rules-api";
+import { READABLE } from "../lib/word-help";
 import SentenceTiles, { type SentenceTile } from "./SentenceTiles.vue";
 
 const props = defineProps<{

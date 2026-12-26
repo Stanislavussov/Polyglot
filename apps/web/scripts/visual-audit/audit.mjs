@@ -1603,6 +1603,36 @@ async function memesWalk(page, shot) {
   return check.stages;
 }
 
+/** Help with a word of the text: tapped, reached by the arrow keys, saved, selected; Escape and a tap beside close it. */
+async function wordHelpScenario(page, check) {
+  const text = page.locator("[data-word-help]").first();
+  const card = page.locator("[data-word-card]");
+  const selected = () => page.evaluate(() => String(getSelection()));
+  await text.click({ position: { x: 30, y: 14 } });
+  await card.waitFor();
+  const word = await selected();
+  if (!word || /\s/.test(word)) throw new Error(`a tap took "${word}" instead of one word`);
+  await check("word-help");
+  const [box, word1] = [await card.boundingBox(), await page.evaluate(() => getSelection().getRangeAt(0).getBoundingClientRect().toJSON())];
+  const view = page.viewportSize();
+  if (box.x < 0 || box.y < 0 || box.x + box.width > view.width || box.y + box.height > view.height) throw new Error("the card of a word leaves the screen");
+  if (box.y < word1.bottom && box.y + box.height > word1.top) throw new Error("the card lies over its word");
+  await text.press("ArrowRight");
+  await page.waitForFunction((before) => String(getSelection()) !== before, word);
+  await page.waitForTimeout(700);
+  if (!(await card.isVisible())) throw new Error("the next word by the arrow key has no card");
+  await text.press("Enter");
+  await page.keyboard.press("Enter");
+  if ((await card.locator("button[aria-disabled]").count()) !== 1) throw new Error("Enter on a word does not lead to Save");
+  await page.keyboard.press("Escape");
+  await card.waitFor({ state: "detached" });
+  if (!(await text.evaluate((el) => el === document.activeElement))) throw new Error("Escape lost the place in the text");
+  await text.click({ position: { x: 30, y: 14 } });
+  await card.waitFor();
+  await page.locator("article.card h2").first().click();
+  await card.waitFor({ state: "detached" });
+}
+
 /** A whole lesson: each kind of exercise asked and answered, a miss that comes back, one's own phrase, the end. */
 async function lessonWalk(page, shot) {
   const states = {};
@@ -1613,6 +1643,7 @@ async function lessonWalk(page, shot) {
   };
   const next = page.locator("article.card .page-action .btn-primary");
   const seen = new Set();
+  await wordHelpScenario(page, check);
   for (let left = 40; left > 0; left--) {
     await page.waitForTimeout(380);
     const form = page.locator("article.card form");
