@@ -284,7 +284,7 @@ Behavioral invariants, not API surface — read source for signatures.
   allowance used up; for English it is `joke` itself. A new meme needs its text in all ten files (a test asks for it). Which memes were seen is kept on the device (`lib/memes.ts`); those marked `famous` come first.
 - What is still being tried out is not shown until the server says who may open it; whoever had it on the last visit sees it at once
   (`apps/web/src/lib/tried-out.ts`), or its tile would push the page down on every visit.
-- "Radio intercept" (for testers until it is opened in the admin panel) is a listening game: among several voices in the noise find the one that says what the
+- "Radio intercept" is a listening game: among several voices in the noise find the one that says what the
   learner was told in their own language, then put its sentence together. It says the phrases of the run and plays the run's recordings (`public/run/audio`), the clips of a wave fetched only when it
   comes, so listening costs nothing on any plan. `apps/web/src/lib/radio`: `radio.ts` holds the rules (the dial, who else is on the air, the tiles, the verdict),
   `sound-alikes.ts` the words an ear confuses, `sound.ts` the noise and the voice. Two tiles of every wave only sound like a word that was said; a word that
