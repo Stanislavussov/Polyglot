@@ -1,16 +1,16 @@
 <template>
   <div class="mt-6">
-    <div class="mb-4 grid gap-3 sm:grid-cols-3">
-      <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-        <p class="text-xs font-semibold tracking-wide text-gray-500 uppercase">Cached</p>
+    <div class="mb-4 grid grid-cols-3 gap-2 sm:gap-3">
+      <div class="rounded-lg border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
+        <p class="text-xs font-medium text-gray-600">Cached</p>
         <p class="mt-1 text-2xl font-bold text-gray-900">{{ counts.cached }}</p>
       </div>
-      <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-        <p class="text-xs font-semibold tracking-wide text-gray-500 uppercase">Servable</p>
+      <div class="rounded-lg border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
+        <p class="text-xs font-medium text-gray-600">Servable</p>
         <p class="mt-1 text-2xl font-bold text-green-700">{{ counts.active }}</p>
       </div>
-      <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-        <p class="text-xs font-semibold tracking-wide text-gray-500 uppercase">Awaiting review</p>
+      <div class="rounded-lg border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
+        <p class="text-xs font-medium text-gray-600">Awaiting review</p>
         <p class="mt-1 text-2xl font-bold" :class="backlog > 0 ? 'text-amber-600' : 'text-gray-900'">{{ backlog }}</p>
       </div>
     </div>
@@ -45,7 +45,7 @@
       No cards cached yet — run <code class="rounded bg-gray-100 px-1">pnpm demo-cards:warm</code> to generate them.
     </p>
     <div v-else class="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-      <table class="min-w-max divide-y divide-gray-200 sm:min-w-full">
+      <table class="phone-cards divide-y divide-gray-200 lg:min-w-full">
         <thead class="bg-gray-50">
           <tr>
             <th class="px-4 py-3 text-left text-xs font-semibold tracking-wide text-gray-600 uppercase">Headword</th>
@@ -57,11 +57,11 @@
         </thead>
         <tbody class="divide-y divide-gray-100">
           <tr v-for="card in cards" :key="card.id" class="transition-colors hover:bg-gray-50">
-            <td class="whitespace-nowrap px-4 py-3 text-sm font-medium text-gray-900">{{ card.headword }}</td>
-            <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-700">
+            <td data-card="title" class="whitespace-nowrap px-4 py-3 text-sm font-medium text-gray-900">{{ card.headword }}</td>
+            <td data-label="Pair" class="whitespace-nowrap px-4 py-3 text-sm text-gray-700">
               {{ card.sourceLang }} → {{ card.nativeLang }}
             </td>
-            <td class="max-w-xl px-4 py-3 text-sm text-gray-700">
+            <td data-label="Card" class="max-w-xl px-4 py-3 text-sm text-gray-700">
               <p class="line-clamp-2 whitespace-normal break-words">{{ preview(card) }}</p>
               <button
                 class="mt-1 text-xs font-medium text-indigo-600 hover:text-indigo-500"
@@ -70,7 +70,7 @@
                 Read full card
               </button>
             </td>
-            <td class="whitespace-nowrap px-4 py-3 text-sm">
+            <td data-label="Status" class="whitespace-nowrap px-4 py-3 text-sm">
               <span
                 class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium"
                 :class="card.isActive ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'"
@@ -78,7 +78,7 @@
                 {{ card.isActive ? "Approved" : "Awaiting review" }}
               </span>
             </td>
-            <td class="whitespace-nowrap px-4 py-3 text-sm">
+            <td data-card="actions" class="whitespace-nowrap px-4 py-3 text-sm">
               <button
                 :disabled="updatingId === card.id"
                 class="rounded-md border px-3 py-1.5 text-sm font-medium shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50"

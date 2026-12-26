@@ -1,5 +1,5 @@
 <template>
-  <section class="mt-8 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+  <section class="mt-8 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
     <div class="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h2 class="text-lg font-semibold text-gray-900">AI Model Latency</h2>

@@ -1,3 +1,155 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+/* Named here so that the phone rules below come after `sm:min-w-full` and the like, and win. */
+@tailwind variants;
+
+@media (max-width: 1023.98px), (pointer: coarse) {
+  :is(main, [role="dialog"]) :is(button, select, summary, input:not([type="checkbox"], [type="radio"])) {
+    min-height: 2.75rem;
+  }
+
+  :is(main, [role="dialog"]) p button {
+    min-height: 0;
+  }
+
+  :is(main, [role="dialog"]) summary {
+    padding-block: 0.75rem;
+  }
+
+  /* Safari on a phone zooms the page into a field with smaller text, and does not zoom back. */
+  :is(main, [role="dialog"]) :is(select, textarea, input:not([type="checkbox"], [type="radio"])) {
+    font-size: 1rem;
+  }
+}
+
+/*
+ * Below `lg`, where the side menu is not there either, a table is a list of cards: one row, one card, each value beside
+ * its column's name. From `sm` up the cards stand in two columns.
+ *   data-label    the column's name, on every cell that is neither of the two below
+ *   data-card     "title" heads the card, "actions" is its row of buttons, "wide" takes the full width
+ *                 "skip" is left out, for a value that says nothing on its own
+ *   phone-numbers short numbers, several side by side with the name above (--phone-columns, 3 by default)
+ */
+@media (max-width: 1023.98px) {
+  .phone-cards {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .phone-cards :is(tbody, caption) {
+    display: block;
+  }
+
+  /* Tailwind's divide-y still draws the line under the hidden heading. */
+  .phone-cards > tbody {
+    border-width: 0 !important;
+  }
+
+  .phone-cards thead {
+    display: none;
+  }
+
+  .phone-cards tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    padding: 0.75rem 1rem;
+  }
+
+  .phone-cards :is(td, th) {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    align-items: baseline;
+    justify-items: start;
+    column-gap: 0.75rem;
+    min-width: 0;
+    max-width: none;
+    padding: 0.25rem 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .phone-cards :is(td, th) > * {
+    grid-column: 2;
+    max-width: 100%;
+  }
+
+  .phone-cards [data-label]::before {
+    content: attr(data-label);
+    font-family: theme("fontFamily.sans");
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: theme("colors.gray.600");
+  }
+
+  .phone-cards td:empty {
+    display: none;
+  }
+
+  .phone-cards :is([data-card="title"], [data-card="wide"]) {
+    display: block;
+    grid-column: 1 / -1;
+  }
+
+  .phone-cards [data-card="title"] {
+    order: -1;
+    font-size: 1rem;
+  }
+
+  .phone-cards [data-card="actions"] {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    align-items: center;
+    column-gap: 1.5rem;
+  }
+
+  .phone-cards [data-card="actions"] > * {
+    margin: 0;
+  }
+
+  .phone-cards [data-card="actions"] > a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .phone-cards [data-card="skip"] {
+    display: none;
+  }
+
+  /* For a table inside a section that has its own padding. */
+  .phone-flush tr {
+    padding-inline: 0;
+  }
+
+  .phone-numbers tr {
+    grid-template-columns: repeat(var(--phone-columns, 3), minmax(0, 1fr));
+    column-gap: 0.75rem;
+  }
+
+  .phone-numbers [data-label] {
+    display: block;
+  }
+
+  .phone-numbers [data-label]::before {
+    display: block;
+    font-size: 0.75rem;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .phone-cards > tbody {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+
+  /* divide-y skips the first card, which leaves the line over the second one alone. */
+  .phone-cards > tbody > tr {
+    border-width: 0 0 1px !important;
+  }
+}

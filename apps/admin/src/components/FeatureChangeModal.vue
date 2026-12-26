@@ -8,7 +8,7 @@
         <select
           id="starts-with"
           v-model="group"
-          class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+          class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
         >
           <option v-for="(plan, index) in list.plans" :key="plan.name" :value="plan.name">
             {{ plan.label }}{{ index === 0 ? " (everybody)" : index < list.plans.length - 1 ? " and up" : "" }}

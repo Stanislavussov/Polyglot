@@ -1,25 +1,11 @@
 <template>
-  <section class="mt-8 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+  <section class="mt-8 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
     <div class="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h2 class="text-lg font-semibold text-gray-900">Language Detection</h2>
         <p class="text-sm text-gray-500">Mistype warnings and user outcomes over the last {{ days }} days</p>
       </div>
-      <div class="flex gap-2">
-        <button
-          v-for="option in dayOptions"
-          :key="option"
-          :class="[
-            'rounded-md px-3 py-1 text-sm font-medium transition-colors',
-            days === option
-              ? 'bg-blue-100 text-blue-700'
-              : 'text-gray-500 hover:bg-gray-100 hover:text-gray-700',
-          ]"
-          @click="loadData(option)"
-        >
-          {{ option }}d
-        </button>
-      </div>
+      <SegmentedControl label="Period" :model-value="String(days)" :options="PERIODS" @update:model-value="loadData(Number($event))" />
     </div>
 
     <div v-if="loading" class="mt-6 flex h-72 items-center justify-center text-sm text-gray-500">
@@ -72,10 +58,11 @@ import {
   type LanguageDetectionDaySummary,
   type LanguageDetectionOutcomeSummary,
 } from "../lib/api";
+import SegmentedControl from "./ui/SegmentedControl.vue";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
 
-const dayOptions = [3, 7, 14, 30];
+const PERIODS = [3, 7, 14, 30].map((value) => ({ value: String(value), label: `${value} days` }));
 const days = ref(7);
 const byDay = ref<LanguageDetectionDaySummary[]>([]);
 const outcome = ref<LanguageDetectionOutcomeSummary | null>(null);

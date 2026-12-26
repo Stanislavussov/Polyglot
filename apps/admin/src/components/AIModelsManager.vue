@@ -1,10 +1,6 @@
 <template>
   <div>
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <h1 class="text-2xl font-bold text-gray-900">AI Models</h1>
-        <p class="mt-1 text-sm text-gray-500">Choose which model serves each plan, then manage the model catalog.</p>
-      </div>
+    <div class="mt-6 flex sm:justify-end">
       <AppButton @click="openAdd">Add Model</AppButton>
     </div>
 
@@ -27,7 +23,7 @@
         <div
           v-for="plan in plans"
           :key="plan.name"
-          class="grid grid-cols-[160px_1fr] items-center gap-4 border-b border-gray-100 pb-3 last:border-0 last:pb-0"
+          class="grid items-center gap-x-4 gap-y-2 border-b border-gray-100 pb-3 last:border-0 last:pb-0 sm:grid-cols-[160px_1fr]"
         >
           <div>
             <p class="text-sm font-medium text-gray-900">{{ plan.label }}</p>
@@ -35,7 +31,7 @@
           </div>
           <select
             :id="`plan-model-${plan.name}`"
-            class="w-full max-w-sm rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            class="w-full max-w-sm rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             :value="plan.aiModelId ?? ''"
             @change="setPlanModel(plan, ($event.target as HTMLSelectElement).value)"
           >
@@ -44,14 +40,14 @@
           </select>
         </div>
 
-        <div class="grid grid-cols-[160px_1fr] items-center gap-4 border-t border-gray-200 pt-4">
+        <div class="grid items-center gap-x-4 gap-y-2 sm:grid-cols-[160px_1fr] border-t border-gray-200 pt-4">
           <div>
             <p class="text-sm font-medium text-gray-900">Default model</p>
             <p class="text-xs text-gray-500">plans without their own choice, background jobs</p>
           </div>
           <select
             id="default-model"
-            class="w-full max-w-sm rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            class="w-full max-w-sm rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             :value="defaultModelId"
             @change="setDefault(($event.target as HTMLSelectElement).value)"
           >
@@ -60,14 +56,14 @@
           </select>
         </div>
 
-        <div class="grid grid-cols-[160px_1fr] items-center gap-4">
+        <div class="grid items-center gap-x-4 gap-y-2 sm:grid-cols-[160px_1fr]">
           <div>
             <p class="text-sm font-medium text-gray-900">Fallback model</p>
             <p class="text-xs text-gray-500">retried when the model above fails</p>
           </div>
           <select
             id="fallback-model"
-            class="w-full max-w-sm rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            class="w-full max-w-sm rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             :value="fallbackModelId"
             @change="setFallback(($event.target as HTMLSelectElement).value)"
           >
@@ -84,7 +80,7 @@
       <p v-if="loading" class="mt-4 text-sm text-gray-400">Loading...</p>
       <p v-else-if="models.length === 0" class="mt-4 text-sm text-gray-400">No models configured</p>
       <div v-else class="mt-4 overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-        <table class="min-w-max divide-y divide-gray-200 sm:min-w-full">
+        <table class="phone-cards divide-y divide-gray-200 lg:min-w-full">
           <thead class="bg-gray-50">
             <tr>
               <th class="px-4 py-3 text-left text-xs font-semibold tracking-wide text-gray-600 uppercase">Model</th>
@@ -99,16 +95,16 @@
           </thead>
           <tbody class="divide-y divide-gray-100">
             <tr v-for="model in models" :key="model.id" class="transition-colors hover:bg-gray-50">
-              <td class="whitespace-nowrap px-4 py-3 text-sm font-medium text-gray-900">{{ model.name }}</td>
-              <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-700">{{ model.provider }}</td>
-              <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-700">{{ model.maxTokens.toLocaleString() }}</td>
-              <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-700">
+              <td data-card="title" class="whitespace-nowrap px-4 py-3 text-sm font-medium text-gray-900">{{ model.name }}</td>
+              <td data-label="Provider" class="whitespace-nowrap px-4 py-3 text-sm text-gray-700">{{ model.provider }}</td>
+              <td data-label="Max Tokens" class="whitespace-nowrap px-4 py-3 text-sm text-gray-700">{{ model.maxTokens.toLocaleString() }}</td>
+              <td data-label="Cost In" class="whitespace-nowrap px-4 py-3 text-sm text-gray-700">
                 {{ formatCost(model.costPer1kInput) }}
               </td>
-              <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-700">
+              <td data-label="Cost Out" class="whitespace-nowrap px-4 py-3 text-sm text-gray-700">
                 {{ formatCost(model.costPer1kOutput) }}
               </td>
-              <td class="px-4 py-3 text-sm">
+              <td data-label="Used for" class="px-4 py-3 text-sm">
                 <div class="flex flex-wrap gap-1">
                   <span
                     v-for="role in rolesFor(model)"
@@ -121,7 +117,7 @@
                   <span v-if="rolesFor(model).length === 0" class="text-xs text-gray-400">not used</span>
                 </div>
               </td>
-              <td class="whitespace-nowrap px-4 py-3 text-sm">
+              <td data-label="Status" class="whitespace-nowrap px-4 py-3 text-sm">
                 <span
                   class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium"
                   :class="model.isEnabled ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-800'"
@@ -129,7 +125,7 @@
                   {{ model.isEnabled ? "Enabled" : "Disabled" }}
                 </span>
               </td>
-              <td class="whitespace-nowrap px-4 py-3 text-right text-sm space-x-2">
+              <td data-card="actions" class="whitespace-nowrap px-4 py-3 text-right text-sm space-x-2">
                 <button class="font-medium text-indigo-600 hover:text-indigo-800" @click="toggleEnabled(model)">
                   {{ model.isEnabled ? "Disable" : "Enable" }}
                 </button>
@@ -186,7 +182,7 @@
         <p class="text-sm text-gray-500">
           A new model is added to the catalog only. Assign it to a plan in Model routing above. Voices are not in this
           list: choose one in
-          <a href="/settings#tts" class="font-medium text-indigo-600 hover:text-indigo-800">Settings → Pronunciation</a>.
+          <a href="/settings#tts" class="font-medium text-indigo-600 hover:text-indigo-800">Settings → Word audio</a>.
         </p>
 
         <div class="flex justify-end gap-3 pt-2">
@@ -367,7 +363,7 @@ async function save(): Promise<void> {
 function setPlanModel(plan: PlanLimitConfig, modelId: string): Promise<void> {
   // Strip `features` before the PUT: an omitted field leaves the junction
   // untouched, while sending this page-load snapshot would silently revert a
-  // grant made on the Rate Limits page since the last reload.
+  // grant made on the Plans and limits page since the last reload.
   const { features: _features, ...planColumns } = plan;
   return applyRoutingChange(
     () => rateLimits.update({ ...planColumns, aiModelId: modelId === "" ? null : modelId }),

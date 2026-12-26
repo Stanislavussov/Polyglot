@@ -1,19 +1,12 @@
 ---
-import AdminLayout from "../layouts/AdminLayout.astro";
-import OnboardingFunnelChart from "../components/OnboardingFunnelChart.vue";
 import PeopleSpending from "../components/PeopleSpending.vue";
 import RequestStatsManager from "../components/RequestStatsManager.vue";
+import AdminLayout from "../layouts/AdminLayout.astro";
 ---
 
-<AdminLayout title="Who Spends What">
-  <div>
-    <h1 class="text-2xl font-bold text-gray-900">Who spends what</h1>
-    <p class="mt-1 text-sm text-gray-500">What each person's AI calls cost, on what, and how much of their limits is used</p>
-  </div>
-
+<AdminLayout>
   <PeopleSpending client:load />
 
   <h2 class="mt-10 text-lg font-semibold text-gray-900">Requests by day</h2>
   <RequestStatsManager client:load />
-  <OnboardingFunnelChart client:load />
 </AdminLayout>

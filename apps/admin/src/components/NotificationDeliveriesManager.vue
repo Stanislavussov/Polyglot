@@ -14,7 +14,7 @@
       <input
         v-model="search"
         type="text"
-        placeholder="Search message text, username or Telegram ID..."
+        placeholder="Text, username or Telegram ID"
         class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-gray-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
       />
       <select
@@ -30,7 +30,7 @@
     <p v-else-if="loading" class="text-sm text-gray-400">Loading...</p>
     <p v-else-if="list.length === 0" class="text-sm text-gray-400">No notifications found</p>
     <div v-else class="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-      <table class="min-w-max divide-y divide-gray-200 sm:min-w-full">
+      <table class="phone-cards phone-numbers [--phone-columns:2] divide-y divide-gray-200 lg:min-w-full">
         <thead class="bg-gray-50">
           <tr>
             <th class="px-4 py-3 text-left text-xs font-semibold tracking-wide text-gray-600 uppercase">Sent</th>
@@ -43,8 +43,8 @@
         </thead>
         <tbody class="divide-y divide-gray-100">
           <tr v-for="delivery in list" :key="delivery.id" class="transition-colors hover:bg-gray-50">
-            <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-500">{{ formatDate(delivery.sentAt) }}</td>
-            <td class="whitespace-nowrap px-4 py-3 text-sm">
+            <td data-label="Sent" class="whitespace-nowrap px-4 py-3 text-sm text-gray-500">{{ formatDate(delivery.sentAt) }}</td>
+            <td data-card="title" class="whitespace-nowrap px-4 py-3 text-sm">
               <button
                 type="button"
                 class="text-left font-medium text-gray-900 transition-colors hover:text-indigo-600"
@@ -55,22 +55,22 @@
               </button>
               <div class="text-xs text-gray-500">{{ delivery.user.telegramId }}</div>
             </td>
-            <td class="whitespace-nowrap px-4 py-3 text-sm">
+            <td data-label="Kind" class="whitespace-nowrap px-4 py-3 text-sm">
               <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium" :class="kindClass(delivery.kind)">
                 {{ kindLabel(delivery.kind) }}
               </span>
             </td>
-            <td class="max-w-xl px-4 py-3 text-sm text-gray-900">
+            <td data-label="Message" class="max-lg:col-span-2 max-w-xl px-4 py-3 text-sm text-gray-900">
               <p class="line-clamp-3 whitespace-pre-line break-words">{{ plainText(delivery) }}</p>
             </td>
-            <td class="whitespace-nowrap px-4 py-3 text-sm">
+            <td data-label="Opened" class="whitespace-nowrap px-4 py-3 text-sm">
               <template v-if="delivery.openedAt">
                 <span class="text-emerald-700">{{ formatDate(delivery.openedAt) }}</span>
                 <div class="text-xs text-gray-500">{{ tapsLabel(delivery.interactionCount) }}</div>
               </template>
               <span v-else class="text-gray-400">—</span>
             </td>
-            <td class="whitespace-nowrap px-4 py-3 text-right">
+            <td data-card="actions" class="whitespace-nowrap px-4 py-3 text-right">
               <AppButton variant="link" @click="selected = delivery">View</AppButton>
             </td>
           </tr>
@@ -248,7 +248,7 @@ function tapsLabel(count: number): string {
 }
 
 function formatDate(value: string): string {
-  return new Date(value).toLocaleString();
+  return new Date(value).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
 watch(currentPage, () => {

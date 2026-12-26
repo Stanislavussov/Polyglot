@@ -1,4 +1,5 @@
 import type { FeatureAnswer, FeatureChange, FeatureListItem, FeatureListResponse } from "./api";
+import { featureEntries, found } from "./search";
 
 export const EVERYTHING = "All";
 export const SWITCHED_OFF = "Off";
@@ -32,11 +33,12 @@ export function groupsOf({ plans, sections }: FeatureListResponse): { name: stri
   }));
 }
 
-/** Categories with their sections; what the filter leaves empty is not shown. */
-export function sectionsOf({ sections }: FeatureListResponse, group: string) {
+/** Categories with their sections; what the filter and the typed words leave empty is not shown. */
+export function sectionsOf({ sections }: FeatureListResponse, group: string, query = "") {
+  const named = query.trim() ? new Set(found(featureEntries({ sections }), query).map(({ name }) => name)) : null;
   const categories = new Map<string, { name: string; rows: FeatureRow[] }[]>();
   for (const { category, name, items } of sections) {
-    const rows = rowsOf(items).filter(({ item }) => inGroup(item, group));
+    const rows = rowsOf(items).filter(({ item }) => inGroup(item, group) && (!named || named.has(item.name)));
     if (rows.length > 0) categories.set(category, [...(categories.get(category) ?? []), { name, rows }]);
   }
   return [...categories].map(([name, list]) => ({ name, sections: list }));
