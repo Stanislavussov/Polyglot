@@ -1463,6 +1463,8 @@ async function pathDayWalk(page, shot) {
   const word = page.locator("article.card h2").first();
   const answer = async (grade) => {
     const before = await word.textContent();
+    // A tap right after a grade is taken for the second of a double tap.
+    await page.waitForTimeout(450);
     await page.locator("article.card .btn-primary").first().click();
     await page.waitForTimeout(450);
     await page.locator(".rating-grades button").nth(grade).click();
@@ -2695,6 +2697,27 @@ async function audit() {
           entry.open = await page.evaluate(pageChecks);
           entry.contrast.push(...(await page.evaluate(contrastChecks)));
           await shot("open");
+          // The other way round: the next card's "Show answer" takes the grades' place, and the second tap must not open it.
+          await page.route(/\/api\/review\/\d+(\?|$)/, async (route) => {
+            const next = await page.evaluate(() => fetch("/api/review/next").then((response) => response.json()));
+            await route.fulfill({ json: { ...next, stageUp: null } });
+          });
+          await page.evaluate(() => {
+            const show = "article.card .page-action > .btn-primary";
+            new MutationObserver((_, observer) => {
+              const button = document.querySelector(show);
+              if (!button) return;
+              observer.disconnect();
+              button.click();
+              document.body.dataset.secondTap = "1";
+            }).observe(document.body, { childList: true, subtree: true });
+          });
+          await page.locator(".rating-grades button").nth(2).click();
+          await page.locator("body[data-second-tap]").waitFor();
+          await page.waitForTimeout(450);
+          if (await page.locator(".rating-grades").count()) throw new Error("a double tap on a grade opened the next answer");
+          await page.locator("article.card .page-action > .btn-primary").click();
+          await page.locator(".rating-grades").waitFor();
         }
         report.push(entry);
       } catch (error) {

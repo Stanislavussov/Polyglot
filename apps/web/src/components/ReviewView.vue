@@ -167,7 +167,7 @@
         <WordExplorePanel :explore="explore" />
       </template>
       <div v-else class="page-action text-center">
-        <button type="button" class="btn-primary w-full sm:w-auto" @click="reveal">
+        <button type="button" class="btn-primary w-full sm:w-auto" @click="revealByTap">
           {{ t("web.review.reveal") }}
           <span class="btn-chip" aria-hidden="true"><Eye class="size-4" /></span>
         </button>
@@ -238,9 +238,11 @@ const split = computed(() =>
 // Bumped per card so the next card opens folded, with fresh speaker buttons.
 const cardSeq = ref(0);
 const revealed = ref(false);
-// On a phone the grades appear under the finger that pressed "Show answer": a double tap must not grade the word unread.
+// On a phone the grades and "Show answer" take each other's place under the finger: the second tap of a double tap must
+// neither grade a word unread nor open the next answer before the word is seen.
 const DOUBLE_TAP_MS = 400;
-let revealedAt = 0;
+let swappedAt = Number.NEGATIVE_INFINITY;
+const secondTap = (): boolean => performance.now() - swappedAt < DOUBLE_TAP_MS;
 const cardBox = ref<HTMLElement | null>(null);
 // An array: it sits inside the v-for over the answers.
 const gradesAnchor = ref<HTMLElement[]>([]);
@@ -362,7 +364,10 @@ function showNotice(key: string): void {
 async function show(next: Promise<ReviewState>): Promise<void> {
   failed.value = false;
   try {
-    state.value = await onStage(await next);
+    const dealt = await onStage(await next);
+    // The first card of a visit takes no button's place.
+    if (state.value) swappedAt = performance.now();
+    state.value = dealt;
     revealed.value = false;
     notice.value = null;
     cardSeq.value += 1;
@@ -377,7 +382,7 @@ async function show(next: Promise<ReviewState>): Promise<void> {
 
 async function reveal(): Promise<void> {
   revealed.value = true;
-  revealedAt = performance.now();
+  swappedAt = performance.now();
   await nextTick();
   // A long front pushes the answer off the screen or under the phone's floating grades: it must be seen to be graded.
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -385,7 +390,11 @@ async function reveal(): Promise<void> {
 }
 
 function rateByTap(rating: Rating): void {
-  if (performance.now() - revealedAt >= DOUBLE_TAP_MS) void rate(rating);
+  if (!secondTap()) void rate(rating);
+}
+
+function revealByTap(): void {
+  if (!secondTap()) void reveal();
 }
 
 async function rate(rating: Rating): Promise<void> {

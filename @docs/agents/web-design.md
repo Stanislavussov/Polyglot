@@ -176,7 +176,7 @@ At most two short buttons in a bar, the main one last; the four grades of Review
 
 **Review's grades float too** (owner, 2026-12-25; `ReviewRating`, `.rating-bar`): the question and one row of four
 grades, where "Show answer" was, so a whole round is played with the thumb in one place. Because they appear under the
-finger, a double tap on "Show answer" is ignored, and the page scrolls so the answer, the word with its synonyms, stands above them. A wider screen keeps them right under that answer.
+finger, the second tap of a double tap is ignored both ways (on "Show answer" and on a grade), and the page scrolls so the answer, the word with its synonyms, stands above them. A wider screen keeps them right under that answer.
 
 ## Every screen and platform
 
