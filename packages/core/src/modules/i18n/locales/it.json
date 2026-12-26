@@ -1992,6 +1992,7 @@
   "web.path.history.learnt": "Parole imparate: {n}",
   "web.path.history.empty": "Questo mese non c’è stato studio.",
   "web.path.history.earlier": "Mostra precedenti",
+  "web.path.history.again": "Ripassa le parole",
   "web.path.settings": "Impostazioni del piano",
   "web.path.reminders": "Promemoria per lo studio",
   "web.path.remindersHint": "Al primo orario arriva il piano di oggi, agli altri le parole. Sono gli stessi promemoria delle impostazioni.",

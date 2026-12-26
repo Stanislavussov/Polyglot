@@ -18,7 +18,7 @@ interface AdvisedLearner {
   topics: readonly string[];
 }
 
-/** What the last week or month looked like: words and days over all languages, as the plan counts them; mistakes in this one. */
+/** What the last week or month looked like: days of study in any language; words, as the plan counts them, and mistakes in this one. */
 export async function adviceFacts(
   deps: AdviceDeps,
   userId: number,
@@ -31,7 +31,7 @@ export async function adviceFacts(
   const [states, events, words, mistakes] = await Promise.all([
     deps.learningPathRepository.list(userId),
     deps.progressRepository.listActivityEvents(userId, start, now),
-    deps.vocabularyRepository.countForDay(userId, now, { start, end: now }),
+    deps.vocabularyRepository.countForDay(userId, now, { start, end: now }, lang),
     deps.learningMistakeRepository.list(userId, { source: null, resolved: false, limit: MISTAKES_READ, offset: 0 }),
   ]);
   const skills = plan.stages.flatMap((stage) => stage.skills);

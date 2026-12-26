@@ -1992,6 +1992,7 @@
   "web.path.history.learnt": "Words learnt: {n}",
   "web.path.history.empty": "No study this month.",
   "web.path.history.earlier": "Show earlier",
+  "web.path.history.again": "Repeat the words",
   "web.path.settings": "Plan settings",
   "web.path.reminders": "Study reminders",
   "web.path.remindersHint": "At the first time you get the plan for today, at the others words. The same reminders are in Settings.",

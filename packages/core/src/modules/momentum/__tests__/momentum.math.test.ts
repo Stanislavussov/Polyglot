@@ -13,6 +13,7 @@ import {
   decay,
   localDayBounds,
   localDayKey,
+  localDayOf,
   resolveBand,
 } from "../momentum.math.js";
 import { BAND_THRESHOLDS, HALF_LIFE_MS, MOMENTUM_CLAIM_KINDS } from "../momentum.types.js";
@@ -137,6 +138,7 @@ describe("local day", () => {
 
   it("keeps the day 24 hours long across a DST spring-forward day", () => {
     const { start, end } = localDayBounds("Europe/Berlin", new Date("2026-03-29T12:00:00.000Z"));
+    expect(localDayOf("Europe/Berlin", "2026-03-29")).toEqual({ start, end });
     expect(start.toISOString()).toBe("2026-03-28T23:00:00.000Z");
     expect(end.toISOString()).toBe("2026-03-29T22:00:00.000Z");
   });

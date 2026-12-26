@@ -5,7 +5,8 @@
  * - days are the learner's own: late in the evening is still today;
  * - a word is learnt on the day it was first recalled, repeated on any later one, and named once a day; a word missed
  *   and never known yet is neither;
- * - a scene shows each aim with the learner's own words, and what was better said another way;
+ * - words are told apart by the languages climbed, and those of a language not climbed are not there;
+ * - a scene shows each aim with the learner's own words, what was better said another way, and the talk if it was kept;
  * - a skill ticked by hand is there while the tick stands, once, on the day of the last tick;
  * - a level found and the summaries stand among the rest.
  */
@@ -31,10 +32,15 @@ interface Kept {
   levels?: PlacementResult[];
   deeds?: PathDeedKept[];
   words?: Partial<StudiedWords>;
+  /** Of the other language climbed. */
+  german?: Partial<StudiedWords>;
   steps?: string[];
 }
 
-function read({ levels = [level(at("2026-11-10T09:00"))], deeds = [], words = {}, steps = [] }: Kept, month?: string) {
+function read(
+  { levels = [level(at("2026-11-10T09:00"))], deeds = [], words: english = {}, german = {}, steps = [] }: Kept,
+  month?: string,
+) {
   const inside = (start: Date, end: Date) => (item: { at: Date }) => item.at >= start && item.at < end;
   return pathHistory(
     {
@@ -57,10 +63,13 @@ function read({ levels = [level(at("2026-11-10T09:00"))], deeds = [], words = {}
         ],
       },
       vocabularyRepository: {
-        listStudied: async (_, { start, end }) => ({
-          saved: (words.saved ?? []).filter(inside(start, end)),
-          answered: (words.answered ?? []).filter(inside(start, end)),
-        }),
+        listStudied: async (_, { start, end }, lang) => {
+          const words = lang === "en" ? english : german;
+          return {
+            saved: (words.saved ?? []).filter(inside(start, end)),
+            answered: (words.answered ?? []).filter(inside(start, end)),
+          };
+        },
       },
     },
     1,
@@ -92,7 +101,7 @@ describe("the history of the climb", () => {
         day: "2026-11-10",
         items: [
           { kind: "level", lang: "en", title: expect.any(String), text: expect.any(String) },
-          { kind: "saved", words: ["that morning"] },
+          { kind: "saved", lang: "en", words: ["that morning"] },
         ],
       },
     ]);
@@ -109,20 +118,31 @@ describe("the history of the climb", () => {
       { word: "missed at first", at: at("2026-12-03T09:00"), knownSince: at("2026-12-20T09:00") },
     ];
     expect((await read({ words: { answered } })).days).toEqual([
-      { day: "2026-12-03", items: [{ kind: "repeated", words: ["ridge"] }] },
-      { day: "2026-12-02", items: [{ kind: "repeated", words: ["ridge"] }] },
-      { day: "2026-12-01", items: [{ kind: "learnt", words: ["ridge"] }] },
+      { day: "2026-12-03", items: [{ kind: "repeated", lang: "en", words: ["ridge"] }] },
+      { day: "2026-12-02", items: [{ kind: "repeated", lang: "en", words: ["ridge"] }] },
+      { day: "2026-12-01", items: [{ kind: "learnt", lang: "en", words: ["ridge"] }] },
     ]);
+  });
+
+  it("tells the words of the languages climbed apart", async () => {
+    const words = { saved: [{ word: "ridge", at: at("2026-12-03T09:00") }] };
+    const german = { saved: [{ word: "Gipfel", at: at("2026-12-03T10:00") }] };
+    const english = level(at("2026-11-10T09:00"));
+    const item = (lang: string, word: string) => ({ kind: "saved", lang, words: [word] });
+    expect((await read({ words, german })).days[0]?.items).toEqual([item("en", "ridge")]);
+    const levels = [english, { ...english, lang: "de" }];
+    expect((await read({ words, german, levels })).days[0]?.items).toEqual([item("en", "ridge"), item("de", "Gipfel")]);
   });
 
   it("shows a scene with the learner's own words, and the summaries", async () => {
     const text = findSkill("B1.1.1")?.skill.text.en;
     const better = [{ said: "I have went", say: "I have gone" }];
+    const lines = [{ role: "assistant" as const, content: "Hi!", meaning: "Привет!" }];
     const deeds: PathDeedKept[] = [
       {
         lang: "en",
         at: at("2026-12-05T10:00"),
-        deed: { kind: "scene", skill: "B1.1.1", said: ["One", "Two", "Three"], better },
+        deed: { kind: "scene", skill: "B1.1.1", said: ["One", "Two", "Three"], better, lines },
       },
       { lang: "en", at: at("2026-12-05T11:00"), deed: { kind: "week", text: "A good week." } },
       { lang: "en", at: at("2026-12-06T11:00"), deed: { kind: "scene", skill: "Z9.9.9", said: [], better: [] } },
@@ -138,6 +158,7 @@ describe("the history of the climb", () => {
             title: text?.title,
             aims: text?.aims.map((aim, index) => ({ aim, said: ["One", "Two", "Three"][index] })),
             better,
+            lines,
           },
           { kind: "week", lang: "en", text: "A good week." },
         ],

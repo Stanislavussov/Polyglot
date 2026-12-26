@@ -1992,6 +1992,7 @@
   "web.path.history.learnt": "Выучено слов: {n}",
   "web.path.history.empty": "В этом месяце занятий не было.",
   "web.path.history.earlier": "Показать раньше",
+  "web.path.history.again": "Повторить слова",
   "web.path.settings": "Настройка плана",
   "web.path.reminders": "Напоминания о занятиях",
   "web.path.remindersHint": "В первое время придёт план на сегодня, в остальное — слова. Это те же напоминания, что в настройках.",

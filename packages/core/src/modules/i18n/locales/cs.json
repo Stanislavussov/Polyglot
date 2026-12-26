@@ -1992,6 +1992,7 @@
   "web.path.history.learnt": "Naučená slova: {n}",
   "web.path.history.empty": "V tomto měsíci jste se neučili.",
   "web.path.history.earlier": "Zobrazit starší",
+  "web.path.history.again": "Zopakovat slova",
   "web.path.settings": "Nastavení plánu",
   "web.path.reminders": "Připomínky učení",
   "web.path.remindersHint": "V první čas přijde plán na dnešek, v ostatní slova. Jsou to tytéž připomínky jako v nastavení.",
