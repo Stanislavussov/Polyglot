@@ -77,7 +77,7 @@
                 <p v-else-if="answer?.status === 'other_language'" role="status" class="rounded-2xl bg-surface-muted px-4 py-3 text-base">{{ t("web.explain.otherLanguage", { language: languageName("en") }) }}</p>
               </template>
             </ComposerCard>
-            <button type="button" class="btn-secondary" :disabled="busy" @click="tellMeaning"><Lightbulb class="size-4 shrink-0" aria-hidden="true" />{{ t("web.memes.meaning") }}</button>
+            <button type="button" class="btn-secondary max-w-full whitespace-normal text-center" :disabled="busy" @click="tellMeaning"><Lightbulb class="size-4 shrink-0" aria-hidden="true" />{{ t("web.memes.meaning") }}</button>
           </template>
         </div>
       </div>
