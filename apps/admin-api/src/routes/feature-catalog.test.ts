@@ -5,6 +5,7 @@
  */
 import {
   DEFAULT_CONVERSATION_CONFIG,
+  DEFAULT_MEME_TALK_CONFIG,
   DEFAULT_PHOTO_TRANSLATE_CONFIG,
   DEFAULT_PHOTO_WORDS_CONFIG,
   DEFAULT_QUICK_LOOKUP_CONFIG,
@@ -48,6 +49,7 @@ vi.mock("@polyglot/adapter-db", () => ({
     getPhotoWordsConfig: async () => ({ ...DEFAULT_PHOTO_WORDS_CONFIG, ...db.settings.photo_words }),
     getPhotoTranslateConfig: async () => DEFAULT_PHOTO_TRANSLATE_CONFIG,
     getWordExplainConfig: async () => DEFAULT_WORD_EXPLAIN_CONFIG,
+    getMemeTalkConfig: async () => DEFAULT_MEME_TALK_CONFIG,
     getConversationConfig: async () => DEFAULT_CONVERSATION_CONFIG,
   },
 }));

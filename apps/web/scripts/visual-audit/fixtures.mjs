@@ -418,8 +418,22 @@ export function fixtures(long, ui = "en") {
     "POST /games/run/phrases": { entryId: 901 },
     "POST /games/slope/phrases/saved": ({ ids }) => ({ ids: ids.slice(0, 1) }),
     "POST /games/slope/phrases": { entryId: 902 },
-    "POST /games/memes/phrases/saved": ({ ids }) => ({ ids: ids.slice(0, 1) }),
-    "POST /games/memes/phrases": { entryId: 903 },
+    "POST /games/memes/words": { entryId: 903 },
+    // The audit first writes in another language, then in English (memesWalk).
+    "POST /games/memes/descriptions": ({ description }) =>
+      description.includes("Кот")
+        ? { status: "other_language" }
+        : {
+            status: "described",
+            comment: long ? `${W.sentence} ${W.sentence}` : "Вы хорошо описали картинку. Добавьте, почему это смешно.",
+            fixes: long
+              ? [1, 2, 3].map((i) => ({ said: `${W.word} ${i}`, better: W.word, why: W.sentence }))
+              : [{ said: "The animal look", better: "The animal looks", why: "После he, she, it у глагола есть -s." }],
+            natural: long ? `${W.sentence} ${W.sentence}` : "The animal looks completely fed up, and that is exactly how we all feel on Mondays.",
+            words: long
+              ? [W.word, W.tr2, `${W.word} 2`, `${W.tr2} 2`].map((text) => ({ text, meaning: W.sentence }))
+              : [{ text: "fed up", meaning: "сыт по горло" }, { text: "exactly", meaning: "именно" }],
+          },
     "POST /games/feed": {
       audio: "ok",
       game: createFeedSession(

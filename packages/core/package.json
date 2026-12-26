@@ -77,11 +77,15 @@
     },
     "./slope-pairs.json": "./dist/modules/game-phrases/datasets/slope-pairs.json",
     "./memes": {
-      "source": "./src/modules/game-phrases/memes.ts",
-      "types": "./dist/modules/game-phrases/memes.d.ts",
-      "import": "./dist/modules/game-phrases/memes.js"
+      "source": "./src/modules/meme-talk/memes.ts",
+      "types": "./dist/modules/meme-talk/memes.d.ts",
+      "import": "./dist/modules/meme-talk/memes.js"
     },
-    "./memes.json": "./dist/modules/game-phrases/datasets/memes.json",
+    "./meme-talk": {
+      "source": "./src/modules/meme-talk/types.ts",
+      "types": "./dist/modules/meme-talk/types.d.ts",
+      "import": "./dist/modules/meme-talk/types.js"
+    },
     "./word-snake": {
       "source": "./src/modules/word-snake/session.ts",
       "types": "./dist/modules/word-snake/session.d.ts",

@@ -713,33 +713,33 @@ async function rulesWalk(page, shot) {
   return states;
 }
 
-/** A round of memes: each asked, answered, saved, and the list at its end. The first is answered with a double tap. */
+/** A round of memes: one in the wrong language, then described and a word saved, one skipped, one described, the end. */
 async function memesWalk(page, shot) {
-  const states = {};
-  const check = async (state) => {
-    await page.waitForTimeout(450);
-    states[state] = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
-    await shot(state);
-  };
+  const check = stageChecker(page, shot);
+  const box = page.locator("#meme-input");
   const next = page.locator("article.card .page-action .btn-primary");
-  for (let meme = 1; meme <= 5; meme++) {
-    const question = page.locator("article.card h2");
-    await question.waitFor();
-    const asked = await question.textContent();
-    await page.waitForTimeout(400);
-    if (meme > 1) await check(`meme${meme}`);
-    await page.locator("article.card .choice").nth(meme % 3).dblclick();
-    await next.waitFor();
-    if ((await question.textContent()) !== asked) throw new Error("a double tap on an answer skipped the meme");
-    if (meme < 3) await check(`answered${meme}`);
-    const save = page.locator("article.card .bg-surface-muted button", { hasText: /\S/ }).last();
-    if (meme === 2) await save.click();
-    await page.waitForTimeout(400);
-    await next.click();
-  }
+  const tell = async (text) => {
+    await box.fill(text);
+    await box.press("Enter");
+  };
+  await page.waitForFunction(() => document.querySelector("figure img")?.naturalWidth > 0);
+  await tell("Кот хочет есть");
+  await page.locator("article.card [role=status]").last().waitFor();
+  await check("otherLanguage");
+  if ((await box.inputValue()) === "") throw new Error("a text that was not judged left the box");
+  await tell("The animal look funny because it is very sad.");
+  await next.waitFor();
+  if (!(await next.evaluate((button) => button === document.activeElement))) throw new Error("focus did not move to Next");
+  await page.locator("[role=status] li button").first().click();
+  await check("answered");
+  await next.click();
+  await page.locator("article.card .btn-secondary:has(.lucide-skip-forward)").click();
+  await check("third");
+  await tell("It is a funny picture.");
+  await next.click();
   await page.locator("section .card ul li").first().waitFor();
   await check("end");
-  return states;
+  return check.stages;
 }
 
 /** A whole lesson: each kind of exercise asked and answered, a miss that comes back, one's own phrase, the end. */

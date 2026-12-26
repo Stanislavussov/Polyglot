@@ -5,6 +5,7 @@ import type {
   DictionaryConfig,
   FeatureGroups,
   FeatureSwitches,
+  MemeTalkConfig,
   MentorConfig,
   MotivationConfig,
   NotificationDefaults,
@@ -23,6 +24,7 @@ import type {
 import {
   DEFAULT_CONVERSATION_CONFIG,
   DEFAULT_FEATURE_SWITCHES,
+  DEFAULT_MEME_TALK_CONFIG,
   DEFAULT_PHOTO_TRANSLATE_CONFIG,
   DEFAULT_PHOTO_WORDS_CONFIG,
   DEFAULT_QUICK_LOOKUP_CONFIG,
@@ -248,6 +250,10 @@ export const settingsAdapter: SettingsPort = {
 
   async getWordExplainConfig(): Promise<WordExplainConfig> {
     return getWithFallback<WordExplainConfig>("word_explain", DEFAULT_WORD_EXPLAIN_CONFIG);
+  },
+
+  async getMemeTalkConfig(): Promise<MemeTalkConfig> {
+    return getWithFallback<MemeTalkConfig>("meme_talk", DEFAULT_MEME_TALK_CONFIG);
   },
 
   async getMotivationConfig(): Promise<MotivationConfig> {

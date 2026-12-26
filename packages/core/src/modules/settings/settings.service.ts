@@ -3,6 +3,7 @@ import type {
   AIGenerationDefaults,
   ConversationConfig,
   DictionaryConfig,
+  MemeTalkConfig,
   MentorConfig,
   NotificationDefaults,
   PhotoTranslateConfig,
@@ -493,6 +494,14 @@ export class SettingsService implements SettingsPort {
     if (cached) return cached;
     const config = await this.port.getWordExplainConfig();
     this.setCache("wordExplain", config);
+    return config;
+  }
+
+  async getMemeTalkConfig(): Promise<MemeTalkConfig> {
+    const cached = this.getCached<MemeTalkConfig>("memeTalk");
+    if (cached) return cached;
+    const config = await this.port.getMemeTalkConfig();
+    this.setCache("memeTalk", config);
     return config;
   }
 

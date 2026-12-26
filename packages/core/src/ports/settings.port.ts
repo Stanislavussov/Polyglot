@@ -219,6 +219,14 @@ export interface WordExplainConfig {
   dailyByPlan: Record<string, number | null>;
 }
 
+/** Describing a meme: one description, counted by an allowance of its own. */
+export interface MemeTalkConfig {
+  /** OpenRouter model id. Empty = the regular translate model chain. */
+  modelId: string;
+  /** Descriptions per day by plan name. null = the shared safety cap only; a missing plan = 0. */
+  dailyByPlan: Record<string, number | null>;
+}
+
 export interface SettingsPort {
   getPlanLimits(): Promise<PlanLimitConfig[]>;
   getPlanLimit(plan: SubscriptionPlan): Promise<PlanLimitConfig | null>;
@@ -249,5 +257,6 @@ export interface SettingsPort {
   getPhotoWordsConfig(): Promise<PhotoWordsConfig>;
   getPhotoTranslateConfig(): Promise<PhotoTranslateConfig>;
   getWordExplainConfig(): Promise<WordExplainConfig>;
+  getMemeTalkConfig(): Promise<MemeTalkConfig>;
   getMotivationConfig(): Promise<MotivationConfig>;
 }

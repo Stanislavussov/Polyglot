@@ -150,6 +150,7 @@ export type {
   AIGenerationDefaults,
   ConversationConfig,
   DictionaryConfig,
+  MemeTalkConfig,
   MentorConfig,
   NotificationDefaults,
   PhotoTranslateConfig,
@@ -370,12 +371,7 @@ export * from "./modules/expressions/index.js";
 export * from "./modules/friends/friend-card.js";
 export { withFriendNews } from "./modules/friends/friend-news.js";
 export * from "./modules/friends/service.js";
-export {
-  gamePhraseText,
-  type PhraseGame,
-  savedGamePhrases,
-  saveGamePhrase,
-} from "./modules/game-phrases/game-phrases.js";
+export { type PhraseGame, savedGamePhrases, saveGamePhrase } from "./modules/game-phrases/game-phrases.js";
 export * from "./modules/grammar-check/index.js";
 export * from "./modules/grammar-track/index.js";
 export { defaultDictionaryName } from "./modules/i18n/default-dictionary-name.js";
@@ -414,6 +410,7 @@ export {
   type LessonChannel,
   lessonOrder,
 } from "./modules/lesson/lesson-rules.js";
+export * from "./modules/meme-talk/index.js";
 export {
   type CardMentorContext,
   composeCardMentorTurn,

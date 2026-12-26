@@ -1,3 +1,4 @@
+import type { MemeAnswer } from "@polyglot/core/meme-talk";
 import type { ExplainAnswer, ExplainGame, ExplainWordRef } from "@polyglot/core/word-explain";
 import type { FeedSession } from "@polyglot/core/word-feed";
 import type { SnakeSession } from "@polyglot/core/word-snake";
@@ -5,7 +6,7 @@ import { request } from "./api";
 import type { AudioAccess, MentorTurn } from "./types";
 
 /** The games with phrases of their own. */
-export type PhraseGame = "run" | "slope" | "memes";
+export type PhraseGame = "run" | "slope";
 
 export interface GrammarIssue {
   fragment: string;
@@ -207,6 +208,9 @@ export const learnApi = {
     request<ExplainAnswer>("POST", "/games/explain/descriptions", body),
   saveSuggestedWord: (text: string, language: string) =>
     request<{ entryId: number }>("POST", "/games/explain/words", { text, language }),
+  describeMeme: (id: string, description: string) =>
+    request<MemeAnswer>("POST", "/games/memes/descriptions", { id, description }),
+  saveMemeWord: (text: string) => request<{ entryId: number }>("POST", "/games/memes/words", { text }),
   videos: (page: number) =>
     request<{
       videos: Video[];

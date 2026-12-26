@@ -12,6 +12,7 @@ export type LimitId =
   | "photo"
   | "photoTranslate"
   | "explain"
+  | "memes"
   | "talk"
   | "lessons";
 
@@ -195,7 +196,6 @@ export const FEATURE_CATALOG: readonly CatalogSection[] = [
     items: [
       { name: "Word picks", feature: "pick", about: "Words on a chosen topic", gate: { pool: "wordPick" } },
       { name: "Expressions", feature: "expressions", about: "Idioms and sayings", gate: { pool: "expression" } },
-      { name: "English in memes", feature: "memes", about: ENGLISH_ONLY },
       {
         name: "Words from videos",
         feature: "videos",
@@ -214,6 +214,13 @@ export const FEATURE_CATALOG: readonly CatalogSection[] = [
       { name: "Grammar lessons", feature: "rules", about: "Topics with a rule and exercises, English first" },
       { name: "Grammar check", feature: "grammar", gate: { limit: "grammar" } },
       { name: "My mistakes", feature: "mistakes" },
+      {
+        name: "English in memes",
+        feature: "memes",
+        about: "Real memes to describe in English",
+        gate: { limit: "memes" },
+        parts: [{ name: "Describe by voice", gate: { key: "voiceInput", limit: "memes" } }],
+      },
       { name: "Path", feature: "path", about: "The level test for now", modes: ["Level test"] },
     ],
   },

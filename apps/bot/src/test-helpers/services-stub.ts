@@ -91,6 +91,7 @@ export function createSettingsStub(): ServiceContainer["settings"] {
     getPhotoWordsConfig: vi.fn().mockResolvedValue({ modelId: "", dailyByPlan: {} }),
     getPhotoTranslateConfig: vi.fn().mockResolvedValue({ modelId: "", dailyByPlan: {} }),
     getWordExplainConfig: vi.fn().mockResolvedValue({ modelId: "", dailyByPlan: {} }),
+    getMemeTalkConfig: vi.fn().mockResolvedValue({ modelId: "", dailyByPlan: {} }),
     // A literal, not core's default: many bot tests mock @polyglot/core wholesale.
     getConversationConfig: vi.fn().mockResolvedValue({
       sttModelId: "openai/whisper-large-v3",
