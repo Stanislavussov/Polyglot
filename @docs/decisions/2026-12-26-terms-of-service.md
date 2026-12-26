@@ -48,5 +48,7 @@ privacy policy in the same change, on both terms pages, English and Czech.
   (235/2004 § 6h), registration within 15 days (§ 97). Choosing Comgate does not prevent it. For the accountant, together
   with sales to consumers in other countries (§ 10i, 10,000 EUR a year in the EU).
 - **Contracts with those who process data for us** (GDPR Art. 28) and the basis for sending data to the USA: not checked.
+  OpenRouter's own pages tie its data processing agreement to the Business or Enterprise tier. The code does not ask it
+  to skip AI companies that keep prompts, so the policy must not promise that nobody else uses them.
 - **Marking of computer-made audio** (AI Act Art. 50(2)): not checked whether the voices we use carry a machine-readable mark.
 - **Transcripts of YouTube videos** are read and cached; YouTube's terms and copyright (121/2000 § 39c) were not cleared.
