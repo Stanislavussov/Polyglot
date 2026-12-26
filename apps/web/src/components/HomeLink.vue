@@ -4,10 +4,10 @@
     :is="off ? 'span' : 'a'"
     :href="off ? undefined : '/translate/'"
     :aria-label="off ? undefined : `Polyglot Monster. ${t('web.nav.translate')}`"
-    :class="['flex min-h-11 min-w-0 items-center rounded-full font-display font-extrabold tracking-tight text-sidebar-fg', stacked ? 'text-base leading-5' : 'whitespace-nowrap text-xl']"
+    :class="['flex min-h-11 min-w-0 items-center whitespace-nowrap rounded-full font-display font-extrabold tracking-tight text-sidebar-fg', stacked ? 'text-base leading-5' : 'text-xl']"
     @click="onClick"
   >
-    <BrandMark :class="markSize" /> <span :class="stacked && 'w-min'">Polyglot Monster</span>
+    <BrandMark :class="markSize" /> <span>Polyglot <br v-if="stacked" />Monster</span>
   </component>
 </template>
 

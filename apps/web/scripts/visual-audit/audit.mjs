@@ -53,8 +53,8 @@ const ALL_VIEWS =
 // The account is asked with the time zone in its address, which a plain "**/api/me" does not match.
 const ME = /\/api\/me(\?|$)/;
 
-// The type scale of @docs/agents/web-design.md; 12 and 13px are the phone navigation bar's label only.
-const TYPE_SCALE = new Set(["12px", "13px", "17px", "19px", "22px", "26px", "32px"]);
+// The type scale of @docs/agents/web-design.md; 12px is the phone navigation bar's label only.
+const TYPE_SCALE = new Set(["12px", "16px", "18px", "20px", "24px", "30px"]);
 // Text on the screen of a game being played (.game-type).
 const GAME_TYPE_SCALE = new Set(["15px", "17px", "20px", "24px", "30px"].map((size) => `${size} in a game`));
 const FONT_FAMILIES = new Set(["DM Sans", "Manrope"]);

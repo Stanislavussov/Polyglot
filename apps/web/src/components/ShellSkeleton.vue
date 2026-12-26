@@ -3,7 +3,7 @@
     <p class="sr-only" role="status">{{ label }}</p>
 
     <aside class="app-sidebar hidden shrink-0 flex-col overflow-hidden bg-sidebar md:flex md:h-screen" aria-hidden="true">
-      <div class="flex h-16 items-center gap-2.5 px-5 font-display text-base font-extrabold leading-5 tracking-tight text-sidebar-fg"><BrandMark class="size-8" /> <span class="w-min">Polyglot Monster</span></div>
+      <div class="flex h-16 items-center gap-2.5 whitespace-nowrap px-5 font-display text-base font-extrabold leading-5 tracking-tight text-sidebar-fg"><BrandMark class="size-8" /> <span>Polyglot <br />Monster</span></div>
       <!-- NavList's three groups, headings included, line for line. -->
       <div class="flex min-h-0 flex-1 flex-col overflow-hidden px-3 pb-4 pt-1 [.sidebar-collapsed_&]:pt-4">
         <div v-for="(widths, index) in navWidths" :key="index" :class="index > 0 && MENU_GROUP_DIVIDER">
