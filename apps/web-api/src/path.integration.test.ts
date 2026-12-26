@@ -17,8 +17,9 @@
  *   miss of a word to repeat included, a miss of a word to learn not; a ready-made word is neither. A description the
  *   monster did not guess repeats nothing: that word is still due. Opened to learn, the game about recognising a word
  *   ("Feed the monster") deals what is unlearnt first, however large the dictionary is;
- * - now and then the model looks at how it goes, once a week however often it is asked, and what it puts first comes
- *   first; when it fails the plan stands, and it is not asked again the same day;
+ * - now and then the model looks at how it goes, not before seven days of study by the plan, then once a week however often it
+ *   is asked, and what it puts first comes first; what was said too early is not shown; when it fails the plan stands,
+ *   and it is not asked again the same day;
  * - the learner's words to themselves are kept by language, cut to a few lines, and taken away when emptied;
  * - a day begun on one device goes on and ends on another, and is put away on both;
  * - the bot shows the result taken on the site: one set of rules, one result.
@@ -425,11 +426,24 @@ describe("web level test", () => {
     expect(prompts).toHaveLength(0);
 
     const day = 24 * 60 * 60 * 1000;
-    for (const ago of [1, 2, 3]) {
+    for (const ago of [1, 2, 3, 4, 5, 6, 7]) {
       const occurredAt = new Date(Date.now() - ago * day);
       await momentumRepository.recordEvent({ userId, kind: "review", weight: 1, occurredAt, dedupeKey: `t:${ago}` });
     }
-    expect(await plan()).toMatchObject({ adviceDue: true });
+    const early = { text: "Вы уже уверенно говорите.", focus: ["A1.2.1"], minutes: null };
+    await learningPathRepository.save(userId, "en", { advice: early, advisedAt: new Date(Date.now() - 8 * day) });
+    expect(await plan()).toMatchObject({ adviceDue: false, advice: null });
+    await ask();
+    expect(prompts).toHaveLength(0);
+
+    const plannedDaysAgo = (days: number) =>
+      getDb()
+        .$client`update placement_results set created_at = now() - make_interval(days => ${days}) where user_id = ${userId}`;
+    await plannedDaysAgo(6);
+    expect(await plan()).toMatchObject({ adviceDue: false });
+    await plannedDaysAgo(16);
+    await learningPathRepository.save(userId, "en", { advisedAt: new Date(Date.now() - 15 * day) });
+    expect(await plan()).toMatchObject({ adviceDue: true, advice: null });
     expect((await ask()).status).toBe(200);
     expect(await plan()).toMatchObject({ adviceDue: false, advice: null });
     await ask();

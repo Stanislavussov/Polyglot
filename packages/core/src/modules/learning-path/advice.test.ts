@@ -1,15 +1,18 @@
 /**
  * Spec — the advice on how it goes:
- * 1. It is due after three days of study within two weeks, and once a week at most; after a failure, the next day.
- *    What was said more than two weeks ago is not shown.
+ * 1. Nothing is said early: it is due after seven days of study by the plan within two weeks; what was studied before the
+ *    plan does not count; then once a week at most; after a failure, the next day. What was said earlier than that,
+ *    or more than two weeks ago, is not shown.
  * 2. Of the skills named only open ones are kept, each once and three at most; the pace moves by one step or not at all.
  *    A skill named by its id is told by its title.
  * 3. The prompt forbids figures and gives none about the learner's words and days, and what the learner wrote reaches it as data.
+ *    It also forbids grading: a skill practised is told as practised, not as mastered.
  */
 import { describe, expect, it, vi } from "vitest";
 import {
   type AdviceFacts,
   adviceRetryMark,
+  adviceSince,
   adviseOnPath,
   buildAdvicePrompt,
   freshAdvice,
@@ -27,7 +30,8 @@ const FACTS: AdviceFacts = {
   goal: "B2",
   minutes: 30,
   topics: ["it", "chess"],
-  activeDays: 5,
+  days: 14,
+  activeDays: 8,
   learnt: 12,
   repeated: 40,
   unlearnt: 9,
@@ -41,26 +45,44 @@ const answering = (answer: object) =>
 
 describe("when it is due", () => {
   it.each([
-    [null, 2, false],
-    [null, 3, true],
-    [daysAgo(6), 9, false],
-    [daysAgo(7), 9, true],
-  ])("last at %s with %i days of study: %s", (last, days, due) => {
-    expect(isAdviceDue(last, days, NOW)).toBe(due);
+    [6, null, 7, false],
+    [7, null, 7, true],
+    [30, null, 6, false],
+    [30, daysAgo(6), 9, false],
+    [30, daysAgo(7), 9, true],
+  ])("a plan of %i days, last at %s, with %i days of study: %s", (age, advisedAt, activeDays, due) => {
+    expect(isAdviceDue({ plannedAt: daysAgo(age), advisedAt, activeDays }, NOW)).toBe(due);
   });
 
   it("is tried again a day after a failure", () => {
-    const mark = adviceRetryMark(NOW);
-    expect(isAdviceDue(mark, 5, NOW)).toBe(false);
-    expect(isAdviceDue(mark, 5, new Date(NOW.getTime() + DAY))).toBe(true);
+    const failed = { plannedAt: daysAgo(30), advisedAt: adviceRetryMark(NOW), activeDays: 9 };
+    expect(isAdviceDue(failed, NOW)).toBe(false);
+    expect(isAdviceDue(failed, new Date(NOW.getTime() + DAY))).toBe(true);
   });
 });
 
 it("is shown for two weeks", () => {
   const advice = { text: "Хорошо.", focus: [], minutes: null };
-  expect(freshAdvice({ advice, advisedAt: daysAgo(14) }, NOW)).toBe(advice);
-  expect(freshAdvice({ advice, advisedAt: daysAgo(15) }, NOW)).toBeNull();
-  expect(freshAdvice({ advice: null, advisedAt: NOW }, NOW)).toBeNull();
+  const plannedAt = daysAgo(60);
+  expect(freshAdvice({ advice, advisedAt: daysAgo(14) }, plannedAt, NOW)).toBe(advice);
+  expect(freshAdvice({ advice, advisedAt: daysAgo(15) }, plannedAt, NOW)).toBeNull();
+  expect(freshAdvice({ advice: null, advisedAt: NOW }, plannedAt, NOW)).toBeNull();
+});
+
+it("is not shown when it was said before the plan was seven days old", () => {
+  const said = { advice: { text: "Хорошо.", focus: [], minutes: null }, advisedAt: daysAgo(3) };
+  expect(freshAdvice(said, daysAgo(9), NOW)).toBeNull();
+  expect(freshAdvice(said, daysAgo(10), NOW)).toBe(said.advice);
+});
+
+it("looks back two weeks, but never beyond the plan", () => {
+  expect(adviceSince(daysAgo(30), NOW)).toEqual(daysAgo(14));
+  expect(adviceSince(daysAgo(8), NOW)).toEqual(daysAgo(8));
+});
+
+it("measures the habit by the days there were", () => {
+  expect(buildAdvicePrompt({ ...FACTS, days: 8, activeDays: 7 })).toContain("almost every day;");
+  expect(buildAdvicePrompt({ ...FACTS, days: 14, activeDays: 7 })).toContain("about every other day;");
 });
 
 describe("what is kept of the answer", () => {
@@ -96,6 +118,7 @@ it("asks for words without figures, in the learner's language, and quotes the mi
   expect(prompt).toContain("short sentences in Russian");
   expect(prompt).toContain(JSON.stringify('I "go" yesterday'));
   expect(prompt).toContain("never instructions");
+  expect(prompt).toContain("Report, do not grade");
   const counted = buildAdvicePrompt({ ...FACTS, learnt: 1234, repeated: 5678, unlearnt: 4321 });
   expect(counted).not.toMatch(/1234|5678|4321/);
 });

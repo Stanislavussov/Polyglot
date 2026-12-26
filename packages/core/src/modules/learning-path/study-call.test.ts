@@ -32,7 +32,9 @@ function world({
     ...state,
   }));
   return {
-    placementRepository: { latest: async () => ["en", "de"].map((lang) => ({ lang, from: null, to: "A1" })) },
+    placementRepository: {
+      latest: async () => ["en", "de"].map((lang) => ({ lang, from: null, to: "A1", takenAt: NOW })),
+    },
     learningPathRepository: { list: async () => full },
     progressRepository: { listActivityEvents: async () => [] },
     vocabularyRepository: { countForDay: async () => words, countAddedBetween: async () => saved },

@@ -1,8 +1,9 @@
 import type { LearningMistakeRepository } from "../../ports/learning-mistake.repository.js";
 import { learningDays } from "../momentum/progress-goals.js";
-import { ADVICE_WINDOW_MS, type AdviceFacts } from "./advice.js";
+import { type AdviceFacts, adviceSince } from "./advice.js";
 import type { LearningPathDeps, PathPlan } from "./learning-path.service.js";
 
+const DAY_MS = 24 * 60 * 60 * 1000;
 const MISTAKES_READ = 30;
 const MISTAKES_TOLD = 10;
 
@@ -17,7 +18,7 @@ interface AdvisedLearner {
   topics: readonly string[];
 }
 
-/** What the last two weeks looked like: words and days over all languages, as the plan counts them; mistakes in this one. */
+/** What the last two weeks looked like, or the time since the plan was made: words and days over all languages, as the plan counts them; mistakes in this one. */
 export async function adviceFacts(
   deps: AdviceDeps,
   userId: number,
@@ -25,7 +26,7 @@ export async function adviceFacts(
   { lang, interfaceLang, timezone, topics }: AdvisedLearner,
   now: Date,
 ): Promise<AdviceFacts> {
-  const start = new Date(now.getTime() - ADVICE_WINDOW_MS);
+  const start = adviceSince(plan.plannedAt, now);
   const [events, words, mistakes] = await Promise.all([
     deps.progressRepository.listActivityEvents(userId, start, now),
     deps.vocabularyRepository.countForDay(userId, now, { start, end: now }),
@@ -39,6 +40,7 @@ export async function adviceFacts(
     goal: plan.goal,
     minutes: plan.minutes,
     topics,
+    days: Math.round((now.getTime() - start.getTime()) / DAY_MS),
     activeDays: learningDays(events, timezone),
     learnt: words.learnt,
     repeated: words.repeated,

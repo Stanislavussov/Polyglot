@@ -1,13 +1,12 @@
 import type { LearningPathRepository, PathAdvice } from "../../ports/learning-path.repository.js";
-import type { PlacementRepository } from "../../ports/placement.repository.js";
+import type { PlacementRepository, PlacementResult } from "../../ports/placement.repository.js";
 import type { ProgressRepository } from "../../ports/progress.repository.js";
 import type { UserLearningLanguage } from "../../ports/user.repository.js";
 import type { VocabularyRepository } from "../../ports/vocabulary.repository.js";
 import { type CefrLevel, goalLevelOf } from "../../shared/cefr.js";
 import { localDayBounds, localDayKey } from "../momentum/momentum.math.js";
 import { learningDays } from "../momentum/progress-goals.js";
-import type { PlacementRange } from "../placement/placement.js";
-import { ADVICE_WINDOW_MS, freshAdvice, isAdviceDue } from "./advice.js";
+import { adviceSince, freshAdvice, isAdviceDue } from "./advice.js";
 import {
   DEFAULT_PATH_MINUTES,
   dayTasks,
@@ -36,6 +35,8 @@ export interface PlannedStage {
 }
 
 export interface PathPlan {
+  /** When the level was found, and the plan with it. */
+  plannedAt: Date;
   goal: CefrLevel;
   minutes: PathMinutes;
   /** For every pace, so a learner sees what another one would change. */
@@ -66,23 +67,29 @@ export async function learningPlans(
   const [states, levels, events, words, saved] = await Promise.all([
     deps.learningPathRepository.list(userId),
     deps.userRepository.getLanguageLevels(userId),
-    deps.progressRepository.listActivityEvents(userId, new Date(now.getTime() - ADVICE_WINDOW_MS), now),
+    deps.progressRepository.listActivityEvents(userId, adviceSince(new Date(0), now), now),
     deps.vocabularyRepository.countForDay(userId, now, { start, end }),
     // From the dictionary itself: the journal of efforts knows only the words saved from a translation.
     deps.vocabularyRepository.countAddedBetween(userId, start, end),
   ]);
-  const activeDays = learningDays(events, timezone);
   const day = localDayKey(timezone, now);
   const textLang = skillTextLang(interfaceLang);
 
-  const plan = (lang: string, range: PlacementRange): PathPlan => {
+  const plan = (range: PlacementResult): PathPlan => {
+    const { lang, takenAt: plannedAt } = range;
     const state = states.find((item) => item.lang === lang);
     const minutes = state && isPace(state.minutes) ? state.minutes : DEFAULT_PATH_MINUTES;
     const goal = pathGoal(range, goalLevelOf(levels, lang));
     const level = nextLevel(range);
     const done = doneSkills(state?.steps ?? []);
     const today = { ...words, saved, practiced: state?.practicedOn === day, scenes };
+    const since = adviceSince(plannedAt, now);
+    const activeDays = learningDays(
+      events.filter(({ occurredAt }) => occurredAt >= since),
+      timezone,
+    );
     return {
+      plannedAt,
       goal,
       minutes,
       arrivals: PATH_MINUTES.map((pace) => ({
@@ -98,12 +105,12 @@ export async function learningPlans(
         title: title[textLang],
         skills: skills.map((skill) => ({ id: skill.id, ...skill.text[textLang], done: done.has(skill.id) })),
       })),
-      advice: state ? freshAdvice(state, now) : null,
+      advice: state ? freshAdvice(state, plannedAt, now) : null,
       note: state?.note ?? null,
-      adviceDue: isAdviceDue(state?.advisedAt ?? null, activeDays, now),
+      adviceDue: isAdviceDue({ plannedAt, advisedAt: state?.advisedAt ?? null, activeDays }, now),
     };
   };
-  return new Map(results.map((result) => [result.lang, plan(result.lang, result)]));
+  return new Map(results.map((result) => [result.lang, plan(result)]));
 }
 
 /** One tick at a time: a list sent whole would drop what was ticked on another level or device. */

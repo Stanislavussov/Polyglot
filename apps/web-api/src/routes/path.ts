@@ -233,7 +233,8 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
           offered: advice.minutes,
         });
       } catch (err) {
-        await paths.save(user.id, learnt, { advisedAt: adviceRetryMark(at) });
+        // The new date must not bring back words that were no longer shown, or were said too early to be.
+        await paths.save(user.id, learnt, { advisedAt: adviceRetryMark(at), advice: plan.advice });
         logEvent("path.advice_failed", { userId: user.id, lang: learnt, ...errorFields(err) }, "error");
       }
       return pathOf(user, request.query);

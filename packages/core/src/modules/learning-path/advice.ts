@@ -12,10 +12,10 @@ import { PATH_MINUTES, type PathMinutes } from "./learning-path.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** The stretch the model looks at. */
-export const ADVICE_WINDOW_MS = 14 * DAY_MS;
+const ADVICE_WINDOW_MS = 14 * DAY_MS;
 const ADVICE_EVERY_MS = 7 * DAY_MS;
-/** Of fewer days there is nothing to say yet. */
-const ADVICE_MIN_DAYS = 3;
+/** Days of study by this plan before anything is said of it: three were too few to be fair (owner, 2026-12-26). */
+const CALIBRATION_DAYS = 7;
 const MAX_FOCUS = 3;
 
 /** Advice given at this time or earlier is old enough for another. */
@@ -28,13 +28,33 @@ export function adviceRetryMark(now: Date): Date {
   return new Date(now.getTime() - ADVICE_EVERY_MS + DAY_MS);
 }
 
-export function isAdviceDue(advisedAt: Date | null, activeDays: number, now: Date): boolean {
-  return activeDays >= ADVICE_MIN_DAYS && (!advisedAt || advisedAt <= lastAdviceBefore(now));
+/** Where the look back begins. Study before the level was found says nothing of how the plan goes. */
+export function adviceSince(plannedAt: Date, now: Date): Date {
+  return new Date(Math.max(plannedAt.getTime(), now.getTime() - ADVICE_WINDOW_MS));
 }
 
-/** What was said of weeks long gone is no longer true of the learner. */
-export function freshAdvice({ advice, advisedAt }: { advice: PathAdvice | null; advisedAt: Date | null }, now: Date) {
-  return advice && advisedAt && now.getTime() - advisedAt.getTime() <= ADVICE_WINDOW_MS ? advice : null;
+function isCalibrated(plannedAt: Date, at: Date): boolean {
+  return at.getTime() - plannedAt.getTime() >= CALIBRATION_DAYS * DAY_MS;
+}
+
+/** `activeDays`: those with study since `adviceSince`. */
+export function isAdviceDue(
+  { plannedAt, advisedAt, activeDays }: { plannedAt: Date; advisedAt: Date | null; activeDays: number },
+  now: Date,
+): boolean {
+  return (
+    isCalibrated(plannedAt, now) && activeDays >= CALIBRATION_DAYS && (!advisedAt || advisedAt <= lastAdviceBefore(now))
+  );
+}
+
+/** What was said too early, or of weeks long gone, is not true of the learner. */
+export function freshAdvice(
+  { advice, advisedAt }: { advice: PathAdvice | null; advisedAt: Date | null },
+  plannedAt: Date,
+  now: Date,
+): PathAdvice | null {
+  if (!advice || !advisedAt || !isCalibrated(plannedAt, advisedAt)) return null;
+  return now.getTime() - advisedAt.getTime() <= ADVICE_WINDOW_MS ? advice : null;
 }
 
 export interface AdviceFacts {
@@ -44,7 +64,9 @@ export interface AdviceFacts {
   goal: CefrLevel;
   minutes: PathMinutes;
   topics: readonly string[];
-  /** Days of the last fourteen with any study. */
+  /** How far back this looks: two weeks, or less when the plan is younger. */
+  days: number;
+  /** Of these, the days with any study. */
   activeDays: number;
   learnt: number;
   repeated: number;
@@ -68,9 +90,8 @@ function amount(words: number): string {
   return words < 30 ? "a fair number" : "many";
 }
 
-function habit(activeDays: number): string {
-  if (activeDays >= 10) return "almost every day";
-  return activeDays >= 6 ? "about every other day" : "on a few days only";
+function habit({ activeDays, days }: Pick<AdviceFacts, "activeDays" | "days">): string {
+  return activeDays >= days * 0.7 ? "almost every day" : "about every other day";
 }
 
 export function buildAdvicePrompt(facts: AdviceFacts): string {
@@ -82,13 +103,13 @@ export function buildAdvicePrompt(facts: AdviceFacts): string {
         `- ${category}: ${JSON.stringify(fragment)} → ${JSON.stringify(correction)}`,
     )
     .join("\n");
-  return `You look after the study plan of someone learning ${getLanguageName(facts.lang)}. Judge the last two weeks and correct the plan.
+  return `You look after the study plan of someone learning ${getLanguageName(facts.lang)}. Look at how they have studied lately and correct the plan.
 
 They work towards ${facts.level}; the goal is ${facts.goal}. They chose ${facts.minutes} minutes a day.
 Interested in: ${facts.topics.map(topicBrief).join("; ") || "nothing named"}.
-The last two weeks: studied ${habit(facts.activeDays)}; words learnt: ${amount(facts.learnt)}; old words repeated: ${amount(facts.repeated)}; saved words still waiting to be learnt: ${amount(facts.unlearnt)}.
+Lately: studied ${habit(facts)}; words learnt: ${amount(facts.learnt)}; old words repeated: ${amount(facts.repeated)}; saved words still waiting to be learnt: ${amount(facts.unlearnt)}.
 
-Skills they have:
+Skills they practised, most of them once (this does not show how well they do it):
 ${list(facts.done)}
 
 Skills still open, in the usual order:
@@ -102,11 +123,12 @@ focus: up to three ids (such as "${facts.open[0]?.id ?? ""}") from the open skil
 pace: "shorter" when they study on far fewer days than they planned, "longer" when they study almost every day with ease, else "same".
 
 text: two or three short sentences in ${getLanguageName(facts.interfaceLang)}, polite form, to an adult, as a good teacher says it across a table.
-- First what already works: name a skill they have or a habit the facts show. Then the one thing to take up next and why, in words that fit your focus.
+- First what they did, as a plain fact: a skill they practised or a habit the facts show. Then the one thing to take up next and why, in words that fit your focus.
 - Be concrete. When a mistake comes back, quote the right form of one of them. When many saved words wait to be learnt, say to learn those before saving more.
 - When pace is not "same", offer it as their choice ("you could try…"); it changes only if they agree. Do not say how many minutes: a button beside the text does. When it is "same", do not mention the pace.
 - Everyday words and verbs. No office language and no empty phrases such as "expand your vocabulary", "stabilise your routine", "it is important to focus", "professional environment". Do not write "we".
 - No numbers, percentages, levels, marks or comparison with others. No praise without a reason, no blame for days missed, no exclamation marks, no emoji.
+- Report, do not grade: "You practised telling a story from your life", never "You did great at telling stories". Nothing on how well, how confidently, how easily or how fast they do or learn anything, nor that they already can or will do it better; no "excellent", "well done", "confident" in any language.
 - Never claim what the facts above do not show.
 - In this text call a skill by what one can do with it; ids belong in focus alone. Plain text only.
 
