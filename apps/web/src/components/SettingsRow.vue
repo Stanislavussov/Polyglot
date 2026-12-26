@@ -12,7 +12,7 @@
       <span v-if="value" class="max-w-[45%] break-words py-2 text-right text-sm font-normal text-ink-muted">{{ value }}</span>
       <ChevronRight class="size-5 shrink-0 text-ink-muted" aria-hidden="true" />
     </button>
-    <BottomSheet v-if="$slots.default" :open="open" @close="open = false">
+    <BottomSheet v-if="$slots.default" :done="done" :open="open" @close="open = false">
       <template #title>{{ title }}</template>
       <slot />
     </BottomSheet>
@@ -25,7 +25,7 @@ import { type Component, useSlots } from "vue";
 import BottomSheet from "./BottomSheet.vue";
 
 // Without a default slot the row has no sheet of its own: it only reports the press.
-defineProps<{ icon: Component; title: string; value?: string }>();
+defineProps<{ icon: Component; title: string; value?: string; done?: boolean }>();
 const open = defineModel<boolean>("open", { default: false });
 const emit = defineEmits<{ press: [] }>();
 const slots = useSlots();
