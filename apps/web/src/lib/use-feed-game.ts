@@ -14,6 +14,7 @@ import { loadFeed, saveFeed } from "./feed-store";
 import { haptic } from "./haptics";
 import { learnApi } from "./learn-api";
 import { answersStuck, flushOutbox } from "./outbox";
+import type { PathStage } from "./path-stage";
 import { adoptUnsent, practiceAnswer, practiceStep } from "./practice-log";
 import { settings } from "./settings-store";
 import { today } from "./snake-store";
@@ -39,8 +40,11 @@ const sameWord = (a: FeedItem, b: FeedItem) => a.starterId === b.starterId && a.
 const append = <T>(list: readonly T[], value: T) =>
   [...list.filter((known) => known !== value), value].slice(-MAX_SEEN);
 
-/** One visit to "Feed the monster": the rules run here through the core engine, the server deals and takes results. */
-export function useFeedGame() {
+/**
+ * One visit to "Feed the monster": the rules run here through the core engine, the server deals and takes results.
+ * `stage`: opened from the plan of the day, in its language and with the words it asks to learn first.
+ */
+export function useFeedGame(stage: PathStage | null = null) {
   const saved = loadFeed();
   const phase = ref<"loading" | "failed" | "empty" | "intro" | "playing" | "done">("loading");
   const game = shallowRef<FeedSession | null>(null);
@@ -52,7 +56,7 @@ export function useFeedGame() {
   const stars = ref(saved.stars);
   const calm = ref(saved.calm);
   const paused = ref(false);
-  const picked = ref(saved.language);
+  const picked = ref(stage?.lang ?? saved.language);
   // A language dropped in Settings since then falls back to the main one.
   const language = computed(() => {
     const studied = settings.value?.learningLangs ?? [];
@@ -178,6 +182,7 @@ export function useFeedGame() {
         again,
         againStarters,
         ...(dealtFor ? { language: dealtFor } : {}),
+        ...(stage?.task === "learn" && dealtFor === stage.lang ? { learn: true } : {}),
       });
       game.value = dealt.game && createFeedSession(dealt.game.items, level.value);
       audio.value = dealt.audio;

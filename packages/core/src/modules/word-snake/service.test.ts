@@ -6,6 +6,7 @@
  * 3. A chosen language is the only one in the game: its words, clues in the native language, tiles of its own words.
  *    `ALL_LANGUAGES` mixes every studied one, each word once and at its language's level; with one language it is that one.
  * 4. The game opens with short single words; sentences, saved or ready-made, never get in, however many come first.
+ * 5. What the plan of the day asks for is in the game, played today or not, however many words are due before it.
  */
 import { describe, expect, it } from "vitest";
 import type { SrsDueVocabularyCard } from "../../ports/vocabulary.repository.js";
@@ -143,4 +144,46 @@ describe("startWordSnake for a learner of several languages", () => {
     const laid = game.board?.cells.map((cell) => cell.value) ?? [];
     expect(laid.filter((value) => foreign.has(value) && !known.has(value))).toEqual([]);
   });
+});
+
+it("deals the words the plan asks for before those that are due", async () => {
+  const card = (entryId: number, original: string) =>
+    ({
+      entryId,
+      original,
+      text: `значение ${entryId}`,
+      sourceLangId: 1,
+      targetLangId: 2,
+      inputType: "word",
+    }) as SrsDueVocabularyCard;
+  const nouns = [
+    "table",
+    "chair",
+    "window",
+    "garden",
+    "bridge",
+    "candle",
+    "forest",
+    "island",
+    "jacket",
+    "kitchen",
+    "ladder",
+  ];
+  const deps = {
+    ...newcomer("en", "B1"),
+    vocabularyRepository: {
+      findDueForSrs: async () => nouns.map((noun, index) => card(index + 1, noun)),
+      findAheadForSrs: async () => [card(50, "mirror"), card(51, "needle")],
+    },
+    languageCache: {
+      getAllLangs: () => [
+        { id: 1, code: "en" },
+        { id: 2, code: "ru" },
+      ],
+    },
+  } as unknown as WordSnakeDeps;
+  const entries = async (again: number[]) =>
+    (await startWordSnake(deps, 7, NOW, { language: "en", seen: [51], again }))?.items.map(({ entryId }) => entryId);
+  expect(await entries([])).not.toContain(51);
+  expect(await entries([51])).toContain(51);
 });

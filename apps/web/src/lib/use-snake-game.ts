@@ -12,6 +12,7 @@ import { computed, onScopeDispose, ref, shallowRef } from "vue";
 import { haptic } from "./haptics";
 import { learnApi } from "./learn-api";
 import { answersStuck, flushOutbox } from "./outbox";
+import type { PathStage } from "./path-stage";
 import { adoptUnsent, practiceAnswer, practiceStep } from "./practice-log";
 import { settings } from "./settings-store";
 import { type HistoryWord, historyOf, loadSnake, saveSnake, today } from "./snake-store";
@@ -62,8 +63,9 @@ export type SnakeStatus =
 /**
  * One visit to the word game. The rules run here, in the browser, through the core engine; the
  * server deals the words and takes each result as a review.
+ * `stage`: opened from the plan of the day, in its language and with the words it asks to learn first.
  */
-export function useSnakeGame() {
+export function useSnakeGame(stage: PathStage | null = null) {
   const game = shallowRef<SnakeSession | null>(null);
   const phase = ref<"loading" | "failed" | "empty" | "ready">("loading");
   // The board just played stays on screen for a moment while the engine is already on the next word.
@@ -225,7 +227,12 @@ export function useSnakeGame() {
     // Sent first: the server picks the next words by the schedule these results change.
     await flushOutbox();
     try {
-      const dealt = await learnApi.snakeGame({ seen, seenStarters, language: language.value });
+      const dealt = await learnApi.snakeGame({
+        seen,
+        seenStarters,
+        language: language.value,
+        ...(stage?.task === "learn" && language.value === stage.lang ? { learn: true } : {}),
+      });
       game.value = dealt.game;
       audio.value = dealt.audio;
       phase.value = dealt.game ? "ready" : "empty";
@@ -249,7 +256,7 @@ export function useSnakeGame() {
       if (saved.day === today()) {
         seen = saved.seen;
         seenStarters = saved.seenStarters ?? [];
-        if (saved.game.board && stillFits(saved.game)) {
+        if (!stage && saved.game.board && stillFits(saved.game)) {
           game.value = saved.game;
           phase.value = "ready";
           void flushOutbox();
@@ -257,6 +264,7 @@ export function useSnakeGame() {
         }
       }
     }
+    if (stage) language.value = stage.lang;
     await deal();
   }
 

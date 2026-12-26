@@ -609,7 +609,11 @@ question or the day, then one floating button.
 - **One set of words:** the Ascent is the whole, the *level* where the learner is, the *goal* the level they choose, a
   *step* one "I can", the *plan* what to do today. No "programme", "training" or "path" on the screen.
 - **Today comes first,** the steps to the next level under it, the goal and the pace folded away. The only button leads to
-  the next thing to do; the practice of the step takes turns by the day (`stageHref`), so there is no list of modes.
+  the next thing to do; the server ranks the ways to practise (`practiceToday`: longest left aside first, the learner's own
+  mistakes once there are enough), so there is no list of modes.
+- **Saving a word is not learning it:** the day asks to answer the new words right, in the snake or the feed by turns
+  (`stageHref`), which then deal them first. A game has no bar; opened from the plan, its last screen leads back to it.
+- **The plan says why it changed** in words ("fewer new words today: first let the saved ones settle"), never with a grade.
 
 - **The learner's topics run through all of it** (`lib/path-topics.ts`, core `learning-topics`): up to five, from the list or
   in their own words. One is the topic of the day; the plan and the bar name it. New words, phrases, the mentor, a talk and

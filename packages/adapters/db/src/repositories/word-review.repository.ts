@@ -1,5 +1,5 @@
 import type { AnswerDetails, AnsweredWord, PlayedGameWord, WordReviewRepository } from "@polyglot/core";
-import { and, desc, eq, inArray, max } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNotNull, lt, max, ne } from "drizzle-orm";
 import { getDb } from "../connection.js";
 import { wordReviewLog } from "../schema.js";
 
@@ -39,6 +39,24 @@ export const wordReviewRepository: WordReviewRepository = {
       .orderBy(desc(max(reviewedAt)))
       .limit(limit);
     return latest.reverse();
+  },
+
+  async findAnsweredRight(userId: number, from: Date, to: Date): Promise<number[]> {
+    const { entryId, rating, reviewedAt } = wordReviewLog;
+    const rows = await getDb()
+      .selectDistinct({ entryId })
+      .from(wordReviewLog)
+      .where(
+        and(
+          eq(wordReviewLog.userId, userId),
+          gte(reviewedAt, from),
+          lt(reviewedAt, to),
+          isNotNull(entryId),
+          // Without a rating it is no grade: `ne` leaves those rows out too.
+          ne(rating, "again"),
+        ),
+      );
+    return rows.flatMap((row) => row.entryId ?? []);
   },
 
   async hasAnswer(userId: number, answerId: string): Promise<boolean> {

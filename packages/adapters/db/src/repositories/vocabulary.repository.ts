@@ -724,6 +724,16 @@ export const vocabularyRepository = {
     return rows;
   },
 
+  async findAddedForSrs(userId: number, since: Date, limit: number): Promise<SrsDueVocabularyCard[]> {
+    return getDb()
+      .select(srsCardColumns)
+      .from(vocabularyTranslations)
+      .innerJoin(vocabularyEntries, eq(vocabularyTranslations.entryId, vocabularyEntries.id))
+      .where(and(reviewableTranslationsOf(userId), gte(vocabularyEntries.createdAt, since)))
+      .orderBy(desc(vocabularyEntries.createdAt), desc(vocabularyEntries.id), asc(vocabularyTranslations.id))
+      .limit(limit);
+  },
+
   async countDueForSrs(userId: number, now: Date, dictionaryId?: number): Promise<number> {
     const db = getDb();
     // Per entry: one rating reschedules every language row, so a word due in three languages is one card.

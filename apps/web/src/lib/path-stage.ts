@@ -1,4 +1,4 @@
-import { isGamesPage, type LearnMode, modeOf } from "./learn-modes";
+import { GAMES, isGamesPage, type LearnMode, modeOf } from "./learn-modes";
 import { featureAccess } from "./paid-features";
 import type { PageName, PathLanguage, PathPlan } from "./types";
 
@@ -13,7 +13,7 @@ export interface PathStage {
 /** Which language's plan this device looked at last. */
 export const PATH_LANG_KEY = "web.path.lang";
 
-const STAGE = /^([a-z]{2,8})\.(review|words|practice)$/;
+const STAGE = /^([a-z]{2,8})\.(review|words|learn|practice)$/;
 
 export function pathStageIn(search: string): PathStage | null {
   const [, lang, task] = STAGE.exec(new URLSearchParams(search).get("path") ?? "") ?? [];
@@ -28,23 +28,37 @@ export function currentStep(plan: PathPlan): PathPlan["steps"][number] | null {
   return plan.steps.find(({ done }) => !done) ?? null;
 }
 
-/** Only what opens for this learner; collecting words is open to everyone. */
+/** Only what opens for this learner, the best first; collecting words is open to everyone. */
 export function practiceModes(plan: PathPlan): LearnMode[] {
-  const open = (currentStep(plan) ?? plan.steps[0])?.practice.filter((page) => featureAccess(page) === "ok") ?? [];
+  const open = plan.practice.filter((page) => featureAccess(page) === "ok");
   return (open.length > 0 ? open : (["pick"] as const)).map(modeOf);
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+/** What the practice of the day is about: the step, or the learner's own mistakes. */
+export function practiceText(plan: PathPlan): string | null {
+  if (practiceModes(plan)[0]?.page === "mistakes") return "web.path.practiceMistakes";
+  const step = currentStep(plan);
+  return step && `web.path.step.${step.id}`;
+}
 
-/** The step's ways to practise take turns by the day: the learner is led to one, not asked to choose. */
-function practiceOf(plan: PathPlan, now: Date): string {
-  const modes = practiceModes(plan);
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** They ask the words of the dictionary and record every answer: one has them recognised, the other spelled. */
+const LEARN_GAMES = GAMES.filter(({ page }) => page === "feed" || page === "snake");
+
+/** The two take turns by the day. With both closed the words are left to the cards. */
+function learnHref(now: Date): string {
+  const open = LEARN_GAMES.filter(({ page }) => featureAccess(page) === "ok");
   const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / DAY_MS);
-  return modes[day % modes.length].href;
+  return open[day % open.length]?.href ?? "/review/";
 }
 
 export function stageHref(lang: string, plan: PathPlan, task: PathTask["id"], now = new Date()): string {
-  const page = { review: "/review/", words: modeOf("pick").href, practice: practiceOf(plan, now) }[task];
+  const page = {
+    review: "/review/",
+    words: modeOf("pick").href,
+    learn: learnHref(now),
+    practice: practiceModes(plan)[0]?.href ?? "/learn/",
+  }[task];
   return inStage(page, { lang, task });
 }
 

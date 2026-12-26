@@ -97,8 +97,11 @@
       <FeedLanguages :model-value="language" @update:model-value="pickLanguage" />
       <div class="flex flex-wrap gap-2">
         <div class="page-action max-sm:w-full">
-          <button type="button" class="btn-primary max-sm:w-full" @click="playAgain">{{ won ? t("web.feed.nextLevel", { level }) : t("web.feed.retry") }}</button>
+          <!-- Opened from the plan of the day, the game leads back to it. -->
+          <a v-if="stage" href="/path/" class="btn-primary max-sm:w-full">{{ t("web.path.backToPlan") }}</a>
+          <button v-else type="button" class="btn-primary max-sm:w-full" @click="playAgain">{{ againLabel }}</button>
         </div>
+        <button v-if="stage" type="button" class="btn-secondary max-sm:w-full" @click="playAgain">{{ againLabel }}</button>
         <button v-if="unsaved.length > 0" type="button" class="btn-secondary max-sm:w-full" :disabled="savingWord" @click="saveAll">{{ t("web.feed.saveAll") }}</button>
       </div>
       <p role="status" :class="['text-sm', { 'text-danger': allFailed, 'sr-only': !allMessage }]">{{ allMessage }}</p>
@@ -113,6 +116,7 @@ import { Heart, Pause, SkipForward, Star, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { t } from "../lib/i18n";
 import { feedWordKey } from "../lib/feed-store";
+import { pathStageIn } from "../lib/path-stage";
 import { sceneTime } from "../lib/scene-time";
 import { languageName } from "../lib/settings-store";
 import { useFeedGame } from "../lib/use-feed-game";
@@ -125,6 +129,7 @@ import LangBadge from "./LangBadge.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import SceneTime from "./SceneTime.vue";
 
+const stage = pathStageIn(window.location.search);
 const {
   again,
   audio,
@@ -152,7 +157,7 @@ const {
   start,
   unsaved,
   view,
-} = useFeedGame();
+} = useFeedGame(stage);
 
 const table = ref<HTMLElement | null>(null);
 const clue = ref<HTMLElement | null>(null);
@@ -165,6 +170,7 @@ const allSaved = ref(false);
 
 const eaten = computed(() => (game.value ? feedEaten(game.value) : 0));
 const won = computed(() => game.value !== null && feedWon(game.value));
+const againLabel = computed(() => (won.value ? t("web.feed.nextLevel", { level: level.value }) : t("web.feed.retry")));
 /** Due words named right: these the game has moved on in the learner's own review. */
 const reviewed = computed(() => played.value.filter(({ item, result }) => result === "fed" && item.due).length);
 const listProps = computed(() => ({

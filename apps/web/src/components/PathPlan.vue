@@ -7,13 +7,15 @@
         <component :is="task.done ? CircleCheck : Circle" :class="['size-6 shrink-0', task.done ? 'text-primary' : 'text-control-line']" aria-hidden="true" />
         <span class="min-w-0">
           <span :class="task.done ? 'text-ink-muted' : task === nextTask && 'font-semibold'">{{ t(`web.path.task.${task.id}`, { count: task.count, target: task.target }) }}<span v-if="task.done" class="sr-only"> – {{ t("web.path.done") }}</span></span>
-          <span v-if="task.id === 'practice' && current" class="block text-sm text-ink-muted">{{ t(`web.path.step.${current.id}`) }}</span>
+          <span v-if="task.id === 'practice' && practice" class="block text-sm text-ink-muted">{{ t(practice) }}</span>
+          <span v-if="task.id === 'words' && plan.eased" class="block text-sm text-ink-muted">{{ t("web.path.eased") }}</span>
+          <span v-if="task.id === 'learn'" class="block text-sm text-ink-muted">{{ t("web.path.learnHint") }}</span>
           <span v-if="task.id === 'words' && topic" class="block break-words text-sm text-ink-muted">{{ t("web.path.topics.today", { topic: topicName(topic) }) }}</span>
         </span>
       </li>
     </ul>
     <div v-if="nextTask" class="page-action mt-6 flex">
-      <a :href="stageHref(lang, plan, nextTask.id)" class="btn-primary">{{ t(underWay ? "web.rules.next" : "web.path.start") }}</a>
+      <a :href="stageHref(lang, plan, nextTask.id)" class="btn-primary" @click="begin">{{ t(underWay ? "web.rules.next" : "web.path.start") }}</a>
     </div>
     <template v-else>
       <p role="status" class="mt-4 text-base font-semibold">{{ t("web.path.todayDone") }}</p>
@@ -62,9 +64,10 @@
 <script setup lang="ts">
 import { Check, Circle, CircleCheck } from "lucide-vue-next";
 import { computed } from "vue";
+import { markStep } from "../lib/first-steps";
 import { t } from "../lib/i18n";
 import { longDate } from "../lib/long-date";
-import { currentStep, stageHref } from "../lib/path-stage";
+import { currentStep, practiceText, stageHref } from "../lib/path-stage";
 import { myTopics, topicName, topicsFrom } from "../lib/path-topics";
 import type { LevelSummary, PathPatch, PathPlan } from "../lib/types";
 import CardFold from "./CardFold.vue";
@@ -78,6 +81,14 @@ const nextTask = computed(() => props.plan.tasks.find(({ done }) => !done) ?? nu
 const underWay = computed(() => props.plan.started || props.plan.tasks.some(({ done }) => done));
 const topic = computed(() => topicsFrom()[0] ?? null);
 const current = computed(() => currentStep(props.plan));
+const practice = computed(() => practiceText(props.plan));
+
+/** Here and not on the page it opens: a game has no bar to tell that the day is under way. */
+function begin(): void {
+  if (props.plan.started) return;
+  markStep("planBegun");
+  emit("save", { lang: props.lang, started: true });
+}
 
 function toggle(id: string): void {
   const steps = props.plan.steps.filter((step) => (step.id === id ? !step.done : step.done)).map((step) => step.id);

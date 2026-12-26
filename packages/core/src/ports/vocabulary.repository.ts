@@ -221,6 +221,8 @@ export interface VocabularyRepository {
   findDueForSrs(userId: number, now: Date, limit: number, dictionaryId?: number): Promise<SrsDueVocabularyCard[]>;
   /** Not-yet-due live cards, weakest first: entry graded hard, then lowest ease, then soonest due. */
   findAheadForSrs(userId: number, now: Date, limit: number, dictionaryId?: number): Promise<SrsDueVocabularyCard[]>;
+  /** Live cards of the words saved since then, the latest first, due or not. */
+  findAddedForSrs(userId: number, since: Date, limit: number): Promise<SrsDueVocabularyCard[]>;
   /** Translations at or past the "stuck" SRS interval — the counter behind `mature` (momentum §3.10). */
   countMatureTranslations(userId: number, minInterval: number): Promise<number>;
   /** Every active entry by its strongest live row, grouped — the input of the word-stage counts. */

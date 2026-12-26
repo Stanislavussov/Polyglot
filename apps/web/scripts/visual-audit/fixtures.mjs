@@ -192,8 +192,11 @@ export function fixtures(long, ui = "en") {
           tasks: [
             { id: "review", done: true, count: 20, target: 20 },
             { id: "words", done: true, count: 5, target: 5 },
+            { id: "learn", done: process.env.PATH_DONE === "1", count: process.env.PATH_DONE === "1" ? 5 : 2, target: 5 },
             { id: "practice", done: process.env.PATH_DONE === "1", count: process.env.PATH_DONE === "1" ? 1 : 0, target: 1 },
           ],
+          eased: long,
+          practice: long ? ["mistakes", "mentor"] : ["mentor", "expressions"],
           level: "B1",
           steps: [
             { id: "B1-1", done: true, practice: ["mentor", "grammar"] },

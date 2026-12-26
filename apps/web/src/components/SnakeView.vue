@@ -67,8 +67,13 @@
       </div>
       <p class="text-base text-ink-muted">{{ t("web.snake.doneText", { solved: summary.solved, total: summary.total, score: summary.score }) }}</p>
       <GameWordList :words="results" :props-of="wordProps" @open="onWordOpen" @change="changeWord" />
-      <div class="page-action">
-        <button type="button" class="btn-primary w-full sm:w-auto" @click="deal">{{ t("web.snake.again") }}</button>
+      <!-- Opened from the plan of the day, the game leads back to it. -->
+      <div class="flex flex-wrap gap-2">
+        <div class="page-action max-sm:w-full">
+          <a v-if="stage" href="/path/" class="btn-primary max-sm:w-full">{{ t("web.path.backToPlan") }}</a>
+          <button v-else type="button" class="btn-primary max-sm:w-full" @click="deal">{{ t("web.snake.again") }}</button>
+        </div>
+        <button v-if="stage" type="button" class="btn-secondary max-sm:w-full" @click="deal">{{ t("web.snake.again") }}</button>
       </div>
       <GameHistory v-if="history.length > 0" :words="history" :props-of="wordProps" @open="onWordOpen" @change="changeWord" />
     </div>
@@ -80,6 +85,7 @@ import { ALL_LANGUAGES, type SnakeItem, snakeItemLang, spelledText } from "@poly
 import { Lightbulb, RotateCcw, SkipForward } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { t } from "../lib/i18n";
+import { pathStageIn } from "../lib/path-stage";
 import { settings } from "../lib/settings-store";
 import { type BoardTone, useSnakeGame } from "../lib/use-snake-game";
 import type { HistoryWord } from "../lib/snake-store";
@@ -105,6 +111,7 @@ const WORD_TONE: Record<BoardTone, string> = {
   missed: "text-danger",
 };
 
+const stage = pathStageIn(window.location.search);
 const {
   act,
   audio,
@@ -128,7 +135,7 @@ const {
   status,
   summary,
   view,
-} = useSnakeGame();
+} = useSnakeGame(stage);
 const wordFailed = ref<string | null>(null);
 const keyOf = ({ item: { answer }, language: code }: GameWordRef) => `${code}:${answer}`;
 const table = ref<HTMLElement | null>(null);

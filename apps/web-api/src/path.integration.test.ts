@@ -7,10 +7,18 @@
  * - after the test there is a plan: a goal, things for today and steps, and what the learner ticks is kept;
  * - the learner chooses the Path or studies without it, and can change their mind: without it no level is asked;
  * - the learner says what they want to get better at, in our words or their own, and any device knows it;
+ * - a saved word is not yet a learned one: the game opened from the plan asks it, and a right answer counts today;
+ * - what was practised on other days gives way to what was not; what is practised today changes nothing today;
  * - a day begun on one device goes on and ends on another, and is put away on both;
  * - the bot shows the result taken on the site: one set of rules, one result.
  */
-import { placementRepository, userRepository } from "@polyglot/adapter-db";
+import {
+  getLang,
+  placementRepository,
+  productEventRepository,
+  userRepository,
+  vocabularyRepository,
+} from "@polyglot/adapter-db";
 import { placementSummary } from "@polyglot/core";
 import { describe, expect, it } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
@@ -91,6 +99,7 @@ describe("web level test", () => {
       goal: "B1",
       tasks: [
         { id: "words", done: false, target: 5 },
+        { id: "learn", done: false, target: 5 },
         { id: "practice", done: false },
       ],
     });
@@ -107,6 +116,7 @@ describe("web level test", () => {
       minutes: 60,
       tasks: [
         { id: "words", target: 7 },
+        { id: "learn", target: 7 },
         { id: "practice", done: true },
       ],
     });
@@ -161,6 +171,64 @@ describe("web level test", () => {
     await choose(true);
     expect(await me()).toMatchObject({ learnsByPath: true, firstSteps: { levelTested: true, planBegun: true } });
     expect(await choose("yes")).toBe(400);
+  });
+
+  it("asks to learn what was saved, in a game that starts with it", async () => {
+    const { call, userId } = await setUp("tester");
+    await call("POST", "/api/path/level", { lang: "en", answers: "new" });
+    const learn = async () => {
+      const { languages } = (await call("GET", "/api/path")).body as {
+        languages: { plan: { tasks: { id: string }[] } | null }[];
+      };
+      return languages[0]?.plan?.tasks.find(({ id }) => id === "learn");
+    };
+    expect(await learn()).toMatchObject({ done: false, count: 0, target: 5 });
+
+    const ids: number[] = [];
+    for (const [original, text] of [
+      ["window", "окно"],
+      ["garden", "сад"],
+    ] as const) {
+      const entry = await vocabularyRepository.create(userId, {
+        original,
+        sourceLangId: getLang("en")!.id,
+        inputType: "word",
+        translations: [{ targetLangId: getLang("ru")!.id, text, details: { synonyms: [], examples: [] } }],
+      });
+      ids.push(entry.id);
+    }
+    expect(await learn()).toMatchObject({ done: false, count: 0, target: 2 });
+
+    const dealt = async (game: "feed" | "snake") => {
+      const { body } = await call("POST", `/api/games/${game}`, { language: "en", learn: true, seen: ids });
+      return (body as { game: { items: { entryId: number | null }[] } }).game.items.flatMap(
+        ({ entryId }) => entryId ?? [],
+      );
+    };
+    expect((await dealt("feed")).toSorted()).toEqual(ids);
+    expect((await dealt("snake")).toSorted()).toEqual(ids);
+
+    await call("POST", `/api/games/feed/words/${ids[0]}`, { result: "missed" });
+    expect(await learn()).toMatchObject({ count: 0 });
+    await call("POST", `/api/games/feed/words/${ids[0]}`, { result: "fed", practice: true });
+    expect(await learn()).toMatchObject({ done: false, count: 1 });
+    await call("POST", `/api/games/snake/words/${ids[1]}`, { result: "solved" });
+    expect(await learn()).toMatchObject({ done: true, count: 2, target: 2 });
+  });
+
+  it("offers for practice what was left aside, the same all day", async () => {
+    const { call, userId } = await setUp("tester");
+    await call("POST", "/api/path/level", { lang: "en", answers: "new" });
+    const practice = async () =>
+      ((await call("GET", "/api/path")).body as { languages: { plan: { practice: string[] } | null }[] }).languages[0]
+        ?.plan?.practice;
+    const opened = (context: string, at: Date) =>
+      productEventRepository.record({ userId, event: "practice.opened", context, at });
+    expect(await practice()).toEqual(["expressions", "mentor"]);
+    await opened("expressions", new Date(Date.now() - 2 * 24 * 60 * 60 * 1000));
+    expect(await practice()).toEqual(["mentor", "expressions"]);
+    await opened("mentor", new Date());
+    expect(await practice()).toEqual(["mentor", "expressions"]);
   });
 
   it("keeps the topics the learner named, for any device", async () => {

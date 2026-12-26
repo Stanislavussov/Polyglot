@@ -32,5 +32,7 @@ export interface WordReviewRepository {
   logPractice(userId: number, word: AnsweredWord, sessionType: string, details?: AnswerDetails): Promise<void>;
   /** The words answered last in these games, each once per language, the longest ago first. */
   findPlayedWords(userId: number, sessionTypes: readonly string[], limit: number): Promise<PlayedGameWord[]>;
+  /** Dictionary words with at least one right answer in this time, each once. */
+  findAnsweredRight(userId: number, from: Date, to: Date): Promise<number[]>;
   hasAnswer(userId: number, answerId: string): Promise<boolean>;
 }

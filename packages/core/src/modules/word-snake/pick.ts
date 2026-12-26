@@ -44,7 +44,7 @@ export interface SnakePick {
   items: SnakeItem[];
 }
 
-const fitsSnake = (item: SnakeItem, level: string): boolean =>
+export const fitsSnake = (item: SnakeItem, level: string): boolean =>
   isPlayable(item, snakeDifficulty(level)) && Array.from(item.clue).length <= MAX_CLUE_LETTERS;
 
 const NEVER = -1;

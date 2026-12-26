@@ -33,6 +33,8 @@ export interface SnakeRequest {
   seen?: readonly number[];
   /** The same for ready-made words. */
   seenStarters?: readonly string[];
+  /** Asked for by the plan of the day: they come first, whatever their schedule. */
+  again?: readonly number[];
   /** One studied language, or `ALL_LANGUAGES`. Without it, the one with the most words. */
   language?: string;
 }
@@ -46,7 +48,7 @@ export async function startWordSnake(
   deps: WordSnakeDeps,
   userId: number,
   now: Date,
-  { seen = [], seenStarters = [], language }: SnakeRequest = {},
+  { seen = [], seenStarters = [], again = [], language }: SnakeRequest = {},
 ): Promise<SnakeSession | null> {
   const rows = CANDIDATE_ROWS + seen.length;
   const [settings, levels, due, ahead, played] = await Promise.all([
@@ -62,12 +64,16 @@ export async function startWordSnake(
   );
   const seed = `${userId}:${now.toISOString().slice(0, 10)}`;
   const topicsFirst = await topicWordsFirst(deps, userId, settings, now);
+  const asked = new Set(again);
   const candidates: SnakeCandidates = {
-    due: topicsFirst(due),
-    ahead: topicsFirst(ahead),
+    due: [
+      ...[...due, ...ahead].filter(({ entryId }) => asked.has(entryId)),
+      ...topicsFirst(due).filter(({ entryId }) => !asked.has(entryId)),
+    ],
+    ahead: topicsFirst(ahead).filter(({ entryId }) => !asked.has(entryId)),
     nativeLang: settings?.nativeLang,
     played,
-    seen,
+    seen: seen.filter((id) => !asked.has(id)),
     seenStarters,
     startersFor: (code, level) =>
       shuffled(starterWords(level, code, settings?.nativeLang ?? "").filter(isWordOrPhrase), seededRandom(seed)),

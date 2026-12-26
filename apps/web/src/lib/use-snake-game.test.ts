@@ -15,11 +15,13 @@
  * 10. The hint's message goes away together with the hint.
  * 11. A game in one language lists only the finished words of that language; a mixed one lists all, each in its own.
  * 12. A kept game with a language no longer studied, or a clue not in the native one, makes way for a new deal.
+ * 13. Opened from the plan of the day, a new game is dealt in the plan's language, with the words to learn asked for.
  */
 import { createSnakeSession, type SnakeSession } from "@polyglot/core/word-snake";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope } from "vue";
 import { ApiError } from "./api";
+import type { PathStage } from "./path-stage";
 import { settings } from "./settings-store";
 import type { Settings } from "./types";
 
@@ -46,10 +48,10 @@ const deal = (): SnakeSession =>
 type Visit = ReturnType<typeof useSnakeGame>;
 const scopes: ReturnType<typeof effectScope>[] = [];
 
-function visit(): Visit {
+function visit(stage: PathStage | null = null): Visit {
   const scope = effectScope();
   scopes.push(scope);
-  return scope.run(useSnakeGame) as Visit;
+  return scope.run(() => useSnakeGame(stage)) as Visit;
 }
 
 function solve(game: Visit): void {
@@ -270,6 +272,13 @@ describe("useSnakeGame", () => {
     await visit().open();
     expect(server.snakeGame).toHaveBeenCalledTimes(3);
     expect(server.snakeGame).toHaveBeenLastCalledWith(expect.objectContaining({ language: "de" }));
+  });
+
+  it("opened from the plan, deals anew in its language and asks for the words to learn", async () => {
+    await visit().open();
+    await visit({ lang: "de", task: "learn" }).open();
+    expect(server.snakeGame).toHaveBeenCalledTimes(2);
+    expect(server.snakeGame).toHaveBeenLastCalledWith(expect.objectContaining({ language: "de", learn: true }));
   });
 
   it("keeps the finished words through new games and days, each once with its latest result", async () => {

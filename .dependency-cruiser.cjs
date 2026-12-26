@@ -554,12 +554,14 @@ module.exports = {
     },
     {
       name: "core-learning-path-allowlist",
-      comment: "learning-path starts from the level test (placement) and counts a day on the learner's calendar (momentum)",
+      comment: 
+        "learning-path starts from the level test (placement), counts a day on the learner's calendar (momentum) and asks to learn " +
+        "only what the word games can ask (word-snake, word-feed)",
       severity: "error",
       from: { path: "^packages/core/src/modules/learning-path/" },
       to: {
         path: "^packages/core/src/modules/",
-        pathNot: "^packages/core/src/modules/(learning-path|placement|momentum)/",
+        pathNot: "^packages/core/src/modules/(learning-path|placement|momentum|word-snake|word-feed)/",
       },
     },
     {

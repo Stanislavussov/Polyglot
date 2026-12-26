@@ -595,7 +595,11 @@ export interface PathPlan {
   minutes: PathMinutes;
   /** When the goal is reached, for every pace. */
   arrivals: { minutes: PathMinutes; at: string }[];
-  tasks: { id: "review" | "words" | "practice"; done: boolean; count: number; target: number }[];
+  tasks: { id: "review" | "words" | "learn" | "practice"; done: boolean; count: number; target: number }[];
+  /** Fewer new words today: too many saved ones wait to be repeated. */
+  eased: boolean;
+  /** The ways to practise today, the best first. */
+  practice: PathPractice[];
   /** The level the steps lead to. */
   level: GoalLevel;
   steps: { id: string; done: boolean; practice: PathPractice[] }[];

@@ -25,7 +25,7 @@ import { t } from "../lib/i18n";
 import { markStep } from "../lib/first-steps";
 import { dockHeight, pathBarHeight } from "../lib/mobile-dock";
 import { isPlainClick } from "../lib/navigation";
-import { currentStep, nextStage, PATH_LANG_KEY, type PathStage, planInUse, stageHref, stageOfPage } from "../lib/path-stage";
+import { nextStage, PATH_LANG_KEY, type PathStage, planInUse, practiceText, stageHref, stageOfPage } from "../lib/path-stage";
 import { topicName, topicsFrom } from "../lib/path-topics";
 import { refreshAfterWrites } from "../lib/server-writes";
 import { toast } from "../lib/toast";
@@ -40,7 +40,7 @@ const props = defineProps<{ stage: PathStage | null; page: PageName }>();
 const emit = defineEmits<{ go: [href: string] }>();
 
 // The bar of a day under way stands from the first frame: coming with the answer, it would push the page's own buttons up.
-const KNOWN_KEY = "web.pathBar.known";
+const KNOWN_KEY = "web.pathBar.known.2";
 const today = new Date().toDateString();
 function known(): PathLanguage[] | null {
   try {
@@ -73,8 +73,8 @@ const taskText = (task: PathPlan["tasks"][number]) => t(`web.path.task.${task.id
 /** The step being practised. Nothing in the app can tell that it was, so the learner says so. */
 const training = computed(() => {
   if (at.value !== "practice" || !here.value || here.value.done || !plan.value) return null;
-  const step = currentStep(plan.value);
-  return step && t(`web.path.step.${step.id}`);
+  const about = practiceText(plan.value);
+  return about && t(about);
 });
 const text = computed(() => training.value ?? (here.value ? taskText(here.value) : t("web.learn.hub.path.title")));
 

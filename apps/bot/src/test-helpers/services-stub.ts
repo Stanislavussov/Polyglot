@@ -189,6 +189,7 @@ export function createServicesStub(overrides: Partial<ServiceContainer> = {}): S
     productEventRepository: {
       record: vi.fn().mockResolvedValue(undefined),
       countForUser: vi.fn().mockResolvedValue(0),
+      lastPractised: vi.fn(async () => []),
     },
     promoRepository: autoMockObject<ServiceContainer["promoRepository"]>(),
     requestTimingRepository: autoMockObject<ServiceContainer["requestTimingRepository"]>(),

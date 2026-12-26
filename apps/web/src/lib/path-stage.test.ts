@@ -3,8 +3,8 @@
  * 1. Every stage of the day has an address of its own, and the page it opens knows from it which stage this is.
  * 2. An address nobody made here is no stage.
  * 3. The next stage is the first one after this that is still to do; after the last there is none, back to the Path.
- * 4. Practice opens only what this learner may open; with nothing open it is collecting words.
- *    Two open ways take turns by the day.
+ * 4. Practice opens the best of the day's ways this learner may open; with none open it is collecting words.
+ *    New words are learned in one of two games, by turns; with both closed, on the cards.
  * 5. A page of the plan opened from the menu is its stage too; the plan followed is of the language last looked at.
  * 6. Nothing leads over the Path itself, the account, paying or a game.
  */
@@ -13,17 +13,29 @@ import { describe, expect, it, vi } from "vitest";
 const access = vi.hoisted(() => ({ closed: [] as string[] }));
 vi.mock("./paid-features", () => ({ featureAccess: (id: string) => (access.closed.includes(id) ? "off" : "ok") }));
 
-import { isGuided, nextStage, pathStageIn, planInUse, practiceModes, stageHref, stageOfPage } from "./path-stage";
+import {
+  isGuided,
+  nextStage,
+  pathStageIn,
+  planInUse,
+  practiceModes,
+  practiceText,
+  stageHref,
+  stageOfPage,
+} from "./path-stage";
 import type { PathLanguage, PathPlan } from "./types";
 
 const plan = (
   done: string[] = [],
   tasks: PathPlan["tasks"][number]["id"][] = ["review", "words", "practice"],
+  practice: PathPlan["practice"] = ["expressions", "mentor"],
 ): PathPlan => ({
   goal: "B2",
   minutes: 30,
   arrivals: [],
   tasks: tasks.map((id) => ({ id, done: done.includes(id), count: 0, target: 1 })),
+  eased: false,
+  practice,
   level: "B1",
   steps: [
     { id: "B1-1", done: true, practice: ["mentor", "grammar"] },
@@ -35,13 +47,19 @@ const EVEN_DAY = new Date(2026, 11, 27, 9);
 const NEXT_DAY = new Date(2026, 11, 28, 9);
 
 describe("the address of a stage", () => {
-  it("leads to the step's other way to practise the next day", () => {
-    expect(stageHref("en", plan(), "practice", NEXT_DAY)).toBe("/learn/mentor/?path=en.practice");
+  it("leads to another game the next day, past a closed one, and to the cards with both closed", () => {
+    expect(stageHref("en", plan(), "learn", NEXT_DAY)).toBe("/learn/feed/?path=en.learn");
+    access.closed = ["feed"];
+    expect(stageHref("en", plan(), "learn", NEXT_DAY)).toBe("/learn/snake/?path=en.learn");
+    access.closed = ["feed", "snake"];
+    expect(stageHref("en", plan(), "learn", NEXT_DAY)).toBe("/review/?path=en.learn");
+    access.closed = [];
   });
 
   it.each([
     ["review", "/review/?path=en.review"],
     ["words", "/learn/pick/?path=en.words"],
+    ["learn", "/learn/snake/?path=en.learn"],
     ["practice", "/learn/expressions/?path=en.practice"],
   ] as const)("%s opens %s and is read back", (task, href) => {
     expect(stageHref("en", plan(), task, EVEN_DAY)).toBe(href);
@@ -82,6 +100,14 @@ describe("where a step is trained", () => {
     expect(practiceModes(plan()).map(({ page }) => page)).toEqual(["mentor"]);
     access.closed = ["expressions", "mentor"];
     expect(practiceModes(plan()).map(({ page }) => page)).toEqual(["pick"]);
+    access.closed = [];
+  });
+
+  it("is about the step, or about the learner's own mistakes", () => {
+    expect(practiceText(plan())).toBe("web.path.step.B1-2");
+    expect(practiceText(plan([], ["practice"], ["mistakes", "mentor"]))).toBe("web.path.practiceMistakes");
+    access.closed = ["mistakes"];
+    expect(practiceText(plan([], ["practice"], ["mistakes", "mentor"]))).toBe("web.path.step.B1-2");
     access.closed = [];
   });
 

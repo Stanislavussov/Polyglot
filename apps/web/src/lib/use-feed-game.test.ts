@@ -10,11 +10,13 @@
  * 6. Saving several words keeps those saved before a failure and tries only the rest again.
  * 7. Nothing can be played while the game is paused.
  * 8. The game is in the main language until another choice; the choice is kept and deals a new game on Play.
+ *    Opened from the plan of the day, it is in the plan's language and asks for the words to learn.
  * 9. A passed level opens the next one at once and adds its stars; a failed one is played again. Both are kept.
  */
 import { createFeedSession, type FeedItem } from "@polyglot/core/word-feed";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope, nextTick } from "vue";
+import type { PathStage } from "./path-stage";
 
 const server = vi.hoisted(() => ({ feedGame: vi.fn(), snakeSaveStarter: vi.fn() }));
 const request = vi.hoisted(() => vi.fn());
@@ -45,10 +47,10 @@ const deal = () =>
   ]);
 
 const scopes: ReturnType<typeof effectScope>[] = [];
-async function visit() {
+async function visit(stage: PathStage | null = null) {
   const scope = effectScope();
   scopes.push(scope);
-  const game = scope.run(useFeedGame);
+  const game = scope.run(() => useFeedGame(stage));
   if (!game) throw new Error("no scope");
   await game.open();
   return game;
@@ -220,6 +222,15 @@ describe("useFeedGame", () => {
     expect((await visit()).language.value).toBe("all");
     settings.value = { learningLangs: ["cs"] } as typeof settings.value;
     expect((await visit()).language.value).toBe("cs");
+  });
+
+  it("opened from the plan, is in its language and asks for the words to learn, until another is picked", async () => {
+    settings.value = { learningLangs: ["de", "cs"] } as typeof settings.value;
+    const game = await visit({ lang: "cs", task: "learn" });
+    expect(server.feedGame).toHaveBeenLastCalledWith(expect.objectContaining({ language: "cs", learn: true }));
+    game.pickLanguage("de");
+    await game.start();
+    expect(server.feedGame.mock.calls.at(-1)?.[0]).not.toHaveProperty("learn");
   });
 
   it("opens the next level when one is passed and stays on it when it is failed", async () => {

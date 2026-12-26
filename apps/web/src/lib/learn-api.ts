@@ -2,7 +2,7 @@ import type { MemeAnswer } from "@polyglot/core/meme-talk";
 import type { ExplainAnswer, ExplainGame, ExplainWordRef } from "@polyglot/core/word-explain";
 import type { FeedSession } from "@polyglot/core/word-feed";
 import type { SnakeSession } from "@polyglot/core/word-snake";
-import { request } from "./api";
+import { request, zoneQuery } from "./api";
 import type { AudioAccess, MentorTurn } from "./types";
 
 /** The games with phrases of their own. */
@@ -190,8 +190,8 @@ export const learnApi = {
       "POST",
       `/word-picker/runs/${runId}/save-all`,
     ),
-  snakeGame: (body: { seen: number[]; seenStarters: string[]; language?: string }) =>
-    request<{ game: SnakeSession | null; audio: AudioAccess }>("POST", "/games/snake", body),
+  snakeGame: (body: { seen: number[]; seenStarters: string[]; language?: string; learn?: boolean }) =>
+    request<{ game: SnakeSession | null; audio: AudioAccess }>("POST", `/games/snake${zoneQuery()}`, body),
   snakeSaveStarter: (id: string, language: string) =>
     request<{ entryId: number }>("POST", "/games/snake/starters", { id, language }),
   savedGamePhrases: (game: PhraseGame, ids: readonly string[]) =>
@@ -204,7 +204,9 @@ export const learnApi = {
     again: number[];
     againStarters: string[];
     language?: string;
-  }) => request<{ game: FeedSession | null; audio: AudioAccess }>("POST", "/games/feed", body),
+    /** Opened from the plan of the day. */
+    learn?: boolean;
+  }) => request<{ game: FeedSession | null; audio: AudioAccess }>("POST", `/games/feed${zoneQuery()}`, body),
   explainGame: (body: { seen: number[]; seenStarters: string[]; language?: string }) =>
     request<{ game: ExplainGame | null; audio: AudioAccess }>("POST", "/games/explain", body),
   explainWord: (body: { word: ExplainWordRef; language: string; description: string; helped: boolean }) =>

@@ -1,5 +1,5 @@
-import type { ProductEvent, RecordProductEventInput } from "@polyglot/core";
-import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
+import { PRACTICE_EVENTS, type ProductEvent, type RecordProductEventInput } from "@polyglot/core";
+import { and, desc, eq, gte, inArray, lt, max, sql } from "drizzle-orm";
 import { getDb } from "../connection.js";
 import { productEvents } from "../schema.js";
 
@@ -75,6 +75,16 @@ export const productEventRepository = {
       }
       throw err;
     }
+  },
+
+  async lastPractised(userId: number, before: Date): Promise<{ mode: string; at: Date }[]> {
+    const { context, createdAt, event } = productEvents;
+    const rows = await getDb()
+      .select({ mode: context, at: max(createdAt) })
+      .from(productEvents)
+      .where(and(eq(productEvents.userId, userId), inArray(event, [...PRACTICE_EVENTS]), lt(createdAt, before)))
+      .groupBy(context);
+    return rows.flatMap(({ mode, at }) => (mode && at ? [{ mode, at }] : []));
   },
 
   async countForUser(userId: number, event: ProductEvent, contexts: readonly string[], since: Date): Promise<number> {

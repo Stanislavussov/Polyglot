@@ -6,7 +6,7 @@ import { CEFR_LEVELS, type CefrLevel } from "../../shared/cefr.js";
 import type { PlacementRange } from "../placement/placement.js";
 
 /** Activities of the app a step can be trained with. */
-export type PathPractice = "pick" | "expressions" | "videos" | "articles" | "grammar" | "mentor";
+export type PathPractice = "pick" | "expressions" | "videos" | "articles" | "grammar" | "mentor" | "mistakes";
 
 export interface PathStep {
   /** `B1-2`: stored with a learner and part of the message key, so never renumbered. */
@@ -85,7 +85,8 @@ export function pathArrival({ from }: PlacementRange, goal: CefrLevel, minutes: 
 }
 
 export interface PathTask {
-  id: "review" | "words" | "practice";
+  /** `learn`: words saved lately, answered right today. Saving them is not yet knowing them (owner, 2026-12-26). */
+  id: "review" | "words" | "learn" | "practice";
   done: boolean;
   count: number;
   target: number;
@@ -97,22 +98,56 @@ const DAY_PLAN: Readonly<Record<PathMinutes, { cards: number; words: number; pra
   60: { cards: 40, words: 7, practice: true },
 };
 
-/** Two or three things for one day. With nothing to review the first is left out, never asked for in vain. */
-export function dayTasks(
-  minutes: PathMinutes,
-  today: { due: number; reviewed: number; saved: number; practiced: boolean },
-): PathTask[] {
+export interface PathDay {
+  due: number;
+  reviewed: number;
+  saved: number;
+  /** Saved lately and fit to be asked in a game. */
+  fresh: number;
+  /** Of these, answered right today. */
+  learned: number;
+  practiced: boolean;
+}
+
+/** Cards of more than two days wait: new words would only make the pile higher. */
+export function hasBacklog(minutes: PathMinutes, { due, reviewed }: Pick<PathDay, "due" | "reviewed">): boolean {
+  return due + reviewed > DAY_PLAN[minutes].cards * 2;
+}
+
+/** Up to four things for one day. What there is nothing for is left out, never asked for in vain. */
+export function dayTasks(minutes: PathMinutes, today: PathDay): PathTask[] {
   const plan = DAY_PLAN[minutes];
   const cards = Math.min(plan.cards, today.reviewed + today.due);
+  const words = hasBacklog(minutes, today) ? Math.ceil(plan.words / 2) : plan.words;
   const task = (id: PathTask["id"], count: number, target: number): PathTask => ({
     id,
     done: count >= target,
     count: Math.min(count, target),
     target,
   });
+  const saved = task("words", today.saved, words);
+  // Saved, but none of them a game can ask (long phrases): they come back as cards tomorrow.
+  const nothingToLearn = saved.done && today.fresh === 0;
   return [
     ...(cards > 0 ? [task("review", today.reviewed, cards)] : []),
-    task("words", today.saved, plan.words),
+    saved,
+    ...(nothingToLearn ? [] : [task("learn", today.learned, Math.min(words, today.fresh) || words)]),
     ...(plan.practice ? [task("practice", today.practiced ? 1 : 0, 1)] : []),
   ];
+}
+
+/** So many mistakes to come back to are worth a practice of their own. */
+const MISTAKES_WORTH_A_PRACTICE = 5;
+
+/** The ways to practise today, the best first: what the learner has not done for the longest time leads. */
+export function practiceToday(
+  step: PathStep,
+  { lastDone, dueMistakes }: { lastDone: ReadonlyMap<string, Date>; dueMistakes: number },
+): PathPractice[] {
+  const ways: PathPractice[] = [
+    ...step.practice,
+    ...(dueMistakes >= MISTAKES_WORTH_A_PRACTICE ? (["mistakes"] as const) : []),
+  ];
+  const when = (way: PathPractice) => lastDone.get(way)?.getTime() ?? 0;
+  return ways.sort((a, b) => when(a) - when(b));
 }

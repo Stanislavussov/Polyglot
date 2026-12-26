@@ -10,6 +10,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
 import { audioAccess, speak } from "./card-audio.js";
+import { planWords } from "./plan-words.js";
 import { playedStarterRoute, playedWordRoute } from "./played-word.js";
 
 const startSchema = z.object({
@@ -17,6 +18,7 @@ const startSchema = z.object({
   seen: z.array(z.number().int().positive()).max(200).default([]),
   seenStarters: z.array(z.string().max(60)).max(200).default([]),
   language: z.string().min(2).max(8).optional(),
+  learn: z.boolean().default(false),
 });
 const starterSchema = z.object({ id: z.string().min(1).max(60), language: z.string().min(2).max(8) });
 
@@ -25,7 +27,9 @@ export function snakeRoutes(app: FastifyInstance, services: WebServices): void {
   app.post("/api/games/snake", async (request, reply) => {
     const body = startSchema.safeParse(request.body);
     if (!body.success) return reply.status(400).send({ code: "invalid_seen" });
-    const game = await startWordSnake(services, request.learner.id, new Date(), body.data);
+    const { learn, ...asked } = body.data;
+    const fresh = learn ? await planWords(services, request, asked.language) : [];
+    const game = await startWordSnake(services, request.learner.id, new Date(), { ...asked, again: fresh });
     logEvent("web.snake_started", {
       words: game?.items.length ?? 0,
       readyMade: game?.items.filter((item) => item.starterId).length ?? 0,

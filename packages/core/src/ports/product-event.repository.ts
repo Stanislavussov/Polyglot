@@ -76,4 +76,6 @@ export interface ProductEventRepository {
   record(input: RecordProductEventInput): Promise<void>;
   /** One person's events with any of these contexts. */
   countForUser(userId: number, event: ProductEvent, contexts: readonly string[], since: Date): Promise<number>;
+  /** When the learner was last in each `PracticeMode` of the website, before this moment. */
+  lastPractised(userId: number, before: Date): Promise<{ mode: string; at: Date }[]>;
 }
