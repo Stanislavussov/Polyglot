@@ -16,5 +16,5 @@
 
 <script setup lang="ts">
 import { Check, CircleAlert } from "lucide-vue-next";
-import { toastFailed, toastMessage } from "../lib/toast";
+import { toastFailed, toastMessage } from "../vue/toast";
 </script>

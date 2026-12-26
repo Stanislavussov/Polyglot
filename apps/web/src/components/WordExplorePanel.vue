@@ -45,7 +45,7 @@
 <script setup lang="ts">
 import { computed, useId, watch } from "vue";
 import { bringIntoView } from "../lib/bring-into-view";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { MAX_EXPLORE_QUESTION, type RevealTarget, type WordExplore } from "../lib/use-word-explore";
 import ExploreNotice from "./ExploreNotice.vue";
 import MentorTurns from "./MentorTurns.vue";

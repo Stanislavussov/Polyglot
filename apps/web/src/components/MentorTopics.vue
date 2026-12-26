@@ -22,7 +22,7 @@
 
 <script setup lang="ts">
 import { Trash2 } from "lucide-vue-next";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import type { MentorThread } from "../lib/mentor-threads";
 
 defineProps<{ threads: MentorThread[] }>();

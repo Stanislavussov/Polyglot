@@ -1,0 +1,110 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`asks the mentor about the word 1`] = `
+"
+== open /dictionary/ask/?id=1
+> GET /settings
+> GET /me
+> GET /dictionary/1
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.ask.back" [/dictionary/]
+Deutsch
+# Hund
+собака
+dog
+button "web.ask.starterExplain"
+button "web.ask.starterUsage"
+button "web.ask.starterExamples"
+web.explore.questionPlaceholder
+input "web.explore.questionPlaceholder" [value=""]
+button "web.ask.send" [disabled]
+
+== press web.ask.starterExplain
+> POST /dictionary/1/mentor {"question":"web.ask.starterExplain","history":[]}
++ alert ""
++ web.common.error
+
+== press web.ask.starterExplain
+> POST /dictionary/1/mentor {"question":"web.ask.starterExplain","history":[]}
+- button "web.ask.starterExplain"
+- button "web.ask.starterUsage"
+- button "web.ask.starterExamples"
++ q1
++ <p>a1</p>
+- alert ""
+- web.common.error
+
+== type "And then?" into web.explore.questionPlaceholder
+- input "web.explore.questionPlaceholder" [value=""]
+- button "web.ask.send" [disabled]
++ input "web.explore.questionPlaceholder" [value="And then?"]
++ button "web.translate.clear"
++ button "web.ask.send"
+
+== press web.ask.send
+> POST /dictionary/1/mentor {"question":"And then?","history":[{"role":"user","content":"q1"},{"role":"assistant","content":"<p>a1</p>"}]}
++ q1
++ <p>a1</p>
+- input "web.explore.questionPlaceholder" [value="And then?"]
+- button "web.translate.clear"
+- button "web.ask.send"
++ input "web.explore.questionPlaceholder" [value=""]
++ button "web.ask.send" [disabled]
+
+== type "More" into web.explore.questionPlaceholder
+- input "web.explore.questionPlaceholder" [value=""]
+- button "web.ask.send" [disabled]
++ input "web.explore.questionPlaceholder" [value="More"]
++ button "web.translate.clear"
++ button "web.ask.send"
+
+== press web.ask.send
+> POST /dictionary/1/mentor {"question":"More","history":[{"role":"user","content":"q1"},{"role":"assistant","content":"<p>a1</p>"},{"role":"user","content":"q1"},{"role":"assistant","content":"<p>a1</p>"}]}
+> GET /path
++ alert ""
++ web.limit.plan(time=in 14 hours)
++ link "web.limit.seePlans" [/plan/]
+
+== press web.ask.send
+> POST /dictionary/1/mentor {"question":"More","history":[{"role":"user","content":"q1"},{"role":"assistant","content":"<p>a1</p>"},{"role":"user","content":"q1"},{"role":"assistant","content":"<p>a1</p>"}]}
+- web.limit.plan(time=in 14 hours)
+- link "web.limit.seePlans" [/plan/]
++ web.explore.mentorLimit(limit=5)
+
+== press web.ask.send
+> POST /dictionary/1/mentor {"question":"More","history":[{"role":"user","content":"q1"},{"role":"assistant","content":"<p>a1</p>"},{"role":"user","content":"q1"},{"role":"assistant","content":"<p>a1</p>"}]}
+> GET /plan
+> GET /me
+- alert ""
+- web.explore.mentorLimit(limit=5)
++ web.paid.nowOpen
+"
+`;
+
+exports[`says when there is no such word 1`] = `
+"
+== open /dictionary/ask/?id=x
+> GET /settings
+> GET /me
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.ask.back" [/dictionary/]
+alert ""
+web.common.error
+"
+`;
+
+exports[`says when there is no such word 2`] = `
+"
+== open /dictionary/ask/?id=9
+> GET /settings
+> GET /me
+> GET /dictionary/9
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.ask.back" [/dictionary/]
+alert ""
+web.common.error
+"
+`;

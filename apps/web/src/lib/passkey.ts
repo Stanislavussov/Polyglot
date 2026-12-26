@@ -5,8 +5,8 @@ import {
   startAuthentication,
   startRegistration,
 } from "@simplewebauthn/browser";
-import { api } from "./api";
-import { inTelegramBrowser } from "./pwa-runtime";
+import { api } from "../platform/api";
+import { inTelegramBrowser } from "../vue/pwa-runtime";
 
 /**
  * Whether this browser can; whether they are offered at all is the server's word (`authConfig`).

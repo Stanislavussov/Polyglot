@@ -16,7 +16,7 @@ const { audio, starterAudio, heard } = vi.hoisted(() => ({
   starterAudio: vi.fn(),
   heard: [] as string[],
 }));
-vi.mock("./api", () => ({ api: { audio, starterAudio } }));
+vi.mock("../platform/api", () => ({ api: { audio, starterAudio } }));
 
 import { effectScope } from "vue";
 import { createGameVoice, useGameVoice } from "./game-voice";

@@ -115,6 +115,6 @@ database or the admin panel (Games and Modes page). A new mode is not done until
   `given` (what was answered instead), `lang`, and `entry_id` or `starter_id`. Web games: `practiceAnswer`;
   cards on both channels go through `rateEntry`.
 - **Mistakes in writing and speech** — `learning_mistakes`, as before.
-- On the web both go through `lib/outbox.ts`: kept on the device until the server has them, sent again
+- On the web both go through `vue/outbox.ts`: kept on the device until the server has them, sent again
   after a failure, on `online`, on the next visit and before signing out. `answer_id` makes a repeat harmless.
 - Neither is pruned. Kids mode sends steps only, stored with no user; its words stay on the device.

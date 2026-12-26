@@ -7,8 +7,8 @@
  * 3. An answer about an earlier photo is dropped. A locked plan opens the plans and is no error.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError, api } from "./api";
-import { settings } from "./settings-store";
+import { ApiError, api } from "../platform/api";
+import { settings } from "../vue/settings";
 import type { PhotoTranslation, Settings } from "./types";
 import { usePhotoTranslation } from "./use-photo-translation";
 

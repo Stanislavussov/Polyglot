@@ -1,5 +1,5 @@
 import { ref, shallowRef } from "vue";
-import { keptToday } from "./kept-today";
+import { keptToday } from "../platform/kept-today";
 import type { PathPlace } from "./path-stage";
 
 const stored = keptToday<PathPlace>("web.path.place");

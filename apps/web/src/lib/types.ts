@@ -739,3 +739,14 @@ export interface WordOfDay {
   entryId: number | null;
   audio: AudioAccess;
 }
+
+/** Who Telegram says has signed in, signed by it: goes to the server as it is. */
+export interface TelegramLoginUser {
+  id: number;
+  first_name: string;
+  last_name?: string;
+  username?: string;
+  photo_url?: string;
+  auth_date: number;
+  hash: string;
+}

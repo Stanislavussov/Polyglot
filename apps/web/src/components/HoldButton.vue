@@ -31,7 +31,7 @@
 
 <script setup lang="ts">
 import { X } from "lucide-vue-next";
-import { useHold } from "../lib/use-hold";
+import { useHold } from "../vue/use-hold";
 
 defineProps<{ label: string }>();
 const emit = defineEmits<{ held: []; short: [] }>();

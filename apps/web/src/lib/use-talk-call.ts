@@ -1,8 +1,9 @@
 import { onBeforeUnmount, ref, shallowRef } from "vue";
-import { ApiError } from "./api";
-import { type TalkDetail, talkApi } from "./talk-api";
+import { ApiError } from "../platform/api";
+import { talkApi } from "../platform/talk-api";
 import { createTalkPlayer } from "./talk-player";
 import { applyTalkEvent, dropLastTutorLine, type TalkEvent, type TalkLine } from "./talk-transcript";
+import type { TalkDetail } from "./talk-types";
 import {
   adaptPatience,
   holdMs,

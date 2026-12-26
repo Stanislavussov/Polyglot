@@ -60,8 +60,8 @@
 <script setup lang="ts">
 import { BookPlus, Mic } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref } from "vue";
-import { t } from "../lib/i18n";
-import type { TalkDetail } from "../lib/talk-api";
+import { t } from "../vue/i18n";
+import type { TalkDetail } from "../lib/talk-types";
 import type { TalkLine } from "../lib/talk-transcript";
 import TalkTranscript from "./TalkTranscript.vue";
 

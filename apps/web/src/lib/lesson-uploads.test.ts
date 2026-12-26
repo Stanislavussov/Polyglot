@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ApiError } from "./api";
+import { ApiError } from "../platform/api";
 import { createUploadQueue } from "./lesson-uploads";
 
 const noWait = () => Promise.resolve();

@@ -1,11 +1,11 @@
 import { FEATURE_GATES, type FeatureGate, type FeatureState } from "@polyglot/core/paid-features";
 import { Crosshair, History, MessageCircleQuestion, Send } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
-import type { BarAction } from "./action-bar";
-import { ApiError, api } from "./api";
-import { t } from "./i18n";
-import { currentState, featureAccess, lockedFeature, type PaidFeatureEmits, showPlansFor } from "./paid-features";
-import { isOwnLanguage } from "./settings-store";
+import { ApiError, api } from "../platform/api";
+import type { BarAction } from "../vue/action-bar";
+import { t } from "../vue/i18n";
+import { currentState, featureAccess, lockedFeature, type PaidFeatureEmits, showPlansFor } from "../vue/paid-features";
+import { isOwnLanguage } from "../vue/settings";
 import { shareWord } from "./share-word";
 import type { CardFeatures, MentorTurn, ShareableWord, TranslateResult } from "./types";
 

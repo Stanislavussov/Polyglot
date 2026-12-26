@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import type { HistoryWord } from "../lib/snake-store";
 import CardFold from "./CardFold.vue";
 import type GameWord from "./GameWord.vue";

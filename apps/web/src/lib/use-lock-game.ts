@@ -1,11 +1,11 @@
 import { isLockLang, type LockLang, STORIES, type Story } from "@polyglot/core/lock-books";
 import { ALL_LANGUAGES } from "@polyglot/core/word-snake";
 import { computed, ref, watch } from "vue";
+import { haptic } from "../platform/haptics";
+import { practiceStep } from "../vue/practice-log";
 import { loadBooks } from "./code-lock/books";
 import { CODE_LENGTH } from "./code-lock/clues";
 import { fits, LOCK_LEVELS, type Lock, type LockClue, type LockLevel, makeGame, THEMES } from "./code-lock/puzzle";
-import { haptic } from "./haptics";
-import { practiceStep } from "./practice-log";
 
 /** In `translated`: not a clue but the words on the lock. */
 export const WORDS = -1;

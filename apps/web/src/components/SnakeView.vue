@@ -85,9 +85,9 @@
 import { ALL_LANGUAGES, type SnakeItem, snakeItemLang, spelledText } from "@polyglot/core/word-snake";
 import { Lightbulb, RotateCcw, SkipForward } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { pathStageIn } from "../lib/path-stage";
-import { settings } from "../lib/settings-store";
+import { settings } from "../vue/settings";
 import { type BoardTone, useSnakeGame } from "../lib/use-snake-game";
 import type { HistoryWord } from "../lib/snake-store";
 import BackLink from "./BackLink.vue";

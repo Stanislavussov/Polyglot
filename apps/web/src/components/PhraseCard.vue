@@ -22,11 +22,11 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { phraseCard } from "../lib/explore-cards";
-import type { ExtractedPhrase } from "../lib/learn-api";
-import { settings } from "../lib/settings-store";
+import type { ExtractedPhrase } from "../lib/learn-types";
+import { settings } from "../vue/settings";
 import type { TranslateExample } from "../lib/types";
 import { useWordExplore } from "../lib/use-word-explore";
-import { headlineSizeFor } from "../lib/word-card";
+import { headlineSizeFor } from "../vue/word-card";
 import ExampleList from "./ExampleList.vue";
 import LangBadge from "./LangBadge.vue";
 import SaveButton from "./word/SaveButton.vue";

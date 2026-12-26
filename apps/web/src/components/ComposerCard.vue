@@ -112,9 +112,9 @@
 import { ArrowUp, ClipboardPaste, LoaderCircle, X } from "lucide-vue-next";
 import { pastedText } from "../lib/clipboard-paste";
 import { computed, nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { joinSpoken, useVoiceInput, voiceAvailable } from "../lib/use-voice-input";
-import { featureAccess, showPlansFor } from "../lib/paid-features";
+import { featureAccess, showPlansFor } from "../vue/paid-features";
 import VoiceButton from "./VoiceButton.vue";
 import VoiceWave from "./VoiceWave.vue";
 

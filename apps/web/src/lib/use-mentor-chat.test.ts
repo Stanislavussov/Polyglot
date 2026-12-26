@@ -10,13 +10,13 @@
  * 5. The phone taps when a question goes out, double-taps when the answer lands, buzzes on a failure.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError } from "./api";
+import { ApiError } from "../platform/api";
 
 const mentorChat = vi.fn();
-vi.mock("./learn-api", () => ({ learnApi: { mentorChat: (...args: unknown[]) => mentorChat(...args) } }));
-vi.mock("./i18n", () => ({ t: (key: string) => key }));
+vi.mock("../platform/learn-api", () => ({ learnApi: { mentorChat: (...args: unknown[]) => mentorChat(...args) } }));
+vi.mock("../vue/i18n", () => ({ t: (key: string) => key }));
 const haptic = vi.fn();
-vi.mock("./haptics", () => ({ haptic: (...args: unknown[]) => haptic(...args) }));
+vi.mock("../platform/haptics", () => ({ haptic: (...args: unknown[]) => haptic(...args) }));
 
 const { useMentorChat } = await import("./use-mentor-chat");
 

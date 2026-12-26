@@ -12,7 +12,7 @@
 </template>
 
 <script setup lang="ts">
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { isPlainClick } from "../lib/navigation";
 import BrandMark from "./BrandMark.vue";
 

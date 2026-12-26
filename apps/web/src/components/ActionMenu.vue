@@ -14,8 +14,8 @@
 <script setup lang="ts">
 import { Ellipsis } from "lucide-vue-next";
 import { DropdownMenuContent, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuTrigger } from "reka-ui";
-import { type BarAction, MENU } from "../lib/action-bar";
-import { t } from "../lib/i18n";
+import { type BarAction, MENU } from "../vue/action-bar";
+import { t } from "../vue/i18n";
 import ActionMenuItem from "./ActionMenuItem.vue";
 
 /** `small`: the size of a word card's icon buttons, for a place in their row. */

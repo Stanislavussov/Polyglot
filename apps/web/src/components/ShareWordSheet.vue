@@ -37,12 +37,12 @@
 <script setup lang="ts">
 import { Check, Link2, Send } from "lucide-vue-next";
 import { nextTick, ref, watch } from "vue";
-import { api } from "../lib/api";
-import { t } from "../lib/i18n";
+import { api } from "../platform/api";
+import { t } from "../vue/i18n";
 import { inviteLink } from "../lib/invite-link";
 import { sendFailure } from "../lib/send-failure";
 import { wordToShare } from "../lib/share-word";
-import { toast } from "../lib/toast";
+import { toast } from "../vue/toast";
 import type { Friend } from "../lib/types";
 import BottomSheet from "./BottomSheet.vue";
 import MonsterLoader from "./MonsterLoader.vue";

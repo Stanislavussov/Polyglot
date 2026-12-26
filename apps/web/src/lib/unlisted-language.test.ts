@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { languageCountry, unlistedLanguageName } from "./unlisted-language";
+import { languageCountry, unlistedLanguageName } from "../client/unlisted-language";
 
 describe("unlisted language", () => {
   it("names the language in the interface language, capitalized for the start of a sentence", () => {

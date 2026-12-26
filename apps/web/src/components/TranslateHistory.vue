@@ -35,8 +35,8 @@
 
 <script setup lang="ts">
 import { Trash2 } from "lucide-vue-next";
-import { t } from "../lib/i18n";
-import { settings } from "../lib/settings-store";
+import { t } from "../vue/i18n";
+import { settings } from "../vue/settings";
 import type { TranslateResult } from "../lib/types";
 
 defineProps<{ items: TranslateResult[]; keyOf: (item: TranslateResult) => string; titled?: boolean }>();

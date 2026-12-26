@@ -14,7 +14,7 @@
 <script setup lang="ts">
 import type { Reward, RewardId } from "@polyglot/core/rewards";
 import { Lock } from "lucide-vue-next";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { rewardNames } from "../lib/rewards";
 import RewardPicture from "./RewardPicture.vue";
 

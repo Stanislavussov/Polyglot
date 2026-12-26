@@ -11,7 +11,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const api = vi.hoisted(() => ({ path: vi.fn(), savePath: vi.fn(), levelStep: vi.fn(), pathAdvice: vi.fn() }));
-vi.mock("./api", () => ({ api }));
+vi.mock("../platform/api", () => ({ api }));
 
 import type { PathLanguage } from "./types";
 import { usePath } from "./use-path";

@@ -1,5 +1,5 @@
 import { loginChallenge, loginCode, newLoginSecret, signInStartPayload } from "@polyglot/core/login-link";
-import { ApiError } from "./api";
+import { ApiError } from "../platform/api";
 import { isStandalone } from "./push";
 import type { Me } from "./types";
 

@@ -64,10 +64,10 @@
 import { formatPlanPrice } from "@polyglot/core/plan-price";
 import { Check, Infinity as InfinityIcon, Minus } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
-import { api } from "../lib/api";
-import { t } from "../lib/i18n";
-import { isCounted, openedMeanwhile, PLAN_ROWS, type PlanRowId, planGives, planRows } from "../lib/paid-features";
-import { toast } from "../lib/toast";
+import { api } from "../platform/api";
+import { t } from "../vue/i18n";
+import { isCounted, openedMeanwhile, PLAN_ROWS, type PlanRowId, planGives, planRows } from "../vue/paid-features";
+import { toast } from "../vue/toast";
 import type { PlanInfo } from "../lib/types";
 import BottomSheet from "./BottomSheet.vue";
 import MonsterLoader from "./MonsterLoader.vue";

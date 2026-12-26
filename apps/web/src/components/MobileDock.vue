@@ -11,7 +11,7 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, useTemplateRef } from "vue";
-import { dockHeight } from "../lib/mobile-dock";
+import { dockHeight } from "../vue/mobile-dock";
 import type { PageName } from "../lib/types";
 import LearnSheet from "./LearnSheet.vue";
 import QuickNav from "./QuickNav.vue";

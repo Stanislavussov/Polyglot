@@ -1,9 +1,9 @@
 import { computed, onMounted, ref } from "vue";
-import { ApiError, api } from "./api";
-import { haptic } from "./haptics";
-import { t } from "./i18n";
+import { ApiError, api } from "../platform/api";
+import { haptic } from "../platform/haptics";
+import { t } from "../vue/i18n";
+import { toast, toastFailure } from "../vue/toast";
 import type { SaveState } from "./save-button";
-import { toast, toastFailure } from "./toast";
 import type { Dictionary, TranslateResult } from "./types";
 
 export function wordKey(card: Pick<TranslateResult, "sourceLang" | "original">): string {

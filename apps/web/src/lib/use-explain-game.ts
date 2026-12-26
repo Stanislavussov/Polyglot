@@ -1,11 +1,11 @@
 import type { ExplainAnswer, ExplainGame } from "@polyglot/core/word-explain";
 import type { SnakeItem } from "@polyglot/core/word-snake";
 import { computed, ref, shallowRef, watch } from "vue";
-import { ApiError } from "./api";
+import { ApiError } from "../platform/api";
+import { haptic } from "../platform/haptics";
+import { learnApi } from "../platform/learn-api";
+import { practiceStep } from "../vue/practice-log";
 import { useGameVoice } from "./game-voice";
-import { haptic } from "./haptics";
-import { learnApi } from "./learn-api";
-import { practiceStep } from "./practice-log";
 import { type HistoryWord, today } from "./snake-store";
 import type { AudioAccess } from "./types";
 import { useGameWords } from "./use-game-words";

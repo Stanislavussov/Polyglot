@@ -9,5 +9,5 @@
 </template>
 
 <script setup lang="ts">
-import { friendNews, newsLabel } from "../lib/friend-news";
+import { friendNews, newsLabel } from "../vue/friend-news";
 </script>

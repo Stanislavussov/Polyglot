@@ -1,8 +1,8 @@
 import { computed, getCurrentScope, onScopeDispose, ref } from "vue";
-import { api } from "./api";
-import { haptic } from "./haptics";
+import { api } from "../platform/api";
+import { haptic } from "../platform/haptics";
+import type { PaidFeatureEmits } from "../vue/paid-features";
 import { type MentorLimit, mentorRefusal } from "./mentor-refusal";
-import type { PaidFeatureEmits } from "./paid-features";
 import type { PathSkill, Phrase, SceneTurn } from "./types";
 
 export interface SceneLine {

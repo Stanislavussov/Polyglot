@@ -23,7 +23,7 @@
 import { PATH_NOTE_LENGTH } from "@polyglot/core/current-skill";
 import { PenLine, Quote } from "lucide-vue-next";
 import { nextTick, ref } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import BottomSheet from "./BottomSheet.vue";
 
 const props = defineProps<{ note: string | null }>();

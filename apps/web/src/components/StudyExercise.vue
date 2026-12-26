@@ -94,8 +94,8 @@
 import { type Exercise, grade, mixed, modelAnswer, type Verdict } from "@polyglot/core/study";
 import { Check, Lightbulb } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref, useId } from "vue";
-import { t, lang as uiLang } from "../lib/i18n";
-import type { ExerciseWords } from "../lib/rules-api";
+import { t, lang as uiLang } from "../vue/i18n";
+import type { ExerciseWords } from "../lib/rules-types";
 import SentenceTiles, { type SentenceTile } from "./SentenceTiles.vue";
 
 const props = defineProps<{

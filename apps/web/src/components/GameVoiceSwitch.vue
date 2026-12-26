@@ -7,7 +7,7 @@
 
 <script setup lang="ts">
 import { Volume2, VolumeX } from "lucide-vue-next";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import type { AudioAccess } from "../lib/types";
 import { gameVoiceOn } from "../lib/word-game-settings";
 

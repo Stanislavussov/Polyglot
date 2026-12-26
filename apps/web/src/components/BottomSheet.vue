@@ -53,9 +53,9 @@
 import { X } from "lucide-vue-next";
 import { DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from "reka-ui";
 import { computed, ref, toRef, watch } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { atTop, type DragSource, dragAllowed } from "../lib/sheet-drag";
-import { useTouchScrollLock } from "../lib/touch-scroll-lock";
+import { useTouchScrollLock } from "../vue/touch-scroll-lock";
 
 const props = defineProps<{ open: boolean; panelClass?: string }>();
 /** `closeAutoFocus`: focus is about to return to what opened the sheet; prevent it when that is gone. */

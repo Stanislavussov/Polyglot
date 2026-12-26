@@ -191,14 +191,14 @@ import {
   DropdownMenuTrigger,
 } from "reka-ui";
 import { computed, ref, watch } from "vue";
-import type { BarAction } from "../lib/action-bar";
+import type { BarAction } from "../vue/action-bar";
 import { splitLead } from "../lib/card-order";
 import { looksLikeSentence } from "../lib/card-reveal";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { type MonsterMood, pickMood } from "../lib/monster-moods";
-import { showPlansFor } from "../lib/paid-features";
-import { settings } from "../lib/settings-store";
-import { toast } from "../lib/toast";
+import { showPlansFor } from "../vue/paid-features";
+import { settings } from "../vue/settings";
+import { toast } from "../vue/toast";
 import type { AudioAccess, TranslateResult } from "../lib/types";
 import { type CardDetails, SOURCE_PART } from "../lib/use-card-details";
 import type { CardSave } from "../lib/use-card-save";

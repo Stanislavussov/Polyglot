@@ -13,8 +13,8 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { languageFlag, settings } from "../lib/settings-store";
-import { languageCountry } from "../lib/unlisted-language";
+import { languageFlag, settings } from "../vue/settings";
+import { languageCountry } from "../client/unlisted-language";
 
 const props = defineProps<{ code: string }>();
 

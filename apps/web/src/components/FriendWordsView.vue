@@ -53,14 +53,14 @@
 <script setup lang="ts">
 import { ArrowDown, Send } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
-import { ApiError, api } from "../lib/api";
-import { t } from "../lib/i18n";
+import { ApiError, api } from "../platform/api";
+import { t } from "../vue/i18n";
 import { longDate } from "../lib/long-date";
-import { loadMe, me } from "../lib/me-store";
+import { loadMe, me } from "../vue/me";
 import { oneAtATime } from "../lib/one-at-a-time";
-import { useFriendNews } from "../lib/friend-news";
+import { useFriendNews } from "../vue/friend-news";
 import { chooseWordUrl } from "../lib/send-to-friend";
-import { toast } from "../lib/toast";
+import { toast } from "../vue/toast";
 import type { Friend, HistoryWord } from "../lib/types";
 import BackLink from "./BackLink.vue";
 import MonsterFigure from "./MonsterFigure.vue";

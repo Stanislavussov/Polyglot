@@ -26,11 +26,11 @@
 
 <script setup lang="ts">
 import { nextTick, ref, watch } from "vue";
-import { ApiError, api } from "../lib/api";
+import { ApiError, api } from "../platform/api";
 import { MAX_SHARED_DICTIONARIES } from "../lib/dictionary-limits";
-import { t } from "../lib/i18n";
-import { me } from "../lib/me-store";
-import { toast } from "../lib/toast";
+import { t } from "../vue/i18n";
+import { me } from "../vue/me";
+import { toast } from "../vue/toast";
 import type { DictionaryInvitation } from "../lib/types";
 import MonsterFigure from "./MonsterFigure.vue";
 

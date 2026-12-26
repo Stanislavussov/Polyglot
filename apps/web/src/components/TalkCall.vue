@@ -56,8 +56,8 @@
 <script setup lang="ts">
 import { Check, Mic, PhoneOff, RotateCcw } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, watch } from "vue";
-import { t } from "../lib/i18n";
-import type { TalkDetail } from "../lib/talk-api";
+import { t } from "../vue/i18n";
+import type { TalkDetail } from "../lib/talk-types";
 import { type CallTiming, useTalkCall } from "../lib/use-talk-call";
 import TalkTranscript from "./TalkTranscript.vue";
 import VoiceWave from "./VoiceWave.vue";

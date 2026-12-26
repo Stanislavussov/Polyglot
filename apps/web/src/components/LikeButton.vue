@@ -15,7 +15,7 @@
 <script setup lang="ts">
 import { ThumbsUp } from "lucide-vue-next";
 import { computed } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { isLiked, toggleLike } from "../lib/suggestion-likes";
 
 /** `id`: YouTube's own; `known`: what the server told; `name`: what is liked, for a screen reader. */

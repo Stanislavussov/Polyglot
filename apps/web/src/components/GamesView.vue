@@ -7,10 +7,10 @@
 
 <script setup lang="ts">
 import { computed, onMounted } from "vue";
-import { t } from "../lib/i18n";
-import { games } from "../lib/learn-modes";
+import { t } from "../vue/i18n";
+import { games } from "../vue/learn-modes";
 import { useOwnWords } from "../lib/own-words";
-import { useLearnFeatures } from "../lib/use-learn-features";
+import { useLearnFeatures } from "../vue/use-learn-features";
 import LearnTiles from "./LearnTiles.vue";
 
 const features = useLearnFeatures();

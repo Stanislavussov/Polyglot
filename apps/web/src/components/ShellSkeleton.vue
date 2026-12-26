@@ -94,8 +94,8 @@ import { ArrowUp, Mic } from "lucide-vue-next";
 import { onMounted } from "vue";
 import BrandMark from "./BrandMark.vue";
 import MonsterMark from "./MonsterMark.vue";
-import { EARLY_INPUT_ID, earlyFocused, earlyText, rememberedTitle } from "../lib/early-input";
-import { MENU_GROUP_DIVIDER } from "../lib/nav-menu";
+import { EARLY_INPUT_ID, earlyFocused, earlyText, rememberedTitle } from "../vue/early-input";
+import { MENU_GROUP_DIVIDER } from "../vue/nav-menu";
 import MonsterLoader from "./MonsterLoader.vue";
 
 // Rendered as static HTML by Astro before the app's JS loads, so it cannot rely on the

@@ -1,7 +1,7 @@
 import { ref } from "vue";
-import { api } from "./api";
+import { api } from "../platform/api";
+import { me } from "../vue/me";
 import { markStep } from "./first-steps";
-import { me } from "./me-store";
 import type { PathLanguage, PathPatch, PathPlan, PathTask } from "./types";
 
 /** What a change does to the plan, so the page shows it before the server has answered. */

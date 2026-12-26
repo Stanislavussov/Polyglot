@@ -12,14 +12,14 @@
 import { FlagTriangleRight } from "lucide-vue-next";
 import { useId } from "vue";
 import { gameNext, noteFinished } from "../lib/game-next";
-import { t } from "../lib/i18n";
-import type { GamePage } from "../lib/learn-modes";
-import { me } from "../lib/me-store";
+import { t } from "../vue/i18n";
+import type { GamePage } from "../vue/learn-modes";
+import { me } from "../vue/me";
 import { handOver } from "../lib/missed-words";
 import { followsPath } from "../lib/path-choice";
 import { pathStageIn } from "../lib/path-stage";
 import type { GameWordRef } from "../lib/use-game-words";
-import { useLearnFeatures } from "../lib/use-learn-features";
+import { useLearnFeatures } from "../vue/use-learn-features";
 
 const props = withDefaults(
   defineProps<{

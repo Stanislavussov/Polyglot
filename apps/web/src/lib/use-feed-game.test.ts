@@ -34,15 +34,18 @@ import { effectScope, nextTick } from "vue";
 
 const server = vi.hoisted(() => ({ feedGame: vi.fn(), snakeSaveStarter: vi.fn() }));
 const request = vi.hoisted(() => vi.fn());
-vi.mock("./api", async (original) => ({ ...(await original<typeof import("./api")>()), request }));
-vi.mock("./learn-api", () => ({ learnApi: server }));
-vi.mock("./haptics", () => ({ haptic: () => undefined }));
+vi.mock("../platform/server", async (original) => ({
+  ...(await original<typeof import("../platform/server")>()),
+  request,
+}));
+vi.mock("../platform/learn-api", () => ({ learnApi: server }));
+vi.mock("../platform/haptics", () => ({ haptic: () => undefined }));
 const voice = vi.hoisted(() => ({ unlock: vi.fn(), prepare: vi.fn(), say: vi.fn(), hear: vi.fn(), stop: vi.fn() }));
 vi.mock("./game-voice", () => ({ useGameVoice: () => voice }));
 
 type DayStage = import("./path-stage").DayStage;
 const { handOver } = await import("./missed-words");
-const { settings } = await import("./settings-store");
+const { settings } = await import("../vue/settings");
 const { useFeedGame } = await import("./use-feed-game");
 const { gameVoiceOn } = await import("./word-game-settings");
 

@@ -55,12 +55,12 @@
 <script setup lang="ts">
 import { ExternalLink, ShieldUser } from "lucide-vue-next";
 import { computed, useId } from "vue";
-import { friendNews, newsLabel } from "../lib/friend-news";
+import { friendNews, newsLabel } from "../vue/friend-news";
 import { HUE_ICON, HUE_SOFT } from "../lib/hues";
-import { t } from "../lib/i18n";
-import { me, planName } from "../lib/me-store";
-import { isInMenuItem, MENU_GROUP_DIVIDER, menuGroups } from "../lib/nav-menu";
-import { featureAccess } from "../lib/paid-features";
+import { t } from "../vue/i18n";
+import { me, planName } from "../vue/me";
+import { isInMenuItem, MENU_GROUP_DIVIDER, menuGroups } from "../vue/nav-menu";
+import { featureAccess } from "../vue/paid-features";
 import { isPlainClick } from "../lib/navigation";
 import type { PageName } from "../lib/types";
 import NewsBadge from "./NewsBadge.vue";

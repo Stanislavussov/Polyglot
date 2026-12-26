@@ -1,10 +1,10 @@
 import { computed, ref } from "vue";
-import { haptic } from "./haptics";
-import { learnApi } from "./learn-api";
+import { haptic } from "../platform/haptics";
+import { learnApi } from "../platform/learn-api";
+import type { PaidFeatureEmits } from "../vue/paid-features";
+import { practiceStep } from "../vue/practice-log";
 import { MAX_MENTOR_QUESTION, type MentorLimit, mentorRefusal } from "./mentor-refusal";
 import { forgetThread, loadThreads, type MentorThread, newThread, saveThread } from "./mentor-threads";
-import type { PaidFeatureEmits } from "./paid-features";
-import { practiceStep } from "./practice-log";
 
 // The bot's mentor window; the server trims to it too, this keeps the request small.
 const MAX_WINDOW = 20;

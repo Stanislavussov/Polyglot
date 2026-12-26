@@ -1,19 +1,13 @@
 import { computed, onBeforeUnmount, ref, shallowRef } from "vue";
-import { ApiError } from "./api";
-import { t } from "./i18n";
-import { type LessonLine, lessonApi } from "./lesson-api";
-import {
-  type CapturedPhrase,
-  type CaptureFailure,
-  type LessonCapture,
-  LessonCaptureError,
-  type LessonSource,
-  startLessonCapture,
-} from "./lesson-capture";
-import { type SilenceWarning, silenceWarnings, type TrackId, type TrackState } from "./lesson-silence";
+import { ApiError } from "../platform/api";
+import { lessonApi } from "../platform/lesson-api";
+import { t } from "../vue/i18n";
+import { type CaptureFailure, type LessonCapture, LessonCaptureError, startLessonCapture } from "./lesson-capture";
+import { type SilenceWarning, silenceWarnings, type TrackState } from "./lesson-silence";
+import type { CapturedPhrase, LessonLine, LessonSource, TrackId } from "./lesson-types";
 import { createUploadQueue } from "./lesson-uploads";
-import type { TalkDetail } from "./talk-api";
 import type { TalkLine } from "./talk-transcript";
+import type { TalkDetail } from "./talk-types";
 
 export type RecordingPhase = "idle" | "starting" | "recording" | "finishing" | "reviewing" | "reviewFailed";
 

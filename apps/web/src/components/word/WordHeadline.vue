@@ -21,7 +21,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { type HeadlineLayout, headlineLayout, splitLastWord } from "../../lib/headline-fit";
-import { HEADLINE_EMOJI, HEADLINE_TEXT, type HeadlineSize, TONE, type Tone } from "../../lib/word-card";
+import { HEADLINE_EMOJI, HEADLINE_TEXT, type HeadlineSize, TONE, type Tone } from "../../vue/word-card";
 import StreamText from "../StreamText.vue";
 import IconRow from "./IconRow.vue";
 

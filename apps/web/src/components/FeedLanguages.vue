@@ -13,8 +13,8 @@
 <script setup lang="ts">
 import { ALL_LANGUAGES } from "@polyglot/core/word-snake";
 import { computed } from "vue";
-import { t } from "../lib/i18n";
-import { languageName, settings } from "../lib/settings-store";
+import { t } from "../vue/i18n";
+import { languageName, settings } from "../vue/settings";
 import LangFlag from "./LangFlag.vue";
 import ToggleChip from "./ToggleChip.vue";
 

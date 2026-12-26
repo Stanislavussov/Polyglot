@@ -1,10 +1,10 @@
 import { cleanTopics, isLearningTopicId, topicOfDay } from "@polyglot/core/learning-topics";
 import { computed } from "vue";
-import { api } from "./api";
-import { t } from "./i18n";
-import { me } from "./me-store";
+import { api } from "../platform/api";
+import { t } from "../vue/i18n";
+import { me } from "../vue/me";
+import { toast } from "../vue/toast";
 import { followsPath } from "./path-choice";
-import { toast } from "./toast";
 
 /** What the learner wants to get better at. It goes with the Path: without it nothing is picked by topic. */
 export const myTopics = computed(() => (followsPath.value ? (me.value?.learningTopics ?? []) : []));

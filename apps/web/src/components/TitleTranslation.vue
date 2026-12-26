@@ -12,8 +12,8 @@
 <script setup lang="ts">
 import { Languages, Loader2 } from "lucide-vue-next";
 import { computed, ref } from "vue";
-import { t } from "../lib/i18n";
-import { learnApi } from "../lib/learn-api";
+import { t } from "../vue/i18n";
+import { learnApi } from "../platform/learn-api";
 
 const props = defineProps<{ title: string }>();
 

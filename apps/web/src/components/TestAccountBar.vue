@@ -22,8 +22,8 @@
 <script setup lang="ts">
 import { FlaskConical } from "lucide-vue-next";
 import { onMounted, ref } from "vue";
-import { t } from "../lib/i18n";
-import { loadMe, me } from "../lib/me-store";
+import { t } from "../vue/i18n";
+import { loadMe, me } from "../vue/me";
 import { leaveTestAccount } from "../lib/test-accounts";
 
 const leaving = ref(false);

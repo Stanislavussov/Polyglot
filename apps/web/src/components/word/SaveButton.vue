@@ -9,7 +9,7 @@
 
 <script setup lang="ts">
 import { BookmarkPlus, Check } from "lucide-vue-next";
-import { t } from "../../lib/i18n";
+import { t } from "../../vue/i18n";
 
 /** `saved`: for a card that cannot take the word out again; one that can uses SaveToggle. */
 defineProps<{ saved?: boolean }>();

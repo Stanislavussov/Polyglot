@@ -12,8 +12,8 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { api } from "../lib/api";
-import { t } from "../lib/i18n";
+import { api } from "../platform/api";
+import { t } from "../vue/i18n";
 import type { Progress } from "../lib/types";
 import RewardsCard from "./RewardsCard.vue";
 

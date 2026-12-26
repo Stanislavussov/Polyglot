@@ -25,8 +25,8 @@
 <script setup lang="ts">
 import { LoaderCircle } from "lucide-vue-next";
 import { onMounted, ref, watch } from "vue";
-import { langChosen, setLang, t } from "../lib/i18n";
-import { updateNow, updateRequired } from "../lib/required-update";
+import { langChosen, setLang, t } from "../vue/i18n";
+import { client } from "../vue/client";
 import MonsterMark from "./MonsterMark.vue";
 
 const dialog = ref<HTMLDialogElement | null>(null);
@@ -35,7 +35,7 @@ const failed = ref(false);
 
 // Also on close: Chrome closes a dialog on the second Escape whatever `cancel` says.
 function show(): void {
-  if (!updateRequired.value || dialog.value?.open) return;
+  if (!client.release.get().required || dialog.value?.open) return;
   // An old page may never get as far as the learner's settings.
   if (!langChosen()) void setLang(navigator.language.slice(0, 2));
   dialog.value?.showModal();
@@ -45,13 +45,13 @@ async function update(): Promise<void> {
   updating.value = true;
   failed.value = false;
   try {
-    await updateNow();
+    await client.release.update();
   } catch {
     failed.value = true;
     updating.value = false;
   }
 }
 
-watch(updateRequired, show);
+watch(() => client.release.get().required, show);
 onMounted(show);
 </script>

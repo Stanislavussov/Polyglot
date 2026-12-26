@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { updateNow } from "../platform/required-update";
 import { loadPart } from "./load-part";
-import { updateNow } from "./required-update";
 
-vi.mock("./required-update", () => ({ updateNow: vi.fn() }));
+vi.mock("../platform/required-update", () => ({ updateNow: vi.fn() }));
 
 const missing = () => Promise.reject(new TypeError("Importing a module script failed."));
 const settled = async (promise: Promise<unknown>) => {

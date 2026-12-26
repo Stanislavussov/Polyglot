@@ -20,8 +20,8 @@
 <script setup lang="ts">
 import { Mic, Square } from "lucide-vue-next";
 import { computed } from "vue";
-import { t } from "../lib/i18n";
-import { type PaidFeatureEmits, type PaidFeatureProps, usePaidFeature } from "../lib/paid-features";
+import { t } from "../vue/i18n";
+import { type PaidFeatureEmits, type PaidFeatureProps, usePaidFeature } from "../vue/paid-features";
 
 const props = defineProps<PaidFeatureProps & { recording: boolean; disabled: boolean }>();
 const emit = defineEmits<PaidFeatureEmits & { start: []; stop: [] }>();

@@ -40,16 +40,16 @@
 <script setup lang="ts">
 import { Check } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from "vue";
-import { ApiError, api } from "../lib/api";
+import { ApiError, api } from "../platform/api";
 import { saveInBackground } from "../lib/background-saves";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { lookUp } from "../lib/photo-lookup";
 import { findPrinted, placeLabels, plainWord, wordAt } from "../lib/photo-match";
 import { readPhoto } from "../lib/photo-ocr";
 import { boxStyle } from "../lib/photo-overlay";
 import type { PreparedPhoto } from "../lib/photo-prepare";
 import { extendTo, grownBy, hasLetters, overlaps, type PlacedWord, rangeBoxes, rangeText, sameRange, type WordRange } from "../lib/photo-selection";
-import { toast } from "../lib/toast";
+import { toast } from "../vue/toast";
 import LimitNotice from "./LimitNotice.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import PhotoHandles from "./PhotoHandles.vue";

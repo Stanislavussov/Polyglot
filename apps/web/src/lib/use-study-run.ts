@@ -1,6 +1,6 @@
 import { grade } from "@polyglot/core/study";
 import { computed, ref } from "vue";
-import type { ExerciseWords, StudyExercise, StudyLesson, TopicReturn } from "./rules-api";
+import type { ExerciseWords, StudyExercise, StudyLesson, TopicReturn } from "./rules-types";
 
 export type StudyStep =
   | {

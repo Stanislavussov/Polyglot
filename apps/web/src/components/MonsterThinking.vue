@@ -104,7 +104,7 @@
 import { computed } from "vue";
 import { monsterColor } from "../lib/monster-art";
 import type { MonsterMood } from "../lib/monster-moods";
-import { ownMonster } from "../lib/own-monster";
+import { ownMonster } from "../vue/own-monster";
 import MonsterBody from "./MonsterBody.vue";
 
 const SIZE = { sm: "-m-2 size-11", md: "size-12", lg: "size-40" } as const;

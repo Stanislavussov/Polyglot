@@ -8,7 +8,7 @@
 </template>
 
 <script setup lang="ts">
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 
 defineProps<{ current: number; total: number }>();
 </script>

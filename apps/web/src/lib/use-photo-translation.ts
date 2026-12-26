@@ -1,7 +1,7 @@
 import { computed, ref } from "vue";
-import { ApiError, api } from "./api";
-import { lockedFeature, type PaidFeatureEmits } from "./paid-features";
-import { isOwnLanguage } from "./settings-store";
+import { ApiError, api } from "../platform/api";
+import { lockedFeature, type PaidFeatureEmits } from "../vue/paid-features";
+import { isOwnLanguage } from "../vue/settings";
 import type { PhotoTranslation } from "./types";
 
 // Languages the learner has once said "yes" to: in Turkey the question is asked on the first photo, not on each.

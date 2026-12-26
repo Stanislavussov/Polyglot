@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { unlistedLanguageName } from "./unlisted-language";
+import { unlistedLanguageName } from "../client/unlisted-language";
 import { findLanguages, WORLD_LANGUAGES } from "./world-languages";
 
 const named = WORLD_LANGUAGES.map((code) => ({

@@ -1,5 +1,5 @@
 import { ALL_LANGUAGES } from "@polyglot/core/word-snake";
-import { type GamePage, games, isGame, type LearnFeatures, type LearnMode } from "./learn-modes";
+import { type GamePage, games, isGame, type LearnFeatures, type LearnMode } from "../vue/learn-modes";
 import type { MissedWordsGame } from "./missed-words";
 
 /** The one thing offered beside "Play again" when a game is over. */

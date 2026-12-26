@@ -6,5 +6,5 @@
 
 <script setup lang="ts">
 import { Star } from "lucide-vue-next";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 </script>

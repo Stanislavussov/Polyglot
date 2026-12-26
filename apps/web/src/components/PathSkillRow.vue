@@ -10,7 +10,7 @@
 
 <script setup lang="ts">
 import { ChevronRight, Circle, CircleCheck } from "lucide-vue-next";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { skillHref } from "../lib/path-stage";
 import type { PathSkill } from "../lib/types";
 

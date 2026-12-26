@@ -1,5 +1,6 @@
 import { computed, onScopeDispose, ref, shallowRef, watch } from "vue";
-import { haptic } from "./haptics";
+import { haptic } from "../platform/haptics";
+import { practiceStep } from "../vue/practice-log";
 import { KIDS_GOODNIGHT, KIDS_SOUNDS } from "./kids-content";
 import {
   grown,
@@ -17,7 +18,6 @@ import { dayOf, remember } from "./kids-memory";
 import { createKidsMusic, type KidsMusic, musicOn, tuneOf } from "./kids-music";
 import { type KidsProgress, loadKids, saveKids } from "./kids-store";
 import { createKidsVoice, type KidsVoice } from "./kids-voice";
-import { practiceStep } from "./practice-log";
 
 /**
  * The silences of a lesson, in milliseconds. A small child needs several times longer than an adult to hear, look and

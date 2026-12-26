@@ -64,9 +64,9 @@ import {
 import { computed, onMounted } from "vue";
 import { EXTENSION_STORE_URL } from "../lib/extension-store";
 import { installApp } from "../lib/install-app";
-import { loadMe, me, planName } from "../lib/me-store";
-import { t } from "../lib/i18n";
-import { currentGuideKind } from "../lib/pwa-runtime";
+import { loadMe, me, planName } from "../vue/me";
+import { t } from "../vue/i18n";
+import { currentGuideKind } from "../vue/pwa-runtime";
 import { reportOpen } from "../lib/report-form";
 import type { PageName } from "../lib/types";
 import MonsterFigure from "./MonsterFigure.vue";

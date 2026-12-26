@@ -25,7 +25,7 @@
 import { cleanTopic, LEARNING_TOPIC_IDS, MAX_LEARNING_TOPICS, MAX_TOPIC_CHARS } from "@polyglot/core/learning-topics";
 import { Plus } from "lucide-vue-next";
 import { computed, ref } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { chooseTopics, myTopics, topicName } from "../lib/path-topics";
 import ToggleChip from "./ToggleChip.vue";
 

@@ -14,7 +14,7 @@
 </template>
 
 <script setup lang="ts">
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 
 export interface SentenceTile {
   text: string;

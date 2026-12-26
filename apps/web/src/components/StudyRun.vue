@@ -69,10 +69,11 @@
 <script setup lang="ts">
 import type { Exercise } from "@polyglot/core/study";
 import { computed, nextTick, onMounted, ref, useId, watch } from "vue";
-import { t, lang as uiLang } from "../lib/i18n";
-import { featureAccess } from "../lib/paid-features";
-import { practiceStep } from "../lib/practice-log";
-import { rulesApi, type StudyLesson, type TopicReturn } from "../lib/rules-api";
+import { t, lang as uiLang } from "../vue/i18n";
+import { featureAccess } from "../vue/paid-features";
+import { practiceStep } from "../vue/practice-log";
+import type { StudyLesson, TopicReturn } from "../lib/rules-types";
+import { rulesApi } from "../platform/rules-api";
 import { useStudyRun } from "../lib/use-study-run";
 import BottomSheet from "./BottomSheet.vue";
 import GrammarCheck from "./GrammarCheck.vue";

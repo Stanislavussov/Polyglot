@@ -16,9 +16,9 @@
 <script setup lang="ts">
 import { LoaderCircle, Volume2 } from "lucide-vue-next";
 import { ref } from "vue";
-import { ApiError, api } from "../lib/api";
-import { t } from "../lib/i18n";
-import { type PaidFeatureEmits, type PaidFeatureProps, usePaidFeature } from "../lib/paid-features";
+import { ApiError, api } from "../platform/api";
+import { t } from "../vue/i18n";
+import { type PaidFeatureEmits, type PaidFeatureProps, usePaidFeature } from "../vue/paid-features";
 
 // `small` sits inside a line of text (a translation row): the same 36px button as every card button, its margin
 // trimmed so the line does not grow.

@@ -25,7 +25,7 @@
 
 <script setup lang="ts">
 import { X } from "lucide-vue-next";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 
 const emit = defineEmits<{ install: []; later: [] }>();
 </script>

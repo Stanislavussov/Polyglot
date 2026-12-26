@@ -31,9 +31,9 @@
 <script setup lang="ts">
 import { LayoutList } from "lucide-vue-next";
 import { onMounted, ref, watch } from "vue";
-import { api } from "../lib/api";
-import { t } from "../lib/i18n";
-import { settings } from "../lib/settings-store";
+import { api } from "../platform/api";
+import { t } from "../vue/i18n";
+import { settings } from "../vue/settings";
 import type { TranslateResult } from "../lib/types";
 import { useCardTemplate } from "../lib/use-card-template";
 import LangBadge from "./LangBadge.vue";

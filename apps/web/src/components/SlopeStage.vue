@@ -50,13 +50,13 @@
 import { DEFAULT_MONSTER } from "@polyglot/core/learner-profile";
 import { ArrowUp, Check, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
-import { t } from "../lib/i18n";
-import { ownMonster } from "../lib/own-monster";
+import { t } from "../vue/i18n";
+import { ownMonster } from "../vue/own-monster";
 import type { RunSound } from "../lib/phrase-run/sound";
 import { type SlopeGame, type SlopeHud, type SlopeResult, startSlope } from "../lib/slope/game";
 import { meaningOf } from "@polyglot/core/slope-pairs";
 import type { Family } from "../lib/slope/ride";
-import { useGamePause } from "../lib/use-game-pause";
+import { useGamePause } from "../vue/use-game-pause";
 import GamePaused from "./GamePaused.vue";
 import GameStatus from "./GameStatus.vue";
 import MonsterLoader from "./MonsterLoader.vue";

@@ -43,9 +43,9 @@ import {
   DropdownMenuTrigger,
 } from "reka-ui";
 import { computed } from "vue";
-import { MENU, MENU_ITEM } from "../lib/action-bar";
-import { t } from "../lib/i18n";
-import { languageName, settings } from "../lib/settings-store";
+import { MENU, MENU_ITEM } from "../vue/action-bar";
+import { t } from "../vue/i18n";
+import { languageName, settings } from "../vue/settings";
 import LangBadge from "./LangBadge.vue";
 import LangFlag from "./LangFlag.vue";
 

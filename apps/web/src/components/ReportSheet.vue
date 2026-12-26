@@ -78,11 +78,11 @@
 <script setup lang="ts">
 import { ImagePlus, X } from "lucide-vue-next";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
-import { api } from "../lib/api";
-import { t } from "../lib/i18n";
+import { api } from "../platform/api";
+import { t } from "../vue/i18n";
 import { ISSUE_AREAS, MAX_DESCRIPTION_LENGTH, pastedImage, prepareScreenshot, toBase64 } from "../lib/report";
 import { reportOpen } from "../lib/report-form";
-import { toast } from "../lib/toast";
+import { toast } from "../vue/toast";
 import type { IssueArea, IssueType } from "../lib/types";
 import BottomSheet from "./BottomSheet.vue";
 

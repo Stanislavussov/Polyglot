@@ -25,13 +25,13 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { pickItemCard } from "../lib/explore-cards";
-import type { PickItem } from "../lib/learn-api";
+import type { PickItem } from "../lib/learn-types";
 import type { SaveState } from "../lib/save-button";
 import type { AudioAccess, TranslateExample } from "../lib/types";
 import { useWordExplore } from "../lib/use-word-explore";
 import ExampleList from "./ExampleList.vue";
 import LangBadge from "./LangBadge.vue";
-import { showPlansFor } from "../lib/paid-features";
+import { showPlansFor } from "../vue/paid-features";
 import SpeakButton from "./SpeakButton.vue";
 import SaveToggle from "./word/SaveToggle.vue";
 import TranslationLines from "./word/TranslationLines.vue";

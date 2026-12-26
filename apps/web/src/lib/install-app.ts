@@ -1,6 +1,6 @@
-import { t } from "./i18n";
-import { currentGuideKind, openInstallGuide, promptInstall } from "./pwa-runtime";
-import { toast } from "./toast";
+import { t } from "../vue/i18n";
+import { currentGuideKind, openInstallGuide, promptInstall } from "../vue/pwa-runtime";
+import { toast } from "../vue/toast";
 
 /** The browser's own install window needs the very tap that asks for it; every other browser gets the walk-through. */
 export async function installApp(): Promise<void> {

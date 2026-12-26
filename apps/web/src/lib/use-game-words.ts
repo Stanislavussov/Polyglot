@@ -1,7 +1,7 @@
 import { ref } from "vue";
-import { api } from "./api";
-import { learnApi } from "./learn-api";
-import { practiceStep } from "./practice-log";
+import { api } from "../platform/api";
+import { learnApi } from "../platform/learn-api";
+import { practiceStep } from "../vue/practice-log";
 import type { SaveState } from "./save-button";
 
 export interface GameWordRef {

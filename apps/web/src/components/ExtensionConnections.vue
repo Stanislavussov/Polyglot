@@ -34,8 +34,8 @@
 <script setup lang="ts">
 import { Puzzle } from "lucide-vue-next";
 import { onMounted, ref } from "vue";
-import { ApiError, api } from "../lib/api";
-import { t } from "../lib/i18n";
+import { ApiError, api } from "../platform/api";
+import { t } from "../vue/i18n";
 import { longDate } from "../lib/long-date";
 import type { ExtensionConnection } from "../lib/types";
 import SettingsRow from "./SettingsRow.vue";

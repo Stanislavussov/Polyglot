@@ -1,7 +1,7 @@
 import { computed, ref } from "vue";
-import { api } from "./api";
-import { t } from "./i18n";
-import { flushOutbox } from "./outbox";
+import { api } from "../platform/api";
+import { t } from "../vue/i18n";
+import { flushOutbox } from "../vue/outbox";
 
 interface OwnWords {
   waiting: number;

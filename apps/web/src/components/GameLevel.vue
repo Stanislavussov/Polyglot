@@ -11,7 +11,7 @@
 
 <script setup lang="ts" generic="T extends GoalLevel">
 import { useId } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import type { GoalLevel } from "../lib/types";
 import ToggleChip from "./ToggleChip.vue";
 

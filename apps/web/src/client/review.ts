@@ -1,6 +1,8 @@
 import type { CardFrontFields, Rating, ReviewCard, ReviewState, WordStage } from "../lib/types";
-import { ApiError } from "./api-error";
-import type { Ports, ReviewDeck } from "./ports";
+import type { Api } from "./api";
+import { isApiError } from "./api-error";
+import type { Clock, Haptics, ReviewDeck, TodayStorage } from "./ports";
+import type { Practice } from "./practice";
 import { createStore, type Store } from "./store";
 
 export const REVIEW_RATINGS = [
@@ -22,7 +24,18 @@ interface Shown {
   seen: readonly number[];
 }
 
-export type ReviewPorts = Pick<Ports, "reviewApi" | "haptics" | "practiceLog" | "clock" | "today">;
+export type ReviewApi = Pick<
+  Api,
+  "reviewNext" | "reviewCard" | "rate" | "removeEntry" | "restoreEntry" | "cardFront" | "setCardFront"
+>;
+
+export interface ReviewPorts {
+  api: ReviewApi;
+  haptics: Haptics;
+  practice: Pick<Practice, "step">;
+  clock: Clock;
+  today: TodayStorage;
+}
 
 export interface ReviewOptions {
   /** "Review" on a dictionary's page asks for that dictionary's words only. */
@@ -95,10 +108,10 @@ export interface Review extends Store<ReviewScreenState> {
   showNotice: (key: string) => void;
 }
 
-const isGone = (error: unknown): boolean => error instanceof ApiError && error.status === 404;
+const isGone = (error: unknown): boolean => isApiError(error) && error.status === 404;
 
 export function createReview(ports: ReviewPorts, { dictionary, entry, task }: ReviewOptions = {}): Review {
-  const { reviewApi: api, haptics, practiceLog, clock, today } = ports;
+  const { api, haptics, practice, clock, today } = ports;
   const learning = task === "learn";
   const deck: ReviewDeck = {
     dictionary,
@@ -178,7 +191,7 @@ export function createReview(ports: ReviewPorts, { dictionary, entry, task }: Re
 
   function tally(word: string, rating: Rating, stageUp: WordStage | null): void {
     const { session } = get();
-    if (session.cards === 0) practiceLog.step("cards", "started");
+    if (session.cards === 0) practice.step("cards", "started");
     const recalled = rating === "good" || rating === "easy";
     // As the plan counts them: an old word is repeated by any answer, a new one is learnt once it is known.
     if (!learning || rating !== "again") counted++;
@@ -211,7 +224,7 @@ export function createReview(ports: ReviewPorts, { dictionary, entry, task }: Re
       set({ picked: false, removed: null });
       haptics.play("tap");
       await show(graded(current, rating));
-      if (!get().failed && !card()) practiceLog.step("cards", "finished");
+      if (!get().failed && !card()) practice.step("cards", "finished");
     });
   }
 

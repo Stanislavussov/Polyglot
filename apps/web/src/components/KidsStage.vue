@@ -113,7 +113,7 @@
 import { Music, PawPrint, Play, Volume2 } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { openAddress } from "../lib/came-from";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { KIDS_COLORS, KIDS_TREATS, type KidsColor, kidsItem } from "../lib/kids-content";
 import type { KidsStep } from "../lib/kids-lesson";
 import { musicOn, setMusic } from "../lib/kids-music";

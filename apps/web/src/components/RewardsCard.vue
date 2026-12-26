@@ -38,8 +38,8 @@
 import { LEARNER_REWARDS, STUDY_REWARDS, TEAM_REWARDS } from "@polyglot/core/rewards";
 import { Check, Users } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
-import { api } from "../lib/api";
-import { t } from "../lib/i18n";
+import { api } from "../platform/api";
+import { t } from "../vue/i18n";
 import { markRewardsSeen, nextReward, rewardNames } from "../lib/rewards";
 import type { Rewards } from "../lib/types";
 import CardFold from "./CardFold.vue";

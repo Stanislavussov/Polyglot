@@ -119,12 +119,12 @@ import {
 } from "@polyglot/core/learner-profile";
 import { Check, Dices, RefreshCw, Undo2 } from "lucide-vue-next";
 import { computed, onMounted, ref, shallowRef } from "vue";
-import { ApiError, api } from "../lib/api";
-import { t } from "../lib/i18n";
-import { loadMe, me } from "../lib/me-store";
+import { ApiError, api } from "../platform/api";
+import { t } from "../vue/i18n";
+import { loadMe, me } from "../vue/me";
 import type { MonsterFace } from "../lib/monster-art";
-import { sameMonster, setOwnMonster } from "../lib/own-monster";
-import { toast } from "../lib/toast";
+import { sameMonster, setOwnMonster } from "../vue/own-monster";
+import { toast } from "../vue/toast";
 import MonsterFigure from "./MonsterFigure.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 

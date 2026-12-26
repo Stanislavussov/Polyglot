@@ -1,5 +1,5 @@
 import { createSegmenter, SEGMENT_THRESHOLD } from "./lesson-segmenter";
-import type { TrackId } from "./lesson-silence";
+import type { CapturedPhrase, LessonSource, TrackId } from "./lesson-types";
 import { downsample, encodeWav, loudness } from "./wav-recorder";
 
 /**
@@ -7,14 +7,6 @@ import { downsample, encodeWav, loudness } from "./wav-recorder";
  * screen, the learner's microphone beside it — or one microphone for the whole room — each cut
  * into phrases on its own.
  */
-
-export type LessonSource = "tab" | "screen" | "mic";
-
-export interface CapturedPhrase {
-  wav: Blob;
-  offsetMs: number;
-  seconds: number;
-}
 
 export interface LessonCaptureEvents {
   phrase(track: TrackId, phrase: CapturedPhrase): void;

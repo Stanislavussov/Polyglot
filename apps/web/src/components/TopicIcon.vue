@@ -7,7 +7,7 @@
 <script setup lang="ts">
 import { WandSparkles } from "lucide-vue-next";
 import { HUE_SOFT } from "../lib/hues";
-import { TOPIC_ICONS } from "../lib/topic-icons";
+import { TOPIC_ICONS } from "../vue/topic-icons";
 
 defineProps<{ slug: string | undefined }>();
 </script>

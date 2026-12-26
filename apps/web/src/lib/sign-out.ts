@@ -1,6 +1,6 @@
-import { api } from "./api";
+import { api } from "../platform/api";
+import { flushOutbox } from "../vue/outbox";
 import { forgetAccountData } from "./device-data";
-import { flushOutbox } from "./outbox";
 import { pushSupported } from "./push";
 
 // A service worker that never became ready must not hold the learner on the page.

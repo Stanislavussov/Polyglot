@@ -16,8 +16,8 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick, ref } from "vue";
-import { ApiError } from "./api";
-import { me } from "./me-store";
+import { ApiError } from "../platform/api";
+import { me } from "../vue/me";
 import { wordToShare } from "./share-word";
 import type { Me, TranslateResult } from "./types";
 import type { ExploreEntry } from "./use-word-explore";
@@ -29,9 +29,9 @@ const api = vi.hoisted(() => ({
   entryMentor: vi.fn(),
   translate: vi.fn(),
 }));
-vi.mock("./api", async (actual) => ({ ...(await actual<typeof import("./api")>()), api }));
-vi.mock("./i18n", () => ({ t: (key: string) => key }));
-vi.mock("./settings-store", () => ({ isOwnLanguage: () => true }));
+vi.mock("../platform/api", async (actual) => ({ ...(await actual<typeof import("../platform/api")>()), api }));
+vi.mock("../vue/i18n", () => ({ t: (key: string) => key }));
+vi.mock("../vue/settings", () => ({ isOwnLanguage: () => true }));
 
 const { etymologyEligible, exploreNotice, useWordExplore } = await import("./use-word-explore");
 

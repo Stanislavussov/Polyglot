@@ -80,9 +80,10 @@
 <script setup lang="ts">
 import { Dumbbell } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
-import { ApiError } from "../lib/api";
-import { t } from "../lib/i18n";
-import { type MistakeCard, type MistakesPage, talkApi } from "../lib/talk-api";
+import { ApiError } from "../platform/api";
+import { t } from "../vue/i18n";
+import type { MistakeCard, MistakesPage } from "../lib/talk-types";
+import { talkApi } from "../platform/talk-api";
 import BackLink from "./BackLink.vue";
 import MistakePractice from "./MistakePractice.vue";
 import MonsterLoader from "./MonsterLoader.vue";

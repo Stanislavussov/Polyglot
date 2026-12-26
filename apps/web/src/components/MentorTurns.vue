@@ -15,7 +15,7 @@
 </template>
 
 <script setup lang="ts">
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { mentorHtml } from "../lib/mentor-html";
 import type { MentorTurn } from "../lib/types";
 import ThinkingPulse from "./ThinkingPulse.vue";

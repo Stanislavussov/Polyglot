@@ -195,30 +195,44 @@ Behavioral invariants, not API surface — read source for signatures.
   when it is opened (`POST /api/translate/details`, asked with the signed card), never counted as a translation.
   Save completes the rest behind the answer (`completeSavedCard`), since reviews and the bot read a saved word's
   examples. The bot still gets whole cards: Telegram's expandable quote says nothing when it is opened.
-  Back to whole cards: stop sending `lazyDetails` (`apps/web/src/lib/api.ts`, `use-word-explore.ts`).
+  Back to whole cards: stop sending `lazyDetails` (`apps/web/src/client/api.ts`, `use-word-explore.ts`).
 
-### Screens apart from components — `apps/web/src/client`
+### Screens apart from components — `apps/web/src`
 
-- **What a screen knows and does is in `client/`; a component only draws it and reports a press.** The components are to be
-  moved to React later (owner, 2026-12-26), so nothing in `client/` may know Vue, the browser or a component. Kept by
-  `web-client-draws-nothing` (`pnpm lint:deps`) and by `client/tsconfig.json`, which has no DOM and runs in the build.
-- **A screen asks for interfaces, never for who does the work.** `ports.ts` names what screens need (requests, vibration, the
-  clock, storage of the day); a screen takes only its own part of them (`ReviewPorts`). `createClient(ports)` in
-  `container.ts` is the one place that puts screens together. No library and no decorators: a port is a plain object, so a
-  missing one is a type error, not a surprise at run time.
-- The site's own ports are `apps/web/src/platform/web-ports.ts`. `AppShell` makes the client from them and provides it; a
-  component gets its screen by `useClient().review(options)` and imports neither `api` nor a helper of the browser for
-  what the screen does. A phone app brings a ports file of its own and, with React, a context in place of `use-client.ts`.
-- One screen is one `create<Screen>(ports, options)` that returns a `Store` (`store.ts`) and its actions: `review.ts` is the
-  pattern. The address is read by the component and comes in as `options`. Vue reads a store by `lib/use-store.ts`; React
-  would by `useSyncExternalStore(store.subscribe, store.get)`. A test hands `createClient` its own ports.
+The library that draws the site can be swapped without touching what the site does (owner, 2026-12-26: Vue now, React later).
+Five folders, each knowing only what stands above it; `pnpm lint:deps` breaks the build on an import against the arrows:
+
+| Folder | Holds | Knows |
+| --- | --- | --- |
+| `lib/` | plain functions and types | core |
+| `client/` | what a screen knows and does; the ports it asks for | `lib/` |
+| `platform/` | how a browser does it: requests, storage, vibration, the live stream | `client/`, `lib/` |
+| `vue/` | how Vue follows it: refs over the stores, gestures, focus, icons | all three |
+| `components/` | what is drawn and which press calls what | `vue/`, `client/`, `lib/` |
+
+- **To swap the library, replace `vue/` and `components/`.** The other three name no library. A phone app also replaces
+  `platform/`. `client/tsconfig.json` has no DOM and runs in the build, so nothing of a browser slips in either.
+- **`webNotMovedYet` in `.dependency-cruiser.cjs` lists the files written before the layers.** It only gets shorter: move a
+  file's logic to `client/`, take the file off. Never add to it; a new screen starts in `client/`.
+- **A screen asks for interfaces, never for who does the work.** `client/ports.ts` names what screens need; a screen takes
+  only its own part of them (`ReviewPorts`). `createClient(ports)` in `container.ts` is the one place that puts everything
+  together: what the app has one of (the learner, the settings, the language, the outbox, toasts) is made once and handed to
+  the screens that need it. No library and no decorators: a port is a plain object, so a missing one is a type error, not a
+  surprise at run time. The site's ports are `platform/web-ports.ts`.
+- One screen is one `create<Screen>(ports, options)` that returns a `Store` (`client/store.ts`) and its actions: `review.ts`
+  is the pattern. A component gets it by `useClient().review(options)`. The address is read by the component and comes in as
+  `options`. A test hands the screen its own ports.
+- **State is replaced, never changed in place.** Vue's deep `ref` hid the difference (`steps[step] = true`); a store does not.
+- **Vue follows whatever store is read while it draws** (`vue/use-store.ts`, through `watchStores`), so a template may call
+  any function of a screen. React would subscribe by hand: `useSyncExternalStore(store.subscribe, store.get)`.
+- What the whole site reads (`me`, `settings`, `t`) comes from `vue/` as refs over the client's stores: no logic there.
 - Which of its pictures a screen shows is decided there too (`reviewScreen`), and texts leave it as keys.
 - Scrolling, focus, keys and open popovers' places stay in the component: each renderer has its own.
-- **Pin a screen before moving it.** Scenarios are played on the old component and what it did is kept as a snapshot; the new
-  screen has to repeat it (`review.pinning.test.ts`). A snapshot recorded from the new code proves nothing. Break the new
-  code on purpose a few times too: a slip the scenarios miss needs one more scenario.
-- **Moved so far: Review.** A screen moves when it is next worked on, with its tests; a new screen starts there. The
-  `use-*.ts` files in `lib/` still stand on Vue's `ref` and are next.
+- **Pin a screen before moving it.** `apps/web/test/screens` opens a whole page, presses what is on it by name, answers for
+  the server and keeps what was shown and asked as a snapshot. A scenario knows nothing of Vue but one `mount`, so it checks
+  the same page drawn by another library too. Record it on the commit before the move (a `git worktree`), then run the same
+  file on the new code: a snapshot recorded from the new code proves nothing. Break the new code on purpose a few times: a
+  slip the scenarios miss needs one more scenario.
 
 ### Grammar track — `packages/core/src/modules/grammar-track`, `packages/core/src/modules/exercises`
 
@@ -298,7 +312,7 @@ Behavioral invariants, not API surface — read source for signatures.
   shows beside it: most famous templates are somebody's photo or film still and are not free (owner, 2026-12-26). The allowance is its own
   (`meme_talk` setting, zero credits). Which memes were seen is kept on the device (`lib/memes.ts`); those marked `famous` come first.
 - What is still being tried out is not shown until the server says who may open it; whoever had it on the last visit sees it at once
-  (`apps/web/src/lib/tried-out.ts`), or its tile would push the page down on every visit.
+  (`apps/web/src/vue/tried-out.ts`), or its tile would push the page down on every visit.
 - "Radio intercept" (for testers until it is opened in the admin panel) is a listening game: turn a knob until a voice comes through the noise,
   then put its sentence together. It says the phrases of the run and plays the run's recordings (`public/run/audio`), a clip fetched only when its
   wave comes, so listening costs nothing on any plan. `apps/web/src/lib/radio`: `radio.ts` holds the rules (the dial, the tiles, the verdict),
@@ -402,7 +416,7 @@ Behavioral invariants, not API surface — read source for signatures.
 - `nickname-presets.ts` holds the ready names of every interface language. The first `GET /api/me`
   after onboarding gives the learner a random free one (`ensureLearnerProfile`).
 - The drawings are in `apps/web/src/lib/monster-art.ts`: one function of parts and a face. `MonsterBody` draws the
-  learner's own (`lib/own-monster.ts`) or the app's; the landing site never fills that store, so it shows the app's.
+  learner's own (`vue/own-monster.ts`) or the app's; the landing site never fills that store, so it shows the app's.
 
 ### Starter words — `packages/core/src/modules/starter-words`
 

@@ -68,12 +68,12 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { lang, t } from "../lib/i18n";
+import { lang, t } from "../vue/i18n";
 import { KIDS_STICKERS } from "../lib/kids-content";
 import { KIDS_VOICE_LANGS, type KidsVoiceLang } from "../lib/kids-lines";
 import { musicOn, refreshMusic, setMusic } from "../lib/kids-music";
 import { loadKidsVoiceLang, saveKidsVoiceLang } from "../lib/kids-store";
-import { languageName, settings } from "../lib/settings-store";
+import { languageName, settings } from "../vue/settings";
 import { useKidsGame } from "../lib/use-kids-game";
 import AppSelect from "./AppSelect.vue";
 import BackLink from "./BackLink.vue";

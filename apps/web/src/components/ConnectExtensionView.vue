@@ -33,10 +33,10 @@
 <script setup lang="ts">
 import { CircleCheck } from "lucide-vue-next";
 import { nextTick, ref } from "vue";
-import { api } from "../lib/api";
+import { api } from "../platform/api";
 import { handCodeToExtension } from "../lib/extension-connect";
 import { EXTENSION_STORE_URL } from "../lib/extension-store";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import BackLink from "./BackLink.vue";
 import ExtensionHistory from "./ExtensionHistory.vue";
 import InstallExtensionCard from "./InstallExtensionCard.vue";

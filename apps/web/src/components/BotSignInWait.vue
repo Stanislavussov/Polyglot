@@ -18,7 +18,7 @@
 <script setup lang="ts">
 import { LoaderCircle } from "lucide-vue-next";
 import { onMounted, ref } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import TelegramLogo from "./TelegramLogo.vue";
 
 defineProps<{ href: string; code: string }>();

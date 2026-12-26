@@ -1,4 +1,4 @@
-import type { ComposerMode } from "./composer-modes";
+import type { ComposerMode } from "../vue/composer-modes";
 
 const ANYTIME = ["web.translate.greet.what", "web.translate.greet.newWord", "web.translate.greet.heard"] as const;
 const BY_PART_OF_DAY = {

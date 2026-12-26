@@ -21,9 +21,9 @@
 
 <script setup lang="ts">
 import { Link2, Mail, Share2 } from "lucide-vue-next";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { emailShareLink, telegramShareLink } from "../lib/invite-link";
-import { toast } from "../lib/toast";
+import { toast } from "../vue/toast";
 import TelegramLogo from "./TelegramLogo.vue";
 
 /** `failed`: the message's key when there will be no link. */

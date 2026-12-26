@@ -23,7 +23,7 @@
 <script setup lang="ts">
 import { History } from "lucide-vue-next";
 import { useId, watch } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { bringIntoView } from "../lib/bring-into-view";
 import type { WordExplore } from "../lib/use-word-explore";
 import CardFold from "./CardFold.vue";

@@ -10,7 +10,8 @@ Vue: 257 components, many with their logic inside. The owner means to move the c
 ## Decision
 
 The logic of a screen moves out of its component into `apps/web/src/client`, which knows neither Vue nor the browser.
-Components only draw. What it needs from outside comes in through interfaces (ports), put together in one container (the
+Components only draw, and what ties them to Vue stands in a folder of its own (`vue/`), so the library can be swapped by
+replacing those two folders (the owner's words: "so that I can simply swap the library"). What it needs from outside comes in through interfaces (ports), put together in one container (the
 owner asked for dependency injection). It goes screen by screen, Review first, and nothing changes for the learner. It is a folder with a
 checked border, not a package: it becomes one when a second app reads it.
 
@@ -22,4 +23,5 @@ checked border, not a package: it becomes one when a second app reads it.
 
 ## Breaks if
 
-New logic goes on being written in components: then the move never ends. The border guards only what is already inside it.
+New logic goes on being written in components: then the move never ends. The linter holds the borders for
+every file but the ones it lists as not moved yet; that list may only get shorter.

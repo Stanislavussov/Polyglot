@@ -33,8 +33,8 @@
 <script setup lang="ts">
 import { ChevronDown, ChevronUp } from "lucide-vue-next";
 import { shallowRef, useTemplateRef } from "vue";
-import { haptic } from "../lib/haptics";
-import { t } from "../lib/i18n";
+import { haptic } from "../platform/haptics";
+import { t } from "../vue/i18n";
 import LockBody from "./LockBody.vue";
 
 const props = defineProps<{ dials: readonly number[]; open: boolean; /** The last code was wrong. */ shut: boolean; label: string }>();

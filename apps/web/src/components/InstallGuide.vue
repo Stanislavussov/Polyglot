@@ -50,10 +50,10 @@ import {
   SquarePlus,
 } from "lucide-vue-next";
 import { type Component, computed, nextTick, ref, watch } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { type GuideIcon, guideSteps } from "../lib/install-guide";
-import { closeInstallGuide, currentGuideKind, installGuide, promptInstall } from "../lib/pwa-runtime";
-import { toast } from "../lib/toast";
+import { closeInstallGuide, currentGuideKind, installGuide, promptInstall } from "../vue/pwa-runtime";
+import { toast } from "../vue/toast";
 import BottomSheet from "./BottomSheet.vue";
 import StepProgress from "./StepProgress.vue";
 

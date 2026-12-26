@@ -8,8 +8,8 @@
 
 <script setup lang="ts">
 import { BookOpen, Headphones } from "lucide-vue-next";
-import { t } from "../lib/i18n";
-import { type PaidFeatureEmits, type PaidFeatureProps, usePaidFeature } from "../lib/paid-features";
+import { t } from "../vue/i18n";
+import { type PaidFeatureEmits, type PaidFeatureProps, usePaidFeature } from "../vue/paid-features";
 import PaidBadge from "./PaidBadge.vue";
 import ToggleChip from "./ToggleChip.vue";
 

@@ -4,7 +4,7 @@
 
 <script setup lang="ts">
 import { ref, watch } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import type { SaveState } from "../lib/save-button";
 import SaveButton from "./word/SaveButton.vue";
 

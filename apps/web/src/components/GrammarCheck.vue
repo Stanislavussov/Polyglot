@@ -51,10 +51,11 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { ApiError } from "../lib/api";
-import { t } from "../lib/i18n";
-import { practiceStep } from "../lib/practice-log";
-import { type GrammarResult, learnApi } from "../lib/learn-api";
+import { ApiError } from "../platform/api";
+import { t } from "../vue/i18n";
+import { practiceStep } from "../vue/practice-log";
+import type { GrammarResult } from "../lib/learn-types";
+import { learnApi } from "../platform/learn-api";
 import ComposerCard from "./ComposerCard.vue";
 import LimitNotice from "./LimitNotice.vue";
 

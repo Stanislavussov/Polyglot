@@ -9,8 +9,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const server = vi.hoisted(() => ({ savedGamePhrases: vi.fn(), saveGamePhrase: vi.fn() }));
-vi.mock("./learn-api", () => ({ learnApi: server }));
-vi.mock("./practice-log", () => ({ practiceStep: () => undefined }));
+vi.mock("../platform/learn-api", () => ({ learnApi: server }));
+vi.mock("../vue/practice-log", () => ({ practiceStep: () => undefined }));
 const { useGamePhrases } = await import("./use-game-phrases");
 
 beforeEach(() => {

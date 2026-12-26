@@ -17,7 +17,7 @@
 
 <script setup lang="ts">
 import { Trash2 } from "lucide-vue-next";
-import { t } from "../../lib/i18n";
+import { t } from "../../vue/i18n";
 import type { SaveState } from "../../lib/save-button";
 import SaveButton from "./SaveButton.vue";
 

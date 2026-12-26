@@ -17,7 +17,7 @@
 </template>
 
 <script setup lang="ts">
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import type { Rating } from "../lib/types";
 
 defineProps<{ ratings: readonly { value: Rating; label: string }[]; busy: boolean }>();

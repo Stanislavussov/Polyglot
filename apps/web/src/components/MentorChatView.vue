@@ -11,7 +11,7 @@
 
 <script setup lang="ts">
 import BackLink from "./BackLink.vue";
-import { t } from "../lib/i18n";
-import { featureAccess, showPlansFor } from "../lib/paid-features";
+import { t } from "../vue/i18n";
+import { featureAccess, showPlansFor } from "../vue/paid-features";
 import MentorChat from "./MentorChat.vue";
 </script>

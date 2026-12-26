@@ -1,5 +1,5 @@
 import { computed, ref, watch } from "vue";
-import { me } from "./me-store";
+import { me } from "../vue/me";
 
 const HIDDEN_KEY = "web.levelOffer.hidden";
 const CACHE_KEY = "web.levelOffer";

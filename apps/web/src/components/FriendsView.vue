@@ -100,14 +100,14 @@
 <script setup lang="ts">
 import { Link2, UserMinus, UserRound } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref } from "vue";
-import type { BarAction } from "../lib/action-bar";
-import { api } from "../lib/api";
-import { t } from "../lib/i18n";
+import type { BarAction } from "../vue/action-bar";
+import { api } from "../platform/api";
+import { t } from "../vue/i18n";
 import { inviteTokenIn } from "../lib/invite-link";
-import { me } from "../lib/me-store";
+import { me } from "../vue/me";
 import { oneAtATime } from "../lib/one-at-a-time";
-import { useFriendNews } from "../lib/friend-news";
-import { toast } from "../lib/toast";
+import { useFriendNews } from "../vue/friend-news";
+import { toast } from "../vue/toast";
 import type { AskFriendOutcome, DictionaryInvitation, Friend, FriendInList } from "../lib/types";
 import ActionMenu from "./ActionMenu.vue";
 import DictionaryInvitations from "./DictionaryInvitations.vue";

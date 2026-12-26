@@ -3,13 +3,13 @@
  * undoing reach the server in the order they were given.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { learnApi } from "./learn-api";
+import { learnApi } from "../platform/learn-api";
+import { toastFailure } from "../vue/toast";
 import { isLiked, toggleLike } from "./suggestion-likes";
-import { toastFailure } from "./toast";
 
-vi.mock("./learn-api", () => ({ learnApi: { likeVideo: vi.fn() } }));
-vi.mock("./toast", () => ({ toastFailure: vi.fn() }));
-vi.mock("./i18n", () => ({ t: (key: string) => key }));
+vi.mock("../platform/learn-api", () => ({ learnApi: { likeVideo: vi.fn() } }));
+vi.mock("../vue/toast", () => ({ toastFailure: vi.fn() }));
+vi.mock("../vue/i18n", () => ({ t: (key: string) => key }));
 
 beforeEach(() => {
   vi.mocked(learnApi.likeVideo).mockReset();

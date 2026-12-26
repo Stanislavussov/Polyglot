@@ -3,7 +3,7 @@
  */
 import { loginChallenge, loginCode, readSignInStartPayload } from "@polyglot/core/login-link";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError } from "./api";
+import { ApiError } from "../platform/api";
 import { newBotSignIn, pollBotSignIn, savedBotSignIn, WAIT_MS } from "./bot-sign-in";
 import type { Me } from "./types";
 

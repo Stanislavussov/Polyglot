@@ -33,7 +33,7 @@
 import { Smile, UserRound } from "lucide-vue-next";
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui";
 import { computed } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import type { CoverPerson } from "../lib/types";
 import MonsterFigure from "./MonsterFigure.vue";
 

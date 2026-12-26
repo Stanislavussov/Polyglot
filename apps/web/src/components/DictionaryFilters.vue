@@ -29,7 +29,7 @@
 
 <script setup lang="ts">
 import { Check } from "lucide-vue-next";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import type { DictionaryFilterState } from "../lib/types";
 
 type Key = "type" | "difficulty" | "review";

@@ -17,7 +17,7 @@
 import { Sparkles } from "lucide-vue-next";
 import { DropdownMenuContent, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuTrigger } from "reka-ui";
 import { computed } from "vue";
-import { type BarAction, MENU } from "../lib/action-bar";
+import { type BarAction, MENU } from "../vue/action-bar";
 import type { WordExplore } from "../lib/use-word-explore";
 import ActionMenuItem from "./ActionMenuItem.vue";
 

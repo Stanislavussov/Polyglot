@@ -31,7 +31,7 @@
 <script setup lang="ts">
 import { DropdownMenuContent, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuTrigger } from "reka-ui";
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from "vue";
-import { type BarAction, MENU, splitByRoom } from "../lib/action-bar";
+import { type BarAction, MENU, splitByRoom } from "../vue/action-bar";
 import ActionMenu from "./ActionMenu.vue";
 import ActionMenuItem from "./ActionMenuItem.vue";
 

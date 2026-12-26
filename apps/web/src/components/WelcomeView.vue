@@ -88,14 +88,14 @@
 <script setup lang="ts">
 import { Gift } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
-import { ApiError, api } from "../lib/api";
-import { t } from "../lib/i18n";
+import { ApiError, api } from "../platform/api";
+import { t } from "../vue/i18n";
 import { MAX_LEARNING_LANGS } from "../lib/learning-langs";
 import { inviteTokenIn } from "../lib/invite-link";
-import { refreshMe } from "../lib/me-store";
+import { refreshMe } from "../vue/me";
 import { returnPath } from "../lib/return-path";
 import { browserZone } from "../lib/browser-zone";
-import { saveSettings, settings } from "../lib/settings-store";
+import { saveSettings, settings } from "../vue/settings";
 import type { TranslateResult } from "../lib/types";
 import { type DemoWord, demoWords, languageOfWord, resumeStep, stepNumber, WELCOME_STEP_COUNT, type WelcomeStep } from "../lib/welcome-steps";
 import ChoiceFlag from "./ChoiceFlag.vue";

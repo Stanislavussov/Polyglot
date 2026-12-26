@@ -1,4 +1,4 @@
-import { api } from "./api";
+import { api } from "../platform/api";
 
 type Found = Awaited<ReturnType<typeof api.photoLookup>>;
 

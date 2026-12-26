@@ -12,7 +12,7 @@
 </template>
 
 <script setup lang="ts">
-import { LINE_TEXT, type LineSize } from "../../lib/word-card";
+import { LINE_TEXT, type LineSize } from "../../vue/word-card";
 import LangFlag from "../LangFlag.vue";
 import IconRow from "./IconRow.vue";
 

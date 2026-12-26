@@ -38,10 +38,10 @@ import {
   DropdownMenuTrigger,
 } from "reka-ui";
 import { computed } from "vue";
-import { MENU, MENU_ITEM } from "../lib/action-bar";
-import { COMPOSER_MODES, type ComposerMode, composerMode } from "../lib/composer-modes";
-import { t } from "../lib/i18n";
-import { featureAccess, needsPlan, type PlanRowId, showPlansFor } from "../lib/paid-features";
+import { MENU, MENU_ITEM } from "../vue/action-bar";
+import { COMPOSER_MODES, type ComposerMode, composerMode } from "../vue/composer-modes";
+import { t } from "../vue/i18n";
+import { featureAccess, needsPlan, type PlanRowId, showPlansFor } from "../vue/paid-features";
 import PaidBadge from "./PaidBadge.vue";
 
 const props = defineProps<{ modelValue: ComposerMode; disabled?: boolean }>();

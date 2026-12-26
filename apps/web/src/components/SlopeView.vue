@@ -78,13 +78,13 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef } from "vue";
 import { gameLevel } from "../lib/game-level";
-import { lang, t } from "../lib/i18n";
+import { lang, t } from "../vue/i18n";
 import { dayOf } from "../lib/kids-memory";
 import { loadPart } from "../lib/load-part";
-import { ownMonster } from "../lib/own-monster";
+import { ownMonster } from "../vue/own-monster";
 import { RunSound } from "../lib/phrase-run/sound";
-import { practiceStep } from "../lib/practice-log";
-import { settings } from "../lib/settings-store";
+import { practiceStep } from "../vue/practice-log";
+import { settings } from "../vue/settings";
 import type { SlopeResult } from "../lib/slope/game";
 import { fullPair, meaningOf, PAIR_LEVELS, type PairKind, type WordPair } from "@polyglot/core/slope-pairs";
 import { chooseFamilies, type Family } from "../lib/slope/ride";

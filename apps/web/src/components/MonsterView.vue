@@ -6,6 +6,6 @@
 </template>
 
 <script setup lang="ts">
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import MonsterEditor from "./MonsterEditor.vue";
 </script>

@@ -11,8 +11,8 @@
  * 6. A finished game goes to the end of the list; without a storage nothing breaks.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { GamePage, LearnFeatures } from "../vue/learn-modes";
 import { gameNext, noteFinished } from "./game-next";
-import type { GamePage, LearnFeatures } from "./learn-modes";
 
 const features = (over: Partial<Record<string, "off" | "locked">> = {}, english = true): LearnFeatures => ({
   english,

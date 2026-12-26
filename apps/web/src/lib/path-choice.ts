@@ -1,9 +1,9 @@
 import { computed } from "vue";
-import { api } from "./api";
-import { t } from "./i18n";
-import { me, refreshMe } from "./me-store";
-import { featureAccess } from "./paid-features";
-import { toast } from "./toast";
+import { api } from "../platform/api";
+import { t } from "../vue/i18n";
+import { me, refreshMe } from "../vue/me";
+import { featureAccess } from "../vue/paid-features";
+import { toast } from "../vue/toast";
 
 /** The Path is open to this learner, and they did not choose to study without it. */
 export const followsPath = computed(() => featureAccess("path") === "ok" && me.value?.learnsByPath !== false);

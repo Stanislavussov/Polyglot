@@ -1,4 +1,4 @@
-import { updateNow } from "./required-update";
+import { updateNow } from "../platform/required-update";
 
 const KEY = "polyglot.reloaded.";
 

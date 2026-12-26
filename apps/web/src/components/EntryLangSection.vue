@@ -45,10 +45,10 @@ import WordHeadline from "./word/WordHeadline.vue";
 import { CalendarClock, RotateCw } from "lucide-vue-next";
 import { computed } from "vue";
 import { formatDue } from "../lib/format";
-import { lang, t } from "../lib/i18n";
-import { languageName } from "../lib/settings-store";
+import { lang, t } from "../vue/i18n";
+import { languageName } from "../vue/settings";
 import type { AudioAccess, EntryDetail, EntryReviewState } from "../lib/types";
-import { showPlansFor } from "../lib/paid-features";
+import { showPlansFor } from "../vue/paid-features";
 import SpeakButton from "./SpeakButton.vue";
 import ExampleList from "./ExampleList.vue";
 

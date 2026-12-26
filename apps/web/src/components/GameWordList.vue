@@ -20,7 +20,7 @@
 <script setup lang="ts">
 import { Check, Lightbulb, SkipForward, X } from "lucide-vue-next";
 import type { Component } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import type { HistoryWord } from "../lib/snake-store";
 import { showGameTranslation } from "../lib/word-game-settings";
 import GameSave from "./GameSave.vue";

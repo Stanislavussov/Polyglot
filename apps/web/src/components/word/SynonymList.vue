@@ -23,7 +23,7 @@
 
 <script setup lang="ts">
 import { useId } from "vue";
-import { t } from "../../lib/i18n";
+import { t } from "../../vue/i18n";
 
 /** `pickable`: each synonym is a button that asks for its own card (the translate page). */
 defineProps<{ synonyms: string[]; stream?: boolean; pickable?: boolean }>();

@@ -6,8 +6,7 @@
 import { expect, it } from "vitest";
 import type { CardFrontFields, Rating, ReviewCard, ReviewState } from "../lib/types";
 import { ApiError } from "./api-error";
-import { createClient } from "./container";
-import { type ReviewOptions, reviewScreen } from "./review";
+import { createReview, type ReviewOptions, reviewScreen } from "./review";
 
 type Answer = ReviewState | Error;
 
@@ -82,18 +81,21 @@ const gone = new ApiError(404, { code: "not_found" });
 const down = new ApiError(500, {});
 
 function openScreen(world: World, { api, signal, now, stored }: Outside): Screen {
-  const review = createClient({
-    reviewApi: api as never,
-    haptics: { play: (event) => signal(`haptic ${event}`) },
-    practiceLog: { step: (mode, step) => signal(`${mode} ${step}`) },
-    clock: { now },
-    today: {
-      read: <T>() => stored.value as T | null,
-      write: (_, value) => {
-        stored.value = value;
+  const review = createReview(
+    {
+      api: api as never,
+      haptics: { play: (event) => signal(`haptic ${event}`) },
+      practice: { step: (mode, step) => signal(`${mode} ${step}`) },
+      clock: { now },
+      today: {
+        read: <T>() => stored.value as T | null,
+        write: (_, value) => {
+          stored.value = value;
+        },
       },
     },
-  }).review(world);
+    world,
+  );
   return {
     see() {
       const { dealt, ...rest } = review.get();

@@ -25,7 +25,7 @@
 <script setup lang="ts">
 import { ChevronRight } from "lucide-vue-next";
 import { DropdownMenuItem, DropdownMenuPortal, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from "reka-ui";
-import { type BarAction, MENU, MENU_ITEM } from "../lib/action-bar";
+import { type BarAction, MENU, MENU_ITEM } from "../vue/action-bar";
 import { HUE_ICON } from "../lib/hues";
 import PaidBadge from "./PaidBadge.vue";
 

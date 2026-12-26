@@ -1,7 +1,7 @@
 import { ref } from "vue";
-import { t } from "./i18n";
-import { learnApi } from "./learn-api";
-import { toastFailure } from "./toast";
+import { learnApi } from "../platform/learn-api";
+import { t } from "../vue/i18n";
+import { toastFailure } from "../vue/toast";
 
 /** Given or taken back on this page; they stand before what the server said when the page asked. */
 const given = ref(new Map<string, boolean>());

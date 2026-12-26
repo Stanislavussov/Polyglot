@@ -2,5 +2,7 @@
   "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
     "jsx": "preserve"
-  }
+  },
+  // Timers for the code that is checked without a DOM; here the DOM's own are meant.
+  "exclude": ["node_modules", "dist", "src/client/universal.d.ts"]
 }

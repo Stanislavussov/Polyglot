@@ -39,7 +39,7 @@ import { Plus, SmilePlus } from "lucide-vue-next";
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui";
 import { nextTick, ref, watch } from "vue";
 import { EMOJI_POPOVER_HEIGHT } from "../lib/emoji-set";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { quickReactions, recentReactions, rememberReaction } from "../lib/recent-reactions";
 import { visibleSpot } from "../lib/visible-spot";
 import EmojiPicker from "./EmojiPicker.vue";

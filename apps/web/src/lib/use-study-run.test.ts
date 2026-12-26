@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { StudyExercise, StudyLesson, TopicReturn } from "./rules-api";
+import type { StudyExercise, StudyLesson, TopicReturn } from "./rules-types";
 import { type StudyStep, useStudyRun } from "./use-study-run";
 
 const words = { choice: "", labels: {}, reasons: {} };

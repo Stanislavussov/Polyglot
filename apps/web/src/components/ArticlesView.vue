@@ -99,12 +99,13 @@ import BackLink from "./BackLink.vue";
 import LibraryRow from "./LibraryRow.vue";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-vue-next";
 import { onBeforeUnmount, onMounted, ref } from "vue";
-import { ApiError } from "../lib/api";
-import { t } from "../lib/i18n";
-import { practiceStep } from "../lib/practice-log";
-import { type Article, type ExtractedPhrase, learnApi } from "../lib/learn-api";
+import { ApiError } from "../platform/api";
+import { t } from "../vue/i18n";
+import { practiceStep } from "../vue/practice-log";
+import type { Article, ExtractedPhrase } from "../lib/learn-types";
+import { learnApi } from "../platform/learn-api";
 import { pollLoop } from "../lib/poll-loop";
-import { scrollToBlock } from "../lib/scroll-to-block";
+import { scrollToBlock } from "../vue/scroll-to-block";
 import LimitNotice from "./LimitNotice.vue";
 import PhraseCard from "./PhraseCard.vue";
 

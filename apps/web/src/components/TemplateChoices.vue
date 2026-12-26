@@ -16,7 +16,7 @@
 
 <script setup lang="ts">
 import { TEMPLATE_FIELD_KEYS } from "../lib/card-template";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import type { TemplateFields } from "../lib/types";
 
 defineProps<{ fields: TemplateFields; disabled?: boolean }>();

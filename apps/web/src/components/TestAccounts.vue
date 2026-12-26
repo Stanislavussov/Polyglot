@@ -39,11 +39,11 @@
 <script setup lang="ts">
 import { FlaskConical } from "lucide-vue-next";
 import { onMounted, ref, watch } from "vue";
-import { ApiError, api } from "../lib/api";
-import { lang, t } from "../lib/i18n";
-import { loadMe, me } from "../lib/me-store";
+import { ApiError, api } from "../platform/api";
+import { lang, t } from "../vue/i18n";
+import { loadMe, me } from "../vue/me";
 import { openTestAccount } from "../lib/test-accounts";
-import { toast } from "../lib/toast";
+import { toast } from "../vue/toast";
 import type { TestAccount } from "../lib/types";
 import SettingsRow from "./SettingsRow.vue";
 

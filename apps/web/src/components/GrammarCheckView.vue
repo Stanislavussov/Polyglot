@@ -8,6 +8,6 @@
 
 <script setup lang="ts">
 import BackLink from "./BackLink.vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import GrammarCheck from "./GrammarCheck.vue";
 </script>

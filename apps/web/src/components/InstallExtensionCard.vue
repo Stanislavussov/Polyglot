@@ -10,7 +10,7 @@
 </template>
 
 <script setup lang="ts">
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import ExtensionConnections from "./ExtensionConnections.vue";
 import MonsterPlug from "./MonsterPlug.vue";
 

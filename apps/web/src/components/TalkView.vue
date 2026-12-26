@@ -127,13 +127,14 @@
 <script setup lang="ts">
 import { ChevronRight, Mic, Settings } from "lucide-vue-next";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { ApiError } from "../lib/api";
-import { lang, t } from "../lib/i18n";
+import { ApiError } from "../platform/api";
+import { lang, t } from "../vue/i18n";
 import { myTopics, topicName } from "../lib/path-topics";
-import { practiceStep } from "../lib/practice-log";
+import { practiceStep } from "../vue/practice-log";
 import { releaseMicStream } from "../lib/mic-stream";
-import { languageName, settings } from "../lib/settings-store";
-import { type TalkDetail, type TalkHistory, talkApi } from "../lib/talk-api";
+import { languageName, settings } from "../vue/settings";
+import type { TalkDetail, TalkHistory } from "../lib/talk-types";
+import { talkApi } from "../platform/talk-api";
 import { ownTone, pickOffered, rememberTone, rememberVoice, storedTone, storedVoice, voiceName } from "../lib/talk-choices";
 import AppSelect from "./AppSelect.vue";
 import BackLink from "./BackLink.vue";

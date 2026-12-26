@@ -85,15 +85,15 @@
 import { DEFAULT_MONSTER } from "@polyglot/core/learner-profile";
 import { Coins, Heart, HeartPlus, Lightbulb, Magnet, Shield } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { loadPart } from "../lib/load-part";
-import { ownMonster } from "../lib/own-monster";
+import { ownMonster } from "../vue/own-monster";
 import type { RunEngine, RunEngineOptions, RunHud, RunMove, RunResult } from "../lib/phrase-run/engine";
 import type { RunPhrase } from "@polyglot/core/run-phrases";
 import { HUNT_COINS, LIVES } from "../lib/phrase-run/run";
 import type { BagItem } from "../lib/phrase-run/shop";
 import type { RunSound } from "../lib/phrase-run/sound";
-import { useGamePause } from "../lib/use-game-pause";
+import { useGamePause } from "../vue/use-game-pause";
 import GamePaused from "./GamePaused.vue";
 import GameStatus from "./GameStatus.vue";
 import MonsterLoader from "./MonsterLoader.vue";

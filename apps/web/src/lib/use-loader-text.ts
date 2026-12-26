@@ -1,5 +1,5 @@
 import { onBeforeUnmount, type Ref, ref, watch } from "vue";
-import { api } from "./api";
+import { api } from "../platform/api";
 import type { LoaderPhrases } from "./types";
 
 // Same uneven schedule as the bot loader: move early, then space out as the wait grows.

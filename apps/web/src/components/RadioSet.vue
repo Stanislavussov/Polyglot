@@ -43,7 +43,7 @@
 <script setup lang="ts">
 import { Minus, Plus } from "lucide-vue-next";
 import { ref } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { DIAL, onDial, stepAt } from "../lib/radio/radio";
 
 const props = defineProps<{

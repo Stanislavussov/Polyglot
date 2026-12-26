@@ -1,4 +1,4 @@
-import type { Expression, ExtractedPhrase, PickItem } from "./learn-api";
+import type { Expression, ExtractedPhrase, PickItem } from "./learn-types";
 import type { TranslateExample, TranslateResult, TranslateTarget } from "./types";
 import { etymologyEligible } from "./use-word-explore";
 

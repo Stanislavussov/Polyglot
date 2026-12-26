@@ -1,5 +1,6 @@
-import { learnApi, type PhraseGame } from "./learn-api";
-import { practiceStep } from "./practice-log";
+import { learnApi } from "../platform/learn-api";
+import { practiceStep } from "../vue/practice-log";
+import type { PhraseGame } from "./learn-types";
 import { useSaves } from "./use-saves";
 
 export interface PlayedPhrase {

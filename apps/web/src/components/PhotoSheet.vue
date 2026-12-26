@@ -83,11 +83,11 @@
 import { Camera, ChevronDown, Languages, ScanSearch, WholeWord } from "lucide-vue-next";
 import { DialogTitle } from "reka-ui";
 import { computed, nextTick, ref, shallowRef, useTemplateRef } from "vue";
-import { t } from "../lib/i18n";
-import { refreshMe } from "../lib/me-store";
-import { featureAccess, needsPlan, showPlansFor, usePaidFeature } from "../lib/paid-features";
+import { t } from "../vue/i18n";
+import { refreshMe } from "../vue/me";
+import { featureAccess, needsPlan, showPlansFor, usePaidFeature } from "../vue/paid-features";
 import { type PreparedPhoto, preparePhoto } from "../lib/photo-prepare";
-import { languageName } from "../lib/settings-store";
+import { languageName } from "../vue/settings";
 import { usePhotoTranslation } from "../lib/use-photo-translation";
 import BottomSheet from "./BottomSheet.vue";
 import LangBadge from "./LangBadge.vue";

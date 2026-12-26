@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import { LoaderCircle, Volume2 } from "lucide-vue-next";
 import { ref } from "vue";
-import { talkApi } from "../lib/talk-api";
+import { talkApi } from "../platform/talk-api";
 
 const props = defineProps<{ voice: string; lang?: string; label: string }>();
 const emit = defineEmits<{ failed: [] }>();

@@ -42,7 +42,7 @@
 import { Fingerprint } from "lucide-vue-next";
 import { onMounted, ref } from "vue";
 import { startGoogleSignIn } from "../lib/google-sign-in";
-import { lang, t } from "../lib/i18n";
+import { lang, t } from "../vue/i18n";
 import { loadTelegramWidget, openTelegramLogin } from "../lib/sign-in-widgets";
 import GoogleLogo from "./GoogleLogo.vue";
 import TelegramLogo from "./TelegramLogo.vue";

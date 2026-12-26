@@ -15,9 +15,9 @@
 <script setup lang="ts">
 import { Loader2 } from "lucide-vue-next";
 import { ref, watch } from "vue";
-import { ApiError } from "../lib/api";
-import { t } from "../lib/i18n";
-import { learnApi } from "../lib/learn-api";
+import { ApiError } from "../platform/api";
+import { t } from "../vue/i18n";
+import { learnApi } from "../platform/learn-api";
 
 const props = defineProps<{ lang: string }>();
 const emit = defineEmits<{ recommended: [] }>();

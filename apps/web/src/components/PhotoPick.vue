@@ -18,7 +18,7 @@
 <script setup lang="ts">
 import { Plus } from "lucide-vue-next";
 import { nextTick, useTemplateRef } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 
 const props = defineProps<{ text: string; translation: string; lang: string; before: string | null; after: string | null }>();
 const emit = defineEmits<{ add: [side: "before" | "after"] }>();

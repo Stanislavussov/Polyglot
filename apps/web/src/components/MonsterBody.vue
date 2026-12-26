@@ -8,7 +8,7 @@
 import { DEFAULT_MONSTER, type Monster } from "@polyglot/core/learner-profile";
 import { computed } from "vue";
 import { drawMonster, type MonsterFace, monsterColor } from "../lib/monster-art";
-import { ownMonster } from "../lib/own-monster";
+import { ownMonster } from "../vue/own-monster";
 
 const props = withDefaults(defineProps<{ monster?: Monster | null; face?: MonsterFace }>(), { monster: null, face: "calm" });
 

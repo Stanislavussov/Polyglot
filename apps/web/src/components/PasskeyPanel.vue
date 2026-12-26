@@ -17,7 +17,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 
 // Two buttons, not one: a browser does not tell "no passkey here" from "closed the window", so the page
 // cannot decide by itself to create an account.

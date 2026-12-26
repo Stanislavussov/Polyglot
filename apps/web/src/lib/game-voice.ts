@@ -1,5 +1,5 @@
 import { onScopeDispose, watch } from "vue";
-import { api } from "./api";
+import { api } from "../platform/api";
 import type { AudioAccess } from "./types";
 import { gameVoiceOn } from "./word-game-settings";
 

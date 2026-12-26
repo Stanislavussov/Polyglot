@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import { Play } from "lucide-vue-next";
 import { computed } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { clockTime } from "../lib/video-format";
 import { youtubeLink } from "../lib/youtube-link";
 

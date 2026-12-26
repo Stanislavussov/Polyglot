@@ -9,11 +9,11 @@
  * 5. The words join what was already typed, never replace it, and never pass the box's limit.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError } from "./api";
+import { ApiError } from "../platform/api";
 
 const transcribe = vi.fn();
-vi.mock("./api", async (original) => ({
-  ...(await original<typeof import("./api")>()),
+vi.mock("../platform/api", async (original) => ({
+  ...(await original<typeof import("../platform/api")>()),
   api: { transcribe: (...args: unknown[]) => transcribe(...args) },
 }));
 const startWavRecording = vi.fn();

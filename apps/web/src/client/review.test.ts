@@ -14,9 +14,9 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ReviewCard, ReviewState } from "../lib/types";
 import { ApiError } from "./api-error";
-import { createClient } from "./container";
-import type { Haptics, PracticeLog, ReviewApi } from "./ports";
-import { frontHas, type ReviewOptions, reviewScreen, speaks } from "./review";
+import type { Haptics } from "./ports";
+import type { Practice } from "./practice";
+import { createReview, frontHas, type ReviewApi, type ReviewOptions, reviewScreen, speaks } from "./review";
 
 const card = (entryId: number): ReviewCard => ({
   entryId,
@@ -61,18 +61,21 @@ function setup(options: ReviewOptions = {}, kept: { task: string; seen: number[]
     removeEntry: vi.fn<ReviewApi["removeEntry"]>().mockResolvedValue(undefined),
     restoreEntry: vi.fn<ReviewApi["restoreEntry"]>().mockResolvedValue(undefined),
     cardFront: vi.fn<ReviewApi["cardFront"]>().mockResolvedValue({ hint: false, synonyms: true, example: true }),
-    setCardFront: vi.fn<ReviewApi["setCardFront"]>().mockResolvedValue(undefined),
+    setCardFront: vi.fn<ReviewApi["setCardFront"]>().mockResolvedValue({ hint: false, synonyms: true, example: true }),
   };
-  const practiceStep = vi.fn<PracticeLog["step"]>();
+  const practiceStep = vi.fn<Practice["step"]>();
   const haptic = vi.fn<Haptics["play"]>();
   const shownToday = { write: vi.fn() };
-  const review = createClient({
-    reviewApi: api,
-    haptics: { play: haptic },
-    practiceLog: { step: practiceStep },
-    clock: { now: () => clock },
-    today: { read: <T>() => kept as T | null, write: shownToday.write },
-  }).review(options);
+  const review = createReview(
+    {
+      api,
+      haptics: { play: haptic },
+      practice: { step: practiceStep },
+      clock: { now: () => clock },
+      today: { read: <T>() => kept as T | null, write: shownToday.write },
+    },
+    options,
+  );
   return { review, api, practiceStep, haptic, shownToday, wait: (ms: number) => (clock += ms) };
 }
 

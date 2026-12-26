@@ -46,8 +46,8 @@
 <script setup lang="ts">
 import type { PaidFeatureId } from "@polyglot/core/paid-features";
 import { computed, nextTick, ref } from "vue";
-import { t } from "../lib/i18n";
-import { type PaidFeatureEmits, type PaidFeatureProps, usePaidFeature } from "../lib/paid-features";
+import { t } from "../vue/i18n";
+import { type PaidFeatureEmits, type PaidFeatureProps, usePaidFeature } from "../vue/paid-features";
 import { MAX_MENTOR_QUESTION } from "../lib/mentor-refusal";
 import { useMentorChat } from "../lib/use-mentor-chat";
 import ComposerCard from "./ComposerCard.vue";

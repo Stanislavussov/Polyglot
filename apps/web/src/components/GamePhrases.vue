@@ -11,8 +11,8 @@
 <script setup lang="ts">
 import type { FeatureState } from "@polyglot/core/paid-features";
 import { onMounted } from "vue";
-import { t } from "../lib/i18n";
-import type { PhraseGame } from "../lib/learn-api";
+import { t } from "../vue/i18n";
+import type { PhraseGame } from "../lib/learn-types";
 import { type PlayedPhrase, useGamePhrases } from "../lib/use-game-phrases";
 import CardFold from "./CardFold.vue";
 import GamePhraseList from "./GamePhraseList.vue";

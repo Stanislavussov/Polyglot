@@ -32,8 +32,8 @@
 <script setup lang="ts">
 import { ChevronLeft } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref, useId, watch } from "vue";
-import { api } from "../lib/api";
-import { t } from "../lib/i18n";
+import { api } from "../platform/api";
+import { t } from "../vue/i18n";
 import { levelTestOf, SKIP } from "../lib/use-level-test";
 import LangBadge from "./LangBadge.vue";
 import MonsterLoader from "./MonsterLoader.vue";

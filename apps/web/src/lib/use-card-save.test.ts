@@ -6,13 +6,13 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
-import { ApiError, api } from "./api";
-import { toastFailure } from "./toast";
+import { ApiError, api } from "../platform/api";
+import { toastFailure } from "../vue/toast";
 import type { TranslateResult } from "./types";
 import { useCardSave } from "./use-card-save";
 
-vi.mock("./toast", () => ({ toast: vi.fn(), toastFailure: vi.fn() }));
-vi.mock("./haptics", () => ({ haptic: vi.fn() }));
+vi.mock("../vue/toast", () => ({ toast: vi.fn(), toastFailure: vi.fn() }));
+vi.mock("../platform/haptics", () => ({ haptic: vi.fn() }));
 vi.mock("vue", async (original) => ({ ...(await original<typeof import("vue")>()), onMounted: vi.fn() }));
 
 const card = (original: string) =>

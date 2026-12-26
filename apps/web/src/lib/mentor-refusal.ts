@@ -1,7 +1,7 @@
 import type { PaidFeatureId } from "@polyglot/core/paid-features";
-import { ApiError } from "./api";
-import { t } from "./i18n";
-import { lockedFeature } from "./paid-features";
+import { ApiError } from "../platform/api";
+import { t } from "../vue/i18n";
+import { lockedFeature } from "../vue/paid-features";
 
 export const MAX_MENTOR_QUESTION = 1000;
 

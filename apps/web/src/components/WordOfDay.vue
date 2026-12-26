@@ -53,16 +53,16 @@
 <script setup lang="ts">
 import { BookmarkPlus, Trash2 } from "lucide-vue-next";
 import { onMounted, ref } from "vue";
-import { api } from "../lib/api";
-import { t } from "../lib/i18n";
+import { api } from "../platform/api";
+import { t } from "../vue/i18n";
 import type { SaveState } from "../lib/save-button";
-import { toast } from "../lib/toast";
+import { toast } from "../vue/toast";
 import type { WordOfDay } from "../lib/types";
 import BottomSheet from "./BottomSheet.vue";
 import ExampleList from "./ExampleList.vue";
 import LangBadge from "./LangBadge.vue";
 import LangFlag from "./LangFlag.vue";
-import { showPlansFor } from "../lib/paid-features";
+import { showPlansFor } from "../vue/paid-features";
 import SpeakButton from "./SpeakButton.vue";
 import TranslationLines from "./word/TranslationLines.vue";
 import WordHeadline from "./word/WordHeadline.vue";

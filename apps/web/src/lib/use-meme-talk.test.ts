@@ -9,11 +9,11 @@
  */
 import { MEMES } from "@polyglot/core/memes";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError } from "./api";
+import { ApiError } from "../platform/api";
 
 const server = vi.hoisted(() => ({ describeMeme: vi.fn() }));
-vi.mock("./learn-api", () => ({ learnApi: server }));
-vi.mock("./practice-log", () => ({ practiceStep: vi.fn() }));
+vi.mock("../platform/learn-api", () => ({ learnApi: server }));
+vi.mock("../vue/practice-log", () => ({ practiceStep: vi.fn() }));
 
 const { useMemeTalk } = await import("./use-meme-talk");
 const { loadSeenMemes } = await import("./memes");

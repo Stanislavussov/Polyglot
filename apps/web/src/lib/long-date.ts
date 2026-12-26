@@ -1,4 +1,4 @@
-import { lang } from "./i18n";
+import { lang } from "../vue/i18n";
 
 /** "February 2027": for an estimate, where a day would promise too much. */
 export function monthAndYear(value: string): string {

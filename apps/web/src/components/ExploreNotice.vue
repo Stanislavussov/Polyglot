@@ -4,7 +4,7 @@
 </template>
 
 <script setup lang="ts">
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import type { ExploreNotice } from "../lib/use-word-explore";
 import LimitNotice from "./LimitNotice.vue";
 

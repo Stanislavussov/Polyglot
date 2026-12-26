@@ -58,7 +58,7 @@
 import { Search } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref, shallowRef } from "vue";
 import { EMOJI_GROUPS, type EmojiWords, emojiName, loadEmojiWords, STUDY_GROUP, searchEmoji } from "../lib/emoji-set";
-import { lang, t } from "../lib/i18n";
+import { lang, t } from "../vue/i18n";
 
 /** `study`: the picks that suit a list of words open the picker. */
 const props = defineProps<{ modelValue: string | null; study?: boolean }>();

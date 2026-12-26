@@ -14,7 +14,7 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
 import { type FirstStepId, returnToFirstSteps, STEP_LABEL } from "../lib/first-steps";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import BottomSheet from "./BottomSheet.vue";
 import MonsterEditor from "./MonsterEditor.vue";
 import PathView from "./PathView.vue";

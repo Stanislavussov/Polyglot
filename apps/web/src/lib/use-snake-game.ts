@@ -9,14 +9,14 @@ import {
   snakeSummary,
 } from "@polyglot/core/word-snake";
 import { computed, onScopeDispose, ref, shallowRef, watch } from "vue";
+import { haptic } from "../platform/haptics";
+import { learnApi } from "../platform/learn-api";
+import { answersStuck, flushOutbox } from "../vue/outbox";
+import { adoptUnsent, practiceAnswer, practiceStep } from "../vue/practice-log";
+import { settings } from "../vue/settings";
 import { useGameVoice } from "./game-voice";
-import { haptic } from "./haptics";
-import { learnApi } from "./learn-api";
 import { type MissedWords, takeMissed } from "./missed-words";
-import { answersStuck, flushOutbox } from "./outbox";
 import type { DayStage } from "./path-stage";
-import { adoptUnsent, practiceAnswer, practiceStep } from "./practice-log";
-import { settings } from "./settings-store";
 import { type HistoryWord, historyOf, loadSnake, saveSnake, today } from "./snake-store";
 import type { AudioAccess } from "./types";
 import { useGameWords } from "./use-game-words";

@@ -8,8 +8,8 @@
 <script setup lang="ts">
 import { Bell } from "lucide-vue-next";
 import { ref } from "vue";
-import { t } from "../lib/i18n";
-import { reminders } from "../lib/settings-store";
+import { t } from "../vue/i18n";
+import { reminders } from "../vue/settings";
 import NotificationSheet from "./NotificationSheet.vue";
 import SettingsRow from "./SettingsRow.vue";
 

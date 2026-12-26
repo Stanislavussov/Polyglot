@@ -58,7 +58,7 @@
 <script setup lang="ts">
 import { RotateCcw, ScreenShare, Square, TriangleAlert } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import type { useLessonRecording } from "../lib/use-lesson-recording";
 import MonsterLoader from "./MonsterLoader.vue";
 import TalkTranscript from "./TalkTranscript.vue";

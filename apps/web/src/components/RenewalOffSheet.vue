@@ -32,10 +32,10 @@
 
 <script setup lang="ts">
 import { ref, watch } from "vue";
-import { api } from "../lib/api";
-import { t } from "../lib/i18n";
+import { api } from "../platform/api";
+import { t } from "../vue/i18n";
 import { RENEWAL_OFF_REASONS, type RenewalOffReason, renewalOffReport } from "../lib/renewal-off";
-import { toast } from "../lib/toast";
+import { toast } from "../vue/toast";
 import BottomSheet from "./BottomSheet.vue";
 
 const MAX_COMMENT_LENGTH = 2000;

@@ -13,7 +13,7 @@
 
 <script setup lang="ts">
 import { Pause, Volume2, VolumeX, X } from "lucide-vue-next";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 
 defineProps<{ done: number; total: number; soundOn: boolean }>();
 const emit = defineEmits<{ leave: []; pause: []; sound: [event: MouseEvent] }>();

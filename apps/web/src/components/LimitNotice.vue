@@ -9,7 +9,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { formatReset } from "../lib/format";
-import { lang, t } from "../lib/i18n";
+import { lang, t } from "../vue/i18n";
 
 const props = defineProps<{
   reason?: "plan" | "daily_ceiling";

@@ -1,5 +1,5 @@
 import { computed, ref } from "vue";
-import { api } from "./api";
+import { api } from "../platform/api";
 import { missingFields } from "./card-template";
 import type { TemplateFields, TemplateState } from "./types";
 

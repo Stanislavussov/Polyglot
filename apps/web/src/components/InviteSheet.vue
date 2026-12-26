@@ -8,8 +8,8 @@
 
 <script setup lang="ts">
 import { ref, watch } from "vue";
-import { api } from "../lib/api";
-import { t } from "../lib/i18n";
+import { api } from "../platform/api";
+import { t } from "../vue/i18n";
 import { inviteLink } from "../lib/invite-link";
 import BottomSheet from "./BottomSheet.vue";
 import ShareLinks from "./ShareLinks.vue";

@@ -40,7 +40,7 @@
 <script setup lang="ts">
 import { Check, X } from "lucide-vue-next";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { haptic } from "../lib/haptics";
+import { haptic } from "../platform/haptics";
 import type { FeedView } from "../lib/use-feed-game";
 import FeedMonster from "./FeedMonster.vue";
 import FeedScene from "./FeedScene.vue";

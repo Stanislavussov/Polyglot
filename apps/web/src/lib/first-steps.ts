@@ -1,10 +1,10 @@
 import { DEFAULT_MONSTER } from "@polyglot/core/learner-profile";
 import { computed, ref, watch } from "vue";
+import { me } from "../vue/me";
+import { sameMonster } from "../vue/own-monster";
+import { reminders } from "../vue/settings";
 import { browserZone } from "./browser-zone";
 import { hideLevelOffer } from "./level-offer";
-import { me } from "./me-store";
-import { sameMonster } from "./own-monster";
-import { reminders } from "./settings-store";
 import type { Me, NotificationSettings } from "./types";
 
 // Named anew when its shape changes: a list kept by an older page is not read.
@@ -117,8 +117,9 @@ export const installOfferDue = computed(() => known.value?.installDue === true &
 
 /** Ticks a step the moment it is done; the server finds it out by itself. */
 export function markStep(step: "picked" | "levelTested" | "planBegun"): void {
-  const steps = me.value?.firstSteps;
-  if (steps && steps[step] === false) steps[step] = true;
+  const learner = me.value;
+  if (learner?.firstSteps?.[step] === false)
+    me.value = { ...learner, firstSteps: { ...learner.firstSteps, [step]: true } };
 }
 
 export function hideFirstSteps(): void {

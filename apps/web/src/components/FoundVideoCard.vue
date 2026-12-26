@@ -16,8 +16,8 @@
 </template>
 
 <script setup lang="ts">
-import { lang, t } from "../lib/i18n";
-import type { FoundVideo } from "../lib/learn-api";
+import { lang, t } from "../vue/i18n";
+import type { FoundVideo } from "../lib/learn-types";
 import { isLiked } from "../lib/suggestion-likes";
 import { shortCount } from "../lib/video-format";
 import LikeButton from "./LikeButton.vue";

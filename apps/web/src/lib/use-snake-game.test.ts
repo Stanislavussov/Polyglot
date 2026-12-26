@@ -27,20 +27,27 @@
 import { createSnakeSession, type SnakeSession } from "@polyglot/core/word-snake";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope, nextTick } from "vue";
-import { ApiError } from "./api";
+import { ApiError } from "../platform/api";
+import { settings } from "../vue/settings";
 import { handOver } from "./missed-words";
 import type { DayStage } from "./path-stage";
-import { settings } from "./settings-store";
 import type { Settings } from "./types";
 
 const server = vi.hoisted(() => ({ snakeGame: vi.fn(), snakeSaveStarter: vi.fn() }));
 const request = vi.hoisted(() => vi.fn());
 const dictionary = vi.hoisted(() => ({ removeEntry: vi.fn(), restoreEntry: vi.fn() }));
-vi.mock("./learn-api", () => ({ learnApi: server }));
-vi.mock("./api", async (original) => ({ ...(await original<typeof import("./api")>()), api: dictionary, request }));
+vi.mock("../platform/learn-api", () => ({ learnApi: server }));
+vi.mock("../platform/api", async (original) => ({
+  ...(await original<typeof import("../platform/api")>()),
+  api: dictionary,
+}));
+vi.mock("../platform/server", async (original) => ({
+  ...(await original<typeof import("../platform/server")>()),
+  request,
+}));
 const voice = vi.hoisted(() => ({ unlock: vi.fn(), prepare: vi.fn(), say: vi.fn(), stop: vi.fn() }));
 vi.mock("./game-voice", () => ({ useGameVoice: () => voice }));
-vi.mock("./haptics", () => ({ haptic: () => undefined }));
+vi.mock("../platform/haptics", () => ({ haptic: () => undefined }));
 
 const { useSnakeGame } = await import("./use-snake-game");
 

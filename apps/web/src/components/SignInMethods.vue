@@ -36,12 +36,12 @@
 <script setup lang="ts">
 import { CircleCheck, KeyRound } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
-import { ApiError, api } from "../lib/api";
+import { ApiError, api } from "../platform/api";
 import { takeGoogleReturn } from "../lib/google-sign-in";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { addPasskey, passkeyFailure, passkeysWork } from "../lib/passkey";
 import { endSecondWayOffer, takeSignInSheet } from "../lib/second-way";
-import { loadSettings } from "../lib/settings-store";
+import { loadSettings } from "../vue/settings";
 import { takeTelegramRedirect } from "../lib/sign-in-widgets";
 import SettingsRow from "./SettingsRow.vue";
 import SignInButtons from "./SignInButtons.vue";

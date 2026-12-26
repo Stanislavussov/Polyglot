@@ -28,9 +28,9 @@
 <script setup lang="ts">
 import { Check, ScanSearch, Search } from "lucide-vue-next";
 import { computed, onMounted, ref, useTemplateRef } from "vue";
-import { lang, t } from "../lib/i18n";
-import { languageName, settings } from "../lib/settings-store";
-import { unlistedLanguageName } from "../lib/unlisted-language";
+import { lang, t } from "../vue/i18n";
+import { languageName, settings } from "../vue/settings";
+import { unlistedLanguageName } from "../client/unlisted-language";
 import { findLanguages, type NamedLanguage, WORLD_LANGUAGES } from "../lib/world-languages";
 import LangFlag from "./LangFlag.vue";
 

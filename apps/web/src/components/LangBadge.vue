@@ -9,7 +9,7 @@
 </template>
 
 <script setup lang="ts">
-import { languageName } from "../lib/settings-store";
+import { languageName } from "../vue/settings";
 import LangFlag from "./LangFlag.vue";
 
 // `yielding`: in a row with a named button the language gives way first — it shortens, and under 375px only the flag

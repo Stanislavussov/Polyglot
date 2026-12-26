@@ -1,6 +1,6 @@
-import { api } from "./api";
+import { api } from "../platform/api";
+import { flushOutbox } from "../vue/outbox";
 import { claimDevice, forgetTestAccountData, restoreAccountData, stashAccountData } from "./device-data";
-import { flushOutbox } from "./outbox";
 import { dismissOffer } from "./push";
 
 /** Switches this browser to a test account: a new one, or the one with this id. */

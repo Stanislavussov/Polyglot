@@ -1,10 +1,10 @@
 import type { Meme, MemeAnswer, MemeWord } from "@polyglot/core/meme-talk";
 import { computed, ref, shallowRef } from "vue";
-import { ApiError } from "./api";
-import { learnApi } from "./learn-api";
+import { ApiError } from "../platform/api";
+import { learnApi } from "../platform/learn-api";
+import { practiceStep } from "../vue/practice-log";
 import { loadPart } from "./load-part";
 import { dealMemes, loadSeenMemes, markMemeSeen } from "./memes";
-import { practiceStep } from "./practice-log";
 
 /** One visit to "English in memes": a few pictures, each described once and then answered with help. */
 export function useMemeTalk() {

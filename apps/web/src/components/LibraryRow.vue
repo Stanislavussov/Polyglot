@@ -22,7 +22,7 @@
 
 <script setup lang="ts">
 import { Check, Loader2, Pause, X } from "lucide-vue-next";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 
 defineProps<{ status: "pending" | "processing" | "completed" | "failed"; title: string; meta?: string | null }>();
 const emit = defineEmits<{ open: []; resume: [] }>();

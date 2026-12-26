@@ -101,10 +101,10 @@
 import { MAX_MEME_DESCRIPTION_LENGTH } from "@polyglot/core/meme-talk";
 import { SkipForward } from "lucide-vue-next";
 import { computed, nextTick, useTemplateRef, watch } from "vue";
-import { t } from "../lib/i18n";
-import { learnApi } from "../lib/learn-api";
-import { practiceStep } from "../lib/practice-log";
-import { languageName, settings } from "../lib/settings-store";
+import { t } from "../vue/i18n";
+import { learnApi } from "../platform/learn-api";
+import { practiceStep } from "../vue/practice-log";
+import { languageName, settings } from "../vue/settings";
 import type { TalkLine } from "../lib/talk-transcript";
 import { useMemeTalk } from "../lib/use-meme-talk";
 import { useSaves } from "../lib/use-saves";

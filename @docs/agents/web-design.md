@@ -230,7 +230,7 @@ once and the request follows by itself. No greyed-out list, no "Saving…".
 - **Wait for the answer** when the next step needs it (the translation itself, a check of an answer), and always for money,
   signing in and deleting what cannot be brought back.
 
-`saveNotifications` in `lib/settings-store.ts` does this for settings: changes go one after another, and a refused one is taken
+`saveNotifications` in `vue/settings.ts` does this for settings: changes go one after another, and a refused one is taken
 back alone. `lib/background-saves.ts` does it for the words of a photo; what a page did not hear the end of is asked again on the next.
 
 ## Accessibility
@@ -308,7 +308,7 @@ language label or a flag list.
 | `WordHeadline` | Emoji + word; `after` slot for sound and chips | `text`, `emoji`, `size` (`md`/`lg`/`xl`), `tone`, `as`, `reserveIcon`, `variant` (`plain`/`chip`) |
 | `TranslationLines` | Flag + text per translation | `lines`, `size` (`sm`/`base`/`xl`) |
 
-Sizes and tones live in `apps/web/src/lib/word-card.ts` and map only onto the type scale above.
+Sizes and tones live in `apps/web/src/vue/word-card.ts` and map only onto the type scale above.
 `WordCard` passes `iconColumn` to every `IconRow` inside it, so the emoji and the translation
 flags stay in one column. Every language label on a card — the word's own and each translation
 section — is `LangBadge` (flag and name, no frame, 36px tall to line up with the buttons).
@@ -358,7 +358,7 @@ No component decides what is paid. Three places do, and each is data:
 |---|---|
 | Which plan has the feature, Free included | `plan_feature_access`, and the plan's video allowance; edited in the admin panel |
 | May this person use it (plan, role, personal opening) | the server, as `access` in `/api/me`: `ok`, `locked` or `off` |
-| What each state looks like and does; a feature's icon and name | `FEATURE_GATES` in core (`@polyglot/core/paid-features`), `PAID_FEATURES` in `lib/paid-features.ts` |
+| What each state looks like and does; a feature's icon and name | `FEATURE_GATES` in core (`@polyglot/core/paid-features`), `PAID_FEATURES` in `vue/paid-features.ts` |
 
 - **A component that is one paid feature** takes `access` (`PaidFeatureProps`), emits `locked` with its own id
   (`PaidFeatureEmits`), and gets both from `usePaidFeature`: it draws `gate` and sends every press through `press`.
@@ -440,10 +440,10 @@ Five is the most M3 allows, and German fills a 320px phone: measure every langua
 
 Games and activities are two places, and neither lists the other's modes (owner, 2026-12-24). Games opens the games' page;
 Activities opens `LearnSheet`, a sheet over the page with every activity as a row. A new game is one entry in `GAMES`, a new
-activity one in `ACTIVITY_GROUPS` (`lib/learn-modes.ts`); neither gets a tab of its own.
+activity one in `ACTIVITY_GROUPS` (`vue/learn-modes.ts`); neither gets a tab of its own.
 Desktop shows neither the panel nor the tabs. Every tab and menu item has its own icon: two places never share one.
 
-## Side menu (`NavList`, `lib/nav-menu.ts`)
+## Side menu (`NavList`, `vue/nav-menu.ts`)
 
 One menu for the desktop sidebar and the phone drawer, in three groups with a heading each: every day (Translate, Dictionary,
 Review, Games, Activities), you and friends (My monster, Friends, the Path or Progress), account (Settings, Plan with its name). A thin line with room around it parts the groups, folded or not, and the headings are
@@ -460,7 +460,7 @@ a promo code, feedback, signing out. Nothing but the plan's name stands in both.
 The plan's name is never guessed: while `/api/me` is unknown both places leave it out, as "Free" there told a paying learner
 their plan was gone (2026-12-25). How it stays true to the plan page: `architecture.md` → Paid features.
 
-News from friends (`lib/friend-news.ts`: friend requests, unseen words, dictionary invitations) is a count on Friends, and a
+News from friends (`vue/friend-news.ts`: friend requests, unseen words, dictionary invitations) is a count on Friends, and a
 `NewsBadge` with the same number where Friends is out of sight: on the phone's menu button and on the folded sidebar's icon. How the numbers stay fresh:
 `architecture.md` → Friends.
 
@@ -649,7 +649,7 @@ question or the day, then one floating button.
   the climb opens what the learner wrote to themselves, or an empty field. Offered in words once, with the level just found.
   It is never shown unasked, never in a reminder, never counted, and no model reads it.
 - **Left half-way, it goes on from there.** The device remembers for the day the stage and the scene (`lib/path-place.ts`),
-  the cards shown and the words picked (`lib/kept-today.ts`); "Continue" in the bar and on the plan leads back to them.
+  the cards shown and the words picked (`platform/kept-today.ts`); "Continue" in the bar and on the plan leads back to them.
   On another device the day goes on from its first open stage.
 - **The plan corrects itself** (core `learning-path/advice.ts`): once a week at most the model says in a few words how it
   goes, puts up to three steps first and may offer another pace on a button. No figure, no mark, no message while it is

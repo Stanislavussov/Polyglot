@@ -8,10 +8,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const api = vi.hoisted(() => ({ choosePath: vi.fn(), me: vi.fn() }));
 const toast = vi.hoisted(() => vi.fn());
-vi.mock("./api", () => ({ api }));
-vi.mock("./toast", () => ({ toast }));
+vi.mock("../platform/api", () => ({ api }));
+vi.mock("../vue/toast", () => ({ toast }));
 
-import { me } from "./me-store";
+import { me } from "../vue/me";
 import { choosePath, followsPath } from "./path-choice";
 import type { Me } from "./types";
 

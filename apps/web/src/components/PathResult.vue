@@ -15,7 +15,7 @@
 
 <script setup lang="ts">
 import { useTemplateRef } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { myTopics } from "../lib/path-topics";
 import type { LevelSummary, PathPatch, PathPlan } from "../lib/types";
 import ClimbCard from "./ClimbCard.vue";

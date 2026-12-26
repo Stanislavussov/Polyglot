@@ -49,11 +49,11 @@ import { BookOpen, Gamepad2, GraduationCap, Languages, Sparkles } from "lucide-v
 import { computed, ref, useTemplateRef } from "vue";
 import { dockSlotAt, scrubTicks } from "../lib/dock-scrub";
 import { createGestureTicker } from "../lib/gesture-ticker";
-import { haptic } from "../lib/haptics";
+import { haptic } from "../platform/haptics";
 import { HUE_ICON, HUE_SOFT, type Hue } from "../lib/hues";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { isPlainClick } from "../lib/navigation";
-import { type QuickTarget, quickTargetFor } from "../lib/mobile-dock";
+import { type QuickTarget, quickTargetFor } from "../vue/mobile-dock";
 import type { PageName } from "../lib/types";
 
 const props = defineProps<{ page: PageName; learnOpen: boolean }>();

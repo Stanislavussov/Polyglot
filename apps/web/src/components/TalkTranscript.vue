@@ -43,7 +43,7 @@
 
 <script setup lang="ts">
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { markMistakes, type TalkLine, type TextPart } from "../lib/talk-transcript";
 import ThinkingPulse from "./ThinkingPulse.vue";
 

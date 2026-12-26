@@ -70,11 +70,12 @@
 import { Check, ChevronRight } from "lucide-vue-next";
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { cameFrom, openAddress } from "../lib/came-from";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { isPlainClick } from "../lib/navigation";
-import { flushOutbox } from "../lib/outbox";
-import { type RulesHome, type RuleTopic, rulesApi, type StudyLesson, type TopicReturn } from "../lib/rules-api";
-import { languageName } from "../lib/settings-store";
+import { flushOutbox } from "../vue/outbox";
+import type { RulesHome, RuleTopic, StudyLesson, TopicReturn } from "../lib/rules-types";
+import { rulesApi } from "../platform/rules-api";
+import { languageName } from "../vue/settings";
 import BackLink from "./BackLink.vue";
 import CardFold from "./CardFold.vue";
 import LangFlag from "./LangFlag.vue";

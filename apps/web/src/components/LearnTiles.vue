@@ -15,10 +15,10 @@
 </template>
 
 <script setup lang="ts">
-import { t } from "../lib/i18n";
-import { isGame, type LearnMode } from "../lib/learn-modes";
+import { t } from "../vue/i18n";
+import { isGame, type LearnMode } from "../vue/learn-modes";
 import { isPlainClick } from "../lib/navigation";
-import { needsPlan, showPlansFor } from "../lib/paid-features";
+import { needsPlan, showPlansFor } from "../vue/paid-features";
 import ActivityPicture from "./ActivityPicture.vue";
 import GamePicture from "./GamePicture.vue";
 import PaidBadge from "./PaidBadge.vue";

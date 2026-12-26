@@ -1,9 +1,9 @@
-import { ApiError, api } from "./api";
+import { ApiError, api } from "../platform/api";
+import { lang, t } from "../vue/i18n";
+import { me } from "../vue/me";
+import { toastFailure } from "../vue/toast";
 import { formatReset } from "./format";
-import { lang, t } from "./i18n";
-import { me } from "./me-store";
 import { lookUp } from "./photo-lookup";
-import { toastFailure } from "./toast";
 
 export interface WordToSave {
   text: string;

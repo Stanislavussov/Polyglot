@@ -20,7 +20,7 @@
 
 <script setup lang="ts">
 import { X } from "lucide-vue-next";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 
 /** `value`: from 0 to 1. `inSheet`: the sheet has the way out, and a second cross beside its own would read as the same. */
 defineProps<{ value: number; label: string; inSheet?: boolean }>();

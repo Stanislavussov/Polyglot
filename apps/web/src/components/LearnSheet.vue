@@ -29,12 +29,12 @@
 import { Check } from "lucide-vue-next";
 import { computed } from "vue";
 import { HUE_SOFT } from "../lib/hues";
-import { t } from "../lib/i18n";
-import { type LearnMode, activityGroups } from "../lib/learn-modes";
+import { t } from "../vue/i18n";
+import { type LearnMode, activityGroups } from "../vue/learn-modes";
 import type { PageName } from "../lib/types";
 import { isPlainClick } from "../lib/navigation";
-import { useLearnFeatures } from "../lib/use-learn-features";
-import { needsPlan, showPlansFor } from "../lib/paid-features";
+import { useLearnFeatures } from "../vue/use-learn-features";
+import { needsPlan, showPlansFor } from "../vue/paid-features";
 import PaidBadge from "./PaidBadge.vue";
 import BottomSheet from "./BottomSheet.vue";
 

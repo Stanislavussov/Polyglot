@@ -39,9 +39,10 @@
 <script setup lang="ts">
 import { Check, X } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref } from "vue";
-import { t } from "../lib/i18n";
-import { practiceStep } from "../lib/practice-log";
-import { type MistakeCard, talkApi } from "../lib/talk-api";
+import { t } from "../vue/i18n";
+import { practiceStep } from "../vue/practice-log";
+import type { MistakeCard } from "../lib/talk-types";
+import { talkApi } from "../platform/talk-api";
 import { markMistakes } from "../lib/talk-transcript";
 
 const props = defineProps<{ cards: MistakeCard[] }>();

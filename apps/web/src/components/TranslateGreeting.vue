@@ -11,8 +11,8 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import type { ComposerMode } from "../lib/composer-modes";
-import { t } from "../lib/i18n";
+import type { ComposerMode } from "../vue/composer-modes";
+import { t } from "../vue/i18n";
 import { modeGreeting } from "../lib/translate-greeting";
 import MonsterMark from "./MonsterMark.vue";
 

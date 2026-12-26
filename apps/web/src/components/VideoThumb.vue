@@ -20,7 +20,7 @@
 <script setup lang="ts">
 import { Play } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { videoLength } from "../lib/video-format";
 
 const props = defineProps<{ videoId: string | null; durationSeconds?: number | null }>();

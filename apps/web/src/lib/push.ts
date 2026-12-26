@@ -1,5 +1,5 @@
-import { api } from "./api";
-import { applySettings } from "./settings-store";
+import { api } from "../platform/api";
+import { applySettings } from "../vue/settings";
 
 export type PushPermission = "granted" | "denied" | "default";
 

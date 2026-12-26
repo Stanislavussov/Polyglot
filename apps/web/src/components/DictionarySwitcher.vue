@@ -80,10 +80,10 @@ import {
 import BottomSheet from "./BottomSheet.vue";
 import DictionaryNameForm from "./DictionaryNameForm.vue";
 import { computed, ref } from "vue";
-import { ApiError, api } from "../lib/api";
-import { MENU, MENU_ITEM } from "../lib/action-bar";
+import { ApiError, api } from "../platform/api";
+import { MENU, MENU_ITEM } from "../vue/action-bar";
 import { MAX_DICTIONARY_NAME } from "../lib/dictionary-limits";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import type { Dictionary } from "../lib/types";
 
 const props = defineProps<{ dictionaries: Dictionary[]; currentId: number | null; manageable: boolean }>();

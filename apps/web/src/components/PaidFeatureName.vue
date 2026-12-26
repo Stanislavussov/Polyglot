@@ -19,7 +19,7 @@
 import { Info } from "lucide-vue-next";
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui";
 import type { Component } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 
 defineProps<{ icon: Component; short: string; about: string }>();
 </script>

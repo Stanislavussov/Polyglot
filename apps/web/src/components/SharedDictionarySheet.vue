@@ -17,9 +17,9 @@
 
 <script setup lang="ts">
 import { ref, watch } from "vue";
-import { ApiError, api } from "../lib/api";
+import { ApiError, api } from "../platform/api";
 import { MAX_DICTIONARY_NAME, MAX_SHARED_DICTIONARIES } from "../lib/dictionary-limits";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import type { Friend } from "../lib/types";
 import BottomSheet from "./BottomSheet.vue";
 import DictionaryNameForm from "./DictionaryNameForm.vue";

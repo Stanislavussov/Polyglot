@@ -139,7 +139,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ActivityPage } from "../lib/learn-modes";
+import type { ActivityPage } from "../vue/learn-modes";
 import MonsterBody from "./MonsterBody.vue";
 
 defineProps<{ activity: ActivityPage }>();

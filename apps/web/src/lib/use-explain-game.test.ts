@@ -18,13 +18,13 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
-import { ApiError } from "./api";
+import { ApiError } from "../platform/api";
 
 const server = vi.hoisted(() => ({ explainGame: vi.fn(), explainWord: vi.fn(), snakeSaveStarter: vi.fn() }));
-vi.mock("./learn-api", () => ({ learnApi: server }));
+vi.mock("../platform/learn-api", () => ({ learnApi: server }));
 const steps = vi.hoisted(() => vi.fn());
-vi.mock("./practice-log", () => ({ practiceStep: steps }));
-vi.mock("./haptics", () => ({ haptic: () => undefined }));
+vi.mock("../vue/practice-log", () => ({ practiceStep: steps }));
+vi.mock("../platform/haptics", () => ({ haptic: () => undefined }));
 const voice = vi.hoisted(() => ({ unlock: vi.fn(), prepare: vi.fn(), say: vi.fn(), stop: vi.fn() }));
 vi.mock("./game-voice", () => ({ useGameVoice: () => voice }));
 

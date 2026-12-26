@@ -21,10 +21,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fits, LOCKS_PER_GAME } from "./code-lock/puzzle";
 
 const steps = vi.hoisted(() => vi.fn());
-vi.mock("./practice-log", () => ({ practiceStep: steps }));
+vi.mock("../vue/practice-log", () => ({ practiceStep: steps }));
 const loadBooks = vi.hoisted(() => vi.fn());
 vi.mock("./code-lock/books", () => ({ loadBooks }));
-vi.mock("./haptics", () => ({ haptic: () => undefined }));
+vi.mock("../platform/haptics", () => ({ haptic: () => undefined }));
 
 const { useLockGame, WORDS } = await import("./use-lock-game");
 type Game = ReturnType<typeof useLockGame>;

@@ -19,7 +19,7 @@
 <script setup lang="ts">
 import { ZoomIn, ZoomOut } from "lucide-vue-next";
 import { computed, nextTick, ref, useTemplateRef } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { between, clampZoom, distance, type Point, scrollKeeping } from "../lib/photo-zoom";
 
 defineProps<{ url: string }>();

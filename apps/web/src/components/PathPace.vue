@@ -27,7 +27,7 @@
 <script setup lang="ts">
 import { Circle, CircleCheck } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { monthAndYear } from "../lib/long-date";
 import type { PathPatch, PathPlan } from "../lib/types";
 import GoalLevels from "./GoalLevels.vue";

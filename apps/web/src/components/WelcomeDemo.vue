@@ -40,11 +40,11 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref } from "vue";
-import { api } from "../lib/api";
+import { api } from "../platform/api";
 import { cardOnScreen } from "../lib/card-reveal";
 import { withoutHiddenFields } from "../lib/card-template";
-import { lockedFeature, showPlansFor } from "../lib/paid-features";
-import { isOwnLanguage } from "../lib/settings-store";
+import { lockedFeature, showPlansFor } from "../vue/paid-features";
+import { isOwnLanguage } from "../vue/settings";
 import type { TranslateAnswer, TranslateResult } from "../lib/types";
 import { useCardDetails } from "../lib/use-card-details";
 import { useCardSave, wordKey } from "../lib/use-card-save";

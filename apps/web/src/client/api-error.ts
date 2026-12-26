@@ -36,3 +36,8 @@ export class ApiError extends Error {
     return this.body.code;
   }
 }
+
+/** By name, not by class: a class loaded twice is two classes, and the answer would quietly become "no". */
+export function isApiError(error: unknown): error is ApiError {
+  return error instanceof Error && error.name === "ApiError";
+}

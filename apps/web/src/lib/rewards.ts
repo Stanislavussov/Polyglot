@@ -1,7 +1,7 @@
 import type { Reward, RewardId } from "@polyglot/core/rewards";
-import { api } from "./api";
-import { t } from "./i18n";
-import { me } from "./me-store";
+import { api } from "../platform/api";
+import { t } from "../vue/i18n";
+import { me } from "../vue/me";
 
 export function rewardNames(rewards: readonly RewardId[]): string {
   return rewards.map((reward) => t(`web.rewards.item.${reward}`)).join(", ");

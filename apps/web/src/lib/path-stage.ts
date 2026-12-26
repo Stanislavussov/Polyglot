@@ -1,5 +1,5 @@
 import { currentSkill, skillsInTurn } from "@polyglot/core/current-skill";
-import { type GamePage, isGamesPage } from "./learn-modes";
+import { type GamePage, isGamesPage } from "../vue/learn-modes";
 import type { PageName, PathLanguage, PathPlan, PathSkill } from "./types";
 
 export type PathTask = PathPlan["tasks"][number];

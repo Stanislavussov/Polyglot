@@ -14,7 +14,7 @@ const all = { setupDone: true, picked: true, levelTested: true, planBegun: true 
 async function visit() {
   vi.resetModules();
   const steps = await import("./first-steps");
-  const { me } = await import("./me-store");
+  const { me } = await import("../vue/me");
   const arrive = (learner: Partial<Me>) => {
     me.value = { profile, ...learner } as Me;
   };

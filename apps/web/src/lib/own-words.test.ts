@@ -9,9 +9,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const calls: string[] = [];
 const reviewNext = vi.hoisted(() => vi.fn());
-vi.mock("./api", () => ({ api: { reviewNext } }));
-vi.mock("./outbox", () => ({ flushOutbox: async () => void calls.push("flush") }));
-vi.mock("./i18n", () => ({ t: (key: string, params?: object) => (params ? `${key} ${JSON.stringify(params)}` : key) }));
+vi.mock("../platform/api", () => ({ api: { reviewNext } }));
+vi.mock("../vue/outbox", () => ({ flushOutbox: async () => void calls.push("flush") }));
+vi.mock("../vue/i18n", () => ({
+  t: (key: string, params?: object) => (params ? `${key} ${JSON.stringify(params)}` : key),
+}));
 
 const answer = (dueCount: number, card: object | null) =>
   reviewNext.mockImplementation(async () => {

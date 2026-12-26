@@ -6,7 +6,7 @@
 </template>
 
 <script setup lang="ts">
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import type { useMentorChat } from "../lib/use-mentor-chat";
 
 defineProps<{ chat: ReturnType<typeof useMentorChat> }>();

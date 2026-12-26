@@ -13,11 +13,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope } from "vue";
 
 const api = vi.hoisted(() => ({ pathScene: vi.fn() }));
-vi.mock("./api", async (original) => ({ ...(await original<typeof import("./api")>()), api }));
-vi.mock("./haptics", () => ({ haptic: vi.fn() }));
-vi.mock("./i18n", () => ({ t: (key: string) => key }));
+vi.mock("../platform/api", async (original) => ({ ...(await original<typeof import("../platform/api")>()), api }));
+vi.mock("../platform/haptics", () => ({ haptic: vi.fn() }));
+vi.mock("../vue/i18n", () => ({ t: (key: string) => key }));
 
-import { ApiError } from "./api";
+import { ApiError } from "../platform/api";
 import type { PathSkill, SceneTurn } from "./types";
 import { usePathScene } from "./use-path-scene";
 

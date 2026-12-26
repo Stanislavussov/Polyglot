@@ -9,7 +9,7 @@
 <script setup lang="ts">
 import { Moon, Sun } from "lucide-vue-next";
 import { onMounted } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { pickSceneTime, refreshSceneTime, sceneTime } from "../lib/scene-time";
 import ToggleChip from "./ToggleChip.vue";
 

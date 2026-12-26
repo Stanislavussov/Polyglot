@@ -1,0 +1,1574 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`copies, shares, and puts a word in another dictionary 1`] = `
+"
+== open /dictionary/
+> GET /settings
+> GET /me
+> GET /dictionary?q=&sort=recent&page=1
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.dictionary.title
+button "web.dictionaries.label: Main" [expanded=false]
+button "web.dictionary.filters" [expanded=false]
+button "web.dictionary.sort: web.dictionary.sortRecent"
+web.dictionary.search
+input "web.dictionary.search" [value=""]
+Deutsch
+button "web.audio.listenLabel(text=word 11)" [busy=false]
+word 11
+слово 11
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+Deutsch
+button "web.audio.listenLabel(text=word 12)" [busy=false]
+word 12
+слово 12
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+button "web.dictionary.previous" [disabled]
+web.dictionary.page(page=1, pages=3)
+button "web.dictionary.next"
+
+== press web.dictionary.more
+- button "web.dictionary.more" [expanded=false]
++ button "web.dictionary.more" [expanded=true]
++ menu ""
++ menuitem "web.dictionary.remove"
++ menuitem "web.friends.share"
++ menuitem "web.dictionary.copy"
++ menuitem "web.dictionaries.toOther" [expanded=false]
+
+== press web.dictionary.copy
+> clipboard word 11 — ru: слово 11
+- button "web.dictionary.more" [expanded=true]
++ button "web.dictionary.more" [expanded=false]
+- menu ""
+- menuitem "web.dictionary.remove"
+- menuitem "web.friends.share"
+- menuitem "web.dictionary.copy"
+- menuitem "web.dictionaries.toOther" [expanded=false]
++ web.dictionary.copied
+
+== press web.dictionary.more
+- button "web.dictionary.more" [expanded=false]
++ button "web.dictionary.more" [expanded=true]
++ menu ""
++ menuitem "web.dictionary.remove"
++ menuitem "web.friends.share"
++ menuitem "web.dictionary.copy"
++ menuitem "web.dictionaries.toOther" [expanded=false]
+
+== press web.dictionaries.toOther
+- menuitem "web.dictionaries.toOther" [expanded=false]
++ menuitem "web.dictionaries.toOther" [expanded=true]
++ menu ""
++ menuitem "web.dictionaries.addTo(name=Travel)"
++ menuitem "web.dictionaries.moveTo(name=Travel)"
+
+== press web.dictionaries.addTo(name=Travel)
+> POST /dictionary/11/dictionaries {"to":2}
+> GET /dictionaries
++ web.dictionaries.added(word=word 11, name=Travel)
+- button "web.dictionary.more" [expanded=true]
++ button "web.dictionary.more" [expanded=false]
+- menu ""
+- menuitem "web.dictionary.remove"
+- menuitem "web.friends.share"
+- menuitem "web.dictionary.copy"
+- menuitem "web.dictionaries.toOther" [expanded=true]
+- menu ""
+- menuitem "web.dictionaries.addTo(name=Travel)"
+- menuitem "web.dictionaries.moveTo(name=Travel)"
+- web.dictionary.copied
++ web.shared.wordsFull(n=500)
+
+== wait 3000 ms
+> GET /path
+- web.shared.wordsFull(n=500)
+
+== press web.dictionary.more (2)
+- button "web.dictionary.more" [expanded=false]
++ button "web.dictionary.more" [expanded=true]
++ menu ""
++ menuitem "web.dictionary.remove"
++ menuitem "web.friends.share"
++ menuitem "web.dictionary.copy"
++ menuitem "web.dictionaries.toOther" [expanded=false]
+
+== press web.dictionaries.toOther
+- menuitem "web.dictionaries.toOther" [expanded=false]
++ menuitem "web.dictionaries.toOther" [expanded=true]
++ menu ""
++ menuitem "web.dictionaries.addTo(name=Travel)"
++ menuitem "web.dictionaries.moveTo(name=Travel)"
+
+== press web.dictionaries.moveTo(name=Travel)
+> POST /dictionary/12/dictionaries {"to":2,"from":1}
+> GET /dictionaries
+> GET /dictionaries
+- web.dictionaries.added(word=word 11, name=Travel)
++ web.dictionaries.moved(word=word 12, name=Travel)
+- Deutsch
+- button "web.audio.listenLabel(text=word 12)" [busy=false]
+- word 12
+- слово 12
+- button "web.dictionary.more" [expanded=true]
+- button "web.dictionary.open"
+- menu ""
+- menuitem "web.dictionary.remove"
+- menuitem "web.friends.share"
+- menuitem "web.dictionary.copy"
+- menuitem "web.dictionaries.toOther" [expanded=true]
+- menu ""
+- menuitem "web.dictionaries.addTo(name=Travel)"
+- menuitem "web.dictionaries.moveTo(name=Travel)"
+
+== press web.dictionary.more
+- button "web.dictionary.more" [expanded=false]
++ button "web.dictionary.more" [expanded=true]
++ menu ""
++ menuitem "web.dictionary.remove"
++ menuitem "web.friends.share"
++ menuitem "web.dictionary.copy"
++ menuitem "web.dictionaries.toOther" [expanded=false]
+
+== press web.dictionaries.toOther
+> GET /path
+- menuitem "web.dictionaries.toOther" [expanded=false]
++ menuitem "web.dictionaries.toOther" [expanded=true]
++ menu ""
++ menuitem "web.dictionaries.addTo(name=Travel)"
++ menuitem "web.dictionaries.moveTo(name=Travel)"
+
+== press web.dictionaries.addTo(name=Travel)
+> POST /dictionary/11/dictionaries {"to":2}
++ alert ""
++ web.common.error
+- button "web.dictionary.more" [expanded=true]
++ button "web.dictionary.more" [expanded=false]
+- menu ""
+- menuitem "web.dictionary.remove"
+- menuitem "web.friends.share"
+- menuitem "web.dictionary.copy"
+- menuitem "web.dictionaries.toOther" [expanded=true]
+- menu ""
+- menuitem "web.dictionaries.addTo(name=Travel)"
+- menuitem "web.dictionaries.moveTo(name=Travel)"
+
+== press web.dictionary.more
+- button "web.dictionary.more" [expanded=false]
++ button "web.dictionary.more" [expanded=true]
++ menu ""
++ menuitem "web.dictionary.remove"
++ menuitem "web.friends.share"
++ menuitem "web.dictionary.copy"
++ menuitem "web.dictionaries.toOther" [expanded=false]
+
+== press web.friends.share
+> GET /friends
+- button "web.dictionary.more" [expanded=true]
++ button "web.dictionary.more" [expanded=false]
+- menu ""
+- menuitem "web.dictionary.remove"
+- menuitem "web.friends.share"
+- menuitem "web.dictionary.copy"
+- menuitem "web.dictionaries.toOther" [expanded=false]
++ dialog ""
++ ## web.friends.shareTitle(word=word 11)
++ button "web.dictionary.close"
++ Brave Crab
++ button "web.friends.send: Brave Crab" [disabled=false]
++ Bodrý Krab
++ button "web.friends.send: Bodrý Krab" [disabled=false]
++ button "web.friends.byLink"
++ button "web.dictionary.close"
+"
+`;
+
+exports[`fills a dictionary from the others 1`] = `
+"
+== open /dictionary/?dict=2
+> GET /settings
+> GET /me
+> GET /dictionary?q=&sort=recent&page=1&dictionary=2
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.dictionary.title
+button "web.dictionaries.label: Travel" [expanded=false]
+button "web.dictionary.filters" [expanded=false]
+button "web.dictionary.sort: web.dictionary.sortRecent"
+web.dictionary.search
+input "web.dictionary.search" [value=""]
+Deutsch
+button "web.audio.listenLabel(text=word 11)" [busy=false]
+word 11
+слово 11
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+Deutsch
+button "web.audio.listenLabel(text=word 12)" [busy=false]
+word 12
+слово 12
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+button "web.dictionary.previous" [disabled]
+web.dictionary.page(page=1, pages=3)
+button "web.dictionary.next"
+
+== press web.dictionaries.label
+- button "web.dictionaries.label: Travel" [expanded=false]
++ button "web.dictionaries.label: Travel" [expanded=true]
++ menu ""
++ menuitem "Main45"
++ menuitem "✈️ Travel2"
++ menuitem "Work1"
++ menuitem "web.shared.review" [/review/?dict=2]
++ menuitem "web.dictionaries.addWords"
++ menuitem "web.shared.together"
++ menuitem "web.dictionaries.create"
++ menuitem "web.dictionaries.rename"
++ menuitem "web.dictionaries.delete"
+
+== press web.dictionaries.addWords
+> GET /dictionary?q=&sort=recent&page=1&dictionary=1&notIn=2
+- button "web.dictionaries.label: Travel" [expanded=true]
++ button "web.dictionaries.label: Travel" [expanded=false]
+- menu ""
+- menuitem "Main45"
+- menuitem "✈️ Travel2"
+- menuitem "Work1"
+- menuitem "web.shared.review" [/review/?dict=2]
+- menuitem "web.dictionaries.addWords"
+- menuitem "web.shared.together"
+- menuitem "web.dictionaries.create"
+- menuitem "web.dictionaries.rename"
+- menuitem "web.dictionaries.delete"
++ dialog ""
++ ## web.dictionaries.addWords
++ button "web.dictionary.close"
++ web.dictionaries.addWordsHint
++ web.dictionaries.from
++ combobox "Main" [expanded=false]
++ web.dictionary.search
++ input "web.dictionary.search" [value=""]
++ checkbox "word 11слово 11" [unchecked]
++ word 11слово 11
++ checkbox "word 12слово 12" [unchecked]
++ word 12слово 12
++ button "web.translate.showMore"
++ button "web.dictionaries.addWords" [disabled]
+
+== press word 11
+- checkbox "word 11слово 11" [unchecked]
++ checkbox "word 11слово 11" [checked]
+- button "web.dictionaries.addWords" [disabled]
++ button "web.dictionaries.addCount(n=1)"
+
+== press web.translate.showMore
+> GET /dictionary?q=&sort=recent&page=2&dictionary=1&notIn=2
++ checkbox "word 21слово 21" [unchecked]
++ word 21слово 21
++ checkbox "word 22слово 22" [unchecked]
++ word 22слово 22
+
+== press word 22
+- checkbox "word 22слово 22" [unchecked]
++ checkbox "word 22слово 22" [checked]
+- button "web.dictionaries.addCount(n=1)"
++ button "web.dictionaries.addCount(n=2)"
+
+== press word 11
+- checkbox "word 11слово 11" [checked]
++ checkbox "word 11слово 11" [unchecked]
+- button "web.dictionaries.addCount(n=2)"
++ button "web.dictionaries.addCount(n=1)"
+
+== press word 11
+- checkbox "word 11слово 11" [unchecked]
++ checkbox "word 11слово 11" [checked]
+- button "web.dictionaries.addCount(n=1)"
++ button "web.dictionaries.addCount(n=2)"
+
+== type "Hu" into web.dictionary.search
+- input "web.dictionary.search" [value=""]
++ input "web.dictionary.search" [value="Hu"]
+
+== wait 400 ms
+> GET /dictionary?q=Hu&sort=recent&page=1&dictionary=1&notIn=2
+- checkbox "word 21слово 21" [unchecked]
+- word 21слово 21
+- checkbox "word 22слово 22" [checked]
+- word 22слово 22
+
+== press web.dictionaries.addCount(n=2)
+> POST /dictionaries/2/entries {"entryIds":[22,11]}
++ web.common.error
+
+== type "" into web.dictionary.search
+- input "web.dictionary.search" [value="Hu"]
++ input "web.dictionary.search" [value=""]
+
+== wait 400 ms
+> GET /dictionary?q=&sort=recent&page=1&dictionary=1&notIn=2
+- checkbox "word 11слово 11" [checked]
+- word 11слово 11
+- checkbox "word 12слово 12" [unchecked]
+- word 12слово 12
+- button "web.translate.showMore"
++ alert ""
++ web.common.error
++ button "web.common.retry"
+
+== press web.common.retry
+> GET /dictionary?q=&sort=recent&page=1&dictionary=1&notIn=2
+- alert ""
+- web.common.error
+- button "web.common.retry"
++ checkbox "word 11слово 11" [checked]
++ word 11слово 11
++ checkbox "word 12слово 12" [unchecked]
++ word 12слово 12
++ button "web.translate.showMore"
+
+== press web.dictionaries.addCount(n=2)
+> POST /dictionaries/2/entries {"entryIds":[22,11]}
+> GET /dictionaries
+> GET /dictionary?q=&sort=recent&page=1&dictionary=2
+- dialog ""
+- ## web.dictionaries.addWords
+- button "web.dictionary.close"
+- web.dictionaries.addWordsHint
+- web.dictionaries.from
+- combobox "Main" [expanded=false]
+- web.dictionary.search
+- input "web.dictionary.search" [value=""]
+- checkbox "word 11слово 11" [checked]
+- word 11слово 11
+- checkbox "word 12слово 12" [unchecked]
+- word 12слово 12
+- button "web.translate.showMore"
+- button "web.dictionaries.addCount(n=2)"
+- web.common.error
++ web.shared.someWordsFull(n=500)
+"
+`;
+
+exports[`filters 1`] = `
+"
+== open /dictionary/?page=2
+> GET /settings
+> GET /me
+> GET /dictionary?q=&sort=recent&page=2
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.dictionary.title
+button "web.dictionaries.label: Main" [expanded=false]
+button "web.dictionary.filters" [expanded=false]
+button "web.dictionary.sort: web.dictionary.sortRecent"
+web.dictionary.search
+input "web.dictionary.search" [value=""]
+Deutsch
+button "web.audio.listenLabel(text=word 21)" [busy=false]
+word 21
+слово 21
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+Deutsch
+button "web.audio.listenLabel(text=word 22)" [busy=false]
+word 22
+слово 22
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+button "web.dictionary.previous"
+web.dictionary.page(page=2, pages=3)
+button "web.dictionary.next"
+
+== press web.dictionary.filters
+- button "web.dictionary.filters" [expanded=false]
++ button "web.dictionary.filters" [expanded=true]
++ dialog ""
++ web.dictionary.filterType
++ button "web.dictionary.filterAll" [pressed=true]
++ button "web.dictionary.typeWord" [pressed=false]
++ button "web.dictionary.typePhrase" [pressed=false]
++ button "web.dictionary.typeSentence" [pressed=false]
++ web.dictionary.difficulty
++ button "web.dictionary.filterAll" [pressed=true]
++ button "web.dictionary.difficulty.hard" [pressed=false]
++ button "web.dictionary.difficulty.normal" [pressed=false]
++ button "web.dictionary.difficulty.easy" [pressed=false]
++ web.dictionary.filterReview
++ button "web.dictionary.filterAll" [pressed=true]
++ button "web.dictionary.reviewDue" [pressed=false]
++ button "web.dictionary.reviewNew" [pressed=false]
++ button "web.dictionary.reviewLearned" [pressed=false]
++ button "web.dictionary.filterReset" [disabled]
+
+== press web.dictionary.typeWord
+> GET /dictionary?q=&sort=recent&page=1&type=word
+- button "web.dictionary.filters" [expanded=true]
++ button "web.dictionary.filtersActive(count=1)" [expanded=true]
++ button "web.dictionary.removeFilter(filter=web.dictionary.typeWord)"
+- button "web.audio.listenLabel(text=word 21)" [busy=false]
+- word 21
+- слово 21
++ button "web.audio.listenLabel(text=word 11)" [busy=false]
++ word 11
++ слово 11
+- button "web.audio.listenLabel(text=word 22)" [busy=false]
+- word 22
+- слово 22
++ button "web.audio.listenLabel(text=word 12)" [busy=false]
++ word 12
++ слово 12
+- button "web.dictionary.previous"
+- web.dictionary.page(page=2, pages=3)
++ button "web.dictionary.previous" [disabled]
++ web.dictionary.page(page=1, pages=3)
+- button "web.dictionary.filterAll" [pressed=true]
+- button "web.dictionary.typeWord" [pressed=false]
++ button "web.dictionary.filterAll" [pressed=false]
++ button "web.dictionary.typeWord" [pressed=true]
+- button "web.dictionary.filterReset" [disabled]
++ button "web.dictionary.filterReset"
+
+== press web.dictionary.difficulty.hard
+> GET /dictionary?q=&sort=recent&page=1&type=word&difficulty=hard
+- button "web.dictionary.filtersActive(count=1)" [expanded=true]
++ button "web.dictionary.filtersActive(count=2)" [expanded=true]
++ button "web.dictionary.removeFilter(filter=web.dictionary.difficulty.hard)"
+- button "web.dictionary.filterAll" [pressed=true]
+- button "web.dictionary.difficulty.hard" [pressed=false]
++ button "web.dictionary.filterAll" [pressed=false]
++ button "web.dictionary.difficulty.hard" [pressed=true]
+
+== press web.dictionary.reviewDue
+> GET /dictionary?q=&sort=recent&page=1&type=word&difficulty=hard&review=due
+- button "web.dictionary.filtersActive(count=2)" [expanded=true]
++ button "web.dictionary.filtersActive(count=3)" [expanded=true]
++ button "web.dictionary.removeFilter(filter=web.dictionary.reviewDue)"
+- button "web.dictionary.filterAll" [pressed=true]
+- button "web.dictionary.reviewDue" [pressed=false]
++ button "web.dictionary.filterAll" [pressed=false]
++ button "web.dictionary.reviewDue" [pressed=true]
+
+== press web.dictionary.removeFilter(filter=web.dictionary.typeWord)
+> GET /dictionary?q=&sort=recent&page=1&difficulty=hard&review=due
+- button "web.dictionary.filtersActive(count=3)" [expanded=true]
++ button "web.dictionary.filtersActive(count=2)" [expanded=false]
+- button "web.dictionary.removeFilter(filter=web.dictionary.typeWord)"
+- dialog ""
+- web.dictionary.filterType
+- button "web.dictionary.filterAll" [pressed=false]
+- button "web.dictionary.typeWord" [pressed=true]
+- button "web.dictionary.typePhrase" [pressed=false]
+- button "web.dictionary.typeSentence" [pressed=false]
+- web.dictionary.difficulty
+- button "web.dictionary.filterAll" [pressed=false]
+- button "web.dictionary.difficulty.hard" [pressed=true]
+- button "web.dictionary.difficulty.normal" [pressed=false]
+- button "web.dictionary.difficulty.easy" [pressed=false]
+- web.dictionary.filterReview
+- button "web.dictionary.filterAll" [pressed=false]
+- button "web.dictionary.reviewDue" [pressed=true]
+- button "web.dictionary.reviewNew" [pressed=false]
+- button "web.dictionary.reviewLearned" [pressed=false]
+- button "web.dictionary.filterReset"
+
+== press web.dictionary.filtersActive
+- button "web.dictionary.filtersActive(count=2)" [expanded=false]
++ button "web.dictionary.filtersActive(count=2)" [expanded=true]
++ dialog ""
++ web.dictionary.filterType
++ button "web.dictionary.filterAll" [pressed=true]
++ button "web.dictionary.typeWord" [pressed=false]
++ button "web.dictionary.typePhrase" [pressed=false]
++ button "web.dictionary.typeSentence" [pressed=false]
++ web.dictionary.difficulty
++ button "web.dictionary.filterAll" [pressed=false]
++ button "web.dictionary.difficulty.hard" [pressed=true]
++ button "web.dictionary.difficulty.normal" [pressed=false]
++ button "web.dictionary.difficulty.easy" [pressed=false]
++ web.dictionary.filterReview
++ button "web.dictionary.filterAll" [pressed=false]
++ button "web.dictionary.reviewDue" [pressed=true]
++ button "web.dictionary.reviewNew" [pressed=false]
++ button "web.dictionary.reviewLearned" [pressed=false]
++ button "web.dictionary.filterReset"
+
+== press web.dictionary.filterReset
+> GET /dictionary?q=&sort=recent&page=1
+- button "web.dictionary.filtersActive(count=2)" [expanded=true]
++ button "web.dictionary.filters" [expanded=true]
+- button "web.dictionary.removeFilter(filter=web.dictionary.difficulty.hard)"
+- button "web.dictionary.removeFilter(filter=web.dictionary.reviewDue)"
+- button "web.dictionary.filterAll" [pressed=false]
+- button "web.dictionary.difficulty.hard" [pressed=true]
++ button "web.dictionary.filterAll" [pressed=true]
++ button "web.dictionary.difficulty.hard" [pressed=false]
+- button "web.dictionary.filterAll" [pressed=false]
+- button "web.dictionary.reviewDue" [pressed=true]
++ button "web.dictionary.filterAll" [pressed=true]
++ button "web.dictionary.reviewDue" [pressed=false]
+- button "web.dictionary.filterReset"
++ button "web.dictionary.filterReset" [disabled]
+"
+`;
+
+exports[`keeps a dictionary together with friends 1`] = `
+"
+== open /dictionary/?dict=2
+> GET /settings
+> GET /me
+> GET /dictionary?q=&sort=recent&page=1&dictionary=2
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.dictionary.title
+button "web.dictionaries.label: Travel" [expanded=false]
+button "web.dictionary.filters" [expanded=false]
+button "web.dictionary.sort: web.dictionary.sortRecent"
+web.dictionary.search
+input "web.dictionary.search" [value=""]
+Deutsch
+button "web.audio.listenLabel(text=word 11)" [busy=false]
+word 11
+слово 11
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+Deutsch
+button "web.audio.listenLabel(text=word 12)" [busy=false]
+word 12
+слово 12
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+button "web.dictionary.previous" [disabled]
+web.dictionary.page(page=1, pages=3)
+button "web.dictionary.next"
+
+== press web.dictionaries.label
+- button "web.dictionaries.label: Travel" [expanded=false]
++ button "web.dictionaries.label: Travel" [expanded=true]
++ menu ""
++ menuitem "Main45"
++ menuitem "✈️ Travel2"
++ menuitem "web.shared.review" [/review/?dict=2]
++ menuitem "web.dictionaries.addWords"
++ menuitem "web.shared.together"
++ menuitem "web.dictionaries.create"
++ menuitem "web.dictionaries.rename"
++ menuitem "web.dictionaries.delete"
+
+== press web.shared.together
+> GET /dictionaries/2/people
+> GET /friends
+- button "web.dictionaries.label: Travel" [expanded=true]
++ button "web.dictionaries.label: Travel" [expanded=false]
+- menu ""
+- menuitem "Main45"
+- menuitem "✈️ Travel2"
+- menuitem "web.shared.review" [/review/?dict=2]
+- menuitem "web.dictionaries.addWords"
+- menuitem "web.shared.together"
+- menuitem "web.dictionaries.create"
+- menuitem "web.dictionaries.rename"
+- menuitem "web.dictionaries.delete"
++ dialog ""
++ ## web.shared.together
++ button "web.dictionary.close"
++ alert ""
++ web.common.error
++ button "web.common.retry"
++ button "web.dictionary.close"
+
+== press web.common.retry
+> GET /dictionaries/2/people
+> GET /friends
+- alert ""
+- web.common.error
+- button "web.common.retry"
++ web.shared.intro
++ ### web.shared.inviteTo
++ Brave Crab
++ button "web.shared.invite: Brave Crab"
++ Bodrý Krab
++ button "web.shared.invite: Bodrý Krab"
+
+== press web.shared.invite: Brave Crab
+> POST /dictionaries/2/people {"friendId":3}
++ web.shared.full(n=10)
+
+== press web.shared.invite: Brave Crab
+> POST /dictionaries/2/people {"friendId":3}
+> GET /dictionaries
+- web.shared.intro
++ web.shared.rules
++ ### web.shared.people(n=1)
++ person 20web.shared.admin
++ person 3web.shared.invited
++ button "web.shared.cancelInvite: person 3"
++ ### web.rewards.team
++ web.rewards.teamIntro
++ web.rewards.teamDays(n=5, total=5)
++ link "web.rewards.title" [/progress/]
+- Brave Crab
+- button "web.shared.invite: Brave Crab"
+
+== press web.shared.cancelInvite: person 3
+> DELETE /dictionaries/2/people/3
+- ### web.shared.people(n=1)
++ ### web.shared.people(n=2)
+- person 3web.shared.invited
+- button "web.shared.cancelInvite: person 3"
+- ### web.rewards.team
+- web.rewards.teamIntro
+- web.rewards.teamDays(n=5, total=5)
+- link "web.rewards.title" [/progress/]
++ person 21
++ button "web.shared.removePerson: person 21"
++ Brave Crab
++ button "web.shared.invite: Brave Crab"
+
+== press web.shared.removePerson: person 21
+- web.shared.rules
+- ### web.shared.people(n=2)
+- person 20web.shared.admin
+- person 21
+- button "web.shared.removePerson: person 21"
+- ### web.shared.inviteTo
+- Brave Crab
+- button "web.shared.invite: Brave Crab"
+- Bodrý Krab
+- button "web.shared.invite: Bodrý Krab"
+- button "web.dictionary.close"
++ web.shared.removeConfirm(name=person 21)
++ button "web.dictionaries.cancel"
++ button "web.shared.removePerson"
+
+== press web.dictionaries.cancel
+> GET /path
+- web.shared.removeConfirm(name=person 21)
+- button "web.dictionaries.cancel"
+- button "web.shared.removePerson"
++ web.shared.rules
++ ### web.shared.people(n=2)
++ person 20web.shared.admin
++ person 21
++ button "web.shared.removePerson: person 21"
++ ### web.shared.inviteTo
++ Brave Crab
++ button "web.shared.invite: Brave Crab"
++ Bodrý Krab
++ button "web.shared.invite: Bodrý Krab"
++ button "web.dictionary.close"
+
+== press web.shared.removePerson: person 21
+- web.shared.rules
+- ### web.shared.people(n=2)
+- person 20web.shared.admin
+- person 21
+- button "web.shared.removePerson: person 21"
+- ### web.shared.inviteTo
+- Brave Crab
+- button "web.shared.invite: Brave Crab"
+- Bodrý Krab
+- button "web.shared.invite: Bodrý Krab"
+- button "web.dictionary.close"
++ web.shared.removeConfirm(name=person 21)
++ button "web.dictionaries.cancel"
++ button "web.shared.removePerson"
+
+== press web.shared.removePerson
+> DELETE /dictionaries/2/people/21
+- web.shared.removeConfirm(name=person 21)
+- button "web.dictionaries.cancel"
+- button "web.shared.removePerson"
++ web.shared.intro
++ ### web.shared.inviteTo
++ Brave Crab
++ button "web.shared.invite: Brave Crab"
++ Bodrý Krab
++ button "web.shared.invite: Bodrý Krab"
++ button "web.dictionary.close"
+"
+`;
+
+exports[`makes, renames and deletes dictionaries 1`] = `
+"
+== open /dictionary/
+> GET /settings
+> GET /me
+> GET /dictionary?q=&sort=recent&page=1
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.dictionary.title
+button "web.dictionaries.label: Main" [expanded=false]
+button "web.dictionary.filters" [expanded=false]
+button "web.dictionary.sort: web.dictionary.sortRecent"
+web.dictionary.search
+input "web.dictionary.search" [value=""]
+Deutsch
+button "web.audio.listenLabel(text=word 11)" [busy=false]
+word 11
+слово 11
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+Deutsch
+button "web.audio.listenLabel(text=word 12)" [busy=false]
+word 12
+слово 12
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+button "web.dictionary.previous" [disabled]
+web.dictionary.page(page=1, pages=3)
+button "web.dictionary.next"
+
+== press web.dictionaries.label
+- button "web.dictionaries.label: Main" [expanded=false]
++ button "web.dictionaries.label: Main" [expanded=true]
++ menu ""
++ menuitem "Main45"
++ menuitem "✈️ Travel2"
++ menuitem "web.dictionaries.create"
++ menuitem "web.dictionaries.rename"
+
+== press web.dictionaries.create
+- button "web.dictionaries.label: Main" [expanded=true]
++ button "web.dictionaries.label: Main" [expanded=false]
+- menu ""
+- menuitem "Main45"
+- menuitem "✈️ Travel2"
+- menuitem "web.dictionaries.create"
+- menuitem "web.dictionaries.rename"
++ dialog ""
++ ## web.dictionaries.create
++ button "web.dictionary.close"
++ web.dictionaries.namePlaceholder
++ button "web.dictionaries.icon" [expanded=false]
++ input "web.dictionaries.namePlaceholder" [value=""]
++ 0/32
++ button "web.dictionaries.cancel"
++ button "web.dictionaries.save" [disabled]
+
+== type " " into web.dictionaries.name
+- input "web.dictionaries.namePlaceholder" [value=""]
+- 0/32
++ input "web.dictionaries.namePlaceholder" [value=" "]
++ 1/32
+
+== type "Travel" into web.dictionaries.name
+- input "web.dictionaries.namePlaceholder" [value=" "]
+- 1/32
++ input "web.dictionaries.namePlaceholder" [value="Travel"]
++ 6/32
+- button "web.dictionaries.save" [disabled]
++ button "web.dictionaries.save"
+
+== press web.dictionaries.save
+> POST /dictionaries {"name":"Travel","icon":null}
++ alert ""
++ web.dictionaries.nameInvalid(max=32)
+
+== press web.dictionaries.save
+> POST /dictionaries {"name":"Travel","icon":null}
+> GET /dictionaries
+> GET /dictionary?q=&sort=recent&page=1&dictionary=2
+- button "web.dictionaries.label: Main" [expanded=false]
++ button "web.dictionaries.label: Travel" [expanded=false]
+- dialog ""
+- ## web.dictionaries.create
+- button "web.dictionary.close"
+- web.dictionaries.namePlaceholder
+- button "web.dictionaries.icon" [expanded=false]
+- input "web.dictionaries.namePlaceholder" [value="Travel"]
+- 6/32
+- alert ""
+- web.dictionaries.nameInvalid(max=32)
+- button "web.dictionaries.cancel"
+- button "web.dictionaries.save"
+
+== press web.dictionaries.label
+- button "web.dictionaries.label: Travel" [expanded=false]
++ button "web.dictionaries.label: Travel" [expanded=true]
++ menu ""
++ menuitem "Main45"
++ menuitem "✈️ Travel2"
++ menuitem "web.shared.review" [/review/?dict=2]
++ menuitem "web.dictionaries.addWords"
++ menuitem "web.shared.together"
++ menuitem "web.dictionaries.create"
++ menuitem "web.dictionaries.rename"
++ menuitem "web.dictionaries.delete"
+
+== press web.dictionaries.rename
+> GET /path
+- button "web.dictionaries.label: Travel" [expanded=true]
++ button "web.dictionaries.label: Travel" [expanded=false]
+- menu ""
+- menuitem "Main45"
+- menuitem "✈️ Travel2"
+- menuitem "web.shared.review" [/review/?dict=2]
+- menuitem "web.dictionaries.addWords"
+- menuitem "web.shared.together"
+- menuitem "web.dictionaries.create"
+- menuitem "web.dictionaries.rename"
+- menuitem "web.dictionaries.delete"
++ dialog ""
++ ## web.dictionaries.rename
++ button "web.dictionary.close"
++ web.dictionaries.namePlaceholder
++ button "web.dictionaries.icon" [expanded=false]
++ input "web.dictionaries.namePlaceholder" [value="Travel"]
++ 6/32
++ button "web.dictionaries.cancel"
++ button "web.dictionaries.save"
+
+== type "Trip" into web.dictionaries.name
+- input "web.dictionaries.namePlaceholder" [value="Travel"]
+- 6/32
++ input "web.dictionaries.namePlaceholder" [value="Trip"]
++ 4/32
+
+== press web.dictionaries.save
+> PATCH /dictionaries/2 {"name":"Trip"}
+> GET /dictionaries
+> GET /dictionary?q=&sort=recent&page=1&dictionary=2
+- dialog ""
+- ## web.dictionaries.rename
+- button "web.dictionary.close"
+- web.dictionaries.namePlaceholder
+- button "web.dictionaries.icon" [expanded=false]
+- input "web.dictionaries.namePlaceholder" [value="Trip"]
+- 4/32
+- button "web.dictionaries.cancel"
+- button "web.dictionaries.save"
+
+== press web.dictionaries.label
+- button "web.dictionaries.label: Travel" [expanded=false]
++ button "web.dictionaries.label: Travel" [expanded=true]
++ menu ""
++ menuitem "Main45"
++ menuitem "✈️ Travel2"
++ menuitem "web.shared.review" [/review/?dict=2]
++ menuitem "web.dictionaries.addWords"
++ menuitem "web.shared.together"
++ menuitem "web.dictionaries.create"
++ menuitem "web.dictionaries.rename"
++ menuitem "web.dictionaries.delete"
+
+== press web.dictionaries.rename
+> GET /path
+- button "web.dictionaries.label: Travel" [expanded=true]
++ button "web.dictionaries.label: Travel" [expanded=false]
+- menu ""
+- menuitem "Main45"
+- menuitem "✈️ Travel2"
+- menuitem "web.shared.review" [/review/?dict=2]
+- menuitem "web.dictionaries.addWords"
+- menuitem "web.shared.together"
+- menuitem "web.dictionaries.create"
+- menuitem "web.dictionaries.rename"
+- menuitem "web.dictionaries.delete"
++ dialog ""
++ ## web.dictionaries.rename
++ button "web.dictionary.close"
++ web.dictionaries.namePlaceholder
++ button "web.dictionaries.icon" [expanded=false]
++ input "web.dictionaries.namePlaceholder" [value="Travel"]
++ 6/32
++ button "web.dictionaries.cancel"
++ button "web.dictionaries.save"
+
+== press web.dictionaries.save
+> GET /dictionaries
+> GET /dictionary?q=&sort=recent&page=1&dictionary=2
+- dialog ""
+- ## web.dictionaries.rename
+- button "web.dictionary.close"
+- web.dictionaries.namePlaceholder
+- button "web.dictionaries.icon" [expanded=false]
+- input "web.dictionaries.namePlaceholder" [value="Travel"]
+- 6/32
+- button "web.dictionaries.cancel"
+- button "web.dictionaries.save"
+
+== press web.dictionaries.label
+- button "web.dictionaries.label: Travel" [expanded=false]
++ button "web.dictionaries.label: Travel" [expanded=true]
++ menu ""
++ menuitem "Main45"
++ menuitem "✈️ Travel2"
++ menuitem "web.shared.review" [/review/?dict=2]
++ menuitem "web.dictionaries.addWords"
++ menuitem "web.shared.together"
++ menuitem "web.dictionaries.create"
++ menuitem "web.dictionaries.rename"
++ menuitem "web.dictionaries.delete"
+
+== press web.dictionaries.delete
+- button "web.dictionaries.label: Travel" [expanded=true]
++ button "web.dictionaries.label: Travel" [expanded=false]
+- menu ""
+- menuitem "Main45"
+- menuitem "✈️ Travel2"
+- menuitem "web.shared.review" [/review/?dict=2]
+- menuitem "web.dictionaries.addWords"
+- menuitem "web.shared.together"
+- menuitem "web.dictionaries.create"
+- menuitem "web.dictionaries.rename"
+- menuitem "web.dictionaries.delete"
++ dialog ""
++ ## web.dictionaries.delete
++ button "web.dictionary.close"
++ web.dictionaries.deleteConfirm(name=Travel)
++ button "web.dictionaries.cancel"
++ button "web.dictionaries.delete"
+
+== press web.dictionaries.delete
+> DELETE /dictionaries/2
++ alert ""
++ web.common.error
+
+== press web.dictionaries.delete
+> DELETE /dictionaries/2
+> GET /dictionaries
+> GET /dictionary?q=&sort=recent&page=1
+- button "web.dictionaries.label: Travel" [expanded=false]
++ button "web.dictionaries.label: Main" [expanded=false]
+- dialog ""
+- ## web.dictionaries.delete
+- button "web.dictionary.close"
+- web.dictionaries.deleteConfirm(name=Travel)
+- alert ""
+- web.common.error
+- button "web.dictionaries.cancel"
+- button "web.dictionaries.delete"
+
+== press web.dictionaries.label
+- button "web.dictionaries.label: Main" [expanded=false]
++ button "web.dictionaries.label: Main" [expanded=true]
++ menu ""
++ menuitem "Main45"
++ menuitem "✈️ Travel2"
++ menuitem "web.dictionaries.create"
++ menuitem "web.dictionaries.rename"
+
+== press Travel
+> GET /dictionary?q=&sort=recent&page=1&dictionary=2
+> GET /path
+- button "web.dictionaries.label: Main" [expanded=true]
++ button "web.dictionaries.label: Travel" [expanded=false]
+- menu ""
+- menuitem "Main45"
+- menuitem "✈️ Travel2"
+- menuitem "web.dictionaries.create"
+- menuitem "web.dictionaries.rename"
+"
+`;
+
+exports[`opens a word's card 1`] = `
+"
+== open /dictionary/?difficulty=hard
+> GET /settings
+> GET /me
+> GET /dictionary?q=&sort=recent&page=1&difficulty=hard
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.dictionary.title
+button "web.dictionaries.label: Main" [expanded=false]
+button "web.dictionary.filtersActive(count=1)" [expanded=false]
+button "web.dictionary.sort: web.dictionary.sortRecent"
+web.dictionary.search
+input "web.dictionary.search" [value=""]
+button "web.dictionary.removeFilter(filter=web.dictionary.difficulty.hard)"
+Deutsch
+button "web.audio.listenLabel(text=word 11)" [busy=false]
+word 11
+слово 11
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+Deutsch
+button "web.audio.listenLabel(text=word 12)" [busy=false]
+word 12
+слово 12
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+button "web.dictionary.previous" [disabled]
+web.dictionary.page(page=1, pages=3)
+button "web.dictionary.next"
+
+== press web.dictionary.open
+> GET /dictionary/11
++ dialog ""
++ ## word 11
++ Deutsch
++ button "web.audio.listenLabel(text=word 11)" [busy=false]
++ button "web.dictionary.close"
++ alert ""
++ web.common.error
++ button "web.common.retry"
++ button "web.dictionary.close"
+
+== press web.common.retry
+> GET /dictionary/11
+- alert ""
+- web.common.error
+- button "web.common.retry"
++ ### word 11
++ button "web.dictionary.moreOftenOn" [pressed=true]
++ button "web.explore.word" [expanded=false]
++ button "web.dictionary.askEtymology"
+
+== press web.dictionary.moreOftenOn
+> PUT /dictionary/11/difficulty {"difficulty":"normal"}
+
+== press web.dictionary.moreOftenOn
+> PUT /dictionary/11/difficulty {"difficulty":"normal"}
+- button "web.dictionary.moreOftenOn" [pressed=true]
++ button "web.dictionary.moreOften" [pressed=false]
+
+== key Escape
+> GET /dictionary?q=&sort=recent&page=1&difficulty=hard
+- dialog ""
+- ## word 11
+- Deutsch
+- button "web.audio.listenLabel(text=word 11)" [busy=false]
+- button "web.dictionary.close"
+- ### word 11
+- button "web.dictionary.moreOften" [pressed=false]
+- button "web.explore.word" [expanded=false]
+- button "web.dictionary.askEtymology"
+- button "web.dictionary.close"
+
+== wait 500 ms
+> GET /path
+
+== press web.dictionary.open (2)
+> GET /dictionary/12
++ dialog ""
++ ## word 12
++ Deutsch
++ button "web.audio.listenLabel(text=word 12)" [busy=false]
++ button "web.dictionary.close"
++ ### word 12
++ button "web.dictionary.moreOften" [pressed=false]
++ button "web.explore.word" [expanded=false]
++ web.translate.nativeMeaning: m
++ button "web.dictionary.askEtymology"
++ button "web.dictionary.close"
+"
+`;
+
+exports[`opens as its address says and falls back when the address is out of date 1`] = `
+"
+== open /dictionary/?q=a&sort=alpha&page=9&type=word&difficulty=hard&review=odd&dict=2
+> GET /settings
+> GET /me
+> GET /dictionary?q=a&sort=alpha&page=9&dictionary=2&type=word&difficulty=hard
+> GET /dictionaries
+> GET /path
+> GET /dictionary?q=a&sort=alpha&page=3&dictionary=2&type=word&difficulty=hard
+button "web.beta.labelweb.beta.help"
+# web.dictionary.title
+button "web.dictionaries.label: Travel" [expanded=false]
+button "web.dictionary.filtersActive(count=2)" [expanded=false]
+button "web.dictionary.sort: web.dictionary.sortAlpha"
+web.dictionary.search
+input "web.dictionary.search" [value="a"]
+button "web.dictionary.removeFilter(filter=web.dictionary.typeWord)"
+button "web.dictionary.removeFilter(filter=web.dictionary.difficulty.hard)"
+Deutsch
+button "web.audio.listenLabel(text=word 31)" [busy=false]
+word 31
+слово 31
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+Deutsch
+button "web.audio.listenLabel(text=word 32)" [busy=false]
+word 32
+слово 32
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+button "web.dictionary.previous"
+web.dictionary.page(page=3, pages=3)
+button "web.dictionary.next" [disabled]
+"
+`;
+
+exports[`opens as its address says and falls back when the address is out of date 2`] = `
+"
+== open /dictionary/?dict=7
+> GET /settings
+> GET /me
+> GET /dictionary?q=&sort=recent&page=1&dictionary=7
+> GET /dictionaries
+> GET /path
+> GET /dictionary?q=&sort=recent&page=1
+button "web.beta.labelweb.beta.help"
+# web.dictionary.title
+button "web.dictionaries.label: Main" [expanded=false]
+button "web.dictionary.filters" [expanded=false]
+button "web.dictionary.sort: web.dictionary.sortRecent"
+web.dictionary.search
+input "web.dictionary.search" [value=""]
+Deutsch
+button "web.audio.listenLabel(text=word 11)" [busy=false]
+word 11
+слово 11
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+Deutsch
+button "web.audio.listenLabel(text=word 12)" [busy=false]
+word 12
+слово 12
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+button "web.dictionary.previous" [disabled]
+web.dictionary.page(page=1, pages=3)
+button "web.dictionary.next"
+"
+`;
+
+exports[`opens, searches, sorts and turns pages 2`] = `
+"
+== open /dictionary/
+> GET /settings
+> GET /me
+> GET /dictionary?q=&sort=recent&page=1
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.dictionary.title
+button "web.dictionaries.label: Main" [expanded=false]
+button "web.dictionary.filters" [expanded=false]
+button "web.dictionary.sort: web.dictionary.sortRecent"
+web.dictionary.search
+input "web.dictionary.search" [value=""]
+Deutsch
+button "web.audio.listenLabel(text=word 11)" [busy=false]
+word 11
+слово 11
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+Deutsch
+button "web.audio.listenLabel(text=word 12)" [busy=false]
+word 12
+слово 12
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+button "web.dictionary.previous" [disabled]
+web.dictionary.page(page=1, pages=3)
+button "web.dictionary.next"
+
+== type "Hu" into web.dictionary.search
+- input "web.dictionary.search" [value=""]
++ input "web.dictionary.search" [value="Hu"]
+
+== type "Hun" into web.dictionary.search
+- input "web.dictionary.search" [value="Hu"]
++ input "web.dictionary.search" [value="Hun"]
+
+== wait 400 ms
+> GET /dictionary?q=Hun&sort=recent&page=1
+
+== press web.dictionary.sort
+> GET /dictionary?q=Hun&sort=alpha&page=1
+- button "web.dictionary.sort: web.dictionary.sortRecent"
++ button "web.dictionary.sort: web.dictionary.sortAlpha"
+
+== press web.dictionary.next
+> GET /dictionary?q=Hun&sort=alpha&page=2
+- button "web.audio.listenLabel(text=word 11)" [busy=false]
+- word 11
+- слово 11
++ button "web.audio.listenLabel(text=word 21)" [busy=false]
++ word 21
++ слово 21
+- button "web.audio.listenLabel(text=word 12)" [busy=false]
+- word 12
+- слово 12
++ button "web.audio.listenLabel(text=word 22)" [busy=false]
++ word 22
++ слово 22
+- button "web.dictionary.previous" [disabled]
+- web.dictionary.page(page=1, pages=3)
++ button "web.dictionary.previous"
++ web.dictionary.page(page=2, pages=3)
+
+== press web.dictionary.next
+> GET /dictionary?q=Hun&sort=alpha&page=3
+- button "web.audio.listenLabel(text=word 21)" [busy=false]
+- word 21
+- слово 21
++ button "web.audio.listenLabel(text=word 31)" [busy=false]
++ word 31
++ слово 31
+- button "web.audio.listenLabel(text=word 22)" [busy=false]
+- word 22
+- слово 22
++ button "web.audio.listenLabel(text=word 32)" [busy=false]
++ word 32
++ слово 32
+- web.dictionary.page(page=2, pages=3)
+- button "web.dictionary.next"
++ web.dictionary.page(page=3, pages=3)
++ button "web.dictionary.next" [disabled]
+
+== press web.dictionary.previous
+> GET /dictionary?q=Hun&sort=alpha&page=2
+- button "web.audio.listenLabel(text=word 31)" [busy=false]
+- word 31
+- слово 31
++ button "web.audio.listenLabel(text=word 21)" [busy=false]
++ word 21
++ слово 21
+- button "web.audio.listenLabel(text=word 32)" [busy=false]
+- word 32
+- слово 32
++ button "web.audio.listenLabel(text=word 22)" [busy=false]
++ word 22
++ слово 22
+- web.dictionary.page(page=3, pages=3)
+- button "web.dictionary.next" [disabled]
++ web.dictionary.page(page=2, pages=3)
++ button "web.dictionary.next"
+
+== address
+"
+`;
+
+exports[`sends a word to a friend 1`] = `
+"
+== open /dictionary/?sendTo=3
+> GET /settings
+> GET /me
+> GET /dictionary?q=&sort=recent&page=1
+> GET /dictionaries
+> GET /friends
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "Brave Crab" [/friends/words/?with=3]
+# web.friends.sendWord
+button "web.dictionaries.label: Main" [expanded=false]
+button "web.dictionary.filters" [expanded=false]
+button "web.dictionary.sort: web.dictionary.sortRecent"
+web.dictionary.search
+input "web.dictionary.search" [value=""]
+Deutsch
+button "web.audio.listenLabel(text=word 11)" [busy=false]
+word 11
+слово 11
+button "web.dictionary.open"
+button "web.friends.send: word 11" [disabled=false]
+Deutsch
+button "web.audio.listenLabel(text=word 12)" [busy=false]
+word 12
+слово 12
+button "web.dictionary.open"
+button "web.friends.send: word 12" [disabled=false]
+button "web.dictionary.previous" [disabled]
+web.dictionary.page(page=1, pages=3)
+button "web.dictionary.next"
+
+== press web.friends.send: word 11
+> POST /friends/3/words {"entryId":11}
++ web.friends.dayLimit
+
+== press web.friends.send: word 11
+> POST /friends/3/words {"entryId":11}
+> leaves for /friends/words/?with=3
+- button "web.friends.send: word 11" [disabled=false]
++ button "web.friends.send: word 11" [disabled=true]
+"
+`;
+
+exports[`sends a word to a friend 2`] = `
+"
+== open /dictionary/?sendTo=99
+> GET /settings
+> GET /me
+> GET /dictionary?q=&sort=recent&page=1
+> GET /dictionaries
+> GET /friends
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.dictionary.title
+button "web.dictionaries.label: Main" [expanded=false]
+button "web.dictionary.filters" [expanded=false]
+button "web.dictionary.sort: web.dictionary.sortRecent"
+web.dictionary.search
+input "web.dictionary.search" [value=""]
+Deutsch
+button "web.audio.listenLabel(text=word 11)" [busy=false]
+word 11
+слово 11
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+Deutsch
+button "web.audio.listenLabel(text=word 12)" [busy=false]
+word 12
+слово 12
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+button "web.dictionary.previous" [disabled]
+web.dictionary.page(page=1, pages=3)
+button "web.dictionary.next"
+web.friends.gone
+"
+`;
+
+exports[`shows what is empty, waiting and failed 1`] = `
+"
+== open /dictionary/?dict=2
+> GET /settings
+> GET /me
+> GET /dictionary?q=&sort=recent&page=1&dictionary=2
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.dictionary.title
+button "web.dictionary.filters" [expanded=false]
+button "web.dictionary.sort: web.dictionary.sortRecent"
+web.dictionary.search
+input "web.dictionary.search" [value=""]
+web.common.loading
+
+== the answer comes
+- web.common.loading
++ web.dictionary.empty
+
+== press web.dictionary.sort
+> GET /dictionary?q=&sort=alpha&page=1&dictionary=2
+- button "web.dictionary.sort: web.dictionary.sortRecent"
++ button "web.dictionary.sort: web.dictionary.sortAlpha"
+- web.dictionary.empty
++ alert ""
++ web.common.error
+"
+`;
+
+exports[`shows what is empty, waiting and failed 2`] = `
+"
+== open /dictionary/?dict=2&type=word
+> GET /settings
+> GET /me
+> GET /dictionary?q=&sort=recent&page=1&dictionary=2&type=word
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.dictionary.title
+button "web.dictionaries.label: Travel" [expanded=false]
+button "web.dictionary.filtersActive(count=1)" [expanded=false]
+button "web.dictionary.sort: web.dictionary.sortRecent"
+web.dictionary.search
+input "web.dictionary.search" [value=""]
+button "web.dictionary.removeFilter(filter=web.dictionary.typeWord)"
+web.dictionary.emptyFiltered
+button "web.dictionary.filterReset"
+
+== press web.dictionary.filterReset
+> GET /dictionary?q=&sort=recent&page=1&dictionary=2
+- button "web.dictionary.filtersActive(count=1)" [expanded=false]
++ button "web.dictionary.filters" [expanded=false]
+- button "web.dictionary.removeFilter(filter=web.dictionary.typeWord)"
+- web.dictionary.emptyFiltered
+- button "web.dictionary.filterReset"
++ web.dictionary.empty
++ button "web.dictionaries.addWords"
+
+== press web.dictionaries.addWords
+> GET /dictionary?q=&sort=recent&page=1&dictionary=1&notIn=2
++ dialog ""
++ ## web.dictionaries.addWords
++ button "web.dictionary.close"
++ web.dictionaries.addWordsHint
++ web.dictionary.search
++ input "web.dictionary.search" [value=""]
++ web.dictionaries.allAdded
++ button "web.dictionaries.addWords" [disabled]
+"
+`;
+
+exports[`takes a word out, brings it back, and lets it go when the time is up 1`] = `
+"
+== open /dictionary/
+> GET /settings
+> GET /me
+> GET /dictionary?q=&sort=recent&page=1
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.dictionary.title
+button "web.dictionaries.label: Main" [expanded=false]
+button "web.dictionary.filters" [expanded=false]
+button "web.dictionary.sort: web.dictionary.sortRecent"
+web.dictionary.search
+input "web.dictionary.search" [value=""]
+Deutsch
+button "web.audio.listenLabel(text=word 11)" [busy=false]
+word 11
+слово 11
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+Deutsch
+button "web.audio.listenLabel(text=word 12)" [busy=false]
+word 12
+слово 12
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+button "web.dictionary.previous" [disabled]
+web.dictionary.page(page=1, pages=3)
+button "web.dictionary.next"
+
+== press web.dictionary.more
+- button "web.dictionary.more" [expanded=false]
++ button "web.dictionary.more" [expanded=true]
++ menu ""
++ menuitem "web.dictionary.remove"
++ menuitem "web.friends.share"
++ menuitem "web.dictionary.copy"
++ menuitem "web.dictionaries.toOther" [expanded=false]
+
+== press web.dictionary.remove
+> DELETE /dictionary/11?dictionary=1
+- Deutsch
+- button "web.audio.listenLabel(text=word 11)" [busy=false]
+- word 11
+- слово 11
+- button "web.dictionary.more" [expanded=true]
+- button "web.dictionary.open"
++ web.dictionary.removed(word=word 11)
++ button "web.dictionary.undo"
+- menu ""
+- menuitem "web.dictionary.remove"
+- menuitem "web.friends.share"
+- menuitem "web.dictionary.copy"
+- menuitem "web.dictionaries.toOther" [expanded=false]
+
+== wait 3000 ms
+> GET /path
+
+== press web.dictionary.undo
+> POST /dictionary/11/restore?dictionary=1
+- web.dictionary.removed(word=word 11)
+- button "web.dictionary.undo"
++ button "web.audio.listenLabel(text=word 11)" [busy=false]
++ word 11
++ слово 11
++ button "web.dictionary.more" [expanded=false]
++ button "web.dictionary.open"
++ Deutsch
+
+== wait 7000 ms
+> GET /path
+
+== press web.dictionary.more (2)
+- button "web.dictionary.more" [expanded=false]
++ button "web.dictionary.more" [expanded=true]
++ menu ""
++ menuitem "web.dictionary.remove"
++ menuitem "web.friends.share"
++ menuitem "web.dictionary.copy"
++ menuitem "web.dictionaries.toOther" [expanded=false]
+
+== press web.dictionary.remove
+> DELETE /dictionary/12?dictionary=1
+- Deutsch
+- button "web.audio.listenLabel(text=word 12)" [busy=false]
+- word 12
+- слово 12
+- button "web.dictionary.more" [expanded=true]
+- button "web.dictionary.open"
++ web.dictionary.removed(word=word 12)
++ button "web.dictionary.undo"
+- menu ""
+- menuitem "web.dictionary.remove"
+- menuitem "web.friends.share"
+- menuitem "web.dictionary.copy"
+- menuitem "web.dictionaries.toOther" [expanded=false]
+
+== wait 7000 ms
+> GET /path
+> GET /dictionaries
+- web.dictionary.removed(word=word 12)
+- button "web.dictionary.undo"
+
+== press web.dictionary.more
+- button "web.dictionary.more" [expanded=false]
++ button "web.dictionary.more" [expanded=true]
++ menu ""
++ menuitem "web.dictionary.remove"
++ menuitem "web.friends.share"
++ menuitem "web.dictionary.copy"
++ menuitem "web.dictionaries.toOther" [expanded=false]
+
+== press web.dictionary.remove
+> DELETE /dictionary/11?dictionary=1
++ alert ""
++ web.common.error
+- button "web.dictionary.more" [expanded=true]
++ button "web.dictionary.more" [expanded=false]
+- menu ""
+- menuitem "web.dictionary.remove"
+- menuitem "web.friends.share"
+- menuitem "web.dictionary.copy"
+- menuitem "web.dictionaries.toOther" [expanded=false]
+
+== press web.dictionary.more
+- button "web.dictionary.more" [expanded=false]
++ button "web.dictionary.more" [expanded=true]
++ menu ""
++ menuitem "web.dictionary.remove"
++ menuitem "web.friends.share"
++ menuitem "web.dictionary.copy"
++ menuitem "web.dictionaries.toOther" [expanded=false]
+
+== press web.dictionary.remove
+> DELETE /dictionary/11?dictionary=1
+- alert ""
+- web.common.error
+- Deutsch
+- button "web.audio.listenLabel(text=word 11)" [busy=false]
+- word 11
+- слово 11
+- button "web.dictionary.more" [expanded=true]
+- button "web.dictionary.open"
++ web.dictionary.removed(word=word 11)
++ button "web.dictionary.undo"
+- menu ""
+- menuitem "web.dictionary.remove"
+- menuitem "web.friends.share"
+- menuitem "web.dictionary.copy"
+- menuitem "web.dictionaries.toOther" [expanded=false]
+
+== press web.dictionary.undo
+> POST /dictionary/11/restore?dictionary=1
++ alert ""
++ web.common.error
+
+== wait 7000 ms
+> GET /path
+> GET /dictionaries
+> GET /dictionary?q=&sort=recent&page=1
+- web.dictionary.removed(word=word 11)
+- button "web.dictionary.undo"
++ Deutsch
++ button "web.audio.listenLabel(text=word 11)" [busy=false]
++ word 11
++ слово 11
++ button "web.dictionary.more" [expanded=false]
++ button "web.dictionary.open"
++ Deutsch
++ button "web.audio.listenLabel(text=word 12)" [busy=false]
++ word 12
++ слово 12
++ button "web.dictionary.more" [expanded=false]
++ button "web.dictionary.open"
+"
+`;

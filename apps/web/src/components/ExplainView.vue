@@ -137,13 +137,13 @@
 import { MAX_EXPLANATION_LENGTH } from "@polyglot/core/word-explain";
 import { Eye, SkipForward } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref, useTemplateRef } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import type { MonsterFace } from "../lib/monster-art";
-import { languageName, settings } from "../lib/settings-store";
+import { languageName, settings } from "../vue/settings";
 import type { HistoryWord } from "../lib/snake-store";
 import type { TalkLine } from "../lib/talk-transcript";
-import { learnApi } from "../lib/learn-api";
-import { practiceStep } from "../lib/practice-log";
+import { learnApi } from "../platform/learn-api";
+import { practiceStep } from "../vue/practice-log";
 import { useExplainGame } from "../lib/use-explain-game";
 import { useSaves } from "../lib/use-saves";
 import BackLink from "./BackLink.vue";

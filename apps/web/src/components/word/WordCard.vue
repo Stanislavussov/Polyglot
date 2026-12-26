@@ -19,7 +19,7 @@
 
 <script setup lang="ts">
 import { provide, toRef } from "vue";
-import { ICON_COLUMN_KEY, type IconColumn } from "../../lib/word-card";
+import { ICON_COLUMN_KEY, type IconColumn } from "../../vue/word-card";
 
 const props = withDefaults(
   defineProps<{

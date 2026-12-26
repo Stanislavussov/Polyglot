@@ -82,13 +82,14 @@
 <script setup lang="ts">
 import { AppWindow, ChevronRight, CircleDot, Headphones, Info, Mic, PanelTop } from "lucide-vue-next";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { ApiError } from "../lib/api";
-import { lang, t } from "../lib/i18n";
-import { practiceStep } from "../lib/practice-log";
-import { type LessonHistory, lessonApi } from "../lib/lesson-api";
-import { canShareAudio, type LessonSource } from "../lib/lesson-capture";
-import { languageName, settings } from "../lib/settings-store";
-import type { TalkDetail } from "../lib/talk-api";
+import { ApiError } from "../platform/api";
+import { lang, t } from "../vue/i18n";
+import { practiceStep } from "../vue/practice-log";
+import type { LessonHistory, LessonSource } from "../lib/lesson-types";
+import { lessonApi } from "../platform/lesson-api";
+import { canShareAudio } from "../lib/lesson-capture";
+import { languageName, settings } from "../vue/settings";
+import type { TalkDetail } from "../lib/talk-types";
 import { useLessonRecording } from "../lib/use-lesson-recording";
 import AppSelect from "./AppSelect.vue";
 import BackLink from "./BackLink.vue";

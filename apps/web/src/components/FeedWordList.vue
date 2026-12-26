@@ -23,10 +23,10 @@
 <script setup lang="ts">
 import type { FeedItem, FeedResult } from "@polyglot/core/word-feed";
 import { Check, X } from "lucide-vue-next";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import type { SaveState } from "../lib/save-button";
 import { feedWordKey as keyOf } from "../lib/feed-store";
-import { languageName } from "../lib/settings-store";
+import { languageName } from "../vue/settings";
 import type { AudioAccess } from "../lib/types";
 import { showGameTranslation } from "../lib/word-game-settings";
 import GameSave from "./GameSave.vue";

@@ -35,7 +35,7 @@
 <script setup lang="ts">
 import { Coins, HeartPlus, Lightbulb, Shield, Sparkles } from "lucide-vue-next";
 import { type Component, computed } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { goodsFor, priceOf, type ShopItem, type Wallet } from "../lib/phrase-run/shop";
 import BottomSheet from "./BottomSheet.vue";
 

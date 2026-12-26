@@ -4,12 +4,13 @@
  * once that side is heard again.
  */
 
+import type { TrackId } from "./lesson-types";
+
 /** Nothing at all from a side in this long after the start: the share has no sound, or the mic is off. */
 export const FIRST_SOUND_MS = 30_000;
 /** A side silent this long while the other kept talking. Shorter would flag every long explanation. */
 export const QUIET_MS = 90_000;
 
-export type TrackId = "teacher" | "me" | "room";
 export type SilenceWarning = "never" | "quiet" | "ended";
 
 export interface TrackState {

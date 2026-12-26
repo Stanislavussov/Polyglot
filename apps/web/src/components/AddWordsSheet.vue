@@ -50,10 +50,10 @@
 <script setup lang="ts">
 import { Plus } from "lucide-vue-next";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
-import { api } from "../lib/api";
+import { api } from "../platform/api";
 import { MAX_SHARED_WORDS } from "../lib/dictionary-limits";
-import { t } from "../lib/i18n";
-import { toast } from "../lib/toast";
+import { t } from "../vue/i18n";
+import { toast } from "../vue/toast";
 import type { Dictionary, DictionaryItem } from "../lib/types";
 import AppSelect from "./AppSelect.vue";
 import BottomSheet from "./BottomSheet.vue";

@@ -54,16 +54,16 @@
 <script setup lang="ts">
 import { BookOpen, Copy, FolderInput, FolderPlus, Send, Trash2, Undo2 } from "lucide-vue-next";
 import { computed } from "vue";
-import type { BarAction } from "../lib/action-bar";
+import type { BarAction } from "../vue/action-bar";
 import { splitNative } from "../lib/card-order";
-import { t } from "../lib/i18n";
-import { settings } from "../lib/settings-store";
+import { t } from "../vue/i18n";
+import { settings } from "../vue/settings";
 import { shareWord } from "../lib/share-word";
 import type { AudioAccess, Dictionary, DictionaryItem } from "../lib/types";
-import { headlineSizeFor } from "../lib/word-card";
+import { headlineSizeFor } from "../vue/word-card";
 import ActionRow from "./ActionRow.vue";
 import LangBadge from "./LangBadge.vue";
-import { showPlansFor } from "../lib/paid-features";
+import { showPlansFor } from "../vue/paid-features";
 import SpeakButton from "./SpeakButton.vue";
 import TranslationLines from "./word/TranslationLines.vue";
 import WordCard from "./word/WordCard.vue";

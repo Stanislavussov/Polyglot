@@ -49,7 +49,7 @@
 <script setup lang="ts">
 import { Check } from "lucide-vue-next";
 import { computed } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { splitUsageNote } from "../lib/sense-label";
 import type { TranslateSenses } from "../lib/types";
 import BottomSheet from "./BottomSheet.vue";

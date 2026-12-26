@@ -136,12 +136,12 @@ import { FEED_STARS, type FeedItem, feedEaten, feedStars, feedStarsLeft, feedWon
 import { ALL_LANGUAGES } from "@polyglot/core/word-snake";
 import { Heart, LoaderCircle, Pause, SkipForward, Star, Volume2, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { feedWordKey } from "../lib/feed-store";
-import { showPlansFor } from "../lib/paid-features";
+import { showPlansFor } from "../vue/paid-features";
 import { pathStageIn } from "../lib/path-stage";
 import { sceneTime } from "../lib/scene-time";
-import { languageName } from "../lib/settings-store";
+import { languageName } from "../vue/settings";
 import { useFeedGame } from "../lib/use-feed-game";
 import BackLink from "./BackLink.vue";
 import FeedLanguages from "./FeedLanguages.vue";

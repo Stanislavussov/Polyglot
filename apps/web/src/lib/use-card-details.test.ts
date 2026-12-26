@@ -8,12 +8,12 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
-import { ApiError } from "./api";
+import { ApiError } from "../platform/api";
 import type { TranslateResult } from "./types";
 
 const api = vi.hoisted(() => ({ cardDetails: vi.fn() }));
-vi.mock("./api", async (actual) => ({ ...(await actual<typeof import("./api")>()), api }));
-vi.mock("./i18n", () => ({ t: (key: string) => key }));
+vi.mock("../platform/api", async (actual) => ({ ...(await actual<typeof import("../platform/api")>()), api }));
+vi.mock("../vue/i18n", () => ({ t: (key: string) => key }));
 
 const { useCardDetails } = await import("./use-card-details");
 

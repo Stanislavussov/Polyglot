@@ -1,5 +1,5 @@
 import { ref } from "vue";
-import { ApiError, api } from "./api";
+import { ApiError, api } from "../platform/api";
 import type { CardDetailsPart, TranslateResult } from "./types";
 import { type ExploreNotice, exploreNotice } from "./use-word-explore";
 

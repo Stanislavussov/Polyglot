@@ -102,7 +102,7 @@ vi.mock("./wav-recorder", () => ({
   }),
 }));
 vi.mock("./talk-player", () => ({ createTalkPlayer: () => player }));
-vi.mock("./talk-api", () => ({
+vi.mock("../platform/talk-api", () => ({
   talkApi: {
     start: (_body: unknown, onEvent: (event: TalkEvent) => void) => open("start", onEvent),
     turn: (_id: string, _wav: Blob, flags: { merge: boolean; over: boolean }, onEvent: (event: TalkEvent) => void) =>

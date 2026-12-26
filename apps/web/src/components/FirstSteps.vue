@@ -40,7 +40,7 @@
 import { ChevronRight, Circle, CircleCheck, ListChecks } from "lucide-vue-next";
 import { computed, ref } from "vue";
 import { type FirstStep, type FirstStepId, STEP_LABEL } from "../lib/first-steps";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import BottomSheet from "./BottomSheet.vue";
 
 const props = defineProps<{ steps: FirstStep[] }>();

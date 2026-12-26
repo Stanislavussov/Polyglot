@@ -1,4 +1,4 @@
-import { t } from "./i18n";
+import { t } from "../vue/i18n";
 import type { PlanInfo } from "./types";
 
 const PROMO_PAGE = "/promo/";

@@ -33,7 +33,7 @@ import type { KidsMusic } from "./kids-music";
 import type { KidsProgress } from "./kids-store";
 import type { KidsVoice } from "./kids-voice";
 
-vi.mock("./haptics", () => ({ haptic: () => undefined }));
+vi.mock("../platform/haptics", () => ({ haptic: () => undefined }));
 const { useKidsGame } = await import("./use-kids-game");
 const { loadKids, loadKidsVoiceLang, saveKids, saveKidsVoiceLang } = await import("./kids-store");
 const { KIDS_PRAISE } = await import("./kids-lines");

@@ -28,11 +28,11 @@
 <script setup lang="ts">
 import { isWordToken } from "@polyglot/core/word-link";
 import { computed, nextTick, onMounted, ref } from "vue";
-import { api } from "../lib/api";
+import { api } from "../platform/api";
 import { replacePage } from "../lib/came-from";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import type { FriendInviteAnswer } from "../lib/types";
-import { headlineSizeFor } from "../lib/word-card";
+import { headlineSizeFor } from "../vue/word-card";
 import MonsterFigure from "./MonsterFigure.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import TranslationLines from "./word/TranslationLines.vue";

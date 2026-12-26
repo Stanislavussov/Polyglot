@@ -53,9 +53,9 @@
 <script setup lang="ts">
 import { Check, Gift } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref } from "vue";
-import { api } from "../lib/api";
-import { t } from "../lib/i18n";
-import { refreshMe } from "../lib/me-store";
+import { api } from "../platform/api";
+import { t } from "../vue/i18n";
+import { refreshMe } from "../vue/me";
 import { longDate } from "../lib/long-date";
 import { featureNames, promoCodeIn } from "../lib/promo";
 import type { PromoAnswer } from "../lib/types";

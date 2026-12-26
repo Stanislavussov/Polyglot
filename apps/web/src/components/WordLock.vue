@@ -24,7 +24,7 @@
 import type { StoryText } from "@polyglot/core/lock-books";
 import { Check } from "lucide-vue-next";
 import { useId } from "vue";
-import { haptic } from "../lib/haptics";
+import { haptic } from "../platform/haptics";
 import LockBody from "./LockBody.vue";
 
 defineProps<{

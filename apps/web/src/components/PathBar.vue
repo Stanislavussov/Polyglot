@@ -35,15 +35,15 @@
 <script setup lang="ts">
 import { ChevronRight, CircleCheck, X } from "lucide-vue-next";
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch, watchEffect } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { markStep } from "../lib/first-steps";
-import { dockHeight, pathBarHeight } from "../lib/mobile-dock";
+import { dockHeight, pathBarHeight } from "../vue/mobile-dock";
 import { isPlainClick } from "../lib/navigation";
-import { keptToday } from "../lib/kept-today";
+import { keptToday } from "../platform/kept-today";
 import { nextOnPage, pathNext, placeIn, rememberPlace } from "../lib/path-place";
 import { type DayStage, dayParts, nextStage, PART_NAME, PATH_LANG_KEY, partOf, planInUse, stageDue, stageHref, stageOfPage } from "../lib/path-stage";
-import { refreshAfterWrites } from "../lib/server-writes";
-import { toast } from "../lib/toast";
+import { refreshAfterWrites } from "../vue/server-writes";
+import { toast } from "../vue/toast";
 import type { PageName, PathLanguage, PathPlan } from "../lib/types";
 import { usePath } from "../lib/use-path";
 

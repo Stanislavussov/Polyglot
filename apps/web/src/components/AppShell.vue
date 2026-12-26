@@ -164,20 +164,19 @@ import { isGroupedFeatureId } from "@polyglot/core/paid-features";
 import { DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from "reka-ui";
 import { Menu, PanelLeft, RefreshCw, WifiOff, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from "vue";
-import { createClient } from "../client/container";
-import { api } from "../lib/api";
-import { followFriendNews, friendNews } from "../lib/friend-news";
+import { api } from "../platform/api";
+import { followFriendNews, friendNews } from "../vue/friend-news";
 import { resumeSaves } from "../lib/background-saves";
-import { loadMe, me } from "../lib/me-store";
+import { loadMe, me } from "../vue/me";
 import { markRewardsSeen, rewardNames } from "../lib/rewards";
 import { drawerSwipeAction, type SwipePoint } from "../lib/drawer-swipe";
-import { useTouchScrollLock } from "../lib/touch-scroll-lock";
+import { useTouchScrollLock } from "../vue/touch-scroll-lock";
 import { arrive, openAddress } from "../lib/came-from";
 import { navigationStep } from "../lib/navigation";
-import { CLIENT } from "../lib/use-client";
-import { webPorts } from "../platform/web-ports";
+import { CLIENT } from "../vue/use-client";
+import { client } from "../vue/client";
 import { PAGE_PATH, PAGE_TITLE, pageAt } from "../lib/pages";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import {
   decideAutoSwitch,
   dismissOffer,
@@ -204,22 +203,22 @@ import {
   readGuideOffer,
   registerServiceWorker,
   updateReady,
-} from "../lib/pwa-runtime";
-import { ownMonster, restoreOwnMonster } from "../lib/own-monster";
+} from "../vue/pwa-runtime";
+import { ownMonster, restoreOwnMonster } from "../vue/own-monster";
 import { showTabIcon } from "../lib/monster-icon";
-import { toast } from "../lib/toast";
-import { loadSettings, reminders, restoreSettings, settings } from "../lib/settings-store";
-import { restoreTriedOut } from "../lib/tried-out";
+import { toast } from "../vue/toast";
+import { loadSettings, reminders, restoreSettings, settings } from "../vue/settings";
+import { restoreTriedOut } from "../vue/tried-out";
 import type { PageName } from "../lib/types";
-import { flushOutbox } from "../lib/outbox";
+import { flushOutbox } from "../vue/outbox";
 import { choosePath, followsPath } from "../lib/path-choice";
-import { isGamesPage } from "../lib/learn-modes";
+import { isGamesPage } from "../vue/learn-modes";
 import { isGuided, pathStageIn } from "../lib/path-stage";
-import { modeOfPage, practiceStep } from "../lib/practice-log";
+import { modeOfPage, practiceStep } from "../vue/practice-log";
 import { askForSignInSheet, endSecondWayOffer, secondWayOffer } from "../lib/second-way";
 import { topStripNews } from "../lib/top-strip";
 import { welcomeUrl } from "../lib/return-path";
-import { dockHeight, pathBarHeight } from "../lib/mobile-dock";
+import { dockHeight, pathBarHeight } from "../vue/mobile-dock";
 import BetaBar from "./BetaBar.vue";
 import FirstSteps from "./FirstSteps.vue";
 import FirstStepSheet from "./FirstStepSheet.vue";
@@ -243,7 +242,7 @@ import NotificationSheet from "./NotificationSheet.vue";
 import MobileDock from "./MobileDock.vue";
 import MonsterView from "./MonsterView.vue";
 import PaidFeatureSheet from "./PaidFeatureSheet.vue";
-import { featureAccess, planRowIn, plansFor, showPlansFor } from "../lib/paid-features";
+import { featureAccess, planRowIn, plansFor, showPlansFor } from "../vue/paid-features";
 import PathBar from "./PathBar.vue";
 import PathView from "./PathView.vue";
 import PlanView from "./PlanView.vue";
@@ -251,7 +250,7 @@ import PromoView from "./PromoView.vue";
 import ReportSheet from "./ReportSheet.vue";
 import ReviewView from "./ReviewView.vue";
 import SettingsView from "./SettingsView.vue";
-import { captureEarlyInput, rememberTitle } from "../lib/early-input";
+import { captureEarlyInput, rememberTitle } from "../vue/early-input";
 import AppToast from "./AppToast.vue";
 import InstallBanner from "./InstallBanner.vue";
 import InstallGuide from "./InstallGuide.vue";
@@ -279,11 +278,11 @@ import WordPickerView from "./WordPickerView.vue";
 import WelcomeView from "./WelcomeView.vue";
 import UserMenu from "./UserMenu.vue";
 import SidebarTip from "./SidebarTip.vue";
-import { useSidebar } from "../lib/use-sidebar";
+import { useSidebar } from "../vue/use-sidebar";
 
 const props = defineProps<{ page: PageName }>();
 // The one place where the screens of client/ meet what the browser does for them.
-provide(CLIENT, createClient(webPorts));
+provide(CLIENT, client);
 
 const views = {
   translate: TranslateView,

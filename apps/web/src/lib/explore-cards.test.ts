@@ -8,8 +8,8 @@
  */
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("./i18n", () => ({ t: (key: string) => key }));
-vi.mock("./settings-store", () => ({ isOwnLanguage: () => true }));
+vi.mock("../vue/i18n", () => ({ t: (key: string) => key }));
+vi.mock("../vue/settings", () => ({ isOwnLanguage: () => true }));
 
 const { expressionCard, phraseCard, pickItemCard } = await import("./explore-cards");
 

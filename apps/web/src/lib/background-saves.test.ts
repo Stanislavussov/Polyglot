@@ -34,15 +34,15 @@ vi.stubGlobal("sessionStorage", {
   removeItem: (key: string) => stored.delete(key),
 });
 
-vi.mock("./i18n", () => ({
+vi.mock("../vue/i18n", () => ({
   lang: { value: "en" },
   t: (key: string, params?: Record<string, unknown>) => `${key} ${JSON.stringify(params ?? {})}`,
 }));
 
-import { ApiError, api } from "./api";
+import { ApiError, api } from "../platform/api";
+import { me } from "../vue/me";
+import { toast, toastMessage } from "../vue/toast";
 import { resumeSaves, saveInBackground } from "./background-saves";
-import { me } from "./me-store";
-import { toast, toastFailed, toastMessage } from "./toast";
 
 const send = vi.spyOn(api, "photoSave");
 const words = (count: number) =>
@@ -52,8 +52,6 @@ const flush = () => vi.advanceTimersByTimeAsync(0);
 beforeEach(() => {
   vi.useFakeTimers();
   send.mockReset().mockResolvedValue({ entryId: 1 });
-  toastMessage.value = null;
-  toastFailed.value = false;
   stored.clear();
   me.value = { id: 7 } as typeof me.value;
 });

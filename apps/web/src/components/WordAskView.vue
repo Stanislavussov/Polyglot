@@ -46,11 +46,11 @@
 <script setup lang="ts">
 import BackLink from "./BackLink.vue";
 import { computed, nextTick, onMounted, ref } from "vue";
-import { api } from "../lib/api";
-import { t } from "../lib/i18n";
+import { api } from "../platform/api";
+import { t } from "../vue/i18n";
 import type { EntryDetail } from "../lib/types";
 import { useWordExplore } from "../lib/use-word-explore";
-import { headlineSizeFor } from "../lib/word-card";
+import { headlineSizeFor } from "../vue/word-card";
 import ComposerCard from "./ComposerCard.vue";
 import ExploreNotice from "./ExploreNotice.vue";
 import LangBadge from "./LangBadge.vue";

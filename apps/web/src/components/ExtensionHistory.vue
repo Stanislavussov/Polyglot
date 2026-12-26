@@ -49,8 +49,8 @@
 <script setup lang="ts">
 import { Trash2 } from "lucide-vue-next";
 import { nextTick, onMounted, ref } from "vue";
-import { api } from "../lib/api";
-import { t } from "../lib/i18n";
+import { api } from "../platform/api";
+import { t } from "../vue/i18n";
 import { longDate } from "../lib/long-date";
 import type { ExtensionHistoryPage } from "../lib/types";
 

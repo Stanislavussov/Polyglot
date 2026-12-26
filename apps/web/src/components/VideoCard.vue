@@ -22,7 +22,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { settings } from "../lib/settings-store";
+import { settings } from "../vue/settings";
 import ChannelAvatar from "./ChannelAvatar.vue";
 import RecommendedMark from "./RecommendedMark.vue";
 import TitleTranslation from "./TitleTranslation.vue";

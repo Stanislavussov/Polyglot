@@ -65,10 +65,10 @@
 <script setup lang="ts">
 import { BookmarkPlus, Check } from "lucide-vue-next";
 import { computed } from "vue";
-import { t } from "../lib/i18n";
-import { languageName } from "../lib/settings-store";
+import { t } from "../vue/i18n";
+import { languageName } from "../vue/settings";
 import type { HistoryWord, LearnerProfile } from "../lib/types";
-import { headlineSizeFor } from "../lib/word-card";
+import { headlineSizeFor } from "../vue/word-card";
 import LangFlag from "./LangFlag.vue";
 import MonsterFigure from "./MonsterFigure.vue";
 import ReactionPicker from "./ReactionPicker.vue";

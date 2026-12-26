@@ -26,11 +26,11 @@
 <script setup lang="ts">
 import { DialogTitle } from "reka-ui";
 import { computed, ref, watch } from "vue";
-import { api } from "../lib/api";
-import { t } from "../lib/i18n";
+import { api } from "../platform/api";
+import { t } from "../vue/i18n";
 import type { AudioAccess, DictionaryItem, EntryDetail as EntryDetailData } from "../lib/types";
 import LangBadge from "./LangBadge.vue";
-import { showPlansFor } from "../lib/paid-features";
+import { showPlansFor } from "../vue/paid-features";
 import SpeakButton from "./SpeakButton.vue";
 import BottomSheet from "./BottomSheet.vue";
 import EntryDetail from "./EntryDetail.vue";

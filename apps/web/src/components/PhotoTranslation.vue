@@ -43,10 +43,10 @@
 <script setup lang="ts">
 import { Eye, EyeOff } from "lucide-vue-next";
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from "vue";
-import { t } from "../lib/i18n";
+import { t } from "../vue/i18n";
 import { above, boxStyle, fitText, grown, inkOf, LINE_HEIGHT, type Measure, printedLines, roomAround, widened } from "../lib/photo-overlay";
 import type { PreparedPhoto } from "../lib/photo-prepare";
-import { settings } from "../lib/settings-store";
+import { settings } from "../vue/settings";
 import type { PhotoBlock } from "../lib/types";
 import LangFlag from "./LangFlag.vue";
 import PhotoStage from "./PhotoStage.vue";
