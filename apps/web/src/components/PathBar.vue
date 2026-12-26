@@ -5,7 +5,7 @@
       <div class="skeleton h-5 w-48 rounded-lg" />
     </div>
     <template v-else>
-      <component :is="here?.done ? CircleCheck : Route" class="size-6 shrink-0 max-[359px]:hidden" aria-hidden="true" />
+      <component :is="here?.done ? CircleCheck : FlagTriangleRight" class="size-6 shrink-0 max-[359px]:hidden" aria-hidden="true" />
       <p class="min-w-0 flex-1 text-sm font-semibold md:text-base" aria-live="polite">{{ text }}<span v-if="here?.done" class="sr-only"> – {{ t("web.path.done") }}</span></p>
       <button v-if="training" type="button" class="btn-secondary !px-4" @click="practiced"><Check class="size-5 shrink-0" aria-hidden="true" />{{ t("web.path.practiced") }}</button>
       <a v-else :href="next.href" :class="[here?.done ? 'btn-primary' : 'btn-secondary', 'shrink-0 !px-4']" :aria-label="`${next.label}: ${next.title}`" @click="open">
@@ -19,7 +19,7 @@
 </template>
 
 <script setup lang="ts">
-import { Check, ChevronRight, CircleCheck, Route, X } from "lucide-vue-next";
+import { Check, ChevronRight, CircleCheck, FlagTriangleRight, X } from "lucide-vue-next";
 import { computed, onBeforeUnmount, useTemplateRef, watch } from "vue";
 import { t } from "../lib/i18n";
 import { markStep } from "../lib/first-steps";

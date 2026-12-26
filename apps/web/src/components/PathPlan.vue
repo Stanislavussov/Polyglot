@@ -35,9 +35,10 @@
       </li>
     </ul>
     <p v-if="!nextTask" role="status" class="mt-3 text-base font-semibold">{{ t("web.path.todayDone") }}</p>
-    <div v-else class="page-action mt-4 flex flex-wrap gap-3">
+    <!-- One row on the narrowest phone too: the page leaves room under it for one. -->
+    <div v-else class="page-action mt-4 flex !flex-nowrap gap-3">
       <a :href="nextHref" class="btn-primary">{{ t("web.path.start") }}</a>
-      <button v-if="nextTask.id === 'practice'" type="button" class="btn-secondary" @click="emit('save', { lang, practicedToday: true })">
+      <button v-if="nextTask.id === 'practice'" type="button" class="btn-secondary min-w-0 whitespace-normal leading-tight" @click="emit('save', { lang, practicedToday: true })">
         <Check class="size-5" aria-hidden="true" />{{ t("web.path.practiced") }}
       </button>
     </div>

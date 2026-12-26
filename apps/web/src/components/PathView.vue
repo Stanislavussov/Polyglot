@@ -35,7 +35,7 @@
             <p class="text-base text-ink-muted">{{ t("web.path.level.intro") }}</p>
             <div class="flex flex-wrap gap-3">
               <button type="button" class="btn-primary" :disabled="saving" @click="testing = current.lang">{{ t("web.path.level.start") }}</button>
-              <button type="button" class="btn-secondary" :disabled="saving" @click="begin(current.lang)">{{ t("web.path.level.beginner") }}</button>
+              <button type="button" class="btn-secondary max-w-full whitespace-normal" :disabled="saving" @click="begin(current.lang)">{{ t("web.path.level.beginner") }}</button>
             </div>
           </article>
         </template>

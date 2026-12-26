@@ -1,10 +1,10 @@
 import {
   BookOpen,
+  FlagTriangleRight,
   Gamepad2,
   Gem,
   GraduationCap,
   Languages,
-  Route,
   Settings,
   Smile,
   Sparkles,
@@ -52,7 +52,7 @@ const GROUPS: readonly MenuGroup[] = [
     items: [
       { page: "monster", href: "/monster/", label: "web.monster.title", icon: Smile, hue: "violet" },
       { page: "friends", href: "/friends/", label: "web.friends.title", icon: Users, hue: "green" },
-      { page: "path", href: "/path/", label: "web.learn.hub.path.title", icon: Route, hue: "yellow" },
+      { page: "path", href: "/path/", label: "web.learn.hub.path.title", icon: FlagTriangleRight, hue: "yellow" },
       { page: "progress", href: "/progress/", label: "web.nav.progress", icon: TrendingUp, hue: "red" },
     ],
   },
