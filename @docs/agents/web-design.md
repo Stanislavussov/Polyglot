@@ -201,6 +201,7 @@ checked is named in the reply. A bug the owner finds on a device becomes a row h
 | With a day of the Path under way, open the page and scroll it | The Path's bar, the page's own buttons, the dock and the header never overlap (`PATH_STARTED=1`, `watchClashes` in the audit) |
 | Go through a day of the Path by its buttons alone, leaving it half-way in every stage | Each screen has one way on; coming back continues with the same card, words or scene (`pathDayWalk`) |
 | Open it from two other pages, then directly by its address, and press the link above the title | It names and opens the page the learner came from, as they left it; opened directly, the section above (`BackLink`; `rulesWalk`, `pathStageWalk`, `came-from.test.ts`) |
+| Look for anything round, outlined or filled that does nothing when pressed | There is none: text that only informs is plain (`noFalseButtons` on the Path) |
 | Slow network, then offline | A loading state, then an error with a way to retry; nothing typed is lost |
 
 **Every popover, menu and sheet**
@@ -651,6 +652,10 @@ question or the day, then one floating button.
 - **Left half-way, it goes on from there.** The device remembers for the day the stage and the scene (`lib/path-place.ts`),
   the cards shown and the words picked (`lib/kept-today.ts`); "Continue" in the bar and on the plan leads back to them.
   On another device the day goes on from its first open stage.
+- **A mark in a list is not a button** (owner, 2026-12-26: "one wants to press the circles"). A line that only tells has a `ListMark`:
+  a tick when done, before that a grey picture of its own (`lib/path-icons.ts`; the owner found a plain dot dull), in gold on the
+  one to do now. A new step gets its picture there; a test asks for it. Where the lines come in turn the
+  class `trail` joins them, as on the picture. Rings, filled circles and tonal plates are for what can be pressed.
 - **Friends climb together** (core `climb-together`, `PathTogether`; owner, 2026-12-26). Their faces stand on the ridge where
   they are (`climbersOn` keeps them apart), and the card under the plan says the same in words. Nobody is shown before both
   have said yes, and what each will see is written beside the yes (`web.climb.sees`), on the plan, on Friends and on the

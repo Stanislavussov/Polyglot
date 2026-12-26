@@ -3,12 +3,10 @@
   <ClimbCard :plan="plan" :night="!nextTask" :climbers="climbersOn(lang, companions ?? [])" aria-labelledby="path-today">
     <template #over><PathNote :note="plan.note" @save="(note) => emit('save', { lang, note })" /></template>
     <h2 id="path-today" tabindex="-1" class="text-2xl font-semibold outline-none">{{ t("web.path.today") }}</h2>
-    <ol class="mt-4 space-y-4">
-      <li v-for="(part, index) in parts" :key="part.id" class="flex items-start gap-3 text-base" :aria-current="part.id === nowPart ? 'step' : undefined">
-        <span :class="['grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold', part.done ? 'text-primary' : part.id === nowPart ? 'bg-primary text-primary-fg' : 'bg-surface-muted text-ink-muted']" aria-hidden="true">
-          <CircleCheck v-if="part.done" class="size-6" /><template v-else>{{ index + 1 }}</template>
-        </span>
-        <span class="min-w-0 pt-1">
+    <ol class="trail mt-4 space-y-6 [--gap:1.5rem] [--mark:0.75rem]">
+      <li v-for="part in parts" :key="part.id" :data-done="part.done || undefined" class="flex items-start gap-3 text-base" :aria-current="part.id === nowPart ? 'step' : undefined">
+        <ListMark :icon="TASK_ICON[part.task.id]" :done="part.done" :now="part.id === nowPart" />
+        <span class="min-w-0">
           <span :class="part.done ? 'text-ink-muted' : part.id === nowPart && 'font-semibold'"><span :class="part.done && 'line-through'">{{ t(PART_NAME[part.id]) }}</span><span v-if="part.done" class="sr-only"> – {{ t("web.path.done") }}</span></span>
           <!-- Only of the one to do now: four counts at once said nothing about where to begin. -->
           <span v-if="part.id === nowPart && nextTask" class="block break-words text-sm text-ink-muted">{{ part.id === "practice" ? ofDay?.title : t(`web.path.task.${nextTask.id}`, { count: nextTask.count, target: nextTask.target }) }}</span>
@@ -37,14 +35,14 @@
       <p v-if="!current" role="status" class="mt-3 text-base font-semibold">{{ t("web.path.stepsDone") }}</p>
       <section v-for="group in plan.stages" :key="group.id" class="mt-4">
         <h3 class="text-base font-semibold">{{ group.title }}</h3>
-        <ul class="mt-1">
-          <PathSkillRow v-for="skill in group.skills" :key="skill.id" :lang="lang" :skill="skill" @open="(event, id) => emit('open', event, id)" />
+        <ul class="trail mt-1 [--gap:0rem] [--mark:1.375rem]">
+          <PathSkillRow v-for="skill in group.skills" :key="skill.id" :lang="lang" :skill="skill" :now="skill.id === current?.id" @open="(event, id) => emit('open', event, id)" />
         </ul>
       </section>
     </CardFold>
     <CardFold class="py-1" plain :icon="Tags" :label="t('web.path.topics.mine')">
-      <ul v-if="myTopics.length > 0" class="flex flex-wrap gap-2">
-        <li v-for="item in myTopics" :key="item" class="max-w-full break-words rounded-xl bg-surface-muted px-4 py-2 text-base">{{ topicName(item) }}</li>
+      <ul v-if="myTopics.length > 0" class="text-base">
+        <li v-for="item in myTopics" :key="item" class="inline break-words [&:not(:last-child)]:after:content-['_·_']">{{ topicName(item) }}</li>
       </ul>
       <p v-else class="text-base text-ink-muted">{{ t("web.path.topics.invite") }}</p>
       <button type="button" class="btn-secondary mt-4" @click="emit('topics')">{{ t(myTopics.length > 0 ? "web.path.topics.change" : "web.path.topics.choose") }}</button>
@@ -66,12 +64,13 @@
 
 <script setup lang="ts">
 import { currentSkill } from "@polyglot/core/current-skill";
-import { Bell, CircleCheck, Flag, ListChecks, Mountain, Tags } from "lucide-vue-next";
+import { Bell, Flag, ListChecks, Mountain, Tags } from "lucide-vue-next";
 import { computed, ref } from "vue";
 import { climbersOn, companions } from "../lib/climb-together";
 import { t } from "../lib/i18n";
 import { longDate } from "../lib/long-date";
 import { featureAccess } from "../lib/paid-features";
+import { TASK_ICON } from "../lib/path-icons";
 import { placeIn } from "../lib/path-place";
 import { dayParts, gameOf, PART_NAME, partOf, skillOfDay, stageDue, stageHref } from "../lib/path-stage";
 import { myTopics, topicName } from "../lib/path-topics";
@@ -79,6 +78,7 @@ import { reminders } from "../lib/settings-store";
 import type { LevelSummary, PathPatch, PathPlan } from "../lib/types";
 import CardFold from "./CardFold.vue";
 import ClimbCard from "./ClimbCard.vue";
+import ListMark from "./ListMark.vue";
 import NotificationForm from "./NotificationForm.vue";
 import PathNote from "./PathNote.vue";
 import PathPace from "./PathPace.vue";

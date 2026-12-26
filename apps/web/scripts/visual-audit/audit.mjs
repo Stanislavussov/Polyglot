@@ -976,6 +976,23 @@ async function playForTheDay(page) {
   await page.locator("#path-today").waitFor();
 }
 
+/** The owner kept pressing a list that is only text: an empty ring reads as a radio button, a filled round shape as a button. */
+async function noFalseButtons(page) {
+  const found = await page.locator("main li").evaluateAll((items) =>
+    items
+      .flatMap((item) => [item, ...item.querySelectorAll("*")])
+      .filter((part) => {
+        if (!part.checkVisibility()) return false;
+        if (part.matches(".lucide-circle, .lucide-circle-check")) return true;
+        if (part.closest("a, button, label, summary")) return false;
+        const { backgroundColor, borderTopLeftRadius } = getComputedStyle(part);
+        return part.textContent.trim() !== "" && backgroundColor !== "rgba(0, 0, 0, 0)" && Number.parseFloat(borderTopLeftRadius) > 8;
+      })
+      .map((part) => part.closest("li").textContent.trim()),
+  );
+  if (found.length > 0) throw new Error(`plain text looks like something to press: ${[...new Set(found)].join("; ")}`);
+}
+
 /** The plan (every row of it open), the topics, then the level test: a double tap must answer only one, back, the end. */
 async function pathWalk(page, shot) {
   const states = {};
@@ -1019,6 +1036,7 @@ async function pathWalk(page, shot) {
   await page.locator("#study-tz").waitFor({ state: "detached", timeout: 1000 });
   await reminders.locator("> summary").click();
   const topics = await openPlanRow(page, 1);
+  await noFalseButtons(page);
   await check("plan");
   await topics.locator("button").click();
   await page.locator("#path-topics").waitFor();
@@ -1028,6 +1046,7 @@ async function pathWalk(page, shot) {
   await page.locator(".page-action .btn-primary").click();
   await page.locator("#path-today").waitFor();
   if ((await (await openPlanRow(page, 1)).locator("li").count()) !== 5) throw new Error("the topics chosen are not on the plan");
+  await noFalseButtons(page);
   await check("topics_chosen");
   const done = () => page.locator("[role=progressbar]").getAttribute("aria-valuenow");
   await page.locator(".filter-chip").nth(1).click();
@@ -1102,10 +1121,11 @@ async function pathSceneWalk(page, shot) {
   const check = stageChecker(page, shot);
   const title = page.locator("main h1");
   const skill = (await openPlanRow(page, 0)).locator("li a").nth(2);
-  const name = (await skill.locator("span").first().textContent()).split(" – ")[0];
+  const name = (await skill.locator("> span.min-w-0").textContent()).split(" – ")[0];
   await skill.click();
   await page.waitForURL("**/path/?lang=en&skill=*");
   if ((await title.textContent()) !== name) throw new Error("another skill opened than the one pressed");
+  await noFalseButtons(page);
   await check("skill");
   await page.locator(".page-action .btn-primary").click();
   const lines = page.locator("ul[aria-live] > li");

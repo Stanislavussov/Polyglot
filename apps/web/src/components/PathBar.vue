@@ -15,7 +15,7 @@
       <!-- One line whatever the language: the page's own title says it whole, and so does the text for a screen reader. -->
       <p class="flex min-w-0 flex-1 gap-1.5 text-sm font-semibold" aria-live="polite">
         <span class="sr-only">{{ text }}<template v-if="here?.done"> – {{ t("web.path.done") }}</template></span>
-        <CircleCheck v-if="here?.done" class="size-5 shrink-0" aria-hidden="true" />
+        <Check v-if="here?.done" class="size-5 shrink-0" aria-hidden="true" />
         <span class="truncate" aria-hidden="true">{{ here ? t(PART_NAME[partOf(here.id)]) : text }}</span>
         <span v-if="here && here.id !== 'practice'" class="shrink-0 font-normal tabular-nums" aria-hidden="true">{{ here.count }} / {{ here.target }}</span>
       </p>
@@ -33,7 +33,7 @@
 </template>
 
 <script setup lang="ts">
-import { ChevronRight, CircleCheck, X } from "lucide-vue-next";
+import { Check, ChevronRight, X } from "lucide-vue-next";
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch, watchEffect } from "vue";
 import { t } from "../lib/i18n";
 import { markStep } from "../lib/first-steps";

@@ -92,6 +92,24 @@
 
   /* M3 state layer: hover and press lay 8% and 10% of the text's own colour over whatever fill is underneath. An inset
      shadow, not a pseudo-element: it follows the corners and leaves ::after to the tap targets. */
+  /* The path between the marks of a list (`ListMark`), as on the picture of the climb: walked it is a line, ahead it is dots.
+     `--mark` is how far down the row the middle of its mark is, `--gap` the space between two rows. */
+  .trail > li {
+    @apply relative;
+  }
+
+  .trail > li:not(:last-child)::before {
+    @apply pointer-events-none absolute border-l-2 border-dotted border-control-line opacity-60;
+    content: "";
+    left: calc(0.625rem - 1px);
+    top: calc(var(--mark) + 0.875rem);
+    height: calc(100% + var(--gap) - 1.75rem);
+  }
+
+  .trail > li[data-done]::before {
+    @apply border-solid border-hue-yellow;
+  }
+
   .state-layer {
     @apply duration-200;
     transition-property: box-shadow, border-radius, background-color, color;
