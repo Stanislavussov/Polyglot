@@ -44,6 +44,7 @@ const plan = (
   level: "B1",
   started: false,
   advice: null,
+  note: null,
   adviceDue: false,
   stages: [stage("B1.1", { "B1.1.1": true, "B1.1.2": false }), stage("B1.2", { "B1.2.1": false })],
 });

@@ -18,6 +18,7 @@ export function patchedPlan(plan: PathPlan, patch: PathPatch): PathPlan {
     ...plan,
     minutes: patch.minutes ?? plan.minutes,
     started: patch.started ?? plan.started,
+    note: patch.note === undefined ? plan.note : patch.note || null,
     stages: plan.stages.map((stage) => ({
       ...stage,
       skills: stage.skills.map((skill) =>

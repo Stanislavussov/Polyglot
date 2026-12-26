@@ -645,6 +645,9 @@ question or the day, then one floating button.
   the short name of the part, the count, the way on. Where it stands in the page and floats over nothing it has no fill.
 - **Another time a day plans the day anew** (owner, 2026-12-26), at the tap: the tasks for every pace come with the plan
   (`arrivals`), and the new day stands right under the choice (`PathPace`). What was done today counts in it.
+- **A word to oneself is behind the picture** (`PathNote`; owner, 2026-12-26: "but not so much that they avoid the app"). A tap on
+  the climb opens what the learner wrote to themselves, or an empty field. Offered in words once, with the level just found.
+  It is never shown unasked, never in a reminder, never counted, and no model reads it.
 - **Left half-way, it goes on from there.** The device remembers for the day the stage and the scene (`lib/path-place.ts`),
   the cards shown and the words picked (`lib/kept-today.ts`); "Continue" in the bar and on the plan leads back to them.
   On another device the day goes on from its first open stage.

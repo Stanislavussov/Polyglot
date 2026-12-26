@@ -38,6 +38,7 @@ const language = (learnt: string[] = []): PathLanguage => ({
     level: "B1",
     started: false,
     advice: null,
+    note: null,
     adviceDue: false,
     stages: [
       {
@@ -102,6 +103,23 @@ describe("the plan on the page", () => {
     // The queue is one for the whole site: nothing may be left waiting in it.
     answer({ languages: [language()] });
     await last;
+  });
+
+  it("keeps the learner's own words at once, and drops them when emptied", async () => {
+    const kept = language();
+    if (kept.plan) kept.plan.note = "Films";
+    api.path.mockResolvedValue({ languages: [kept] });
+    api.savePath.mockRejectedValue(new Error("offline"));
+    const path = usePath();
+    await path.load();
+    const note = () => path.languages.value?.[0]?.plan?.note;
+    const saved = path.save({ lang: "en", note: "" });
+    expect(note()).toBeNull();
+    await saved;
+    expect(note()).toBe("Films");
+    const other = path.save({ lang: "en", minutes: 10 });
+    expect(note()).toBe("Films");
+    await other;
   });
 
   it("refreshes without a word, and never over a newer tap", async () => {

@@ -1732,6 +1732,8 @@ export const learningPaths = pgTable(
     /** When the model last looked at how it goes, and what it said (core `advice.ts`). */
     advisedAt: timestamp("advised_at", { withTimezone: true }),
     advice: jsonb("advice").$type<PathAdvice>(),
+    /** The learner's words to themselves; nobody else reads them. */
+    note: text("note"),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.lang] })],

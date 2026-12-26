@@ -19,6 +19,7 @@
  *   ("Feed the monster") deals what is unlearnt first, however large the dictionary is;
  * - now and then the model looks at how it goes, once a week however often it is asked, and what it puts first comes
  *   first; when it fails the plan stands, and it is not asked again the same day;
+ * - the learner's words to themselves are kept by language, cut to a few lines, and taken away when emptied;
  * - a day begun on one device goes on and ends on another, and is put away on both;
  * - the bot shows the result taken on the site: one set of rules, one result.
  */
@@ -318,6 +319,26 @@ describe("web level test", () => {
     const rated = await call("POST", `/api/review/${known}`, { rating: "again", seen: [known], learnt: true });
     expect(rated.body).toMatchObject({ card: null });
     expect(await review()).toMatchObject({ count: 1, target: 1, done: true });
+  });
+
+  it("keeps the learner's words to themselves, and to nobody else", async () => {
+    const { call, userId } = await setUp("tester");
+    for (const lang of ["en", "de"]) await call("POST", "/api/path/level", { lang, answers: "new" });
+    const notes = async () => {
+      const { languages } = (await call("GET", "/api/path")).body as {
+        languages: { lang: string; plan: { note: string | null } }[];
+      };
+      return Object.fromEntries(languages.map(({ lang, plan }) => [lang, plan.note]));
+    };
+    expect(await notes()).toEqual({ en: null, de: null });
+    await call("PUT", "/api/path", { lang: "en", note: "  Films without subtitles\n" });
+    await call("PUT", "/api/path", { lang: "en", minutes: 10 });
+    expect(await notes()).toEqual({ en: "Films without subtitles", de: null });
+    await call("PUT", "/api/path", { lang: "en", note: "a".repeat(1000) });
+    expect((await notes()).en).toHaveLength(300);
+    await call("PUT", "/api/path", { lang: "en", note: " " });
+    expect(await notes()).toEqual({ en: null, de: null });
+    expect((await learningPathRepository.list(userId)).find(({ lang }) => lang === "en")?.minutes).toBe(10);
   });
 
   // @business A learner may do the day's words in a game: it counts the same as the cards.

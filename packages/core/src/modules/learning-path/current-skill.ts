@@ -1,5 +1,8 @@
 /** Ships to the browser through `@polyglot/core/current-skill`, so it imports nothing. */
 
+/** The learner's words to themselves (`PathPlan.note`): a few lines, not a diary. */
+export const PATH_NOTE_LENGTH = 300;
+
 interface Skill {
   id: string;
   done: boolean;

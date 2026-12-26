@@ -46,6 +46,8 @@ export interface PathPlan {
   level: CefrLevel;
   stages: PlannedStage[];
   advice: PathAdvice | null;
+  /** What the learner wrote to themselves. The page opens it only when asked. */
+  note: string | null;
   /** Time to look at how it goes and correct the plan. */
   adviceDue: boolean;
 }
@@ -97,6 +99,7 @@ export async function learningPlans(
         skills: skills.map((skill) => ({ id: skill.id, ...skill.text[textLang], done: done.has(skill.id) })),
       })),
       advice: state ? freshAdvice(state, now) : null,
+      note: state?.note ?? null,
       adviceDue: isAdviceDue(state?.advisedAt ?? null, activeDays, now),
     };
   };
