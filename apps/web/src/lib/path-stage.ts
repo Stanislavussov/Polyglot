@@ -30,6 +30,12 @@ export function currentSkill(plan: PathPlan): PathSkill | null {
   return pathSkills(plan).find(({ done }) => !done) ?? null;
 }
 
+/** The skill of the day's scene. With every one ticked it is one of them again, another each day: the day still has a scene. */
+export function skillOfDay(plan: PathPlan, now = new Date()): PathSkill | null {
+  const all = pathSkills(plan);
+  return currentSkill(plan) ?? all[now.getDate() % all.length] ?? null;
+}
+
 /** After this one: the next still open, else one passed over on the way; null when none is left. */
 export function skillAfter(plan: PathPlan, id: string): PathSkill | null {
   const all = pathSkills(plan);
@@ -45,7 +51,7 @@ const AWAY_PAGE: Readonly<Record<AwayTask, string>> = { review: "/review/", word
 
 export function stageHref(lang: string, plan: PathPlan, task: PathTask["id"]): string {
   if (task !== "practice") return `${AWAY_PAGE[task]}?path=${lang}.${task}`;
-  const skill = currentSkill(plan);
+  const skill = skillOfDay(plan);
   return skill ? skillHref(lang, skill.id) : "/path/";
 }
 

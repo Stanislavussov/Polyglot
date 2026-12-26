@@ -14,12 +14,16 @@
         <p class="mt-3 text-base text-ink-muted">{{ t("web.path.scene.intro") }}</p>
         <MentorNotice class="mt-4" :limit="scene.limit.value" :error-text="scene.errorText.value" />
         <div class="page-action mt-5 flex flex-wrap gap-3">
-          <button type="button" class="btn-primary" @click="press(start)">{{ t("web.path.start") }}</button>
-          <button type="button" class="btn-secondary" :aria-pressed="skill.done" @click="emit('tick', !skill.done)">
-            <Check v-if="skill.done" class="size-5" aria-hidden="true" />{{ t("web.path.stepDone") }}
-          </button>
+          <button type="button" class="btn-primary" :aria-label="nameOf(t('web.path.start'))" @click="press(start)">{{ t("web.path.start") }}<PaidBadge v-if="gate.gem" /></button>
+          <ToggleChip :pressed="skill.done" @click="emit('tick', !skill.done)">{{ t("web.path.stepDone") }}</ToggleChip>
         </div>
       </template>
+      <div v-else class="mt-4 flex flex-wrap gap-3">
+        <ToggleChip :pressed="skill.done" @click="emit('tick', !skill.done)">{{ t("web.path.stepDone") }}</ToggleChip>
+        <button v-if="!scene.done.value" type="button" class="btn-secondary" :disabled="scene.busy.value" @click="press(start)">
+          <RotateCcw class="size-5" aria-hidden="true" />{{ t("web.path.scene.again") }}
+        </button>
+      </div>
     </article>
 
     <ul v-if="begun" class="space-y-3" aria-live="polite">
@@ -59,6 +63,7 @@
         <a v-else href="/path/" class="btn-primary" @click="emit('open', $event, null)">{{ t("web.learn.hub.path.title") }}</a>
         <button type="button" class="btn-secondary" @click="press(start)">{{ t("web.path.scene.again") }}</button>
       </div>
+      <MentorNotice class="mt-4" :limit="scene.limit.value" :error-text="scene.errorText.value" />
     </article>
 
     <div v-else-if="begun" ref="box" class="space-y-4">
@@ -89,8 +94,8 @@
 </template>
 
 <script setup lang="ts">
-import { Check, Circle, CircleCheck, Lightbulb } from "lucide-vue-next";
-import { computed, nextTick, reactive, ref, useTemplateRef } from "vue";
+import { Circle, CircleCheck, Lightbulb, RotateCcw } from "lucide-vue-next";
+import { computed, nextTick, onMounted, reactive, ref, useTemplateRef } from "vue";
 import { api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { MAX_MENTOR_QUESTION } from "../lib/mentor-refusal";
@@ -103,8 +108,10 @@ import { useSaves } from "../lib/use-saves";
 import CardFold from "./CardFold.vue";
 import ComposerCard from "./ComposerCard.vue";
 import MentorNotice from "./MentorNotice.vue";
+import PaidBadge from "./PaidBadge.vue";
 import SuggestedWord from "./SuggestedWord.vue";
 import ThinkingPulse from "./ThinkingPulse.vue";
+import ToggleChip from "./ToggleChip.vue";
 
 /** `next`: the skill to go on to; null: this was the last one still open. */
 const props = defineProps<{ lang: string; skill: PathSkill; next: PathSkill | null }>();
@@ -119,7 +126,8 @@ const emit = defineEmits<{
 }>();
 
 const scene = usePathScene(props.lang, props.skill, { onLocked: showPlansFor, onDone: () => emit("played") });
-const { press } = usePaidFeature("mentor", () => featureAccess("mentor"), showPlansFor);
+onMounted(scene.tell);
+const { gate, nameOf, press } = usePaidFeature("mentor", () => featureAccess("mentor"), showPlansFor);
 const begun = computed(() => scene.lines.value.length > 0 || (scene.busy.value && !scene.done.value));
 const answer = ref("");
 const translated = reactive(new Set<number>());

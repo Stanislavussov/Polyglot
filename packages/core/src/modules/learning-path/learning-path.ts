@@ -43,10 +43,10 @@ const DAY_PLAN: Readonly<Record<PathMinutes, { cards: number; words: number; pra
   60: { cards: 40, words: 7, practice: true },
 };
 
-/** Two or three things for one day. With nothing to review the first is left out, never asked for in vain. */
+/** Up to three things for one day. What the learner cannot do is left out: nothing to review, no scenes in their plan. */
 export function dayTasks(
   minutes: PathMinutes,
-  today: { due: number; reviewed: number; saved: number; practiced: boolean },
+  today: { due: number; reviewed: number; saved: number; practiced: boolean; scenes: boolean },
 ): PathTask[] {
   const plan = DAY_PLAN[minutes];
   const cards = Math.min(plan.cards, today.reviewed + today.due);
@@ -59,6 +59,6 @@ export function dayTasks(
   return [
     ...(cards > 0 ? [task("review", today.reviewed, cards)] : []),
     task("words", today.saved, plan.words),
-    ...(plan.practice ? [task("practice", today.practiced ? 1 : 0, 1)] : []),
+    ...(plan.practice && today.scenes ? [task("practice", today.practiced ? 1 : 0, 1)] : []),
   ];
 }

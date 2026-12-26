@@ -27,7 +27,7 @@ describe("the goal", () => {
 });
 
 describe("a day", () => {
-  const day = { due: 50, reviewed: 0, saved: 0, practiced: false };
+  const day = { due: 50, reviewed: 0, saved: 0, practiced: false, scenes: true };
 
   it("asks for cards, words and practice; ten minutes leave the practice out", () => {
     expect(dayTasks(30, day)).toEqual([
@@ -42,10 +42,11 @@ describe("a day", () => {
     expect(dayTasks(30, { ...day, due: 3 })[0]).toMatchObject({ target: 3, done: false });
     expect(dayTasks(30, { ...day, due: 0, reviewed: 3 })[0]).toMatchObject({ count: 3, target: 3, done: true });
     expect(dayTasks(30, { ...day, due: 0 }).map(({ id }) => id)).toEqual(["words", "practice"]);
+    expect(dayTasks(30, { ...day, scenes: false }).map(({ id }) => id)).toEqual(["review", "words"]);
   });
 
   it("does not count past the target", () => {
-    expect(dayTasks(10, { due: 0, reviewed: 99, saved: 99, practiced: true })).toEqual([
+    expect(dayTasks(10, { due: 0, reviewed: 99, saved: 99, practiced: true, scenes: true })).toEqual([
       { id: "review", done: true, count: 10, target: 10 },
       { id: "words", done: true, count: 3, target: 3 },
     ]);

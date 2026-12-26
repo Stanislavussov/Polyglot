@@ -3,7 +3,9 @@
  * 1. The model gets the character, the three aims, both languages and what has been said; with nothing said it opens.
  * 2. An aim is done only when the words the model quotes were really said by the learner.
  * 3. A correction is shown only of words in the learner's last message.
- * 4. A line in another language is not corrected: how to say it comes back as the first phrase to say.
+ * 4. The model is told which aims were done earlier, even by a line it no longer sees.
+ * 5. An empty reply is a failure, not a turn.
+ * 6. A line in another language is not corrected: how to say it comes back as the first phrase to say.
  */
 import { describe, expect, it } from "vitest";
 import type { GenerateObjectFn } from "../../ports/ai.port.js";
@@ -39,6 +41,15 @@ describe("the prompt", () => {
       expect(prompt).toContain(part);
     expect(prompt).not.toContain("open it with your first line");
     expect(buildScenePrompt({ ...input, lines: [] })).toContain("open it with your first line");
+  });
+});
+
+describe("what was done earlier", () => {
+  it("is told to the model by number", () => {
+    const prompt = buildScenePrompt({ ...input, done: [true, false, true] });
+    expect(prompt).toContain("Already done, whatever the lines below show: 1, 3. Still open: 2.");
+    expect(buildScenePrompt({ ...input, done: [true, true, true] })).toContain("Still open: none.");
+    expect(buildScenePrompt(input)).not.toContain("Already done");
   });
 });
 
@@ -87,6 +98,10 @@ describe("a turn", () => {
       better,
       hints: [],
     });
+  });
+
+  it("fails on an empty reply", async () => {
+    await expect(playScene(input, answers({ ...turn, reply: " " }), "model")).rejects.toThrow("empty reply");
   });
 
   it("offers two phrases at most", async () => {

@@ -31,12 +31,12 @@
     <ul class="mt-3 space-y-1">
       <li v-for="task in plan.tasks" :key="task.id" class="flex min-h-11 items-center gap-3 text-base">
         <component :is="task.done ? CircleCheck : Circle" :class="['size-6 shrink-0', task.done ? 'text-primary' : 'text-control-line']" aria-hidden="true" />
-        <span :class="['min-w-0', task.done && 'text-ink-muted']">{{ t(`web.path.task.${task.id}`, { count: task.count, target: task.target }) }}<template v-if="task.id === 'practice' && !task.done && current">: {{ current.title }}</template><span v-if="task.done" class="sr-only"> – {{ t("web.path.done") }}</span></span>
+        <span :class="['min-w-0', task.done && 'text-ink-muted']">{{ t(`web.path.task.${task.id}`, { count: task.count, target: task.target }) }}<template v-if="task.id === 'practice' && !task.done && ofDay">: {{ ofDay.title }}</template><span v-if="task.done" class="sr-only"> – {{ t("web.path.done") }}</span></span>
       </li>
     </ul>
     <p v-if="!nextTask" role="status" class="mt-3 text-base font-semibold">{{ t("web.path.todayDone") }}</p>
     <div v-else class="page-action mt-4 flex flex-wrap gap-3">
-      <a :href="nextHref" class="btn-primary" @click="nextTask.id === 'practice' && current && emit('open', $event, current.id)">{{ t("web.path.start") }}</a>
+      <a :href="nextHref" class="btn-primary" @click="nextTask.id === 'practice' && ofDay && emit('open', $event, ofDay.id)">{{ t("web.path.start") }}</a>
     </div>
   </article>
 
@@ -77,7 +77,7 @@ import { Check, Circle, CircleCheck, Flag } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
 import { t } from "../lib/i18n";
 import { longDate, monthAndYear } from "../lib/long-date";
-import { currentSkill, skillHref, stageHref } from "../lib/path-stage";
+import { currentSkill, skillHref, skillOfDay, stageHref } from "../lib/path-stage";
 import type { LevelSummary, PathPatch, PathPlan } from "../lib/types";
 import CardFold from "./CardFold.vue";
 import GoalLevels from "./GoalLevels.vue";
@@ -93,6 +93,7 @@ const arrival = computed(() => {
 });
 const nextTask = computed(() => props.plan.tasks.find(({ done }) => !done) ?? null);
 const current = computed(() => currentSkill(props.plan));
+const ofDay = computed(() => skillOfDay(props.plan));
 const stage = computed(() => props.plan.stages.find(({ skills }) => skills.some(({ id }) => id === current.value?.id)) ?? null);
 const restOfStage = computed(() => stage.value?.skills.filter(({ id }) => id !== current.value?.id) ?? []);
 const otherStages = computed(() => props.plan.stages.filter(({ id }) => id !== stage.value?.id));

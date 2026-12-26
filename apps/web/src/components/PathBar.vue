@@ -38,7 +38,8 @@ const props = defineProps<{ stage: DayStage | null; page: PageName }>();
 const emit = defineEmits<{ go: [href: string] }>();
 
 // The bar of a day under way stands from the first frame: coming with the answer, it would push the page's own buttons up.
-const KNOWN_KEY = "web.pathBar.known";
+// Under a new name when the shape of the plan changes: the old one would not draw.
+const KNOWN_KEY = "web.pathBar.known.2";
 const today = new Date().toDateString();
 function known(): PathLanguage[] | null {
   try {

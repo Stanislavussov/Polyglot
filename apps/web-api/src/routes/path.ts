@@ -3,6 +3,7 @@ import {
   buildAiFailover,
   buildQuotaPorts,
   errorFields,
+  FEATURE_KEYS,
   findSkill,
   hasPlacementTest,
   learningPlans,
@@ -20,6 +21,7 @@ import {
   playScene,
   recordAiUsage,
   resolveMentorModels,
+  SKILL_AIM_COUNT,
   type SupportedLang,
   TRANSLATION_HARD_TIMEOUT_MS,
   takePlacement,
@@ -29,7 +31,7 @@ import {
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
-import { learnerSettings, learnerZone } from "./learn-shared.js";
+import { hasFeature, learnerSettings, learnerZone } from "./learn-shared.js";
 import { openMentorCall } from "./mentor-chat.js";
 import { saveWordAsCard } from "./save-word.js";
 
@@ -68,6 +70,7 @@ const sceneBody = z.object({
     )
     .max(MAX_SCENE_LINES)
     .refine((lines) => lines.at(-1)?.role !== "assistant"),
+  done: z.array(z.boolean()).length(SKILL_AIM_COUNT),
 });
 
 function toStep(step: PlacementStep, lang: SupportedLang) {
@@ -88,10 +91,11 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
     const at = now();
     const { settings, lang } = await learnerSettings(services, user);
     const zone = learnerZone(settings?.timezone, query);
-    const [results, plans] = await Promise.all([
+    const [results, scenes] = await Promise.all([
       services.placementRepository.latest(user.id),
-      learningPlans(services, user.id, zone, lang, at),
+      hasFeature(services, user, FEATURE_KEYS.mentor),
     ]);
+    const plans = await learningPlans(services, user.id, { timezone: zone, interfaceLang: lang, scenes, now: at });
     const languages = (settings?.learningLangs ?? []).filter(hasPlacementTest).map((code) => {
       const last = results.find((result) => result.lang === code);
       return {
@@ -132,7 +136,7 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
       const found = body.success ? findSkill(body.data.skill) : null;
       if (!body.success || !found) return reply.status(400).send({ code: "invalid_request" });
       const user = request.learner;
-      const { lang: learnt, lines } = body.data;
+      const { lang: learnt, lines, done } = body.data;
       const { settings, lang } = await learnerSettings(services, user);
       if (!settings?.learningLangs?.includes(learnt)) return reply.status(400).send({ code: "invalid_request" });
       const credits = await openMentorCall(services, user, reply);
@@ -140,7 +144,7 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
       try {
         const { model, fallbackModel } = await resolveMentorModels(services, user.id, user.subscriptionPlan);
         const turn = await playScene(
-          { ...found, lang: learnt, interfaceLang: lang, lines },
+          { ...found, lang: learnt, interfaceLang: lang, lines, done },
           (prompt, schema, id, options) => services.ai.generateObject(prompt, schema, id, options),
           model,
           {
@@ -150,8 +154,14 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
           },
         );
         await recordAiUsage(buildQuotaPorts(services), user.id, "mentor", credits);
-        const done = turn.aims.every((aim) => aim !== null);
-        logEvent("path.scene", { userId: user.id, skill: found.skill.id, lang: learnt, lines: lines.length, done });
+        const finished = turn.aims.every((aim, index) => aim !== null || done[index]);
+        logEvent("path.scene", {
+          userId: user.id,
+          skill: found.skill.id,
+          lang: learnt,
+          lines: lines.length,
+          done: finished,
+        });
         return turn;
       } catch (err) {
         logEvent("path.scene_failed", { userId: user.id, skill: found.skill.id, ...errorFields(err) }, "error");

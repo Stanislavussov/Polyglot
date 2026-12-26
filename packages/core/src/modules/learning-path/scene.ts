@@ -63,6 +63,8 @@ export interface SceneInput {
   interfaceLang: string;
   /** Empty: the scene has not begun, and the character speaks first. */
   lines: readonly SceneLine[];
+  /** For each aim, whether it was done earlier; the line that did it may no longer be among `lines`. */
+  done?: readonly boolean[];
 }
 
 const HOW_TO_SPEAK: Readonly<Record<CefrLevel, string>> = {
@@ -74,19 +76,24 @@ const HOW_TO_SPEAK: Readonly<Record<CefrLevel, string>> = {
   C2: "Speak exactly as you would to another native speaker, with nothing made easier.",
 };
 
-export function buildScenePrompt({ skill, level, lang, interfaceLang, lines }: SceneInput): string {
+export function buildScenePrompt({ skill, level, lang, interfaceLang, lines, done = [] }: SceneInput): string {
   const language = getLanguageName(lang);
   const own = getLanguageName(interfaceLang);
   const { scene, aims } = skill.text.en;
   const transcript = lines
     .map(({ role, content }) => `${role === "user" ? "LEARNER" : "YOU"}: ${JSON.stringify(content)}`)
     .join("\n");
+  const numbers = (state: boolean) => aims.flatMap((_, index) => (Boolean(done[index]) === state ? [index + 1] : []));
+  const progress = done.includes(true)
+    ? `Already done, whatever the lines below show: ${numbers(true).join(", ")}. Still open: ${numbers(false).join(", ") || "none"}.`
+    : "";
   return `You play a character in a short scene, so that a learner can practise ${language} at CEFR level ${level}.
 
 You are: ${skill.partner}
 The scene, as told to the learner: ${scene}
 The learner has three aims:
 ${aims.map((aim, index) => `${index + 1}. ${aim}`).join("\n")}
+${progress}
 
 reply:
 - Always in ${language}, whatever is quoted in English above. ${HOW_TO_SPEAK[level]}
@@ -152,6 +159,8 @@ export async function playScene(
     model,
     options,
   );
+  // Kept in the browser and sent back, a blank line would make every later request a bad one.
+  if (!reply.trim()) throw new Error("The scene got an empty reply");
   const last = input.lines.at(-1);
   const said = last?.role === "user" ? last.content : "";
   // Said in another language: there is nothing to correct, but the learner has just asked how to say it.

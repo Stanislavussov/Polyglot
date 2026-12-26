@@ -3,13 +3,22 @@
  * 1. Every stage of the day has an address of its own, and the page it opens knows from it which stage this is.
  * 2. An address nobody made here is no stage.
  * 3. The next stage is the first one after this that is still to do; after the last there is none, back to the Path.
- * 4. Practice opens the first skill still to do, by an address of its own on the Path; with every skill done, the Path.
+ * 4. Practice opens the first skill still to do, by an address of its own on the Path; with every skill done, one of them again.
  * 5. After a scene comes the next open skill, then those passed over; the one just played is never offered as the next.
  * 6. A page of the plan opened from the menu is its stage too; the plan followed is of the language last looked at.
  * 7. Nothing leads over the Path itself, the account, paying or a game.
  */
 import { describe, expect, it } from "vitest";
-import { isGuided, nextStage, pathStageIn, planInUse, skillAfter, stageHref, stageOfPage } from "./path-stage";
+import {
+  isGuided,
+  nextStage,
+  pathStageIn,
+  planInUse,
+  skillAfter,
+  skillOfDay,
+  stageHref,
+  stageOfPage,
+} from "./path-stage";
 import type { PathLanguage, PathPlan } from "./types";
 
 const stage = (id: string, skills: Record<string, boolean>): PathPlan["stages"][number] => ({
@@ -42,7 +51,10 @@ describe("the address of a stage", () => {
   it("practice opens the scene of the first skill still to do", () => {
     expect(stageHref("en", plan(), "practice")).toBe("/path/?lang=en&skill=B1.1.2");
     const learnt = { ...plan(), stages: [stage("B1.1", { "B1.1.1": true })] };
-    expect(stageHref("en", learnt, "practice")).toBe("/path/");
+    expect(stageHref("en", learnt, "practice")).toBe("/path/?lang=en&skill=B1.1.1");
+    const two = { ...plan(), stages: [stage("B1.1", { "B1.1.1": true, "B1.1.2": true })] };
+    const days = [1, 2].map((day) => skillOfDay(two, new Date(2026, 11, day))?.id);
+    expect(days).toEqual(["B1.1.2", "B1.1.1"]);
   });
 
   it.each([

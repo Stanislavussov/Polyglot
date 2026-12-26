@@ -753,6 +753,14 @@ async function pathSceneWalk(page, shot) {
   await check("done");
   await page.locator("[aria-labelledby=scene-done] .page-action a").click();
   if ((await title.textContent()) === name) throw new Error("the next scene is the one just played");
+  // The menu leads out of a scene too, though the page is the same.
+  const menu = page.locator("aside a[href='/path/']");
+  if (await menu.isVisible()) {
+    await menu.click();
+    await page.locator("#path-today").waitFor();
+    await page.goBack();
+    await page.locator("#scene-aims").waitFor();
+  }
   await page.goBack();
   await ending.waitFor();
   await page.locator("main section > a[href='/path/']").click();

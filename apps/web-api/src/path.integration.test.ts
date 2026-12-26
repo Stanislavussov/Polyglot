@@ -162,7 +162,8 @@ describe("web level test", () => {
       });
     };
     const { web, call, userId } = await setUp("tester", { ai: { ...words, generateObject } });
-    const play = (payload: object) => call("POST", "/api/path/scene", { lang: "en", skill: "A1.1.1", ...payload });
+    const play = (payload: object) =>
+      call("POST", "/api/path/scene", { lang: "en", skill: "A1.1.1", done: [false, false, false], ...payload });
 
     expect(await play({ lines: [] })).toMatchObject({
       status: 200,
@@ -190,6 +191,7 @@ describe("web level test", () => {
       { lines: lines.slice(0, 1) },
       { lines, lang: "fr" },
       { lines, skill: "Z9.1.1" },
+      { lines, done: [true] },
       { lines: [{ role: "user", content: " " }] },
     ]) {
       expect((await play(payload)).status).toBe(400);

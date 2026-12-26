@@ -1,4 +1,4 @@
-import { computed, ref } from "vue";
+import { computed, getCurrentScope, onScopeDispose, ref } from "vue";
 import { api } from "./api";
 import { haptic } from "./haptics";
 import { type MentorLimit, mentorRefusal } from "./mentor-refusal";
@@ -21,6 +21,8 @@ interface Kept {
   aims: (string | null)[];
   hints: Phrase[];
   words: Phrase[];
+  /** Done, and the page has not been told: the last answer came after the learner had left. */
+  untold: boolean;
 }
 
 // One scene is kept, the last one played: enough for a reload or a look at another page.
@@ -37,7 +39,7 @@ function kept(of: string): Kept | null {
   }
 }
 
-/** A skill played as a scene. `onDone`: all three aims are done, told once for every time it is played. */
+/** A skill played as a scene. `onDone`: all three aims are done, told once for every time it is played, on the next visit if the learner has left by then. */
 export function usePathScene(
   lang: string,
   skill: PathSkill,
@@ -49,6 +51,9 @@ export function usePathScene(
   const aims = ref<(string | null)[]>(before?.aims ?? skill.aims.map(() => null));
   const hints = ref<Phrase[]>(before?.hints ?? []);
   const words = ref<Phrase[]>(before?.words ?? []);
+  let untold = before?.untold ?? false;
+  let gone = false;
+  if (getCurrentScope()) onScopeDispose(() => (gone = true));
   const busy = ref(false);
   const limit = ref<MentorLimit | null>(null);
   const errorText = ref<string | null>(null);
@@ -56,11 +61,18 @@ export function usePathScene(
 
   function keep(): void {
     try {
-      const now: Kept = { of, lines: lines.value, aims: aims.value, hints: hints.value, words: words.value };
+      const now: Kept = { of, lines: lines.value, aims: aims.value, hints: hints.value, words: words.value, untold };
       localStorage.setItem(KEY, JSON.stringify(now));
     } catch {
       // Storage off: the scene lives as long as the page.
     }
+  }
+
+  function tell(): void {
+    if (!untold || gone) return;
+    untold = false;
+    keep();
+    onDone();
   }
 
   function take(turn: SceneTurn): void {
@@ -86,9 +98,14 @@ export function usePathScene(
     const played = done.value;
     try {
       const said = lines.value.slice(-MAX_LINES).map(({ role, content }) => ({ role, content }));
-      take(await api.pathScene({ lang, skill: skill.id, lines: said }));
+      const earlier = aims.value.map((aim) => aim !== null);
+      take(await api.pathScene({ lang, skill: skill.id, lines: said, done: earlier }));
       haptic("success");
-      if (!played && done.value) onDone();
+      if (!played && done.value) {
+        untold = true;
+        keep();
+      }
+      tell();
       return true;
     } catch (err) {
       haptic("error");
@@ -102,13 +119,16 @@ export function usePathScene(
     }
   }
 
-  /** The other person speaks first. */
-  function begin(): Promise<boolean> {
+  /** The other person speaks first. What was played before stays if they do not. */
+  async function begin(): Promise<boolean> {
+    const earlier = [lines.value, aims.value, hints.value, words.value] as const;
     lines.value = [];
     aims.value = skill.aims.map(() => null);
     hints.value = [];
     words.value = [];
-    return ask("web.common.error");
+    if (await ask("web.common.error")) return true;
+    [lines.value, aims.value, hints.value, words.value] = earlier;
+    return false;
   }
 
   /** The line shows at once; false: it did not get through and is taken back, so the box keeps it. */
@@ -123,5 +143,5 @@ export function usePathScene(
     return false;
   }
 
-  return { lines, aims, hints, words, busy, limit, errorText, done, begin, say };
+  return { lines, aims, hints, words, busy, limit, errorText, done, begin, say, tell };
 }

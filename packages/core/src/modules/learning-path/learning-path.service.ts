@@ -47,13 +47,11 @@ export interface PathPlan {
 
 const isPace = (minutes: number): minutes is PathMinutes => (PATH_MINUTES as readonly number[]).includes(minutes);
 
-/** The plan for each language whose level is known. Words and cards are counted over all languages, as reviewing is. */
+/** `scenes`: whether this learner may play them. The plan for each language whose level is known. Words and cards are counted over all languages, as reviewing is. */
 export async function learningPlans(
   deps: LearningPathDeps,
   userId: number,
-  timezone: string,
-  interfaceLang: string,
-  now: Date,
+  { timezone, interfaceLang, scenes, now }: { timezone: string; interfaceLang: string; scenes: boolean; now: Date },
 ): Promise<Map<string, PathPlan>> {
   const results = await deps.placementRepository.latest(userId);
   if (results.length === 0) return new Map();
@@ -81,7 +79,7 @@ export async function learningPlans(
       minutes,
       arrivals: PATH_MINUTES.map((pace) => ({ minutes: pace, at: pathArrival(range, goal, pace, now) })),
       started: state?.startedOn === day,
-      tasks: dayTasks(minutes, { due, reviewed, saved, practiced: state?.practicedOn === day }),
+      tasks: dayTasks(minutes, { due, reviewed, saved, practiced: state?.practicedOn === day, scenes }),
       level,
       stages: pathStages(level).map(({ id, title, skills }) => ({
         id,

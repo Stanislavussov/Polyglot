@@ -6,8 +6,8 @@ const SETTLE_MS = 300;
 const writes = ref(0);
 
 export function noteWrite(method: string, path: string): void {
-  // The Path shows its own changes itself.
-  if (method !== "GET" && !path.startsWith("/path")) writes.value++;
+  // The Path shows its own changes itself; a word saved from a scene is a word like any other.
+  if (method !== "GET" && (path === "/path/words" || !path.startsWith("/path"))) writes.value++;
 }
 
 /**

@@ -457,7 +457,7 @@ export const api = {
   progress: () => request<Progress>("GET", "/progress"),
   path: () => request<{ languages: PathLanguage[] }>("GET", `/path${zoneQuery()}`),
   savePath: (patch: PathPatch) => request<{ languages: PathLanguage[] }>("PUT", `/path${zoneQuery()}`, patch),
-  pathScene: (body: { lang: string; skill: string; lines: MentorTurn[] }) =>
+  pathScene: (body: { lang: string; skill: string; lines: MentorTurn[]; done: boolean[] }) =>
     request<SceneTurn>("POST", "/path/scene", body),
   savePathWord: (language: string, text: string) =>
     request<{ entryId: number }>("POST", "/path/words", { lang: language, text }),
