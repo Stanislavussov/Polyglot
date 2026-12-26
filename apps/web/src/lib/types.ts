@@ -1,6 +1,6 @@
 import type { PathMinutes } from "@polyglot/core";
 import type { Monster } from "@polyglot/core/learner-profile";
-import type { FeatureState } from "@polyglot/core/paid-features";
+import type { AccessId, FeatureState } from "@polyglot/core/paid-features";
 import type { RewardId } from "@polyglot/core/rewards";
 import type { GOAL_LEVELS } from "./learning-langs";
 

@@ -180,6 +180,16 @@ module.exports = {
       },
     },
     {
+      name: "web-client-draws-nothing",
+      comment:
+        "apps/web/src/client holds what a screen knows and does, for any renderer: at runtime it may import only itself " +
+        "and core. Vue, components and the browser's own helpers (lib/) are handed to it by the component. " +
+        "The DOM is kept out by its own tsconfig.json.",
+      severity: "error",
+      from: { path: "^apps/web/src/client/", pathNot: "\\.test\\.ts$" },
+      to: { pathNot: "^(apps/web/src/client/|packages/core/|@polyglot/core)" },
+    },
+    {
       name: "word-snake-engine-browser-safe",
       comment:
         "The web plays the game with the real rules through @polyglot/core/word-snake (session.ts), so everything that " +

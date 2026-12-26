@@ -28,7 +28,7 @@
     "neon:prune": "./scripts/neon-prune.sh",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
-    "lint:deps": "depcruise --config .dependency-cruiser.cjs packages apps/bot/src apps/web-api/src",
+    "lint:deps": "depcruise --config .dependency-cruiser.cjs packages apps/bot/src apps/web-api/src apps/web/src/client",
     "lint:knip": "knip",
     "lint:release-notes": "node scripts/check-release-notes.mjs",
     "lint:docker": "node scripts/check-docker-layers.mjs",

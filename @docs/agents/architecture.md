@@ -197,6 +197,29 @@ Behavioral invariants, not API surface — read source for signatures.
   examples. The bot still gets whole cards: Telegram's expandable quote says nothing when it is opened.
   Back to whole cards: stop sending `lazyDetails` (`apps/web/src/lib/api.ts`, `use-word-explore.ts`).
 
+### Screens apart from components — `apps/web/src/client`
+
+- **What a screen knows and does is in `client/`; a component only draws it and reports a press.** The components are to be
+  moved to React later (owner, 2026-12-26), so nothing in `client/` may know Vue, the browser or a component. Kept by
+  `web-client-draws-nothing` (`pnpm lint:deps`) and by `client/tsconfig.json`, which has no DOM and runs in the build.
+- **A screen asks for interfaces, never for who does the work.** `ports.ts` names what screens need (requests, vibration, the
+  clock, storage of the day); a screen takes only its own part of them (`ReviewPorts`). `createClient(ports)` in
+  `container.ts` is the one place that puts screens together. No library and no decorators: a port is a plain object, so a
+  missing one is a type error, not a surprise at run time.
+- The site's own ports are `apps/web/src/platform/web-ports.ts`. `AppShell` makes the client from them and provides it; a
+  component gets its screen by `useClient().review(options)` and imports neither `api` nor a helper of the browser for
+  what the screen does. A phone app brings a ports file of its own and, with React, a context in place of `use-client.ts`.
+- One screen is one `create<Screen>(ports, options)` that returns a `Store` (`store.ts`) and its actions: `review.ts` is the
+  pattern. The address is read by the component and comes in as `options`. Vue reads a store by `lib/use-store.ts`; React
+  would by `useSyncExternalStore(store.subscribe, store.get)`. A test hands `createClient` its own ports.
+- Which of its pictures a screen shows is decided there too (`reviewScreen`), and texts leave it as keys.
+- Scrolling, focus, keys and open popovers' places stay in the component: each renderer has its own.
+- **Pin a screen before moving it.** Scenarios are played on the old component and what it did is kept as a snapshot; the new
+  screen has to repeat it (`review.pinning.test.ts`). A snapshot recorded from the new code proves nothing. Break the new
+  code on purpose a few times too: a slip the scenarios miss needs one more scenario.
+- **Moved so far: Review.** A screen moves when it is next worked on, with its tests; a new screen starts there. The
+  `use-*.ts` files in `lib/` still stand on Vue's `ref` and are next.
+
 ### Grammar track — `packages/core/src/modules/grammar-track`, `packages/core/src/modules/exercises`
 
 - `exercises` knows the kinds of a question and grades an answer; it knows nothing about topics, so later lessons reuse

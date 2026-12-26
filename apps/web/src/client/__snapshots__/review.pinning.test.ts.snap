@@ -1,0 +1,714 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`a double tap 1`] = `
+{
+  "asked": [
+    "next [[],{}]",
+    "rate [1,"good",[1],{}]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: card={"id":1,"ahead":false} cardSeq=1 screen="card"",
+    "reveal",
+    "  at once: revealed=true",
+    "  settled: nothing",
+    "tap good",
+    "  at once: nothing",
+    "  settled: nothing",
+    "tap good",
+    "  at once: busy=true seen=[1]",
+    "  settled: busy=false card={"id":2,"ahead":false} cardSeq=2 revealed=false session={"cards":1,"recalled":1,"up":0}",
+  ],
+  "signals": [
+    "haptic tap",
+    "cards started",
+  ],
+  "stored": "null",
+}
+`;
+
+exports[`a grade that is refused 1`] = `
+{
+  "asked": [
+    "next [[],{}]",
+    "rate [1,"good",[1],{}]",
+    "next [[1],{}]",
+    "rate [1,"good",[1],{}]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: card={"id":1,"ahead":false} cardSeq=1 screen="card"",
+    "rate good",
+    "  at once: busy=true seen=[1]",
+    "  settled: busy=false failed=true screen="failed"",
+    "retry",
+    "  at once: busy=true failed=false screen="card"",
+    "  settled: busy=false cardSeq=2",
+    "rate good",
+    "  at once: busy=true",
+    "  settled: busy=false card={"id":2,"ahead":false} cardSeq=3 session={"cards":1,"recalled":1,"up":0}",
+  ],
+  "signals": [
+    "haptic tap",
+    "haptic tap",
+    "cards started",
+  ],
+  "stored": "null",
+}
+`;
+
+exports[`a round to its end and another 1`] = `
+{
+  "asked": [
+    "next [[],{}]",
+    "rate [1,"good",[1],{}]",
+    "rate [2,"again",[1,2],{}]",
+    "rate [3,"easy",[1,2,3],{}]",
+    "next [[],{}]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: card={"id":1,"ahead":false} cardSeq=1 screen="card"",
+    "reveal",
+    "  at once: revealed=true",
+    "  settled: nothing",
+    "tap good",
+    "  at once: busy=true seen=[1]",
+    "  settled: busy=false card={"id":2,"ahead":false} cardSeq=2 revealed=false session={"cards":1,"recalled":1,"up":0}",
+    "rate again",
+    "  at once: busy=true seen=[1,2]",
+    "  settled: busy=false card={"id":3,"ahead":false} cardSeq=3 session={"cards":2,"recalled":1,"up":0}",
+    "rate easy",
+    "  at once: busy=true seen=[1,2,3]",
+    "  settled: busy=false card=null cardSeq=4 screen="done" session={"cards":3,"recalled":2,"up":0}",
+    "again",
+    "  at once: busy=true screen="empty" seen=[]",
+    "  settled: busy=false card={"id":1,"ahead":false} cardSeq=5 screen="card"",
+  ],
+  "signals": [
+    "haptic tap",
+    "cards started",
+    "haptic tap",
+    "haptic tap",
+    "cards finished",
+  ],
+  "stored": "null",
+}
+`;
+
+exports[`a stage left and opened again 1`] = `
+{
+  "asked": [
+    "next [[4,5],{"learnt":true}]",
+    "rate [1,"good",[4,5,1],{"learnt":true}]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[4,5] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: card={"id":1,"ahead":false} cardSeq=1 screen="card"",
+    "rate good",
+    "  at once: busy=true seen=[4,5,1]",
+    "  settled: busy=false card={"id":2,"ahead":false} cardSeq=2 session={"cards":1,"recalled":1,"up":0}",
+  ],
+  "signals": [
+    "haptic tap",
+    "cards started",
+  ],
+  "stored": "{"task":"review","seen":[4,5,1]}",
+}
+`;
+
+exports[`a word deleted elsewhere 1`] = `
+{
+  "asked": [
+    "next [[],{}]",
+    "rate [1,"good",[1],{}]",
+    "next [[1],{}]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: card={"id":1,"ahead":false} cardSeq=1 screen="card"",
+    "rate good",
+    "  at once: busy=true seen=[1]",
+    "  settled: busy=false card={"id":5,"ahead":false} cardSeq=2",
+  ],
+  "signals": [
+    "haptic tap",
+  ],
+  "stored": "null",
+}
+`;
+
+exports[`a word goes up a stage 1`] = `
+{
+  "asked": [
+    "next [[],{}]",
+    "rate [1,"good",[1],{}]",
+    "rate [2,"hard",[1,2],{}]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: card={"id":1,"ahead":false} cardSeq=1 screen="card"",
+    "rate good",
+    "  at once: busy=true seen=[1]",
+    "  settled: busy=false card={"id":2,"ahead":false} cardSeq=2 lastStageUp={"word":"word1","stage":"known"} session={"cards":1,"recalled":1,"up":1}",
+    "rate hard",
+    "  at once: busy=true seen=[1,2]",
+    "  settled: busy=false card={"id":3,"ahead":false} cardSeq=3 lastStageUp=null session={"cards":2,"recalled":1,"up":1}",
+  ],
+  "signals": [
+    "haptic tap",
+    "cards started",
+    "haptic tap",
+  ],
+  "stored": "null",
+}
+`;
+
+exports[`another stage was left 1`] = `
+{
+  "asked": [
+    "next [[],{"unlearnt":true}]",
+    "rate [1,"good",[1],{"unlearnt":true}]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: card={"id":1,"ahead":false} cardSeq=1 screen="card"",
+    "rate good",
+    "  at once: busy=true seen=[1]",
+    "  settled: busy=false card={"id":2,"ahead":false} cardSeq=2 session={"cards":1,"recalled":1,"up":0}",
+  ],
+  "signals": [
+    "haptic tap",
+    "cards started",
+  ],
+  "stored": "{"task":"learn","seen":[1]}",
+}
+`;
+
+exports[`learning for the day 1`] = `
+{
+  "asked": [
+    "next [[],{"unlearnt":true}]",
+    "rate [1,"again",[1],{"unlearnt":true}]",
+    "rate [2,"hard",[1,2],{"unlearnt":true}]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: card={"id":1,"ahead":false} cardSeq=1 screen="card"",
+    "plan 1",
+    "  at once: nothing",
+    "  settled: nothing",
+    "rate again",
+    "  at once: busy=true seen=[1]",
+    "  settled: busy=false card={"id":2,"ahead":false} cardSeq=2 session={"cards":1,"recalled":0,"up":0}",
+    "rate hard",
+    "  at once: busy=true seen=[1,2]",
+    "  settled: busy=false card=null cardSeq=3 screen="stageEnd" session={"cards":2,"recalled":0,"up":0}",
+  ],
+  "signals": [
+    "haptic tap",
+    "cards started",
+    "haptic tap",
+    "cards finished",
+  ],
+  "stored": "{"task":"learn","seen":[1,2]}",
+}
+`;
+
+exports[`learning, no new words 1`] = `
+{
+  "asked": [
+    "next [[],{"unlearnt":true}]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: cardSeq=1 screen="empty"",
+  ],
+  "signals": [],
+  "stored": "null",
+}
+`;
+
+exports[`no words at all 1`] = `
+{
+  "asked": [
+    "next [[],{}]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: cardSeq=1 screen="empty"",
+    "rate good",
+    "  at once: nothing",
+    "  settled: nothing",
+    "reveal",
+    "  at once: revealed=true",
+    "  settled: nothing",
+  ],
+  "signals": [],
+  "stored": "null",
+}
+`;
+
+exports[`no words, a plan under way 1`] = `
+{
+  "asked": [
+    "next [[],{}]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: cardSeq=1 screen="empty"",
+  ],
+  "signals": [],
+  "stored": "null",
+}
+`;
+
+exports[`not removed 1`] = `
+{
+  "asked": [
+    "next [[],{}]",
+    "remove [1]",
+    "next [[],{}]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: card={"id":1,"ahead":false} cardSeq=1 screen="card"",
+    "remove",
+    "  at once: busy=true",
+    "  settled: busy=false failed=true screen="failed"",
+    "retry",
+    "  at once: busy=true failed=false screen="card"",
+    "  settled: busy=false cardSeq=2",
+  ],
+  "signals": [],
+  "stored": "null",
+}
+`;
+
+exports[`one dictionary to its end, a plan under way 1`] = `
+{
+  "asked": [
+    "next [[],{"dictionary":7}]",
+    "rate [1,"good",[1],{"dictionary":7}]",
+    "next [[],{"dictionary":7}]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: card={"id":1,"ahead":false} cardSeq=1 screen="card"",
+    "rate good",
+    "  at once: busy=true seen=[1]",
+    "  settled: busy=false card=null cardSeq=2 screen="stageEnd" session={"cards":1,"recalled":1,"up":0}",
+    "again",
+    "  at once: busy=true screen="empty" seen=[]",
+    "  settled: busy=false card={"id":1,"ahead":false} cardSeq=3 screen="card"",
+  ],
+  "signals": [
+    "haptic tap",
+    "cards started",
+    "cards finished",
+  ],
+  "stored": "null",
+}
+`;
+
+exports[`removed and brought back 1`] = `
+{
+  "asked": [
+    "next [[],{}]",
+    "remove [1]",
+    "next [[1],{}]",
+    "restore [1]",
+    "card [1]",
+    "rate [1,"good",[1],{}]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: card={"id":1,"ahead":false} cardSeq=1 screen="card"",
+    "remove",
+    "  at once: busy=true",
+    "  settled: busy=false card={"id":2,"ahead":false} cardSeq=2 removed={"entryId":1,"word":"word1"} seen=[1]",
+    "undo",
+    "  at once: busy=true",
+    "  settled: busy=false card={"id":1,"ahead":false} cardSeq=3 removed=null",
+    "rate good",
+    "  at once: busy=true",
+    "  settled: busy=false card={"id":2,"ahead":false} cardSeq=4 session={"cards":1,"recalled":1,"up":0}",
+  ],
+  "signals": [
+    "haptic tap",
+    "cards started",
+  ],
+  "stored": "null",
+}
+`;
+
+exports[`removed, but already gone 1`] = `
+{
+  "asked": [
+    "next [[],{}]",
+    "remove [1]",
+    "next [[1],{}]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: card={"id":1,"ahead":false} cardSeq=1 screen="card"",
+    "remove",
+    "  at once: busy=true",
+    "  settled: busy=false card={"id":2,"ahead":false} cardSeq=2 seen=[1]",
+    "undo",
+    "  at once: nothing",
+    "  settled: nothing",
+  ],
+  "signals": [],
+  "stored": "null",
+}
+`;
+
+exports[`removed, then a grade 1`] = `
+{
+  "asked": [
+    "next [[],{}]",
+    "remove [1]",
+    "next [[1],{}]",
+    "rate [2,"good",[1,2],{}]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: card={"id":1,"ahead":false} cardSeq=1 screen="card"",
+    "remove",
+    "  at once: busy=true",
+    "  settled: busy=false card={"id":2,"ahead":false} cardSeq=2 removed={"entryId":1,"word":"word1"} seen=[1]",
+    "rate good",
+    "  at once: busy=true removed=null seen=[1,2]",
+    "  settled: busy=false cardSeq=3 session={"cards":1,"recalled":1,"up":0}",
+    "undo",
+    "  at once: nothing",
+    "  settled: nothing",
+  ],
+  "signals": [
+    "haptic tap",
+    "cards started",
+  ],
+  "stored": "null",
+}
+`;
+
+exports[`repeating for the day 1`] = `
+{
+  "asked": [
+    "next [[],{"learnt":true}]",
+    "rate [1,"again",[1],{"learnt":true}]",
+    "rate [2,"good",[1,2],{"learnt":true}]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: card={"id":1,"ahead":false} cardSeq=1 screen="card"",
+    "plan 2",
+    "  at once: nothing",
+    "  settled: nothing",
+    "plan 9",
+    "  at once: nothing",
+    "  settled: nothing",
+    "rate again",
+    "  at once: busy=true seen=[1]",
+    "  settled: busy=false card={"id":2,"ahead":false} cardSeq=2 session={"cards":1,"recalled":0,"up":0}",
+    "rate good",
+    "  at once: busy=true seen=[1,2]",
+    "  settled: busy=false card=null cardSeq=3 screen="stageEnd" session={"cards":2,"recalled":1,"up":0}",
+  ],
+  "signals": [
+    "haptic tap",
+    "cards started",
+    "haptic tap",
+    "cards finished",
+  ],
+  "stored": "{"task":"review","seen":[1,2]}",
+}
+`;
+
+exports[`repeating, nothing is wanted 1`] = `
+{
+  "asked": [
+    "next [[],{"learnt":true}]",
+    "rate [1,"good",[1],{"learnt":true}]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: card={"id":1,"ahead":false} cardSeq=1 screen="card"",
+    "plan 0",
+    "  at once: nothing",
+    "  settled: nothing",
+    "rate good",
+    "  at once: busy=true seen=[1]",
+    "  settled: busy=false card=null cardSeq=2 screen="stageEnd" session={"cards":1,"recalled":1,"up":0}",
+  ],
+  "signals": [
+    "haptic tap",
+    "cards started",
+    "cards finished",
+  ],
+  "stored": "{"task":"review","seen":[1]}",
+}
+`;
+
+exports[`repeating, nothing to repeat 1`] = `
+{
+  "asked": [
+    "next [[],{"learnt":true}]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: cardSeq=1 screen="stageEnd"",
+    "plan 3",
+    "  at once: nothing",
+    "  settled: nothing",
+  ],
+  "signals": [],
+  "stored": "null",
+}
+`;
+
+exports[`repeating, the plan known late 1`] = `
+{
+  "asked": [
+    "next [[],{"learnt":true}]",
+    "rate [1,"good",[1],{"learnt":true}]",
+    "rate [2,"good",[1,2],{"learnt":true}]",
+    "rate [3,"good",[1,2,3],{"learnt":true}]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: card={"id":1,"ahead":false} cardSeq=1 screen="card"",
+    "rate good",
+    "  at once: busy=true seen=[1]",
+    "  settled: busy=false card={"id":2,"ahead":false} cardSeq=2 session={"cards":1,"recalled":1,"up":0}",
+    "plan 2",
+    "  at once: nothing",
+    "  settled: nothing",
+    "rate good",
+    "  at once: busy=true seen=[1,2]",
+    "  settled: busy=false card={"id":3,"ahead":false} cardSeq=3 session={"cards":2,"recalled":2,"up":0}",
+    "rate good",
+    "  at once: busy=true seen=[1,2,3]",
+    "  settled: busy=false card=null cardSeq=4 screen="stageEnd" session={"cards":3,"recalled":3,"up":0}",
+  ],
+  "signals": [
+    "haptic tap",
+    "cards started",
+    "haptic tap",
+    "haptic tap",
+    "cards finished",
+  ],
+  "stored": "{"task":"review","seen":[1,2,3]}",
+}
+`;
+
+exports[`repeating, words run out early 1`] = `
+{
+  "asked": [
+    "next [[],{"learnt":true}]",
+    "rate [1,"good",[1],{"learnt":true}]",
+    "next [[],{"learnt":true}]",
+    "rate [1,"good",[1],{"learnt":true}]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: card={"id":1,"ahead":false} cardSeq=1 screen="card"",
+    "plan 5",
+    "  at once: nothing",
+    "  settled: nothing",
+    "rate good",
+    "  at once: busy=true seen=[1]",
+    "  settled: busy=false cardSeq=2 seen=[] session={"cards":1,"recalled":1,"up":0}",
+    "rate good",
+    "  at once: busy=true seen=[1]",
+    "  settled: busy=false card={"id":2,"ahead":false} cardSeq=3 session={"cards":2,"recalled":2,"up":0}",
+  ],
+  "signals": [
+    "haptic tap",
+    "cards started",
+    "haptic tap",
+  ],
+  "stored": "{"task":"review","seen":[1]}",
+}
+`;
+
+exports[`the front is not saved 1`] = `
+{
+  "asked": [
+    "next [[],{}]",
+    "front []",
+    "setFront ["hint",true]",
+    "rate [1,"good",[1],{}]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: card={"id":1,"ahead":false} cardSeq=1 screen="card"",
+    "panel true",
+    "  at once: frontOpen=true",
+    "  settled: frontFields={"hint":false,"synonyms":true,"example":true}",
+    "field hint true",
+    "  at once: frontFields={"hint":true,"synonyms":true,"example":true}",
+    "  settled: frontFields={"hint":false,"synonyms":true,"example":true} notice="web.common.error"",
+    "rate good",
+    "  at once: busy=true seen=[1]",
+    "  settled: busy=false card={"id":2,"ahead":false} cardSeq=2 notice=null session={"cards":1,"recalled":1,"up":0}",
+  ],
+  "signals": [
+    "haptic tap",
+    "cards started",
+  ],
+  "stored": "null",
+}
+`;
+
+exports[`the front is set up 1`] = `
+{
+  "asked": [
+    "next [[],{}]",
+    "front []",
+    "setFront ["hint",true]",
+    "card [1]",
+    "setFront ["hint",false]",
+    "card [1]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: card={"id":1,"ahead":true} cardSeq=1 screen="card"",
+    "reveal",
+    "  at once: revealed=true",
+    "  settled: nothing",
+    "panel true",
+    "  at once: frontOpen=true",
+    "  settled: frontFields={"hint":false,"synonyms":true,"example":true}",
+    "field hint true",
+    "  at once: frontFields={"hint":true,"synonyms":true,"example":true}",
+    "  settled: nothing",
+    "field hint false",
+    "  at once: frontFields={"hint":false,"synonyms":true,"example":true}",
+    "  settled: nothing",
+    "panel false",
+    "  at once: frontOpen=false",
+    "  settled: nothing",
+    "panel true",
+    "  at once: frontOpen=true",
+    "  settled: nothing",
+  ],
+  "signals": [],
+  "stored": "null",
+}
+`;
+
+exports[`the server is down, then back 1`] = `
+{
+  "asked": [
+    "next [[],{}]",
+    "next [[],{}]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: failed=true screen="failed"",
+    "retry",
+    "  at once: busy=true failed=false screen="loading"",
+    "  settled: busy=false card={"id":1,"ahead":false} cardSeq=1 screen="card"",
+  ],
+  "signals": [],
+  "stored": "null",
+}
+`;
+
+exports[`the word asked for 1`] = `
+{
+  "asked": [
+    "card [9]",
+    "rate [9,"good",[9],{"dictionary":7}]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: card={"id":9,"ahead":false} cardSeq=1 picked=true screen="card"",
+    "rate good",
+    "  at once: busy=true picked=false seen=[9]",
+    "  settled: busy=false card={"id":2,"ahead":false} cardSeq=2 session={"cards":1,"recalled":1,"up":0}",
+  ],
+  "signals": [
+    "haptic tap",
+    "cards started",
+  ],
+  "stored": "null",
+}
+`;
+
+exports[`the word asked for is gone 1`] = `
+{
+  "asked": [
+    "card [9]",
+    "next [[],{}]",
+    "rate [1,"good",[1],{}]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: card={"id":1,"ahead":false} cardSeq=1 picked=true screen="card"",
+    "rate good",
+    "  at once: busy=true picked=false seen=[1]",
+    "  settled: busy=false card={"id":2,"ahead":false} cardSeq=2 session={"cards":1,"recalled":1,"up":0}",
+  ],
+  "signals": [
+    "haptic tap",
+    "cards started",
+  ],
+  "stored": "null",
+}
+`;
+
+exports[`two presses at once 1`] = `
+{
+  "asked": [
+    "next [[],{}]",
+    "rate [1,"good",[1],{}]",
+    "rate [2,"good",[1,2],{}]",
+  ],
+  "seen": [
+    "start",
+    "  at once: busy=false card=null cardSeq=0 failed=false frontFields=null frontOpen=false lastStageUp=null notice=null picked=false removed=null revealed=false screen="loading" seen=[] session={"cards":0,"recalled":0,"up":0}",
+    "  settled: card={"id":1,"ahead":false} cardSeq=1 screen="card"",
+    "two presses good again",
+    "  at once: busy=true seen=[1]",
+    "  settled: busy=false card={"id":2,"ahead":false} cardSeq=2 session={"cards":1,"recalled":1,"up":0}",
+    "rate good",
+    "  at once: busy=true seen=[1,2]",
+    "  settled: busy=false card={"id":3,"ahead":false} cardSeq=3 session={"cards":2,"recalled":2,"up":0}",
+  ],
+  "signals": [
+    "haptic tap",
+    "cards started",
+    "haptic tap",
+  ],
+  "stored": "null",
+}
+`;

@@ -6,7 +6,7 @@
   "scripts": {
     "i18n": "node scripts/build-i18n.ts",
     "dev": "pnpm run i18n && pnpm run ocr && astro dev",
-    "build": "pnpm run i18n && pnpm run ocr && astro build",
+    "build": "pnpm run i18n && pnpm run ocr && tsc -p src/client && astro build",
     "preview": "astro preview",
     "slope:audio": "node scripts/slope-audio.ts",
     "kids:sounds": "node scripts/kids-sounds.ts",

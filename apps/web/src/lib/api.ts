@@ -4,6 +4,8 @@ import type {
   PublicKeyCredentialRequestOptionsJSON,
   RegistrationResponseJSON,
 } from "@simplewebauthn/browser";
+import { ApiError, type ErrorBody } from "../client/api-error";
+import type { ReviewDeck } from "../client/ports";
 import { browserZone } from "./browser-zone";
 import { outdatedBy } from "./required-update";
 import { loginUrl } from "./return-path";
@@ -13,7 +15,6 @@ import type {
   AskFriendOutcome,
   CardDetailsPart,
   CardFrontFields,
-  ClarificationOption,
   Dictionary,
   DictionaryFilterState,
   DictionaryInvitation,
@@ -61,42 +62,7 @@ import type {
   WordOfDay,
 } from "./types";
 
-interface ErrorBody {
-  code?: string;
-  message?: string;
-  // limit: "plan" | "daily_ceiling"; rejected: why the text cannot be translated
-  reason?: string;
-  resetAt?: string;
-  maxLength?: number;
-  // needs_clarification, needs_language
-  sourceLang?: string;
-  options?: ClarificationOption[];
-  languages?: string[];
-  kind?: "ambiguous" | "unrecognized";
-  text?: string;
-  // add_language
-  lang?: string;
-  supported?: boolean;
-  // feature_locked, mentor_limit
-  feature?: string;
-  limit?: number;
-  // voice_too_long
-  max?: number;
-}
-
-export class ApiError extends Error {
-  constructor(
-    readonly status: number,
-    readonly body: ErrorBody,
-  ) {
-    super(body.message ?? body.code ?? `HTTP ${status}`);
-    this.name = "ApiError";
-  }
-
-  get code(): string | undefined {
-    return this.body.code;
-  }
-}
+export { ApiError };
 
 const LOGIN_PATH = "/login/";
 
@@ -244,13 +210,6 @@ async function sendPhoto<T>(path: string, jpeg: Blob): Promise<T> {
 export function zoneQuery(): string {
   const zone = browserZone();
   return zone ? `?tz=${encodeURIComponent(zone)}` : "";
-}
-
-/** Which words to review: one dictionary, those never recalled yet, or the due ones recalled before; without any, whatever is due. */
-export interface ReviewDeck {
-  dictionary?: number;
-  unlearnt?: boolean;
-  learnt?: boolean;
 }
 
 export const api = {

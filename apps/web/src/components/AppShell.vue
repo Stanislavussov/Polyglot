@@ -163,7 +163,8 @@
 import { isGroupedFeatureId } from "@polyglot/core/paid-features";
 import { DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from "reka-ui";
 import { Menu, PanelLeft, RefreshCw, WifiOff, X } from "lucide-vue-next";
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from "vue";
+import { createClient } from "../client/container";
 import { api } from "../lib/api";
 import { followFriendNews, friendNews } from "../lib/friend-news";
 import { resumeSaves } from "../lib/background-saves";
@@ -173,6 +174,8 @@ import { drawerSwipeAction, type SwipePoint } from "../lib/drawer-swipe";
 import { useTouchScrollLock } from "../lib/touch-scroll-lock";
 import { arrive, openAddress } from "../lib/came-from";
 import { navigationStep } from "../lib/navigation";
+import { CLIENT } from "../lib/use-client";
+import { webPorts } from "../platform/web-ports";
 import { PAGE_PATH, PAGE_TITLE, pageAt } from "../lib/pages";
 import { t } from "../lib/i18n";
 import {
@@ -279,6 +282,8 @@ import SidebarTip from "./SidebarTip.vue";
 import { useSidebar } from "../lib/use-sidebar";
 
 const props = defineProps<{ page: PageName }>();
+// The one place where the screens of client/ meet what the browser does for them.
+provide(CLIENT, createClient(webPorts));
 
 const views = {
   translate: TranslateView,

@@ -1,0 +1,14 @@
+{
+  // No DOM and no Vue: what a screen does must run under any renderer, a phone's included. `pnpm build` checks it.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": [],
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "allowJs": false,
+    "plugins": []
+  },
+  "include": ["./**/*.ts"],
+  "exclude": ["./**/*.test.ts"]
+}
