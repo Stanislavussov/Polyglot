@@ -29,7 +29,7 @@
         >
           <LangFlag v-if="language" class="!size-5" :code="language" />
           <ScanSearch v-else class="size-5 shrink-0" aria-hidden="true" />
-          <span class="truncate">{{ languageLabel }}</span>
+          <span class="min-w-0 break-words">{{ languageLabel }}</span>
           <ChevronDown class="size-4 shrink-0" aria-hidden="true" />
         </button>
         <LangBadge v-else-if="wordsPanel?.pageLang" class="px-3" :code="wordsPanel.pageLang" />

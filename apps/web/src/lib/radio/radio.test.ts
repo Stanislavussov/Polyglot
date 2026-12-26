@@ -1,9 +1,11 @@
 /**
- * Spec — "Radio intercept": find a voice on the dial, then put together what it said.
+ * Spec — "Radio intercept": of several voices on the air find the one that says what you were told, then put together what it said.
  * 1. A game is six different phrases of the level: what is due first, then what was never heard.
- * 2. Every wave needs the knob to be turned, stays on the dial and is heard from some way off.
- * 3. The tiles are all the words that were said and two that only sound like them; none of those is right.
- * 4. A wrong answer is told why: a word that was not said, a word missing, or the order.
+ * 2. Three voices are on the air at first and four later. They never overlap, and the wanted one is not under the hand at the start.
+ * 3. The other voices say something like it, never the same thing, and never a phrase still to come in this game.
+ * 4. Without sound a voice shows some of its words, more of them the nearer it is, never all.
+ * 5. The tiles are all the words that were said and two that only sound like them; none of those is right.
+ * 6. A wrong answer is told why: a word that was not said, a word missing, or the order.
  */
 import { fullPhrase, phraseWords, RUN_LEVELS, type RunPhrase } from "@polyglot/core/run-phrases";
 import phrasesJson from "@polyglot/core/run-phrases.json";
@@ -13,11 +15,14 @@ import {
   dealWaves,
   decoysFor,
   fitsRadio,
+  glimpse,
   judge,
+  keyWord,
   nearness,
   onDial,
   signalOf,
   stepAt,
+  tunedTo,
   WAVES_PER_GAME,
   type Wave,
 } from "./radio";
@@ -57,11 +62,11 @@ describe("a game", () => {
     expect(ids).not.toContain(later);
   });
 
-  it("puts every wave on the dial, away from where the hand has just been", () => {
+  it("puts the wanted voice on the dial, away from where the hand has just been", () => {
     for (const waves of GAMES) {
       let hand: number = DIAL.middle;
-      for (const { at } of waves) {
-        expect(at > DIAL.low && at < DIAL.high).toBe(true);
+      for (const { at, phrase, voices } of waves) {
+        expect(voices.find((voice) => voice.at === at)?.phrase).toBe(phrase);
         expect(nearness(hand, at)).toBe(0);
         hand = at;
       }
@@ -69,9 +74,92 @@ describe("a game", () => {
   });
 });
 
+describe("the air", () => {
+  it("has three voices at first and four later, each clear of the others", () => {
+    for (const waves of GAMES) {
+      expect(waves.map(({ voices }) => voices.length)).toEqual([3, 3, 3, 4, 4, 4]);
+      for (const { voices } of waves) {
+        expect(voices.every(({ at }) => at > DIAL.low && at < DIAL.high)).toBe(true);
+        for (const { at } of voices) expect(voices.filter((other) => nearness(at, other.at) > 0)).toHaveLength(1);
+      }
+    }
+  });
+
+  it("does not give the wanted voice away by its place", () => {
+    const places = new Set(GAMES.flat().map(({ at, voices }) => voices.findIndex((voice) => voice.at === at)));
+    expect(places).toEqual(new Set([0, 1, 2, 3]));
+  });
+
+  it("lets nobody else say the wanted word, or a phrase that this game asks for", () => {
+    for (const waves of GAMES) {
+      const asked = new Set(waves.map(({ phrase }) => phrase.id));
+      for (const { phrase, voices, words } of waves)
+        for (const other of voices.filter((voice) => voice.phrase !== phrase)) {
+          expect(asked.has(other.phrase.id)).toBe(false);
+          expect(phraseWords(fullPhrase(other.phrase)).map((word) => word.toLowerCase())).not.toContain(
+            keyWord(words).toLowerCase(),
+          );
+        }
+    }
+  });
+
+  it("never has two voices that mean the same", () => {
+    const secret = ["He let the cat out of the bag.", "He spilled the beans."];
+    const both = Array.from({ length: 150 }, (_, seed) => dealWaves(ofLevel("B2"), {}, 100, seeded(seed)))
+      .flat()
+      .filter(({ phrase }) => secret.includes(fullPhrase(phrase)))
+      .map(({ voices }) => voices.filter(({ phrase }) => secret.includes(fullPhrase(phrase))).length);
+    expect(both.length).toBeGreaterThan(0);
+    expect(new Set(both)).toEqual(new Set([1]));
+  });
+
+  it("has a voice that shares a word with the wanted one whenever the level has such a phrase", () => {
+    const heard = (phrase: RunPhrase) => phraseWords(fullPhrase(phrase)).map((word) => word.toLowerCase());
+    const share = (a: RunPhrase, b: RunPhrase) => heard(a).some((word) => word.length > 3 && heard(b).includes(word));
+    let alone = 0;
+    for (const waves of GAMES) {
+      const asked = waves.map(({ phrase }) => phrase);
+      for (const { phrase, voices, words } of waves) {
+        if (voices.some((voice) => voice.phrase !== phrase && share(phrase, voice.phrase))) continue;
+        alone += 1;
+        const own = keyWord(words).toLowerCase();
+        const missed = ofLevel(phrase.level)
+          .filter((other) => fitsRadio(other) && !asked.includes(other) && !heard(other).includes(own))
+          .filter((other) => share(phrase, other));
+        expect(missed.map(fullPhrase)).toEqual([]);
+      }
+    }
+    expect(alone).toBeLessThan(GAMES.flat().length / 2);
+  });
+
+  it("is heard one voice at a time: the nearest", () => {
+    const { voices } = GAMES.flat()[0] as Wave;
+    const [first] = voices as [(typeof voices)[0]];
+    expect(tunedTo(voices, first.at)).toEqual({ voice: first, near: 1 });
+    expect(tunedTo(voices, first.at + 1)).toEqual({ voice: first, near: 0.5 });
+    expect(tunedTo([first], first.at + 5)).toEqual({ voice: undefined, near: 0 });
+  });
+});
+
+describe("a voice without sound", () => {
+  const words = ["I", "drink", "water", "every", "day"];
+  it("shows more words the nearer it is, the longest first, and never all of them", () => {
+    expect(glimpse(words, 0)).toBe("…");
+    expect(glimpse(words, 0.5)).toBe("… drink water …");
+    expect(glimpse(words, 1)).toBe("… drink water every …");
+  });
+
+  it("shows the word that nobody else says", () => {
+    for (const { words: said } of GAMES.flat()) {
+      expect(glimpse(said, 0.88).split(" ")).toContain(keyWord(said));
+      expect(glimpse(said, 1)).toContain("…");
+    }
+  });
+});
+
 describe("the signal", () => {
   it("grows towards the wave", () => {
-    expect([90, 98, 99.5, 99.9, 100, 100.2, 104].map((at) => signalOf(nearness(at, 100)))).toEqual([
+    expect([90, 98.5, 99.5, 99.9, 100, 100.2, 104].map((at) => signalOf(nearness(at, 100)))).toEqual([
       "noise",
       "someone",
       "close",
@@ -84,7 +172,7 @@ describe("the signal", () => {
 });
 
 describe("the buttons", () => {
-  it("bring any wave in from either end of the dial, in a dozen or two of presses", () => {
+  it("bring any voice in from either end of the dial, in a dozen or two of presses", () => {
     for (const { at: wave } of GAMES.flat())
       for (const [start, way] of [
         [DIAL.low, 1],

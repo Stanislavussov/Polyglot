@@ -53,8 +53,8 @@ const ALL_VIEWS =
 // The account is asked with the time zone in its address, which a plain "**/api/me" does not match.
 const ME = /\/api\/me(\?|$)/;
 
-// The type scale of @docs/agents/web-design.md; 13px is the phone navigation bar's label only.
-const TYPE_SCALE = new Set(["13px", "17px", "19px", "22px", "26px", "32px"]);
+// The type scale of @docs/agents/web-design.md; 12px is the phone navigation bar's label only.
+const TYPE_SCALE = new Set(["12px", "16px", "18px", "20px", "24px", "30px"]);
 // Text on the screen of a game being played (.game-type).
 const GAME_TYPE_SCALE = new Set(["15px", "17px", "20px", "24px", "30px"].map((size) => `${size} in a game`));
 const FONT_FAMILIES = new Set(["DM Sans", "Manrope"]);
@@ -236,6 +236,15 @@ function pageChecks() {
       return box.width > 0 && (box.left < row.left - 1 || box.right > row.right + 1);
     })
     .map((button) => button.textContent.trim());
+  // Words of the interface that end in "…"; the learner's own (.own-line) may. Also what a screen reader is not read: the bar of the plan once lost its name that way.
+  const cut = [...document.querySelectorAll("body :not(.own-line)")]
+    .filter((el) => {
+      const style = getComputedStyle(el);
+      if (style.textOverflow !== "ellipsis" && style.webkitLineClamp === "none") return false;
+      if (!el.textContent.trim() || !el.checkVisibility() || el.clientWidth < 2) return false;
+      return el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
+    })
+    .map((el) => el.textContent.trim());
   // One explicit action on a screen: the filled buttons seen at once. A sheet is a screen of its own.
   const actions = [...document.querySelectorAll("main .btn-primary")]
     .filter((button) => {
@@ -247,6 +256,7 @@ function pageChecks() {
     bars,
     actions,
     spilled: [...new Set(spilled)],
+    cut: [...new Set(cut)],
     overflowX: root.scrollWidth > root.clientWidth + 1 ? root.scrollWidth - root.clientWidth : 0,
     sizes: [...sizes].sort(),
     fonts: [...fonts],
@@ -858,8 +868,8 @@ async function lockWalk(page, shot) {
 }
 
 /**
- * "Radio intercept": the search, the voice near, a wrong answer, a right one with a word saved, the answer shown, a wave without sound, the end.
- * The knob is turned by the finger, by the arrow keys and by its buttons in turn: each of them alone must catch a wave.
+ * "Radio intercept": the search, a voice near, another voice taken for the wanted one, a wrong answer, a right one with a word saved, the answer shown, a wave without sound, the end.
+ * The knob is turned by the finger, by the arrow keys and by its buttons in turn: each of them alone must reach every voice.
  */
 async function radioWalk(page, shot) {
   const states = {};
@@ -871,7 +881,8 @@ async function radioWalk(page, shot) {
   const knob = page.locator(".game [role=slider]");
   const form = page.locator(".game form");
   const tiles = form.locator("[aria-labelledby=radio-task] button");
-  const waveCaught = () => form.waitFor({ timeout: 900 }).then(() => true, () => false);
+  const intercept = page.locator(".game .page-action .btn-primary");
+  const isTuned = async () => !(await form.count()) && (await intercept.isEnabled());
   const ways = {
     buttons: async (up) => page.locator(".radio .key").nth(up ? 1 : 0).click(),
     keys: async (up) => knob.press(up ? "ArrowUp" : "ArrowDown"),
@@ -888,16 +899,26 @@ async function radioWalk(page, shot) {
     },
   };
   const isNear = () => page.locator(".radio .level").evaluate((bar) => Number.parseFloat(bar.style.width));
+  let sawWrong = false;
+  /** From voice to voice, taking each for the wanted one, until it is. */
   const search = async (way, onNear) => {
     let up = true;
-    for (let turns = 0; turns < 200; turns++) {
-      const width = await isNear();
-      if (width >= 88 && (await waveCaught())) return;
-      if (width > 45 && onNear) {
+    for (let turns = 0; turns < 300; turns++) {
+      if ((await isNear()) > 45 && onNear) {
         await onNear();
         onNear = undefined;
       }
-      if (Number(await knob.getAttribute("aria-valuenow")) >= 107.9) up = false;
+      if (await isTuned()) {
+        await intercept.click();
+        if (await form.count()) return;
+        if (await intercept.isEnabled()) throw new Error("radio: the same wrong voice can be taken twice");
+        if (!(await knob.evaluate((dial) => dial === document.activeElement))) throw new Error("radio: the focus is lost after a wrong voice");
+        if (!sawWrong) await check("wrong-voice");
+        sawWrong = true;
+      }
+      const at = Number(await knob.getAttribute("aria-valuenow"));
+      if (at >= 107.9) up = false;
+      if (at <= 88.1) up = true;
       await ways[way](up);
     }
     throw new Error(`radio: ${way} never caught the wave`);
@@ -917,10 +938,10 @@ async function radioWalk(page, shot) {
   await page.locator("section > .card .btn-primary").click();
   await knob.waitFor();
   if (!(await knob.evaluate((dial) => dial === document.activeElement))) throw new Error("radio: the knob has no focus");
-  const inSight = await page.evaluate(() =>
-    [".radio .glass", ".radio .knob"].every((part) => {
+  const hidden = await page.evaluate(() =>
+    ["#radio-clue h2", ".radio .glass", ".radio .knob", ".game .page-action button"].filter((part) => {
       const box = document.querySelector(part).getBoundingClientRect();
-      return [box.top + 4, box.bottom - 4].every((y) => document.elementFromPoint(box.x + box.width / 2, y)?.closest(part));
+      return ![box.top + 4, box.bottom - 4].every((y) => document.elementFromPoint(box.x + box.width / 2, y)?.closest(part));
     }),
   );
   const isWider = await page.evaluate(() => {
@@ -928,7 +949,7 @@ async function radioWalk(page, shot) {
     return set.right > card.right || set.left < card.left;
   });
   if (isWider) throw new Error("radio: the receiver is wider than its card");
-  if (!inSight) throw new Error("radio: the dial or the knob is covered or off the screen");
+  if (hidden.length) throw new Error(`radio: covered or off the screen: ${hidden.join(", ")}`);
   await check("search");
   await search("finger", () => check("near"));
   await check("build");
@@ -987,12 +1008,13 @@ async function openPlanRow(page, id) {
   return row;
 }
 
-/** One of the plan's settings, in its sheet over the list of them. */
+/** One of the plan's settings: its line in the unfolded list, then its sheet, the only one open. */
 async function openPlanSetting(page, id) {
-  if (!(await page.locator(`#plan-${id}`).count())) await page.locator("#plan-settings > button").click();
+  await openPlanRow(page, "settings");
   await page.locator(`#plan-${id} > button`).click();
   const sheet = page.locator("[role=dialog]").last();
   await sheet.locator(".btn-primary").waitFor();
+  if ((await page.locator("[role=dialog]").count()) !== 1) throw new Error("a sheet of the plan's settings lies over another");
   return sheet;
 }
 
@@ -1113,12 +1135,12 @@ async function pathWalk(page, shot) {
   if (named.postDataJSON().level !== null) throw new Error("the level chosen was not sent");
   await closeTopSheet(page, "#plan-steps > div > button", () => page.keyboard.press("Escape"));
   await page.locator("#plan-steps > summary").click();
-  // The settings are sheets over the page: nothing on it moves (owner, 2026-12-26: open in the page they were bulky).
-  await page.locator("#plan-settings > button").scrollIntoViewIfNeeded();
-  const before = await place();
-  await page.locator("#plan-settings > button").click();
-  await page.locator("#plan-pace").waitFor();
+  // Only the short list unfolds on the page; each setting is one sheet over it, and nothing moves (owner, 2026-12-26).
+  await openPlanRow(page, "settings");
+  await page.locator("#plan-settings").scrollIntoViewIfNeeded();
   await check("settings");
+  await page.locator("#plan-pace > button").scrollIntoViewIfNeeded();
+  const before = await place();
   // Another time a day plans the day anew, at the tap and right under it.
   await openPlanSetting(page, "pace");
   if (`${await place()}` !== `${before}`) throw new Error("the page moved under its settings");
@@ -1153,7 +1175,7 @@ async function pathWalk(page, shot) {
   await openPlanSetting(page, "topics");
   if (!(await chosen.allTextContents()).some((name) => name.trim() === "Chess") || (await chosen.count()) !== 5) throw new Error("the topic typed was lost with the sheet");
   await closeTopSheet(page, "#plan-topics > button", () => page.keyboard.press("Escape"));
-  await closeTopSheet(page, "#plan-settings > button", () => page.keyboard.press("Escape"));
+  await page.locator("#plan-settings > summary").click();
   const done = () => page.locator("[role=progressbar]").getAttribute("aria-valuenow");
   await page.locator(".filter-chip").nth(1).click();
   await page.locator("#path-where").waitFor();
@@ -2155,6 +2177,7 @@ async function stepsWalk(page, shot) {
   await sheet.locator(".page-action .btn-primary").click();
   await sheet.locator("#path-today").waitFor();
   if (!(await sheet.locator("#path-today").evaluate((heading) => heading === document.activeElement))) throw new Error("the plan did not take the focus");
+  if (await sheet.locator("[aria-haspopup=dialog], #plan-together, #plan-steps").count()) throw new Error("the plan in a sheet can open a sheet over it");
   await check("plan");
   await back(null, "the plan");
 
@@ -2922,6 +2945,7 @@ function summarize(report, failures) {
     const checks = [entry, entry.card, entry.open, entry.run?.menu, entry.run?.shop, entry.run?.checks, entry.slope?.checks, ...Object.values(entry.walk ?? {})].filter(Boolean);
     for (const check of checks) {
       for (const label of check.spilled) problems.push(`${entry.tag}: the button "${label}" leaves its row`);
+      for (const text of check.cut) problems.push(`${entry.tag}: cut off with "…": ${text}`);
       if (check.overflowX) problems.push(`${entry.tag}: horizontal scroll by ${check.overflowX}px`);
       for (const problem of new Set(check.bars ?? [])) problems.push(`${entry.tag}: the floating bar, ${problem}`);
       const offScale = check.sizes.filter((size) => !TYPE_SCALE.has(size) && !GAME_TYPE_SCALE.has(size));

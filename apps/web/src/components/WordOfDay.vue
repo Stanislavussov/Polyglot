@@ -10,8 +10,11 @@
       @click="show"
     >
       <LangFlag :code="word.lang" />
-      <span class="shrink-0 text-sm text-ink-muted">{{ t("web.wordOfDay.title") }}</span>
-      <span class="truncate text-base font-semibold text-ink" :lang="word.lang">{{ word.text }}</span>
+      <!-- On a phone the word goes under its label: beside it a longer word had no room. Two lines fill the height held. -->
+      <span class="flex min-w-0 items-center gap-x-2 max-sm:flex-col max-sm:items-start">
+        <span class="shrink-0 text-sm text-ink-muted max-sm:leading-5">{{ t("web.wordOfDay.title") }}</span>
+        <span class="own-line max-w-full text-base font-semibold text-ink max-sm:text-sm max-sm:font-semibold max-sm:leading-5" :lang="word.lang">{{ word.text }}</span>
+      </span>
     </button>
 
     <BottomSheet v-if="word" :open="open" @close="open = false">

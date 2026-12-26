@@ -1,17 +1,25 @@
 <template>
   <!-- A steel receiver, the same in both themes. What it is worked with changes: the knob, then the buttons of a caught wave. -->
-  <div ref="receiver" :class="['radio mx-auto grid w-full scroll-mb-[calc(var(--dock-h,0px)+1rem)] scroll-mt-20 gap-4 rounded-3xl p-4', { tuned: !tuning, silent: !$slots.default }]">
+  <div ref="receiver" :class="['radio mx-auto grid w-full scroll-mb-[calc(var(--dock-h,0px)+var(--bar-room,0px)+1rem)] scroll-mt-20 gap-4 rounded-3xl p-4', { tuned: !tuning, silent: !$slots.default }]">
     <div class="glass rounded-2xl px-4 py-3">
-      <svg class="block w-full" viewBox="0 0 200 44" aria-hidden="true">
+      <svg class="block w-full" viewBox="0 0 200 54" aria-hidden="true">
         <g v-for="{ at: mark, x, named } in MARKS" :key="mark">
           <line :x1="x" :x2="x" :y1="named ? 24 : 32" y2="42" class="mark" />
           <text v-if="named" :x="x" y="13" class="number">{{ mark }}</text>
         </g>
+        <!-- Voices met on the way, to come back to: a dot, and a cross for one that was not the wanted. -->
+        <template v-for="{ at: spot, wrong } in spots" :key="spot">
+          <path v-if="wrong" :d="`M${place(spot) - 3} 46l6 6m0-6l-6 6`" class="cross" />
+          <circle v-else :cx="place(spot)" cy="49" r="3" class="dot" />
+        </template>
         <line :x1="place(at)" :x2="place(at)" y1="2" y2="44" class="needle" />
       </svg>
       <div class="bar mt-3 h-2 overflow-hidden rounded-full" aria-hidden="true"><div class="level h-full rounded-full" :style="{ width: `${Math.max(3, near * 100)}%` }" /></div>
-      <!-- Two lines are held: a longer word for the signal must not move the knob under the finger. -->
-      <p role="status" class="mt-2 flex min-h-12 items-center text-base font-semibold">{{ status }}</p>
+      <!-- Three lines are held: what is read here must not move the knob under the finger. -->
+      <div role="status" class="readout mt-2 text-base">
+        <p class="font-semibold">{{ status }}</p>
+        <p v-if="readout" :lang="readout.lang" class="break-words">{{ readout.text }}</p>
+      </div>
     </div>
 
     <div v-if="tuning" class="tuner flex items-center justify-center gap-4">
@@ -22,6 +30,7 @@
         role="slider"
         tabindex="0"
         :aria-label="t('web.radio.knob')"
+        :aria-describedby="describedBy"
         :aria-valuemin="DIAL.low"
         :aria-valuemax="DIAL.high"
         :aria-valuenow="Math.round(at * 10) / 10"
@@ -52,6 +61,12 @@ const props = defineProps<{
   /** From 0 to 1: how near the voice is. */
   near: number;
   status: string;
+  /** What can be read of the voice, under the status. */
+  readout?: { lang: string; text: string } | undefined;
+  /** The voices already met. */
+  spots: readonly { at: number; wrong: boolean }[];
+  /** Id of the text that says whom to look for. */
+  describedBy: string;
   tuning: boolean;
 }>();
 const emit = defineEmits<{ tune: [at: number] }>();
@@ -118,7 +133,9 @@ function takeUp(): void {
   receiver.value?.scrollIntoView({ block: "nearest" });
   knob.value?.focus({ preventScroll: true });
 }
-defineExpose({ takeUp });
+/** The caught wave at the top of the screen, and the words to put together under it. */
+const settle = (): void => receiver.value?.scrollIntoView({ block: "start" });
+defineExpose({ takeUp, settle });
 </script>
 
 <style scoped>
@@ -147,6 +164,18 @@ defineExpose({ takeUp });
   stroke: var(--color-monster-red);
   stroke-width: 2.5;
   stroke-linecap: round;
+}
+.dot {
+  fill: var(--amber);
+}
+.cross {
+  fill: none;
+  stroke: var(--color-monster-eye);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.readout {
+  min-height: calc(3 * var(--leading-base));
 }
 .bar {
   background: color-mix(in srgb, var(--color-monster-eye) 18%, var(--color-candy-ink));
@@ -205,12 +234,48 @@ defineExpose({ takeUp });
 .key:hover {
   background: color-mix(in srgb, var(--color-monster-eye) 14%, var(--color-candy-ink));
 }
-/* In a phone's column the words come below the radio: a caught wave leaves only its buttons, or the words would not fit
-   the screen. The container is the game's card. */
+/* In a phone's column the words come below the radio: a caught wave leaves the dial, with the needle on the voice, and the
+   buttons; on a shorter phone only the buttons, or the words would not fit the screen. The container is the game's card. */
 @container (max-width: 35.99rem) {
-  .tuned .glass,
-  .tuned.silent {
+  .tuned .bar,
+  .tuned .readout {
     display: none;
+  }
+  @media (max-height: 800px) {
+    .tuned .glass,
+    .tuned.silent {
+      display: none;
+    }
+  }
+}
+/* The clue, the dial, the knob and the floating button are all in sight at once: a shorter phone gets a smaller knob. */
+@media (max-height: 740px) {
+  .radio:not(.tuned) {
+    gap: 0.5rem;
+    padding: 0.75rem;
+  }
+  .glass {
+    padding-block: 0.5rem;
+  }
+  .knob {
+    width: 7rem;
+    height: 7rem;
+  }
+}
+@media (max-height: 600px) {
+  .radio {
+    scroll-margin-bottom: calc(var(--dock-h, 0px) + var(--bar-room, 0px) + 0.25rem);
+  }
+  .bar {
+    margin-top: 0.25rem;
+  }
+  .readout {
+    min-height: calc(2 * var(--leading-base));
+    margin-top: 0.25rem;
+  }
+  .knob {
+    width: 5.5rem;
+    height: 5.5rem;
   }
 }
 /* A phone on its side: the dial and the knob stand side by side, or one of them would be off the screen. */
@@ -220,19 +285,20 @@ defineExpose({ takeUp });
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
   }
-  .knob {
-    width: 6.5rem;
-    height: 6.5rem;
+  .radio {
+    scroll-margin-bottom: calc(var(--dock-h, 0px) + 0.5rem);
+  }
+  .glass {
+    padding-block: 0.25rem;
+  }
+  .glass svg {
+    height: 3.25rem;
   }
 }
 /* The smallest phones. */
 @media (max-width: 359px) {
   .tuner {
     gap: 0.5rem;
-  }
-  .knob {
-    width: 7rem;
-    height: 7rem;
   }
 }
 </style>

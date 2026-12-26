@@ -3,7 +3,7 @@
     <h2 class="text-sm font-semibold text-ink-muted">{{ t("web.learn.mentor.history") }}</h2>
     <ul class="space-y-1">
       <li v-for="thread in threads" :key="thread.id" class="flex items-center gap-1">
-        <button type="button" class="min-h-11 min-w-0 flex-1 truncate rounded-lg px-3 py-2 text-left text-sm hover:bg-surface-muted" @click="emit('open', thread)">
+        <button type="button" class="min-h-11 min-w-0 own-line flex-1 rounded-lg px-3 py-2 text-left text-sm hover:bg-surface-muted" @click="emit('open', thread)">
           {{ thread.title }}
         </button>
         <button

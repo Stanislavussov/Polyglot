@@ -9,7 +9,7 @@
         :aria-label="`${t('web.dictionaries.label')}: ${current?.name ?? ''}`"
       >
         <span v-if="current?.icon" aria-hidden="true">{{ current.icon }}</span>
-        <span class="min-w-0 truncate">{{ current?.name }}</span>
+        <span class="own-line min-w-0">{{ current?.name }}</span>
         <Users v-if="current?.shared" class="size-4 shrink-0" aria-hidden="true" />
         <span v-if="current" class="shrink-0 font-normal text-ink-muted">{{ current.count }}</span>
         <ChevronDown class="size-4 shrink-0" aria-hidden="true" />
@@ -18,7 +18,7 @@
         <DropdownMenuContent align="start" :side-offset="6" :collision-padding="16" :class="MENU">
           <DropdownMenuItem v-for="d in dictionaries" :key="d.id" :class="MENU_ITEM" @select="emit('select', d.id)">
             <Check :class="['size-4 shrink-0', d.id !== current?.id && 'invisible']" aria-hidden="true" />
-            <span class="min-w-0 flex-1 truncate">{{ d.icon ? `${d.icon} ` : "" }}{{ d.name }}</span>
+            <span class="min-w-0 flex-1 break-words">{{ d.icon ? `${d.icon} ` : "" }}{{ d.name }}</span>
             <Users v-if="d.shared" class="size-4 shrink-0 text-ink-muted" role="img" :aria-label="t('web.shared.together')" />
             <span class="text-ink-muted">{{ d.count }}</span>
           </DropdownMenuItem>

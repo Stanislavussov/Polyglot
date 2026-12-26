@@ -56,7 +56,7 @@ export const ADMIN_GROUP = "role:admin";
 /** Switched off in the admin panel: nobody has it, admins included. */
 export const OFF_GROUP = "role:nobody";
 
-const TRIED_OUT: ReadonlySet<GroupedFeatureId> = new Set(["lesson", "memes", "mistakes", "path", "radio", "rules"]);
+const TRIED_OUT: ReadonlySet<GroupedFeatureId> = new Set(["lesson", "memes", "mistakes", "path", "rules"]);
 
 /** Where a feature starts until the admin panel moves it: everybody, but for what is still being tried out. */
 export function defaultGroup(id: GroupedFeatureId): string {

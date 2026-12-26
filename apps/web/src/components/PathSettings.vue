@@ -1,12 +1,14 @@
 <template>
-  <!-- One row on the plan. What is set opens in sheets over it, so the page under them never grows. -->
+  <!-- One folded row on the plan with a short list in it; each line opens its own sheet, never a sheet over a sheet. -->
   <div>
-    <SettingsRow id="plan-settings" :icon="SlidersHorizontal" :title="t('web.path.settings')">
-      <SettingsRow id="plan-pace" :icon="Flag" :title="paceTitle" @press="paceOpen = true" />
-      <SettingsRow id="plan-topics" done :icon="Tags" :title="t('web.path.topics.mine')"><TopicPicker /></SettingsRow>
-      <SettingsRow v-if="reminders" id="plan-reminders" done :icon="Bell" :title="t('web.path.reminders')"><NotificationForm study /></SettingsRow>
-    </SettingsRow>
-    <!-- Not inside its row: the steps of the plan open it as well, without the list. -->
+    <CardFold id="plan-settings" class="py-1" plain :icon="SlidersHorizontal" :label="t('web.path.settings')">
+      <div class="pl-8">
+        <SettingsRow id="plan-pace" :icon="Flag" :title="paceTitle" @press="paceOpen = true" />
+        <SettingsRow id="plan-topics" done :icon="Tags" :title="t('web.path.topics.mine')"><TopicPicker /></SettingsRow>
+        <SettingsRow v-if="reminders" id="plan-reminders" done :icon="Bell" :title="t('web.path.reminders')"><NotificationForm study /></SettingsRow>
+      </div>
+    </CardFold>
+    <!-- Not inside its row: the steps of the plan open it as well, while the list is folded. -->
     <BottomSheet done :open="paceOpen" @close="paceOpen = false">
       <template #title>{{ paceTitle }}</template>
       <PathLevel :level="level" :tested="tested" :opens-at="opensAt" @choose="(from) => emit('save', { lang, level: from })" @test="emit('test')" />
@@ -23,6 +25,7 @@ import { t } from "../lib/i18n";
 import { reminders } from "../lib/settings-store";
 import type { PathLanguage, PathPatch, PathPlan } from "../lib/types";
 import BottomSheet from "./BottomSheet.vue";
+import CardFold from "./CardFold.vue";
 import NotificationForm from "./NotificationForm.vue";
 import PathLevel from "./PathLevel.vue";
 import PathPace from "./PathPace.vue";

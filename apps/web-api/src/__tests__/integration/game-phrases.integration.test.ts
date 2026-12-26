@@ -101,12 +101,12 @@ describe("phrases of the games in the dictionary (integration)", () => {
     expect((await browser.post(words, {})).status).toBe(404);
   });
 
-  // @business The radio is tried out by testers first.
-  it("keeps the radio closed until it is opened", async () => {
-    const harness = await createWebHarness();
+  // @business The radio is a game for every learner of English, on the free plan too.
+  it("is open to a learner who is no tester and pays nothing", async () => {
+    const harness = await createWebHarness((base) => ({ ai: { ...base.ai, ...deterministicTranslateAi() } }));
     const learner = harness.as(await arrangeWebLearner(uniqueTelegramId(), { learningLangs: ["en"] }));
-    expect((await learner.post("/api/games/radio/words", { id: "a2-sentence-1", word: "soup" })).status).toBe(403);
-    expect((await learner.post("/api/games/radio/phrases", { id: "a2-sentence-1" })).status).toBe(403);
+    expect((await learner.post("/api/games/radio/words", { id: "a2-sentence-1", word: "soup" })).status).toBe(200);
+    expect((await learner.post("/api/games/radio/phrases", { id: "a2-sentence-1" })).status).toBe(200);
   });
 
   it("saves nothing for someone who does not learn English, a broken request or a visitor", async () => {

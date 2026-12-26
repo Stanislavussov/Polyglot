@@ -25,7 +25,7 @@
           <p v-if="item.context" class="mt-1 text-sm">{{ item.context }}</p>
           <p class="text-sm text-ink-muted">
             {{ longDate(item.lookedUpAt) }}
-            <a v-if="item.url" :href="item.url" target="_blank" rel="noopener noreferrer" class="block truncate py-2 text-primary underline underline-offset-2">
+            <a v-if="item.url" :href="item.url" target="_blank" rel="noopener noreferrer" class="own-line block py-2 text-primary underline underline-offset-2">
               {{ item.title || hostOf(item.url) }}
             </a>
           </p>

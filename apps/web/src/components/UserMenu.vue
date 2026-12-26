@@ -16,7 +16,7 @@
         <span class="sb-label min-w-0 flex-1">
           <span class="block break-words text-sm font-semibold text-sidebar-fg">{{ name }}</span>
           <!-- Its height is kept while the plan is not known yet, so the name does not jump. -->
-          <span class="block min-h-6 truncate text-sm text-sidebar-muted">{{ planName }}</span>
+          <span class="block min-h-6 break-words text-sm text-sidebar-muted">{{ planName }}</span>
         </span>
         <Ellipsis class="sb-label size-5 shrink-0 text-sidebar-muted" aria-hidden="true" />
       </DropdownMenuTrigger>
