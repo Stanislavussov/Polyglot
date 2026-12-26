@@ -40,7 +40,7 @@ vi.mock("./haptics", () => ({ haptic: () => undefined }));
 const voice = vi.hoisted(() => ({ unlock: vi.fn(), prepare: vi.fn(), say: vi.fn(), hear: vi.fn(), stop: vi.fn() }));
 vi.mock("./game-voice", () => ({ useGameVoice: () => voice }));
 
-type DayStage = import("./path-stage").DayStage;
+type PlanDeal = import("./path-stage").PlanDeal;
 const { handOver } = await import("./missed-words");
 const { settings } = await import("./settings-store");
 const { useFeedGame } = await import("./use-feed-game");
@@ -66,7 +66,7 @@ const deal = () =>
   ]);
 
 const scopes: ReturnType<typeof effectScope>[] = [];
-async function visit(stage?: DayStage) {
+async function visit(stage?: PlanDeal) {
   const scope = effectScope();
   scopes.push(scope);
   const game = scope.run(() => useFeedGame(stage));
@@ -127,6 +127,10 @@ describe("useFeedGame", () => {
     await visit({ lang: "cs", task: "review" });
     expect(asked()).toMatchObject({ language: "cs", learnt: true });
     expect(asked()).not.toHaveProperty("unlearnt");
+
+    await visit({ lang: "cs" });
+    expect(asked()).toMatchObject({ language: "cs" });
+    expect(asked()).not.toHaveProperty("learnt");
 
     planned.pickLanguage("de");
     await planned.again();

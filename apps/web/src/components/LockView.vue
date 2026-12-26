@@ -138,6 +138,7 @@
 </template>
 
 <script setup lang="ts">
+import { planLangIn } from "../lib/path-stage";
 import { isLockLang, type LockLang, lockSentenceId } from "@polyglot/core/lock-books";
 import type { FeatureState } from "@polyglot/core/paid-features";
 import { ALL_LANGUAGES } from "@polyglot/core/word-snake";
@@ -195,6 +196,7 @@ const {
 } = useLockGame(
   () => settings.value?.learningLangs ?? [],
   () => into.value,
+  planLangIn(window.location.search),
 );
 onMounted(resume);
 

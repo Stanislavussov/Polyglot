@@ -7,6 +7,7 @@
  * 3. Otherwise another game that is open to them: never the one just played, nor one behind a plan. One not finished yet on
  *    this device comes first, then the one finished longest ago.
  * 4. An English-only game is offered after a game in English or in all languages, and only to who learns English.
+ *    Reached from a finished day of the plan, it leads to a game in the same language, until another one is picked.
  * 5. With nothing else open there is no step.
  * 6. A finished game goes to the end of the list; without a storage nothing breaks.
  */
@@ -62,6 +63,12 @@ describe("gameNext", () => {
     expect(after("snake", { language: "en" })).toEqual(["other", "/learn/run/"]);
     expect(after("snake", { language: "all" })).toEqual(["other", "/learn/run/"]);
     expect(after("snake", { language: "all", features: features({}, false) })).toEqual(["other", "/learn/feed/"]);
+  });
+
+  it("stays in the language of the plan it was reached from", () => {
+    expect(after("snake", { planLang: "de" })).toEqual(["other", "/learn/feed/?lang=de"]);
+    expect(after("snake", { planLang: "cs" })).toEqual(["other", "/learn/feed/"]);
+    expect(after("snake", { language: "ja", finished: ["feed", "explain"] })).toEqual(["other", "/learn/feed/"]);
   });
 
   it("offers nothing when no other game is open", () => {

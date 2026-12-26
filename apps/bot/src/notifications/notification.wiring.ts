@@ -607,7 +607,7 @@ Return translations as JSON array.`;
     const sent = await withDeliveryMetrics(() =>
       api.sendMessage(telegramId, text, {
         parse_mode: "HTML",
-        reply_markup: buildStudyCallKeyboard(lang, webAppOrigin),
+        reply_markup: buildStudyCallKeyboard(call, lang, webAppOrigin),
       }),
     );
     await logDelivery(notificationDeliveryRepository, {

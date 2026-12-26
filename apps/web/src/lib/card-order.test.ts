@@ -34,6 +34,10 @@ describe("splitAnswer", () => {
     expect(splitAnswer([de, cs, en], "ru", ["en", "cs"])).toEqual({ answer: [en, cs], rest: [de] });
   });
 
+  it("answers a native word with the language of the plan alone, the other languages below", () => {
+    expect(splitAnswer([en, cs, de], "ru", ["cs"])).toEqual({ answer: [cs], rest: [en, de] });
+  });
+
   it("answers with every translation when none is native or being learned", () => {
     expect(splitAnswer([cs, de], "ru", ["en"])).toEqual({ answer: [cs, de], rest: [] });
   });

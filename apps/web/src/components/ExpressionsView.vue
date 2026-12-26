@@ -55,6 +55,7 @@ import { type Component, computed, onMounted, ref } from "vue";
 import { ApiError } from "../lib/api";
 import { t } from "../lib/i18n";
 import { showPlansFor } from "../lib/paid-features";
+import { planLangIn } from "../lib/path-stage";
 import { practiceStep } from "../lib/practice-log";
 import { expressionCard } from "../lib/explore-cards";
 import { type Expression, learnApi } from "../lib/learn-api";
@@ -86,6 +87,7 @@ const SOURCE_ICONS: Record<string, Component> = {
 // The server takes up to ten to steer away from; one alone let "more" bounce between two favourites.
 const AVOID_SIZE = 10;
 const shown: string[] = [];
+const planLang = planLangIn(window.location.search);
 
 const expression = ref<Expression | null>(null);
 const nativeLang = computed(() => settings.value?.nativeLang ?? null);
@@ -114,7 +116,7 @@ async function next(): Promise<void> {
   limit.value = null;
   practiceStep("expressions", "started");
   try {
-    const fresh = (await learnApi.expression(shown.slice(-AVOID_SIZE))).expression;
+    const fresh = (await learnApi.expression(shown.slice(-AVOID_SIZE), planLang)).expression;
     expression.value = fresh;
     shown.push(fresh.expression);
     practiceStep("expressions", "finished");

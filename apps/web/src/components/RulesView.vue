@@ -70,6 +70,7 @@
 import { Check, ChevronRight } from "lucide-vue-next";
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { cameFrom, openAddress } from "../lib/came-from";
+import { planLangIn } from "../lib/path-stage";
 import { t } from "../lib/i18n";
 import { isPlainClick } from "../lib/navigation";
 import { flushOutbox } from "../lib/outbox";
@@ -96,7 +97,7 @@ const source = ref<{ lesson: StudyLesson } | { back: TopicReturn } | null>(null)
 const loading = ref(true);
 const failed = ref(false);
 const runKey = ref(0);
-const lang = ref<string>();
+const lang = ref(planLangIn(window.location.search));
 const place = ref<Place>({});
 /** Opened from another page: back leads there, not to the list the learner has not seen. */
 const fromOutside = ref(false);

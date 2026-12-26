@@ -301,8 +301,7 @@ only for the English string is broken.
   no button pushed off the card. Rows that hold text use `min-w-0` on the text and
   `shrink-0` on icons.
 - **Wrap, never cut.** The words of the interface wrap; they never end in "…". When a row has no room,
-  first drop what says nothing new (the marks of the day's bar beside its count), then let the text take
-  a second line. Only the learner's or an author's own text may be cut to one line, with `own-line`, and only
+  first drop what says nothing new, then let the text take a second line. Only the learner's or an author's own text may be cut to one line, with `own-line`, and only
   where a press opens it whole. The audit reports any other text that is cut.
 - **Short text keeps the shape.** A one-word value must not collapse a card or make a
   button row jump; reserve space for content that arrives later.
@@ -677,6 +676,9 @@ question or the day, then one floating button.
   The sky and the slopes are the learner's own (owner, 2026-12-26; `lib/sky.ts`): the sun by day, low at dawn and dusk, the
   moon at night; snow in winter, green in spring and summer, ochre in autumn, turned round south of the equator. The slope
   under the names of the levels stays dark in all of them. The hill of a short route has the same sky (`ClimbSky`). See each with `NOW=` in the audit.
+- **One language from task to task** (owner, 2026-12-26): what a plan opens is in its language, the activity after a finished day
+  included (`?lang=`, `inPlanLang` in `learn-modes.ts`). A new mode with a language to choose sets `takesLang` and reads `planLangIn`; one
+  written in some languages only names them in `langs`. On a card of the day the other languages wait folded below the grades.
 - **One set of words:** the Ascent is the whole, the *level* where the learner is, the *goal* the level they choose, a
   *step* one "I can", the *plan* what to do today. No "programme", "training" or "path" on the screen.
 - **The page is very simple** (owner, 2026-12-26: "clear, with no needless texts and elements"): the day with its one button,
@@ -703,7 +705,8 @@ question or the day, then one floating button.
   Every stage has its one button in the same place: among the new words it saves them, gets more while the plan wants more,
   then leads on. A task that is done is ticked and struck through (owner, 2026-12-26).
   The bar is one line in every language, no taller than its button (owner, 2026-12-26: a bubble of three lines was too fat):
-  the short name of the part, the count, the way on. Where it stands in the page and floats over nothing it has no fill.
+  the short name of the part, the count, the way on, and no marks for the parts of the day (owner, 2026-12-26: three little
+  bars before the name were not understood); how far the day is stands on the Ascent. Where it stands in the page and floats over nothing it has no fill.
 - **The history is a diary, not a report** (owner, 2026-12-26: "the results of everything done"): a card a day, a folded row for
   each thing done, its result inside, a scene with its whole talk (`SceneTalk`). A past day can be gone through again (owner: "restore the lesson,
   a snapshot of it"): its words as cards, its scene from the start. No totals and no charts. A row with nothing inside has no chevron (`PathHistoryRow`).

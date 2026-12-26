@@ -181,7 +181,9 @@ export const learnApi = {
   mentorChat: (question: string, history: MentorTurn[]) =>
     request<{ question: string; answer: string }>("POST", "/mentor/chat", { question, history }),
   grammarCheck: (text: string) => request<GrammarResult>("POST", "/grammar-check", { text }),
-  expression: (avoid: string[]) => request<{ expression: Expression }>("POST", "/expressions", { avoid }),
+  /** Without `lang`, in any language of the learner. */
+  expression: (avoid: string[], lang?: string) =>
+    request<{ expression: Expression }>("POST", "/expressions", { avoid, lang }),
   pickPresets: () => request<{ presets: PickPreset[]; noLanguage: boolean }>("GET", "/word-picker/presets"),
   pickSet: (about: PickSource, lang: string) => request<PickOutcome>("POST", "/word-picker/sets", { ...about, lang }),
   pickSave: (itemId: number) => request<SaveResult & { entryId: number }>("POST", `/word-picker/items/${itemId}/save`),

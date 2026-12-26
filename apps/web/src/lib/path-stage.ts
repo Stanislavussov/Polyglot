@@ -13,6 +13,9 @@ export interface DayStage {
   task: AwayTask;
 }
 
+/** What a page opened from the plan is to deal: words of its language, and of which part of the day, unless the day is over. */
+export type PlanDeal = Pick<DayStage, "lang"> & Partial<DayStage>;
+
 /** Where the learner is on the day's plan. `skill`: of a scene under way. */
 export interface PathPlace {
   lang: string;
@@ -26,8 +29,6 @@ export interface DayPart {
   /** The stage of it to do next; with all done, its last one. */
   task: PathTask;
   done: boolean;
-  /** How much of it is done, from 0 to 1. Its stages weigh the same: ten words saved are half of ten new words. */
-  share: number;
 }
 
 /** The short names of the parts, one line on a phone in any language. */
@@ -53,10 +54,7 @@ export function dayParts(plan: PathPlan): DayPart[] {
   return (["review", "new", "practice"] as const).flatMap((id) => {
     const tasks = plan.tasks.filter((task) => partOf(task.id) === id);
     const task = tasks.find(({ done }) => !done) ?? tasks.at(-1);
-    const share = (one: PathTask) => (one.done ? 1 : Math.min(1, one.count / Math.max(1, one.target)));
-    return task
-      ? [{ id, task, done: task.done, share: tasks.reduce((sum, one) => sum + share(one), 0) / tasks.length }]
-      : [];
+    return task ? [{ id, task, done: task.done }] : [];
   });
 }
 
@@ -68,6 +66,16 @@ const STAGE = /^([a-z]{2,8})\.(review|words|learn)$/;
 export function pathStageIn(search: string): DayStage | null {
   const [, lang, task] = STAGE.exec(new URLSearchParams(search).get("path") ?? "") ?? [];
   return lang && task ? { lang, task: task as AwayTask } : null;
+}
+
+/** `?lang=cs`: opened from the plan and in its language, though no part of the day (`inPlanLang`). */
+export function planLangIn(search: string): string | undefined {
+  return /^[a-z]{2,8}$/.exec(new URLSearchParams(search).get("lang") ?? "")?.[0];
+}
+
+export function planDealIn(search: string): PlanDeal | null {
+  const lang = planLangIn(search);
+  return pathStageIn(search) ?? (lang ? { lang } : null);
 }
 
 export function inStage(href: string, { lang, task }: DayStage): string {
@@ -127,10 +135,10 @@ export function stageDue(plan: PathPlan, place: Pick<PathPlace, "task"> | null):
   return place ? nextStage(plan, place.task) : (plan.tasks.find(({ done }) => !done) ?? null);
 }
 
-/** The plan followed away from the Path: of the language last looked at there, else the first that has one. */
+/** The plan to follow: of the language last looked at on this device, else the one set out on today on another, else the first that has one. */
 export function planInUse(languages: PathLanguage[], chosen: string | null): { lang: string; plan: PathPlan } | null {
   const planned = languages.flatMap(({ lang, plan }) => (plan ? [{ lang, plan }] : []));
-  return planned.find(({ lang }) => lang === chosen) ?? planned[0] ?? null;
+  return planned.find(({ lang }) => lang === chosen) ?? planned.find(({ plan }) => plan.started) ?? planned[0] ?? null;
 }
 
 /**

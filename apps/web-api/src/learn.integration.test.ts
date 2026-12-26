@@ -304,6 +304,15 @@ describe("web expressions", () => {
     }
   }
 
+  it("is in the language of the plan when asked for one, and only in one they study", async () => {
+    const { web, cookie, billed } = await arrange();
+    const random = vi.spyOn(Math, "random").mockReturnValue(SEED_OWN);
+    const res = await web.call(cookie, "POST", "/api/expressions", { lang: "cs" }).finally(() => random.mockRestore());
+    expect((res.body as Shown).expression.lang).toBe("cs");
+    expect((await web.call(cookie, "POST", "/api/expressions", { lang: "de" })).status).toBe(400);
+    expect(await billed("[expression]")).toBe(1);
+  });
+
   it("speaks the shown expression, and only to the learner it was shown to", async () => {
     const learner = await arrange("pro");
     const shown = await showExpression(learner, SEED_LEARNED);

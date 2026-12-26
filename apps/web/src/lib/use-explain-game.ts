@@ -43,8 +43,12 @@ function load(): SavedExplain | null {
 
 const isGuessed = ({ result }: HistoryWord): boolean => result === "solved" || result === "helped";
 
-/** One visit to "Explain it to the monster". The server listens to each description and grades a guessed word itself. */
-export function useExplainGame() {
+/**
+ * One visit to "Explain it to the monster". The server listens to each description and grades a guessed word itself. `planLang`: the language
+ * of the plan it was opened from, until the learner picks another; their own choice stays as it was.
+ */
+export function useExplainGame(planLang?: string) {
+  const ofPlan = ref(planLang);
   const phase = ref<"loading" | "failed" | "empty" | "ready">("loading");
   const game = shallowRef<ExplainGame | null>(null);
   /** One per finished word; the next word is the one after them. */
@@ -220,7 +224,7 @@ export function useExplainGame() {
     const asked = round;
     phase.value = "loading";
     try {
-      const dealt = await learnApi.explainGame({ seen, seenStarters, language: language.value });
+      const dealt = await learnApi.explainGame({ seen, seenStarters, language: ofPlan.value ?? language.value });
       if (asked !== round) return;
       game.value = dealt.game;
       results.value = [];
@@ -235,6 +239,7 @@ export function useExplainGame() {
 
   async function playIn(code: string): Promise<void> {
     language.value = code;
+    ofPlan.value = undefined;
     await deal();
   }
 
@@ -250,7 +255,7 @@ export function useExplainGame() {
       const left = saved.game.items[saved.results.length];
       // A game left at its first word was not begun: coming back to it would show that same word every time.
       const begun = saved.results.length > 0 || saved.helped || Boolean(saved.draft);
-      if (sameDay && left && begun) {
+      if (sameDay && left && begun && (!ofPlan.value || saved.game.languageCode === ofPlan.value)) {
         game.value = saved.game;
         results.value = saved.results;
         helped.value = saved.helped;
@@ -280,7 +285,7 @@ export function useExplainGame() {
     index,
     item,
     judged,
-    language,
+    language: computed(() => ofPlan.value ?? language.value),
     limit,
     next,
     open,

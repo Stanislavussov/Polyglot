@@ -48,6 +48,16 @@ describe("generateExpression", () => {
     expect(seen).toEqual(new Set(["biology", '"chess"']));
   });
 
+  it("is in the one language asked for, neither another of theirs nor their own", async () => {
+    for (let seed = 0; seed < 30; seed++) {
+      const { lang } = await generateExpression(
+        { userId: 1, nativeLang: "ru", learningLangs: ["en", "de"], only: "de", seed, avoid: [] },
+        { generateObjectFn: fakeAi(), modelId: "m" },
+      );
+      expect(lang).toBe("de");
+    }
+  });
+
   it("drops the translation when the expression is in the native language", async () => {
     const result = await generateExpression(
       { userId: 1, nativeLang: "ru", learningLangs: [], seed: 5, avoid: [] },

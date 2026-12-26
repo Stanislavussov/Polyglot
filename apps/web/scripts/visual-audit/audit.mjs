@@ -75,6 +75,8 @@ export const PAGES = {
   pathStage: "/review/?path=en.review",
   // A day of the Path from its first button to the scene.
   pathDay: "/path/",
+  // A learner of two languages with a plan for each: nothing opened from one of them is in the other.
+  pathLangs: "/path/",
   // A short route from the choice to its end, by a newcomer to the language.
   pathShort: "/path/",
   settings: "/settings/",
@@ -1556,6 +1558,79 @@ async function pathDayWalk(page, shot) {
   return check.stages;
 }
 
+/** English is not the main language here (the settings and the ready-made topics begin with German), and the learner is on its plan. */
+async function pathLangsWalk(page, shot) {
+  const check = stageChecker(page, shot);
+  const open = (href) => page.goto(new URL(href, page.url()).href);
+  const expect = (what, found, wanted) => {
+    if (found !== wanted) throw new Error(`${what}: ${found}, not ${wanted}`);
+  };
+  const { languages } = await page.evaluate(() => fetch("/api/path").then((response) => response.json()));
+  const { card } = await page.evaluate(() => fetch("/api/review/next").then((response) => response.json()));
+  const { plan, level } = languages.find((item) => item.plan);
+  await page.route(/\/api\/path(\?|$)/, (route) =>
+    route.fulfill({ json: { languages: ["de", "en"].map((lang) => ({ lang, level, tested: true, opensAt: null, plan })) } }),
+  );
+  const pressed = async () => (await page.locator("main button[aria-pressed=true]").first().textContent()).trim();
+
+  // A reminder names the language it calls to; the address then lets the learner choose another.
+  await page.evaluate(() => localStorage.setItem("web.path.lang", "de"));
+  await open("/path/");
+  await page.locator("#path-today").waitFor();
+  const german = await pressed();
+  await open("/path/?lang=en");
+  await page.locator("#path-today").waitFor();
+  const english = await pressed();
+  if (english === german) throw new Error("the plan opened is not the one of the reminder");
+  expect("the address of the plan", new URL(page.url()).search, "");
+  await page.locator("main button[aria-pressed=false]").first().click();
+  await page.reload();
+  await page.locator("#path-today").waitFor();
+  expect("the plan after a reload", await pressed(), german);
+  await open("/path/?lang=en");
+  await page.locator("#path-today").waitFor();
+  await check("plan");
+
+  // A word saved in the learner's own language is asked for in the plan's one; the other is folded below the grades.
+  const { sourceLang, details } = card.detail;
+  const [first] = details;
+  const native = await page.evaluate(() => fetch("/api/settings").then((response) => response.json())).then((all) => all.nativeLang ?? all.settings?.nativeLang);
+  if (!native || native === sourceLang) throw new Error("the fixtures have no learner's own language apart from the card's");
+  const saved = { ...card, detail: { ...card.detail, sourceLang: native, details: ["de", "en"].map((lang) => ({ ...first, lang, text: `in-${lang}` })) } };
+  await page.route(/\/api\/review\/next/, (route) => route.fulfill({ json: { card: saved, dueCount: 1 } }));
+  await open("/review/?path=en.review");
+  await page.locator("article.card .btn-primary").first().click();
+  await page.locator(".rating-grades").waitFor();
+  if (await page.getByText("in-de", { exact: true }).isVisible()) throw new Error("another language than the plan's stands open on the card");
+  await openFolds(page);
+  const order = await page.locator("article.card").evaluate((box) => {
+    const at = (text) => [...box.querySelectorAll("*")].find((one) => one.children.length === 0 && one.textContent.trim() === text)?.getBoundingClientRect().top;
+    return [at("in-en"), box.querySelector(".rating-anchor").getBoundingClientRect().top, at("in-de")];
+  });
+  if (order.some((top) => top === undefined) || order[0] > order[1] || order[1] > order[2]) throw new Error(`the answer is not the language of the plan, then the grades, then the other one: ${order}`);
+  await check("card");
+
+  // Words picked past the plan still count for it.
+  await open("/learn/pick/");
+  await page.locator("main ul button.card").first().waitFor();
+  const [asked] = await Promise.all([page.waitForRequest(/\/api\/word-picker\/sets/), page.locator("main ul button.card").first().click()]);
+  expect("the words picked from the menu", asked.postDataJSON().lang, "en");
+
+  // What a finished day opens.
+  for (const [href, api] of [["snake", "games/snake"], ["feed", "games/feed"], ["explain", "games/explain"], ["expressions", "expressions"]]) {
+    const [sent] = await Promise.all([page.waitForRequest((request) => new URL(request.url()).pathname === `/api/${api}`), open(`/learn/${href}/?lang=en`)]);
+    const body = sent.postDataJSON();
+    expect(href, body.language ?? body.lang, "en");
+  }
+  const [rules] = await Promise.all([page.waitForRequest((request) => new URL(request.url()).pathname === "/api/rules"), open("/learn/rules/?lang=en")]);
+  expect("rules", new URL(rules.url()).searchParams.get("lang"), "en");
+  await open("/learn/lock/?lang=en");
+  await page.locator("main .btn-primary").first().click();
+  // Not the story's own line: the lock with digits has none.
+  await page.locator("main [lang=en]").first().waitFor();
+  return check.stages;
+}
+
 /** The list with all topics open; the way back from a topic to the list, and to another page when it was opened from there. */
 async function rulesWalk(page, shot) {
   await page.locator("details summary").click();
@@ -2738,6 +2813,7 @@ async function audit() {
           pathHistory: pathHistoryWalk,
           pathStage: pathStageWalk,
           pathDay: pathDayWalk,
+          pathLangs: pathLangsWalk,
           pathShort: pathShortWalk,
           rules: rulesWalk,
           rulesLesson: lessonWalk,

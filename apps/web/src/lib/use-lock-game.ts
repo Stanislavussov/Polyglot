@@ -77,8 +77,10 @@ function load(): Saved {
 /**
  * "Crack the code": four riddles and a lock with digits, each a few sentences in the studied language that leave one answer. Nothing here is
  * the learner's own word, so nothing is graded; the browser makes the locks itself and needs no server.
+ * `planLang`: the language of the plan it was opened from, until the learner picks another; their own choice stays as it was.
  */
-export function useLockGame(studied: () => readonly string[], native: () => LockLang) {
+export function useLockGame(studied: () => readonly string[], native: () => LockLang, planLang?: string) {
+  const ofPlan = ref(planLang);
   const saved = ref<Saved>(load());
   watch(
     saved,
@@ -95,7 +97,7 @@ export function useLockGame(studied: () => readonly string[], native: () => Lock
   const spoken = computed(() => studied().filter(isLockLang));
   /** What the learner chose, as long as they still study it. */
   const language = computed(() => {
-    const chosen = saved.value.language;
+    const chosen = spoken.value.find((code) => code === ofPlan.value) ?? saved.value.language;
     if (chosen === ALL_LANGUAGES && spoken.value.length > 1) return ALL_LANGUAGES;
     return spoken.value.find((code) => code === chosen) ?? spoken.value[0] ?? FALLBACK;
   });
@@ -126,6 +128,12 @@ export function useLockGame(studied: () => readonly string[], native: () => Lock
 
   /** The game left on this device, once its words are here. */
   async function resume(): Promise<void> {
+    // One in another language gives way, as in the other games.
+    if (ofPlan.value === language.value && saved.value.locks.some(({ lang }) => lang !== ofPlan.value)) {
+      saved.value.locks = [];
+      saved.value.index = 0;
+      books.value = "ready";
+    }
     if (saved.value.locks.length > 0) await read(saved.value.locks.map(({ lang }) => lang));
   }
 
@@ -208,6 +216,7 @@ export function useLockGame(studied: () => readonly string[], native: () => Lock
   /** Begins anew only when a game is under way: before and after it a language is a choice, not a start. */
   async function playIn(code: string): Promise<void> {
     saved.value.language = code;
+    ofPlan.value = undefined;
     if (phase.value === "playing") await start();
   }
 

@@ -143,6 +143,7 @@ import { languageName, settings } from "../lib/settings-store";
 import type { HistoryWord } from "../lib/snake-store";
 import type { TalkLine } from "../lib/talk-transcript";
 import { learnApi } from "../lib/learn-api";
+import { planLangIn } from "../lib/path-stage";
 import { practiceStep } from "../lib/practice-log";
 import { useExplainGame } from "../lib/use-explain-game";
 import { useSaves } from "../lib/use-saves";
@@ -193,7 +194,7 @@ const {
   text,
   told,
   voice,
-} = useExplainGame();
+} = useExplainGame(planLangIn(window.location.search));
 
 const suggestions = useSaves();
 const suggestedKey = (word: string) => `${game.value?.languageCode}:${word.toLowerCase()}`;

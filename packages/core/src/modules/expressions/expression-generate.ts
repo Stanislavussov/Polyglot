@@ -10,6 +10,8 @@ export interface ExpressionRequest {
   userId: number;
   nativeLang: string;
   learningLangs: readonly string[];
+  /** The one language to take it from; without it, any of theirs. */
+  only?: string;
   seed: number;
   /** Recently shown expressions, newest first. */
   avoid: readonly string[];
@@ -31,7 +33,7 @@ export async function generateExpression(
 ): Promise<GeneratedExpression> {
   const topics = request.learningLangs.length > 0 ? (request.topics ?? []) : [];
   const native = topics.length > 0 ? [] : [request.nativeLang];
-  const langs = [...new Set([...native, ...request.learningLangs].filter(Boolean))];
+  const langs = request.only ? [request.only] : [...new Set([...native, ...request.learningLangs].filter(Boolean))];
   const angle = pickExpressionAngle(request.seed, langs, topics);
   const prompt = buildExpressionPrompt({ angle, nativeLang: request.nativeLang, avoid: request.avoid });
 
