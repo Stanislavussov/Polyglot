@@ -35,8 +35,8 @@ simple, minimal, large — "broad strokes", sized like the Google Store
 7. **One or two things on arrival** (owner, 2026-12-23). A page opens on what it is for and one next step.
    Captions that repeat the title, the placeholder or the button are left out; counters and rare actions wait
    until they matter (Remove on a review card shows after the answer, the visit's tally at the end of the round);
-   detail folds under a `CardFold` (the Path). The Path and Progress are one page (`PathView`): the plan only for whom
-   `path` is open, what was done (`DoneSoFar`: three figures, achievements) for everyone, but never beside a question.
+   detail folds under a `CardFold` (the Path). What was done (`DoneSoFar`: three figures, achievements) is on
+   `/progress/`; `/path/` shows it only to whoever has no plan or studies freely.
    The way in is one row of screens, the same on the page and in the sheet (see The Ascent). Once the learner has set out on the
    day's plan, `PathBar` goes with them over the site (`lib/path-stage.ts`; not over the Path itself, the account, paying
    and the games) until the day is done or they put it away. A skill of the Path is a screen of the same page
