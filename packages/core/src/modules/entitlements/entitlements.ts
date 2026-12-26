@@ -42,6 +42,7 @@ export const FEATURE_KEYS = {
   feed: "feed",
   explain: "explain",
   slope: "slope",
+  radio: "radio",
   lock: "lock",
   pick: "pick",
   expressions: "expressions",

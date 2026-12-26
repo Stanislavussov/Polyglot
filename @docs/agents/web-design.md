@@ -177,7 +177,7 @@ Every new or changed screen works on all of them; "it fits on my phone" is not a
   BROWSER=webkit VIEWS=all PAGES=<page> pnpm --filter @polyglot/web visual
   ```
 
-  A screen that opens only by playing or clicking needs its own walk in the script, as kids mode (`kidsWalk`), "Feed the monster" (`feedWalk`), "Crack the code" (`lockWalk`), "Run by the phrase" (`runWalk`) and "Word slope" (`slopeWalk`) have.
+  A screen that opens only by playing or clicking needs its own walk in the script, as kids mode (`kidsWalk`), "Feed the monster" (`feedWalk`), "Crack the code" (`lockWalk`), "Run by the phrase" (`runWalk`), "Word slope" (`slopeWalk`) and "Radio intercept" (`radioWalk`) have.
   WebKit on a computer is close to an iPhone, not equal: sound, the keyboard and the notch need a real device, and
   the reply says so when none was used.
 
@@ -459,7 +459,7 @@ News from friends (`lib/friend-news.ts`: friend requests, unseen words, dictiona
 `NewsBadge` with the same number where Friends is out of sight: on the phone's menu button and on the folded sidebar's icon. How the numbers stay fresh:
 `architecture.md` → Friends.
 
-## Word games (`SnakeView`, `SnakeBoard`, `FeedView`, `FeedStage`, `RunView`, `RunStage`, `SlopeView`, `SlopeStage`, `LockView`, `WordLock`, `CodeLock`)
+## Word games (`SnakeView`, `SnakeBoard`, `FeedView`, `FeedStage`, `RunView`, `RunStage`, `SlopeView`, `SlopeStage`, `LockView`, `WordLock`, `CodeLock`, `RadioView`, `RadioSet`)
 
 Games live on their own page (`GamesView`). They wear the app's own parts — `.card`, `StepProgress`, `LangBadge`,
 the buttons — and outlined tiles like every other pickable thing. The snake's body lies *under* the tiles and shows only
@@ -514,6 +514,12 @@ arrows, a finger, the arrow keys or a typed digit. Both are the same steel padlo
 points at the first clue it breaks. Translations open one by one, the words on the lock by a button of their own; asking for
 either is help, and those locks come back at the end as clues to remember. A new sentence must need understanding, not
 one known word, and numbers in a clue are always words.
+"Radio intercept" (`RadioView`, `RadioSet`) is a steel receiver in an ordinary card. The knob turns by a finger, the arrow keys or the
+buttons beside it, and each of them alone catches every wave; there is no hurry and no fail. It plays in full without sound: the bar shows
+the way and the phrase is put together from its translation, also when one recording did not load. A wrong word is struck out, never
+counted; the end names no score, only the phrases to remember. Every word of a caught phrase saves on a tap (the chip's own mark says so).
+On a phone a caught wave leaves only "Listen" and "Slowly" of the receiver, or the words would not fit the screen.
+A sentence put together from words is `SentenceTiles` everywhere (the lessons use it too).
 The rules come from `@polyglot/core/word-snake` and `@polyglot/core/word-feed`, the engines the web may import (`architecture.md`).
 
 ## The monster

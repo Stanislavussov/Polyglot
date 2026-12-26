@@ -260,6 +260,12 @@ Behavioral invariants, not API surface — read source for signatures.
   (`meme_talk` setting, zero credits). Which memes were seen is kept on the device (`lib/memes.ts`); those marked `famous` come first.
 - What is still being tried out is not shown until the server says who may open it; whoever had it on the last visit sees it at once
   (`apps/web/src/lib/tried-out.ts`), or its tile would push the page down on every visit.
+- "Radio intercept" (for testers until it is opened in the admin panel) is a listening game: turn a knob until a voice comes through the noise,
+  then put its sentence together. It says the phrases of the run and plays the run's recordings (`public/run/audio`), a clip fetched only when its
+  wave comes, so listening costs nothing on any plan. `apps/web/src/lib/radio`: `radio.ts` holds the rules (the dial, the tiles, the verdict),
+  `sound-alikes.ts` the words an ear confuses, `sound.ts` the noise and the voice. Two tiles of every wave only sound like a word that was said; a word that
+  sounds *the same* must never be one, and a test asks for two for every phrase the game may deal, so a new phrase may need a new group there.
+  A single word is saved through `POST /api/games/radio/words`, only if it stands in that phrase, which is also its context.
 - The phrases of the run and the slope live in `packages/core/src/modules/game-phrases`, because both sides read them: the browser plays them
   (`@polyglot/core/run-phrases`, `/slope-pairs` and their `.json`), the server saves one by its id (`saveGamePhrase`), so nobody
   saves free text through a game. After a game `savedGamePhrases` says which ones the dictionary already has.
