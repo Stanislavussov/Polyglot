@@ -172,6 +172,29 @@ describe("layered word selection", () => {
     expect(mockSendFn).toHaveBeenCalledWith(1, expect.objectContaining({ word: mockDictWord }));
   });
 
+  it("calls a learner to study in place of the word, and sends the word when there is no call or it fails", async () => {
+    const called = buildSchedulerDeps({ sendStudyCall: vi.fn().mockResolvedValue(true) });
+    expect((await checkAndSend(mockSendFn, called)).sent).toBe(1);
+    expect(mockSendFn).not.toHaveBeenCalled();
+    expect(called.recordSentWord).not.toHaveBeenCalled();
+
+    for (const sendStudyCall of [vi.fn().mockResolvedValue(false), vi.fn().mockRejectedValue(new Error("down"))]) {
+      vi.mocked(mockSendFn).mockClear();
+      expect((await checkAndSend(mockSendFn, buildSchedulerDeps({ sendStudyCall }))).sent).toBe(1);
+      expect(mockSendFn).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it("stops at a call refused by a user who blocked the bot", async () => {
+    const deps = buildSchedulerDeps({
+      sendStudyCall: vi.fn().mockRejectedValue(new Error("403")),
+      isUserBlocked: () => true,
+    });
+    await checkAndSend(mockSendFn, deps);
+    expect(mockSendFn).not.toHaveBeenCalled();
+    expect(deps.disableNotifications).toHaveBeenCalledWith(1);
+  });
+
   it("falls back to a curated preset when the dictionary has nothing to offer", async () => {
     const preset: SuggestedWord = {
       original: "Backpfeifengesicht",

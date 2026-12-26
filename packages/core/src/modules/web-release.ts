@@ -3,7 +3,7 @@
  * is gone or answers differently, or a broken page must not stay in use. Such a page then closes itself behind
  * "Update"; every other release is merely offered.
  */
-export const WEB_RELEASE = 1;
+export const WEB_RELEASE = 2;
 
 /** The site's API sends its release in every answer. */
 export const WEB_RELEASE_HEADER = "x-web-release";

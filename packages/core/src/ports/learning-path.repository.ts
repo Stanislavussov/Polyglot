@@ -1,16 +1,30 @@
 /** What a learner chose and ticked on the Path of one language. */
+/** What the model said about the last weeks (`advice.ts`), and what it changed. */
+export interface PathAdvice {
+  /** For the learner, in their interface language. */
+  text: string;
+  /** Ids of the skills to take up first. */
+  focus: string[];
+  /** Another pace worth offering; the choice stays the learner's. */
+  minutes: number | null;
+}
+
 export interface LearningPathState {
   lang: string;
   minutes: number;
-  /** Ids of `pathSteps`, of every level the learner has been through. */
+  /** Ids of the skills ticked, of every level; before 2026-12-26 of four broad steps a level (`doneSkills` reads both). */
   steps: string[];
   /** The learner's local day of the last practice they ticked. */
   practicedOn: string | null;
   /** The local day the learner last set out on the plan. */
   startedOn: string | null;
+  advisedAt: Date | null;
+  advice: PathAdvice | null;
 }
 
 export interface LearningPathRepository {
   list(userId: number): Promise<LearningPathState[]>;
+  /** Takes the turn to ask for advice, unless one was taken after `last`: two open pages must not pay for two. */
+  claimAdvice(userId: number, lang: string, now: Date, last: Date): Promise<boolean>;
   save(userId: number, lang: string, patch: Partial<Omit<LearningPathState, "lang">>): Promise<void>;
 }

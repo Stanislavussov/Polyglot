@@ -66,7 +66,7 @@ export type {
   MistakeSrsState,
   NewLearningMistake,
 } from "./ports/learning-mistake.repository.js";
-export type { LearningPathRepository, LearningPathState } from "./ports/learning-path.repository.js";
+export type { LearningPathRepository, LearningPathState, PathAdvice } from "./ports/learning-path.repository.js";
 export type { LoginVerifier, VerifiedLogin } from "./ports/login-verifier.port.js";
 export type { LookupSectionsRepository, StoredLookupSection } from "./ports/lookup-sections.repository.js";
 export type { MailMessage, MailPort } from "./ports/mail.port.js";
@@ -238,6 +238,7 @@ export type {
 } from "./ports/video-vocabulary.repository.js";
 export type {
   CreateVocabularyInput,
+  DayWordCounts,
   DictionaryFilters,
   DictionaryListOptions,
   DictionaryListSort,
@@ -404,6 +405,7 @@ export {
   saveLearnerProfile,
 } from "./modules/learner-profile/service.js";
 export * from "./modules/learning-path/index.js";
+export * from "./modules/learning-topics/index.js";
 export { finishLesson, type LessonChunk, type LessonLine, takeLessonChunk } from "./modules/lesson/lesson.service.js";
 export {
   acceptsLessonChunks,
@@ -637,6 +639,7 @@ export type {
   PickedItemType,
   PickResult,
   SavePickedItemOptions,
+  WordPickAngle,
   WordPickDeps,
   WordPickOutcome,
   WordPickRequest,
@@ -650,9 +653,11 @@ export {
   normalizeWord,
   pickResultSchema,
   pickWords,
+  presetAngle,
   presetTitle,
   rotateTopics,
   savePickedItem,
+  topicAngle,
 } from "./modules/word-picker/index.js";
 export * from "./modules/word-snake/index.js";
 export type * from "./ports/lookup-history.repository.js";

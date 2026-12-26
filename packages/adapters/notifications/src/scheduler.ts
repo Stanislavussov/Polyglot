@@ -107,6 +107,17 @@ async function sendWithRetry(
   }
 }
 
+/** Whatever goes wrong with the call, the reader still gets the word they subscribed to; only a blocked bot is final. */
+async function calledToStudy(user: NotificationUser, deps: SchedulerDeps): Promise<boolean> {
+  try {
+    return (await deps.sendStudyCall?.(user.userId)) ?? false;
+  } catch (err) {
+    if (deps.isUserBlocked?.(err)) throw err;
+    getLogger().error({ err, userId: user.userId }, "Failed to call the user to study — sending a word instead");
+    return false;
+  }
+}
+
 /** Picks the suggested word for a user of a given notification type. */
 type WordPicker = (user: NotificationUser, deps: SchedulerDeps, recentWords: string[]) => Promise<SuggestedWord | null>;
 
@@ -333,6 +344,7 @@ async function runNotificationBatch(sendFn: SendFn, deps: SchedulerDeps): Promis
       async (): Promise<"sent" | "error" | "skipped"> => {
         try {
           logger.info({ userId: user.userId }, "Processing user");
+          if (await calledToStudy(user, deps)) return "sent";
           const since = new Date(Date.now() - DEDUP_WINDOW_MS);
           const windowWords = await retryWithBackoff(
             () => deps.getSentWordsSince(user.userId, since),

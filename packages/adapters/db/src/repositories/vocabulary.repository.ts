@@ -1,5 +1,6 @@
 import type {
   CreateVocabularyInput,
+  DayWordCounts,
   DictionaryFilters,
   DictionaryListOptions,
   DictionaryListSort,
@@ -34,6 +35,7 @@ import {
   lte,
   ne,
   not,
+  notExists,
   notInArray,
   or,
   type SQL,
@@ -41,7 +43,7 @@ import {
 } from "drizzle-orm";
 import { getDb } from "../connection.js";
 import { escapeLikePattern } from "../like-escape.js";
-import { vocabularyDictionaryEntries, vocabularyEntries, vocabularyTranslations } from "../schema.js";
+import { vocabularyDictionaryEntries, vocabularyEntries, vocabularyTranslations, wordReviewLog } from "../schema.js";
 
 export type {
   CreateVocabularyInput,
@@ -222,6 +224,31 @@ function dueForSrsFilter(userId: number, now: Date, dictionaryId?: number): SQL 
   return and(
     reviewableTranslationsOf(userId, dictionaryId),
     or(isNull(vocabularyTranslations.srsDueDate), lte(vocabularyTranslations.srsDueDate, now)),
+  );
+}
+
+/**
+ * An answer that shows the word is known. Rows older than the grades have none, and were given to words already met;
+ * a description the monster did not understand has none either, and shows nothing.
+ */
+const isRecall = or(
+  ne(wordReviewLog.rating, "again"),
+  and(isNull(wordReviewLog.rating), ne(wordReviewLog.sessionType, "explain")),
+);
+
+/** Without an answer that shows the word is known, up to `before` when it is given. */
+function neverRecalled(before?: Date): SQL {
+  return notExists(
+    getDb()
+      .select({ one: sql`1` })
+      .from(wordReviewLog)
+      .where(
+        and(
+          eq(wordReviewLog.entryId, vocabularyEntries.id),
+          isRecall,
+          before ? lt(wordReviewLog.reviewedAt, before) : undefined,
+        ),
+      ),
   );
 }
 
@@ -670,6 +697,50 @@ export const vocabularyRepository = {
       .from(vocabularyEntries)
       .where(and(eq(vocabularyEntries.userId, userId), eq(isActive, true), gte(createdAt, from), lt(createdAt, to)));
     return row?.value ?? 0;
+  },
+
+  async findUnlearnt(userId: number, limit: number): Promise<SrsDueVocabularyCard[]> {
+    return getDb()
+      .select(srsCardColumns)
+      .from(vocabularyTranslations)
+      .innerJoin(vocabularyEntries, eq(vocabularyTranslations.entryId, vocabularyEntries.id))
+      .where(and(reviewableTranslationsOf(userId), neverRecalled()))
+      .orderBy(desc(vocabularyEntries.createdAt), desc(vocabularyEntries.id), asc(vocabularyTranslations.id))
+      .limit(limit);
+  },
+
+  async countForDay(userId: number, now: Date, { start, end }: { start: Date; end: Date }): Promise<DayWordCounts> {
+    const words = (where: SQL | undefined) =>
+      getDb()
+        .select({ value: countDistinct(vocabularyTranslations.entryId) })
+        .from(vocabularyTranslations)
+        .innerJoin(vocabularyEntries, eq(vocabularyTranslations.entryId, vocabularyEntries.id))
+        .where(where);
+    const answered = (where: SQL | undefined) =>
+      getDb()
+        .select({ value: countDistinct(wordReviewLog.entryId) })
+        .from(wordReviewLog)
+        .innerJoin(vocabularyEntries, eq(wordReviewLog.entryId, vocabularyEntries.id))
+        .where(
+          and(
+            eq(wordReviewLog.userId, userId),
+            gte(wordReviewLog.reviewedAt, start),
+            lt(wordReviewLog.reviewedAt, end),
+            where,
+          ),
+        );
+    const [due, repeated, unlearnt, learnt] = await Promise.all([
+      words(and(dueForSrsFilter(userId, now), not(neverRecalled()))),
+      answered(not(neverRecalled(start))),
+      words(and(reviewableTranslationsOf(userId), neverRecalled())),
+      answered(and(isRecall, neverRecalled(start))),
+    ]);
+    return {
+      due: due[0]?.value ?? 0,
+      repeated: repeated[0]?.value ?? 0,
+      unlearnt: unlearnt[0]?.value ?? 0,
+      learnt: learnt[0]?.value ?? 0,
+    };
   },
 
   /**

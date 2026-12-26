@@ -76,6 +76,9 @@
             <ToggleChip v-for="id in history.scenes" :key="id" :pressed="scene === id" @click="scene = scene === id ? null : id">
               {{ sceneLabel(id) }}
             </ToggleChip>
+            <ToggleChip v-for="topic in ownTopics" :key="topic" :pressed="scene === topic" class="max-w-full" @click="scene = scene === topic ? null : topic">
+              <span class="min-w-0 break-words">{{ topic }}</span>
+            </ToggleChip>
           </div>
         </fieldset>
         <fieldset class="space-y-2">
@@ -126,6 +129,7 @@ import { ChevronRight, Mic, Settings } from "lucide-vue-next";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ApiError } from "../lib/api";
 import { lang, t } from "../lib/i18n";
+import { myTopics, topicName } from "../lib/path-topics";
 import { practiceStep } from "../lib/practice-log";
 import { releaseMicStream } from "../lib/mic-stream";
 import { languageName, settings } from "../lib/settings-store";
@@ -188,6 +192,9 @@ function topicLabel(topic: string): string {
   return history.value?.scenes.includes(topic) ? sceneLabel(topic) : topic;
 }
 
+// The topics of the Path that are no scene already; the call takes them by name.
+const ownTopics = computed(() => myTopics.value.filter((topic) => !history.value?.scenes.includes(topic)).map(topicName));
+
 const learningLangs = computed(() => settings.value?.learningLangs ?? []);
 const langOptions = computed(() =>
   learningLangs.value.map((code) => ({ value: code, label: languageName(code), lang: code })),
@@ -247,7 +254,7 @@ function chooseVoice(name: string): void {
 const choiceSummary = computed(() => {
   const toneText = tone.value === null ? null : typedTone.value || t(`web.talk.tone.${tone.value}`);
   return [
-    scene.value ? sceneLabel(scene.value) : null,
+    scene.value ? topicLabel(scene.value) : null,
     toneText,
     voicePickable.value && voice.value ? voiceName(voice.value) : null,
   ]

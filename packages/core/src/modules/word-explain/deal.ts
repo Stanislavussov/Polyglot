@@ -1,3 +1,4 @@
+import { topicWordsFirst } from "../learning-topics/topic-words.js";
 import { starterWords } from "../starter-words/starter-words.js";
 import { withoutNotes } from "../word-feed/options.js";
 import { shuffled } from "../word-snake/board.js";
@@ -71,10 +72,11 @@ export async function startWordExplain(
   ]);
   const codes = new Map(deps.languageCache.getAllLangs().map((l) => [l.id, l.code]));
   const nativeLang = settings?.nativeLang;
+  const topicsFirst = await topicWordsFirst(deps, userId, settings, now);
   const picked = pickSnakeItems(
     {
-      due: shuffled(due, random),
-      ahead: shuffled(ahead, random),
+      due: topicsFirst(shuffled(due, random)),
+      ahead: topicsFirst(shuffled(ahead, random)),
       nativeLang,
       played,
       resting: RESTING_WORDS,

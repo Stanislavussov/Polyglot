@@ -1,26 +1,56 @@
 import {
+  AITimeoutError,
+  adviceFacts,
+  adviceRetryMark,
+  adviseOnPath,
+  buildAiFailover,
+  buildQuotaPorts,
+  cleanTopics,
+  errorFields,
+  FEATURE_KEYS,
+  findSkill,
   hasPlacementTest,
+  isLearningTopicId,
+  lastAdviceBefore,
   learningPlans,
   localDayKey,
   logEvent,
+  MAX_QUICK_LOOKUP_LENGTH,
+  MAX_SCENE_LINES,
+  MENTOR_MAX_INPUT_LENGTH,
   PATH_MINUTES,
-  PATH_STEP_IDS,
+  PATH_SKILL_IDS,
   type PlacementStep,
   placementOpensAt,
   placementOptions,
   placementSummary,
+  playScene,
+  recordAiUsage,
+  resolveMentorModels,
+  SKILL_AIM_COUNT,
   type SupportedLang,
+  TRANSLATION_HARD_TIMEOUT_MS,
   takePlacement,
+  tickSkill,
+  topicOfDay,
+  topicsInUse,
   type User,
 } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
-import { learnerSettings, learnerZone } from "./learn-shared.js";
+import { hasFeature, learnerSettings, learnerZone } from "./learn-shared.js";
+import { openMentorCall } from "./mentor-chat.js";
+import { saveWordAsCard } from "./save-word.js";
 
 const levelBody = z.object({ lang: z.string().max(8), answers: z.string().max(32) });
 
 const choiceBody = z.object({ on: z.boolean() });
+
+const skillId = z.string().refine((id) => PATH_SKILL_IDS.includes(id));
+
+/** Longer lists and words are cut to what is kept, not refused: the page cuts them by the same rule. */
+const topicsBody = z.object({ topics: z.array(z.string().max(500)).max(50) });
 
 const planBody = z.object({
   lang: z.string().max(8),
@@ -28,13 +58,32 @@ const planBody = z.object({
     .number()
     .refine((value) => (PATH_MINUTES as readonly number[]).includes(value))
     .optional(),
-  /** Every step ticked, of all levels: the whole list, so two quick taps cannot undo each other. */
-  steps: z
-    .array(z.string().refine((id) => PATH_STEP_IDS.includes(id)))
-    .max(PATH_STEP_IDS.length)
-    .optional(),
+  skill: z.object({ id: skillId, done: z.boolean() }).optional(),
   practicedToday: z.boolean().optional(),
   started: z.boolean().optional(),
+});
+
+const adviceBody = z.object({ lang: z.string().max(8) });
+
+const wordBody = z.object({
+  lang: z.string().max(8),
+  text: z.string().trim().min(1).max(MAX_QUICK_LOOKUP_LENGTH),
+});
+
+const sceneBody = z.object({
+  lang: z.string().max(8),
+  skill: skillId,
+  lines: z
+    .array(
+      z.discriminatedUnion("role", [
+        z.object({ role: z.literal("user"), content: z.string().trim().min(1).max(MENTOR_MAX_INPUT_LENGTH) }),
+        // The character's own lines come back from the browser: capped, since they are read by the model again.
+        z.object({ role: z.literal("assistant"), content: z.string().min(1).max(4_000) }),
+      ]),
+    )
+    .max(MAX_SCENE_LINES)
+    .refine((lines) => lines.at(-1)?.role !== "assistant"),
+  done: z.array(z.boolean()).length(SKILL_AIM_COUNT),
 });
 
 function toStep(step: PlacementStep, lang: SupportedLang) {
@@ -55,10 +104,11 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
     const at = now();
     const { settings, lang } = await learnerSettings(services, user);
     const zone = learnerZone(settings?.timezone, query);
-    const [results, plans] = await Promise.all([
+    const [results, scenes] = await Promise.all([
       services.placementRepository.latest(user.id),
-      learningPlans(services, user.id, zone, at),
+      hasFeature(services, user, FEATURE_KEYS.mentor),
     ]);
+    const plans = await learningPlans(services, user.id, { timezone: zone, interfaceLang: lang, scenes, now: at });
     const languages = (settings?.learningLangs ?? []).filter(hasPlacementTest).map((code) => {
       const last = results.find((result) => result.lang === code);
       return {
@@ -77,23 +127,149 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
     const body = planBody.safeParse(request.body);
     if (!body.success) return reply.status(400).send({ code: "invalid_request" });
     const user = request.learner;
-    const { lang, practicedToday, started, ...patch } = body.data;
+    const { lang, practicedToday, started, minutes, skill } = body.data;
     const { settings } = await learnerSettings(services, user);
     if (!settings?.learningLangs?.includes(lang)) return reply.status(400).send({ code: "invalid_request" });
     const day = localDayKey(learnerZone(settings.timezone, request.query), now());
     await services.learningPathRepository.save(user.id, lang, {
-      ...patch,
+      ...(minutes === undefined ? {} : { minutes }),
+      ...(skill ? { steps: await tickSkill(services.learningPathRepository, user.id, lang, skill) } : {}),
       ...(practicedToday === undefined ? {} : { practicedOn: practicedToday ? day : null }),
       ...(started === undefined ? {} : { startedOn: started ? day : null }),
     });
     return pathOf(user, request.query);
   });
 
+  // Metered as the mentor is: the same model plays the other person. The scene itself lives in the browser.
+  app.post(
+    "/api/path/scene",
+    { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } },
+    async (request, reply) => {
+      const body = sceneBody.safeParse(request.body);
+      const found = body.success ? findSkill(body.data.skill) : null;
+      if (!body.success || !found) return reply.status(400).send({ code: "invalid_request" });
+      const user = request.learner;
+      const { lang: learnt, lines, done } = body.data;
+      const { settings, lang } = await learnerSettings(services, user);
+      if (!settings?.learningLangs?.includes(learnt)) return reply.status(400).send({ code: "invalid_request" });
+      const credits = await openMentorCall(services, user, reply);
+      if (credits === null) return reply;
+      try {
+        const { model, fallbackModel } = await resolveMentorModels(services, user.id, user.subscriptionPlan);
+        const day = localDayKey(learnerZone(settings.timezone, request.query), now());
+        const turn = await playScene(
+          { ...found, lang: learnt, interfaceLang: lang, lines, done, topic: topicOfDay(topicsInUse(settings), day) },
+          (prompt, schema, id, options) => services.ai.generateObject(prompt, schema, id, options),
+          model,
+          {
+            userId: user.id,
+            budgetMs: TRANSLATION_HARD_TIMEOUT_MS,
+            failover: buildAiFailover(TRANSLATION_HARD_TIMEOUT_MS, fallbackModel),
+          },
+        );
+        await recordAiUsage(buildQuotaPorts(services), user.id, "mentor", credits);
+        const finished = turn.aims.every((aim, index) => aim !== null || done[index]);
+        logEvent("path.scene", {
+          userId: user.id,
+          skill: found.skill.id,
+          lang: learnt,
+          lines: lines.length,
+          done: finished,
+        });
+        return turn;
+      } catch (err) {
+        logEvent("path.scene_failed", { userId: user.id, skill: found.skill.id, ...errorFields(err) }, "error");
+        return reply.status(err instanceof AITimeoutError ? 504 : 502).send({ code: "mentor_failed" });
+      }
+    },
+  );
+
+  // Asked by the page itself when the plan says it is time, once a week at most, so it costs the learner no use of anything.
+  app.post(
+    "/api/path/advice",
+    { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } },
+    async (request, reply) => {
+      const body = adviceBody.safeParse(request.body);
+      if (!body.success) return reply.status(400).send({ code: "invalid_request" });
+      const user = request.learner;
+      const { lang: learnt } = body.data;
+      const at = now();
+      const { settings, lang } = await learnerSettings(services, user);
+      const zone = learnerZone(settings?.timezone, request.query);
+      const options = { timezone: zone, interfaceLang: lang, scenes: true, now: at };
+      const plan = (await learningPlans(services, user.id, options)).get(learnt);
+      if (!plan || !settings?.learningLangs?.includes(learnt))
+        return reply.status(400).send({ code: "invalid_request" });
+      const paths = services.learningPathRepository;
+      if (!plan.adviceDue || !(await paths.claimAdvice(user.id, learnt, at, lastAdviceBefore(at)))) {
+        return pathOf(user, request.query);
+      }
+      try {
+        const learner = { lang: learnt, interfaceLang: lang, timezone: zone, topics: topicsInUse(settings) };
+        const [facts, { model, fallbackModel }] = await Promise.all([
+          adviceFacts(services, user.id, plan, learner, at),
+          resolveMentorModels(services, user.id, user.subscriptionPlan),
+        ]);
+        const advice = await adviseOnPath(
+          facts,
+          (prompt, schema, id, call) => services.ai.generateObject(prompt, schema, id, call),
+          model,
+          {
+            userId: user.id,
+            budgetMs: TRANSLATION_HARD_TIMEOUT_MS,
+            failover: buildAiFailover(TRANSLATION_HARD_TIMEOUT_MS, fallbackModel),
+          },
+        );
+        await paths.save(user.id, learnt, { advice });
+        logEvent("path.advice", {
+          userId: user.id,
+          lang: learnt,
+          focus: advice.focus,
+          minutes: plan.minutes,
+          offered: advice.minutes,
+        });
+      } catch (err) {
+        await paths.save(user.id, learnt, { advisedAt: adviceRetryMark(at) });
+        logEvent("path.advice_failed", { userId: user.id, lang: learnt, ...errorFields(err) }, "error");
+      }
+      return pathOf(user, request.query);
+    },
+  );
+
+  // A word of a scene is only text: it becomes a card the way a word from a photo does, as one translation.
+  app.post(
+    "/api/path/words",
+    { config: { rateLimit: { max: 60, timeWindow: "1 minute" } } },
+    async (request, reply) => {
+      const body = wordBody.safeParse(request.body);
+      const { settings } = await learnerSettings(services, request.learner);
+      if (!body.success || !settings?.learningLangs?.includes(body.data.lang)) {
+        return reply.status(400).send({ code: "invalid_request" });
+      }
+      const { lang, text } = body.data;
+      return saveWordAsCard(services, request.learner, reply, { text, sourceLang: lang }, "web");
+    },
+  );
+
   app.put("/api/path/choice", async (request, reply) => {
     const body = choiceBody.safeParse(request.body);
     if (!body.success) return reply.status(400).send({ code: "invalid_request" });
     await services.userRepository.setLearnsByPath(request.learner.id, body.data.on);
     logEvent("path.chosen", { userId: request.learner.id, on: body.data.on });
+    return reply.status(204).send();
+  });
+
+  app.put("/api/path/topics", async (request, reply) => {
+    const body = topicsBody.safeParse(request.body);
+    if (!body.success) return reply.status(400).send({ code: "invalid_request" });
+    const topics = cleanTopics(body.data.topics);
+    await services.userRepository.setLearningTopics(request.learner.id, topics);
+    // Only the ready ones by name: the learner's own words are theirs.
+    logEvent("path.topics_chosen", {
+      userId: request.learner.id,
+      topics: topics.filter(isLearningTopicId),
+      own: topics.filter((topic) => !isLearningTopicId(topic)).length,
+    });
     return reply.status(204).send();
   });
 

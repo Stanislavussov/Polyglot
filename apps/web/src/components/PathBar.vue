@@ -5,10 +5,9 @@
       <div class="skeleton h-5 w-48 rounded-lg" />
     </div>
     <template v-else>
-      <component :is="here?.done ? CircleCheck : Route" class="size-6 shrink-0 max-[359px]:hidden" aria-hidden="true" />
-      <p class="min-w-0 flex-1 text-sm font-semibold md:text-base" aria-live="polite">{{ text }}<span v-if="here?.done" class="sr-only"> – {{ t("web.path.done") }}</span></p>
-      <button v-if="training" type="button" class="btn-secondary !px-4" @click="practiced"><Check class="size-5 shrink-0" aria-hidden="true" />{{ t("web.path.practiced") }}</button>
-      <a v-else :href="next.href" :class="[here?.done ? 'btn-primary' : 'btn-secondary', 'shrink-0 !px-4']" :aria-label="`${next.label}: ${next.title}`" @click="open">
+      <component :is="here?.done ? CircleCheck : FlagTriangleRight" class="size-6 shrink-0 max-[359px]:hidden" aria-hidden="true" />
+      <p class="min-w-0 flex-1 text-sm font-semibold md:text-base" aria-live="polite">{{ text }}<span v-if="here?.done" class="sr-only"> – {{ t("web.path.done") }}</span><span v-if="topic" class="block truncate text-sm font-normal">{{ t("web.path.topics.today", { topic: topicName(topic) }) }}</span></p>
+      <a :href="next.href" :class="[here?.done ? 'btn-primary' : 'btn-secondary', 'shrink-0 !px-4']" :aria-label="`${next.label}: ${next.title}`" @click="open">
         {{ next.label }}<ChevronRight class="size-5" aria-hidden="true" />
       </a>
       <button v-if="!at" type="button" class="state-layer -ml-2 grid size-11 shrink-0 place-items-center rounded-full" :aria-label="t('web.push.noticeClose')" @click="putAway">
@@ -19,13 +18,14 @@
 </template>
 
 <script setup lang="ts">
-import { Check, ChevronRight, CircleCheck, Route, X } from "lucide-vue-next";
+import { ChevronRight, CircleCheck, FlagTriangleRight, X } from "lucide-vue-next";
 import { computed, onBeforeUnmount, useTemplateRef, watch } from "vue";
 import { t } from "../lib/i18n";
 import { markStep } from "../lib/first-steps";
 import { dockHeight, pathBarHeight } from "../lib/mobile-dock";
 import { isPlainClick } from "../lib/navigation";
-import { currentStep, nextStage, PATH_LANG_KEY, type PathStage, planInUse, stageHref, stageOfPage } from "../lib/path-stage";
+import { type DayStage, nextStage, PATH_LANG_KEY, planInUse, stageHref, stageOfPage } from "../lib/path-stage";
+import { topicName, topicsFrom } from "../lib/path-topics";
 import { refreshAfterWrites } from "../lib/server-writes";
 import { toast } from "../lib/toast";
 import type { PageName, PathLanguage, PathPlan } from "../lib/types";
@@ -35,11 +35,12 @@ const PATH = "/path/";
 const GAP = 8;
 
 /** `stage`: the address says the page was opened as a stage. Without it the bar goes by the page and by what is still to do. */
-const props = defineProps<{ stage: PathStage | null; page: PageName }>();
+const props = defineProps<{ stage: DayStage | null; page: PageName }>();
 const emit = defineEmits<{ go: [href: string] }>();
 
 // The bar of a day under way stands from the first frame: coming with the answer, it would push the page's own buttons up.
-const KNOWN_KEY = "web.pathBar.known";
+// Under a new name when the shape of the plan changes: the old one would not draw.
+const KNOWN_KEY = "web.pathBar.known.2";
 const today = new Date().toDateString();
 function known(): PathLanguage[] | null {
   try {
@@ -69,18 +70,15 @@ const here = computed(() => (at.value ? (plan.value?.tasks.find(({ id }) => id =
 
 const taskText = (task: PathPlan["tasks"][number]) => t(`web.path.task.${task.id}`, { count: task.count, target: task.target });
 
-/** The step being practised. Nothing in the app can tell that it was, so the learner says so. */
-const training = computed(() => {
-  if (at.value !== "practice" || !here.value || here.value.done || !plan.value) return null;
-  const step = currentStep(plan.value);
-  return step && t(`web.path.step.${step.id}`);
-});
-const text = computed(() => training.value ?? (here.value ? taskText(here.value) : t("web.learn.hub.path.title")));
+const text = computed(() => (here.value ? taskText(here.value) : t("web.learn.hub.path.title")));
+
+/** The new words are about the topic of the day; the cards to repeat are not. */
+const topic = computed(() => (at.value === "words" ? (topicsFrom()[0] ?? null) : null));
 
 const next = computed(() => {
   const task = plan.value && (at.value ? nextStage(plan.value, at.value) : due.value);
   if (plan.value && task)
-    return { href: stageHref(lang.value, plan.value, task.id), label: t(at.value ? "web.rules.next" : "web.path.start"), title: taskText(task) };
+    return { href: stageHref(lang.value, plan.value, task.id), label: t("web.rules.next"), title: taskText(task) };
   return { href: PATH, label: t("web.learn.hub.path.title"), title: t("web.path.open") };
 });
 
@@ -88,12 +86,6 @@ function open(event: MouseEvent): void {
   if (!isPlainClick(event)) return;
   event.preventDefault();
   emit("go", next.value.href);
-}
-
-function practiced(): void {
-  // The Path waits for this save before it reads the plan (`usePath`), so it opens with the practice ticked.
-  void save({ lang: lang.value, practicedToday: true }).then(() => failed.value && toast(t("web.common.error")));
-  emit("go", PATH);
 }
 
 /** On every device, until Start is pressed again. */

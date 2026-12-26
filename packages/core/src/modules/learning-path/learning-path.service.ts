@@ -1,30 +1,38 @@
-import type { LearningPathRepository } from "../../ports/learning-path.repository.js";
+import type { LearningPathRepository, PathAdvice } from "../../ports/learning-path.repository.js";
 import type { PlacementRepository } from "../../ports/placement.repository.js";
 import type { ProgressRepository } from "../../ports/progress.repository.js";
 import type { UserLearningLanguage } from "../../ports/user.repository.js";
 import type { VocabularyRepository } from "../../ports/vocabulary.repository.js";
 import { type CefrLevel, goalLevelOf } from "../../shared/cefr.js";
 import { localDayBounds, localDayKey } from "../momentum/momentum.math.js";
+import { learningDays } from "../momentum/progress-goals.js";
 import type { PlacementRange } from "../placement/placement.js";
+import { ADVICE_WINDOW_MS, freshAdvice, isAdviceDue } from "./advice.js";
 import {
   DEFAULT_PATH_MINUTES,
   dayTasks,
   nextLevel,
   PATH_MINUTES,
   type PathMinutes,
-  type PathStep,
   type PathTask,
   pathArrival,
   pathGoal,
-  pathSteps,
 } from "./learning-path.js";
+import { doneSkills, pathStages, skillTextLang } from "./map/map.js";
+import type { SkillText } from "./map/types.js";
 
 export interface LearningPathDeps {
   placementRepository: Pick<PlacementRepository, "latest">;
   learningPathRepository: LearningPathRepository;
   progressRepository: Pick<ProgressRepository, "listActivityEvents">;
-  vocabularyRepository: Pick<VocabularyRepository, "countDueForSrs" | "countAddedBetween">;
+  vocabularyRepository: Pick<VocabularyRepository, "countForDay" | "countAddedBetween">;
   userRepository: { getLanguageLevels(userId: number): Promise<UserLearningLanguage[]> };
+}
+
+export interface PlannedStage {
+  id: string;
+  title: string;
+  skills: (SkillText & { id: string; done: boolean })[];
 }
 
 export interface PathPlan {
@@ -36,46 +44,80 @@ export interface PathPlan {
   started: boolean;
   tasks: PathTask[];
   level: CefrLevel;
-  steps: (PathStep & { done: boolean })[];
+  stages: PlannedStage[];
+  advice: PathAdvice | null;
+  /** Time to look at how it goes and correct the plan. */
+  adviceDue: boolean;
 }
 
 const isPace = (minutes: number): minutes is PathMinutes => (PATH_MINUTES as readonly number[]).includes(minutes);
 
-/** The plan for each language whose level is known. Words and cards are counted over all languages, as reviewing is. */
+/** `scenes`: whether this learner may play them. The plan for each language whose level is known. Words and cards are counted over all languages, as reviewing is. */
 export async function learningPlans(
   deps: LearningPathDeps,
   userId: number,
-  timezone: string,
-  now: Date,
+  { timezone, interfaceLang, scenes, now }: { timezone: string; interfaceLang: string; scenes: boolean; now: Date },
 ): Promise<Map<string, PathPlan>> {
   const results = await deps.placementRepository.latest(userId);
   if (results.length === 0) return new Map();
   const { start, end } = localDayBounds(timezone, now);
-  const [states, levels, events, due, saved] = await Promise.all([
+  const [states, levels, events, words, saved] = await Promise.all([
     deps.learningPathRepository.list(userId),
     deps.userRepository.getLanguageLevels(userId),
-    deps.progressRepository.listActivityEvents(userId, start, end),
-    deps.vocabularyRepository.countDueForSrs(userId, now),
+    deps.progressRepository.listActivityEvents(userId, new Date(now.getTime() - ADVICE_WINDOW_MS), now),
+    deps.vocabularyRepository.countForDay(userId, now, { start, end }),
     // From the dictionary itself: the journal of efforts knows only the words saved from a translation.
     deps.vocabularyRepository.countAddedBetween(userId, start, end),
   ]);
-  const reviewed = events.filter(({ kind }) => kind === "review").length;
+  const activeDays = learningDays(events, timezone);
   const day = localDayKey(timezone, now);
+  const textLang = skillTextLang(interfaceLang);
 
   const plan = (lang: string, range: PlacementRange): PathPlan => {
     const state = states.find((item) => item.lang === lang);
     const minutes = state && isPace(state.minutes) ? state.minutes : DEFAULT_PATH_MINUTES;
     const goal = pathGoal(range, goalLevelOf(levels, lang));
     const level = nextLevel(range);
+    const done = doneSkills(state?.steps ?? []);
     return {
       goal,
       minutes,
       arrivals: PATH_MINUTES.map((pace) => ({ minutes: pace, at: pathArrival(range, goal, pace, now) })),
       started: state?.startedOn === day,
-      tasks: dayTasks(minutes, { due, reviewed, saved, practiced: state?.practicedOn === day }),
+      tasks: dayTasks(minutes, { ...words, saved, practiced: state?.practicedOn === day, scenes }),
       level,
-      steps: pathSteps(level).map((step) => ({ ...step, done: state?.steps.includes(step.id) ?? false })),
+      stages: pathStages(level).map(({ id, title, skills }) => ({
+        id,
+        title: title[textLang],
+        skills: skills.map((skill) => ({ id: skill.id, ...skill.text[textLang], done: done.has(skill.id) })),
+      })),
+      advice: state ? freshAdvice(state, now) : null,
+      adviceDue: isAdviceDue(state?.advisedAt ?? null, activeDays, now),
     };
   };
   return new Map(results.map((result) => [result.lang, plan(result.lang, result)]));
+}
+
+/** One tick at a time: a list sent whole would drop what was ticked on another level or device. */
+export async function tickSkill(
+  repository: LearningPathRepository,
+  userId: number,
+  lang: string,
+  { id, done }: { id: string; done: boolean },
+): Promise<string[]> {
+  const state = (await repository.list(userId)).find((item) => item.lang === lang);
+  const skills = doneSkills(state?.steps ?? []);
+  if (done) skills.add(id);
+  else skills.delete(id);
+  return [...skills];
+}
+
+/** The level the learner works at on the Path; the settings hold the one they aim at. */
+export async function levelAhead(
+  deps: Pick<LearningPathDeps, "placementRepository">,
+  userId: number,
+  lang: string,
+): Promise<CefrLevel | undefined> {
+  const found = (await deps.placementRepository.latest(userId)).find((result) => result.lang === lang);
+  return found && nextLevel(found);
 }

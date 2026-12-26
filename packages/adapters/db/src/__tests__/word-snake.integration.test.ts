@@ -14,11 +14,18 @@ import { getAllLangs, loadLanguageCache } from "../language-cache.js";
 import { languageRepository } from "../repositories/language.repository.js";
 import { userRepository } from "../repositories/user.repository.js";
 import { vocabularyRepository } from "../repositories/vocabulary.repository.js";
+import { wordPickerRunRepository } from "../repositories/word-picker-run.repository.js";
 import { wordReviewRepository } from "../repositories/word-review.repository.js";
 import { vocabularyTranslations } from "../schema.js";
 import { uniqueTelegramId } from "../test-helpers/integration/id-factory.js";
 
-const deps = { vocabularyRepository, userRepository, wordReviewRepository, languageCache: { getAllLangs } };
+const deps = {
+  vocabularyRepository,
+  userRepository,
+  wordReviewRepository,
+  wordPickerRunRepository,
+  languageCache: { getAllLangs },
+};
 const NOW = new Date("2026-12-21T09:00:00Z");
 
 async function langId(code: string): Promise<number> {

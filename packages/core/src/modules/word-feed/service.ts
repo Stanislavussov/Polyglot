@@ -1,4 +1,5 @@
 import type { SrsDueVocabularyCard } from "../../ports/vocabulary.repository.js";
+import { topicWordsFirst } from "../learning-topics/topic-words.js";
 import { findStarterWord, starterWords } from "../starter-words/starter-words.js";
 import { seededRandom, shuffled } from "../word-snake/board.js";
 import { MAX_CLUE_LETTERS, nativeClues } from "../word-snake/clues.js";
@@ -103,7 +104,8 @@ export async function startWordFeed(
   // The day and what was played already make the seed, so another game the same day lays its traps anew.
   const rng = seededRandom(`${userId}:${now.toISOString().slice(0, 10)}:${seen.length}:${seenStarters.length}`);
   // A right answer leaves a word that is not due where it stood, so in the schedule's order the same ones would open every day.
-  const anyOrder = shuffled(ahead, rng);
+  const topicsFirst = await topicWordsFirst(deps, userId, settings, now);
+  const anyOrder = topicsFirst(shuffled(ahead, rng));
   const twins = wordInOtherLanguages(cards, learning, codeOf);
 
   const perLanguage = learningLangs.map((language): FeedWord[] => {
@@ -111,7 +113,7 @@ export async function startWordFeed(
       {
         due: [
           ...cards.filter((card) => missed.has(card.entryId)),
-          ...due.filter((card) => askable(card) && !missed.has(card.entryId)),
+          ...topicsFirst(due).filter((card) => askable(card) && !missed.has(card.entryId)),
         ],
         ahead: anyOrder.filter((card) => askable(card) && !missed.has(card.entryId)),
         nativeLang,

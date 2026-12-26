@@ -96,15 +96,6 @@ export const ACTIVITY_GROUPS: readonly ActivityGroup[] = [
   },
 ];
 
-const ACTIVITY_BY_PAGE = new Map(ACTIVITY_GROUPS.flatMap((group) => group.modes.map((mode) => [mode.page, mode])));
-
-/** The activity a step of the Path is trained with. */
-export function modeOf(page: ActivityPage): LearnMode {
-  const mode = ACTIVITY_BY_PAGE.get(page);
-  if (!mode) throw new Error(`No activity "${page}"`);
-  return mode;
-}
-
 const GAMES_PAGES: ReadonlySet<string> = new Set(["games", ...GAMES.map((mode) => mode.page)]);
 const LEARN_PAGES: ReadonlySet<string> = new Set([
   "learn",

@@ -47,7 +47,9 @@ export interface WordPickerItem {
 
 export interface CreateWordPickerRunInput {
   userId: number;
-  presetId: number;
+  /** Null for a topic of the learner's own. */
+  presetId: number | null;
+  topic?: string | null;
   presetTitle: string;
   presetEmoji: string;
   langCode: string;
@@ -81,6 +83,8 @@ export interface WordPickerRunRepository {
   markItemSaved(itemId: number, entryId: number): Promise<void>;
   /** Preset id → when this user last got a set for it, in any language. */
   findLastOpened(userId: number): Promise<Map<number, Date>>;
-  /** Every word already shown to this user for this angle and language. */
-  findWordsShownTo(userId: number, presetId: number, langCode: string, limit?: number): Promise<string[]>;
+  /** The dictionary entries saved from sets on these topics of the learner's own, the latest first. */
+  findTopicEntries(userId: number, topics: readonly string[]): Promise<{ entryId: number; topic: string }[]>;
+  /** Every word already shown to this user for this angle and language; `null` for the learner's own topics. */
+  findWordsShownTo(userId: number, presetId: number | null, langCode: string, limit?: number): Promise<string[]>;
 }

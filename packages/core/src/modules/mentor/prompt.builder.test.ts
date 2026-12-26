@@ -19,6 +19,13 @@ describe("buildMentorSystemPrompt", () => {
     expect(prompt).toContain("ru");
   });
 
+  it("names the topics the learner wants to get better at, and none when there are none", () => {
+    const prompt = buildMentorSystemPrompt({ ...opts, topics: ["it", "chess"] });
+    expect(prompt).toContain("IT and software");
+    expect(prompt).toContain('"chess"');
+    expect(buildMentorSystemPrompt(opts)).not.toContain("get better at these topics");
+  });
+
   it("annotates each learning language with its CEFR level", () => {
     const prompt = buildMentorSystemPrompt({ ...opts, levels: { cs: "A2", ru: "C1" } });
     expect(prompt).toContain("cs (A2)");

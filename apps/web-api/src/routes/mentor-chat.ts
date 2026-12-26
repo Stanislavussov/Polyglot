@@ -25,18 +25,10 @@ export const mentorHistorySchema = z
   .max(MAX_MENTOR_HISTORY * 2);
 
 /**
- * One mentor turn, gated and metered in the bot's order: the plan gate, the per-plan
- * daily cap, then the credit meter; billed only once the model answered. Returns the
- * answer, or null after sending the refusal.
- *
- * `compose` receives the interface language and returns the thread the model reads.
+ * What every mentor call passes first, in the bot's order: the plan gate, the per-plan daily cap, then the credit
+ * meter. Returns the credits to bill once the model has answered, or null after sending the refusal.
  */
-export async function answerMentorTurn(
-  services: WebServices,
-  user: User,
-  reply: FastifyReply,
-  compose: (lang: SupportedLang) => ChatMessage[],
-): Promise<string | null> {
+export async function openMentorCall(services: WebServices, user: User, reply: FastifyReply): Promise<number | null> {
   if (!(await hasFeature(services, user, FEATURE_KEYS.mentor))) {
     await featureLocked(reply, FEATURE_KEYS.mentor);
     return null;
@@ -50,6 +42,22 @@ export async function answerMentorTurn(
   const creditCost = await meterCredits(services, user, reply, "mentor");
   if (creditCost === null) return null;
   countFeatureUse(services, user, FEATURE_KEYS.mentor);
+  return creditCost;
+}
+
+/**
+ * One mentor turn, billed only once the model answered. Returns the answer, or null after sending the refusal.
+ *
+ * `compose` receives the interface language and returns the thread the model reads.
+ */
+export async function answerMentorTurn(
+  services: WebServices,
+  user: User,
+  reply: FastifyReply,
+  compose: (lang: SupportedLang) => ChatMessage[],
+): Promise<string | null> {
+  const creditCost = await openMentorCall(services, user, reply);
+  if (creditCost === null) return null;
 
   const { settings, lang } = await learnerSettings(services, user);
   const setup = await resolveMentorSetup(services, user, settings, lang);

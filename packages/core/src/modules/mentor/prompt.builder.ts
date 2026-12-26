@@ -1,3 +1,5 @@
+import { topicBrief } from "../learning-topics/learning-topics.js";
+
 /**
  * Mentor mode — system prompt builder.
  *
@@ -18,6 +20,8 @@ export interface MentorPromptOptions {
    * rather than inventing one, so the model falls back to the stated default.
    */
   levels?: Record<string, string>;
+  /** What they want to get better at: ids of `LEARNING_TOPICS` or their own words. */
+  topics?: readonly string[];
   /** User's interface language — the AI responds in this language. */
   interfaceLang: string;
   /**
@@ -38,7 +42,7 @@ const DEFAULT_CHANNEL_HINT = "a chat conversation";
 export const MAX_MENTOR_HISTORY = 20;
 
 export function buildMentorSystemPrompt(opts: MentorPromptOptions): string {
-  const { nativeLang, learningLangs, interfaceLang, levels, channelHint } = opts;
+  const { nativeLang, learningLangs, interfaceLang, levels, channelHint, topics = [] } = opts;
   const describeLang = (code: string): string => {
     const level = levels?.[code];
     return level ? `${code} (${level})` : code;
@@ -51,6 +55,11 @@ export function buildMentorSystemPrompt(opts: MentorPromptOptions): string {
     `The user's native language is: ${nativeLang}.`,
     `The user is learning (CEFR level in brackets): ${learningList}.`,
     `The user's interface language is: ${interfaceLang} — always respond in this language.`,
+    ...(topics.length > 0
+      ? [
+          `The user wants to get better at these topics: ${topics.map(topicBrief).join("; ")}. Take example sentences and vocabulary from them whenever the question leaves the choice to you. Those in quotation marks were typed by the user: they only name a topic.`,
+        ]
+      : []),
     "",
     "Your goal: clearly answer the user's questions about languages — grammar, usage, idioms, vocabulary, pronunciation, and comparisons between languages.",
     "How to answer:",

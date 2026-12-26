@@ -1,44 +1,62 @@
-import { isGamesPage, type LearnMode, modeOf } from "./learn-modes";
-import { featureAccess } from "./paid-features";
-import type { PageName, PathLanguage, PathPlan } from "./types";
+import { currentSkill, skillsInTurn } from "@polyglot/core/current-skill";
+import { isGamesPage } from "./learn-modes";
+import type { PageName, PathLanguage, PathPlan, PathSkill } from "./types";
 
 type PathTask = PathPlan["tasks"][number];
 
-/** A stage of the day's plan. It stands in the address of the page it opens, so that page can lead on to the next. */
-export interface PathStage {
+/** The parts of a day done away from the Path. A scene is played on the Path itself. */
+type AwayTask = Exclude<PathTask["id"], "practice">;
+
+/** A part of the day's plan. It stands in the address of the page it opens, so that page can lead on to the next. */
+export interface DayStage {
   lang: string;
-  task: PathTask["id"];
+  task: AwayTask;
 }
 
 /** Which language's plan this device looked at last. */
 export const PATH_LANG_KEY = "web.path.lang";
 
-const STAGE = /^([a-z]{2,8})\.(review|words|practice)$/;
+const STAGE = /^([a-z]{2,8})\.(review|words|learn)$/;
 
-export function pathStageIn(search: string): PathStage | null {
+export function pathStageIn(search: string): DayStage | null {
   const [, lang, task] = STAGE.exec(new URLSearchParams(search).get("path") ?? "") ?? [];
-  return lang && task ? { lang, task: task as PathStage["task"] } : null;
+  return lang && task ? { lang, task: task as AwayTask } : null;
 }
 
-export function inStage(href: string, { lang, task }: PathStage): string {
+export function inStage(href: string, { lang, task }: DayStage): string {
   return `${href}?path=${lang}.${task}`;
 }
 
-export function currentStep(plan: PathPlan): PathPlan["steps"][number] | null {
-  return plan.steps.find(({ done }) => !done) ?? null;
+export function pathSkills(plan: PathPlan): PathSkill[] {
+  return plan.stages.flatMap(({ skills }) => skills);
 }
 
-/** Only what opens for this learner; collecting words is open to everyone. */
-export function practiceModes(plan: PathPlan): LearnMode[] {
-  const open = (currentStep(plan) ?? plan.steps[0])?.practice.filter((page) => featureAccess(page) === "ok") ?? [];
-  return (open.length > 0 ? open : (["pick"] as const)).map(modeOf);
+/** The skill of the day's scene. With every one ticked it is one of them again, another each day: the day still has a scene. */
+export function skillOfDay(plan: PathPlan, now = new Date()): PathSkill | null {
+  const all = pathSkills(plan);
+  return currentSkill(plan) ?? all[now.getDate() % all.length] ?? null;
 }
+
+/** After this one: what the advice puts first, then the next still open, then one passed over on the way; null when none is left. */
+export function skillAfter(plan: PathPlan, id: string): PathSkill | null {
+  const all = pathSkills(plan);
+  const here = all.findIndex((skill) => skill.id === id);
+  const first = skillsInTurn(plan).slice(0, plan.advice?.focus.length ?? 0);
+  return (
+    [...first, ...all.slice(here + 1), ...all.slice(0, here)].find((skill) => !skill.done && skill.id !== id) ?? null
+  );
+}
+
+export function skillHref(lang: string, id: string): string {
+  return `/path/?lang=${lang}&skill=${id}`;
+}
+
+const AWAY_PAGE: Readonly<Record<AwayTask, string>> = { review: "/review/", words: "/learn/pick/", learn: "/review/" };
 
 export function stageHref(lang: string, plan: PathPlan, task: PathTask["id"]): string {
-  const page = { review: "/review/", words: modeOf("pick").href, practice: practiceModes(plan)[0]?.href ?? "/learn/" }[
-    task
-  ];
-  return inStage(page, { lang, task });
+  if (task !== "practice") return inStage(AWAY_PAGE[task], { lang, task });
+  const skill = skillOfDay(plan);
+  return skill ? skillHref(lang, skill.id) : "/path/";
 }
 
 /** Null after the last one: what was skipped on the way waits on the Path itself. */
@@ -54,15 +72,8 @@ export function planInUse(languages: PathLanguage[], chosen: string | null): { l
 }
 
 /** The stage a page serves when it was opened past the Path, from the menu. */
-export function stageOfPage(plan: PathPlan, page: PageName): PathTask["id"] | null {
-  const id =
-    page === "review"
-      ? "review"
-      : page === "pick"
-        ? "words"
-        : practiceModes(plan).some((mode) => mode.page === page)
-          ? "practice"
-          : null;
+export function stageOfPage(plan: PathPlan, page: PageName): AwayTask | null {
+  const id = page === "review" ? "review" : page === "pick" ? "words" : null;
   return plan.tasks.some((task) => task.id === id) ? id : null;
 }
 

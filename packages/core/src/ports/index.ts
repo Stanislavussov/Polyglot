@@ -48,6 +48,7 @@ export type {
 } from "./video-vocabulary.repository.js";
 export type {
   CreateVocabularyInput,
+  DayWordCounts,
   UpdateTranslationData,
   VocabTranslationDetails,
   VocabularyEntry,

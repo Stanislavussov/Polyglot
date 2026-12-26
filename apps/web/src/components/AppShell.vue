@@ -142,9 +142,9 @@
           </div>
         </Transition>
         <!-- One invitation at a time: the first steps come first. -->
-        <LevelOffer v-if="!stepsLeft.length && page === 'translate' && levelOffered" class="mb-6" @open="navigate('path')" @hide="hideLevelOffer" />
+        <LevelOffer v-if="!stepsLeft.length && page === 'translate' && levelOffered" class="mb-6" @open="setOut" @hide="hideLevelOffer" />
         <LockedPage v-if="closedPage" :id="closedPage" :title="t(PAGE_TITLE[page])" />
-        <component :is="content" v-else :key="address" />
+        <component :is="content" v-else :key="`${address}#${visit}`" />
         <PathBar v-if="pathStage || ((!me || followsPath) && isGuided(page))" :stage="pathStage" :page="page" @go="follow" />
       </div>
     </main>
@@ -209,7 +209,7 @@ import { loadSettings, reminders, restoreSettings, settings } from "../lib/setti
 import { restoreTriedOut } from "../lib/tried-out";
 import type { PageName } from "../lib/types";
 import { flushOutbox } from "../lib/outbox";
-import { followsPath } from "../lib/path-choice";
+import { choosePath, followsPath } from "../lib/path-choice";
 import { isGuided, pathStageIn } from "../lib/path-stage";
 import { modeOfPage, practiceStep } from "../lib/practice-log";
 import { askForSignInSheet, endSecondWayOffer, secondWayOffer } from "../lib/second-way";
@@ -328,6 +328,8 @@ const page = ref<PageName>(props.page);
 // starts anew, while Back held inside a kids lesson, which keeps the address, does not restart it.
 const addressNow = (): string => window.location.pathname + window.location.search;
 const address = ref(addressNow());
+/** Goes up when the menu opens the view anew under the key it already has: a page moves on inside itself without telling. */
+const visit = ref(0);
 const content = computed(() => views[page.value]);
 // Opened by its address, or closed in the admin panel while the page stood open. Not before the server has answered.
 const closedPage = computed(() => {
@@ -346,6 +348,12 @@ function show(target: PageName): void {
   drawerOpen.value = false;
 }
 
+/** The invitation's button is the choice itself, so the page opens on what comes after it. */
+function setOut(): void {
+  if (!me.value?.learnsByPath) void choosePath(true);
+  navigate("path");
+}
+
 function navigate(target: PageName): void {
   if (navigationStep(target, page.value, window.location.search) === "top") {
     drawerOpen.value = false;
@@ -354,7 +362,9 @@ function navigate(target: PageName): void {
     return;
   }
   openAddress(PAGE_PATH[target]);
+  const left = address.value;
   show(target);
+  if (address.value === left) visit.value++;
 }
 
 /** To an address with more in it than the page: the next stage of the Path. */

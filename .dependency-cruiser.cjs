@@ -172,7 +172,7 @@ module.exports = {
         path: "^packages/core/src/modules/([^/]+)/",
         // Modules with an explicit allow rule below are exempt from the default.
         pathNot:
-          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|word-of-day|starter-words|game-phrases|promo|photo-words|photo-translate|word-explain|meme-talk|product-features|placement|learning-path|grammar-track)/",
+          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|word-of-day|starter-words|game-phrases|promo|photo-words|photo-translate|word-explain|meme-talk|product-features|placement|learning-path|learning-topics|mentor|grammar-track)/",
       },
       to: {
         path: "^packages/core/src/modules/",
@@ -234,13 +234,48 @@ module.exports = {
       },
     },
     {
+      name: "learning-topics-rules-import-nothing",
+      comment: "@polyglot/core/learning-topics ships to the browser, so it imports nothing.",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/learning-topics/learning-topics\\.ts$" },
+      to: { path: ".+" },
+    },
+    {
+      name: "learning-path-current-skill-imports-nothing",
+      comment: "@polyglot/core/current-skill ships to the browser, so it imports nothing.",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/learning-path/current-skill\\.ts$" },
+      to: { path: ".+" },
+    },
+    {
+      name: "core-learning-topics-allowlist",
+      comment: "learning-topics names a topic in the learner's language (i18n) and changes it on their calendar (momentum)",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/learning-topics/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(learning-topics|i18n|momentum)/",
+      },
+    },
+    {
+      name: "core-mentor-allowlist",
+      comment: "mentor may import only learning-topics among core modules: its examples come from what the learner wants",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/mentor/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(mentor|learning-topics)/",
+      },
+    },
+    {
       name: "core-word-feed-allowlist",
-      comment: "word-feed deals words as word-snake does (its picker) and fills up from starter-words",
+      comment:
+        "word-feed deals words as word-snake does (its picker), those on the learner's topics first, and fills up from starter-words",
       severity: "error",
       from: { path: "^packages/core/src/modules/word-feed/" },
       to: {
         path: "^packages/core/src/modules/",
-        pathNot: "^packages/core/src/modules/(word-feed|word-snake|starter-words|i18n)/",
+        pathNot: "^packages/core/src/modules/(word-feed|word-snake|starter-words|learning-topics|i18n)/",
       },
     },
     {
@@ -316,12 +351,13 @@ module.exports = {
     },
     {
       name: "core-word-snake-allowlist",
-      comment: "word-snake may import only starter-words (what it deals while the dictionary is small) among core modules",
+      comment:
+        "word-snake may import only starter-words (what it deals while the dictionary is small) and learning-topics (whose words come first)",
       severity: "error",
       from: { path: "^packages/core/src/modules/word-snake/" },
       to: {
         path: "^packages/core/src/modules/",
-        pathNot: "^packages/core/src/modules/(word-snake|starter-words)/",
+        pathNot: "^packages/core/src/modules/(word-snake|starter-words|learning-topics)/",
       },
     },
     {
@@ -457,18 +493,18 @@ module.exports = {
       to: {
         path: "^packages/core/src/modules/",
         pathNot:
-          "^packages/core/src/modules/(word-explain|word-snake|word-feed|starter-words|entitlements|i18n|rate-limit)/",
+          "^packages/core/src/modules/(word-explain|word-snake|word-feed|starter-words|learning-topics|entitlements|i18n|rate-limit)/",
       },
     },
     {
       name: "core-learn-flows-allowlist",
       comment:
-        "word-picker and video-vocabulary are channel-neutral use cases (bot + web): they meter through entitlements and save through vocabulary",
+        "word-picker and video-vocabulary are channel-neutral use cases (bot + web): they meter through entitlements and save through vocabulary; a set may be on a topic of the learner's own (learning-topics)",
       severity: "error",
       from: { path: "^packages/core/src/modules/(word-picker|video-vocabulary)/" },
       to: {
         path: "^packages/core/src/modules/",
-        pathNot: "^packages/core/src/modules/($1|entitlements|vocabulary)/",
+        pathNot: "^packages/core/src/modules/($1|entitlements|vocabulary|learning-topics)/",
       },
     },
     {
@@ -525,12 +561,13 @@ module.exports = {
     },
     {
       name: "core-learning-path-allowlist",
-      comment: "learning-path starts from the level test (placement) and counts a day on the learner's calendar (momentum)",
+      comment:
+        "learning-path starts from the level test (placement) and counts a day on the learner's calendar (momentum); a scene names its languages (i18n) corrects by the shared rule of what is no mistake (grammar-check), and is about what the learner likes (learning-topics)",
       severity: "error",
       from: { path: "^packages/core/src/modules/learning-path/" },
       to: {
         path: "^packages/core/src/modules/",
-        pathNot: "^packages/core/src/modules/(learning-path|placement|momentum)/",
+        pathNot: "^packages/core/src/modules/(learning-path|placement|momentum|i18n|grammar-check|learning-topics)/",
       },
     },
     {
@@ -608,12 +645,12 @@ module.exports = {
     },
     {
       name: "core-expressions-allowlist",
-      comment: "expressions may import only i18n among core modules (language names in the prompt)",
+      comment: "expressions may import only i18n (language names in the prompt) and learning-topics (what the phrase is about)",
       severity: "error",
       from: { path: "^packages/core/src/modules/expressions/" },
       to: {
         path: "^packages/core/src/modules/",
-        pathNot: "^packages/core/src/modules/(expressions|i18n)/",
+        pathNot: "^packages/core/src/modules/(expressions|i18n|learning-topics)/",
       },
     },
     {

@@ -101,7 +101,7 @@ export function formatCardNotification(
 /** Opens the notification settings screen as a message of its own; the notification stays as it was. */
 export const NOTIF_SETTINGS_CALLBACK = "notif:settings";
 
-function appendSettingsRow(kb: InlineKeyboard, lang: SupportedLang): InlineKeyboard {
+export function appendSettingsRow(kb: InlineKeyboard, lang: SupportedLang): InlineKeyboard {
   return kb.row().text(t("notifSettingsButton", lang), NOTIF_SETTINGS_CALLBACK);
 }
 

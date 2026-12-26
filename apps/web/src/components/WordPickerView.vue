@@ -16,10 +16,22 @@
         <label class="mb-1 block text-sm font-medium" for="pick-lang">{{ t("web.learn.pick.chooseLang") }}</label>
         <AppSelect id="pick-lang" v-model="lang" :options="langs.map((option) => ({ value: option.code, label: option.name, lang: option.code }))" />
       </div>
+      <section v-if="ownTopics.length > 0" class="space-y-3" aria-labelledby="pick-own">
+        <h2 id="pick-own" class="text-xl font-bold">{{ t("web.path.topics.mine") }}</h2>
+        <ul class="grid gap-3 sm:grid-cols-2">
+          <li v-for="(topic, index) in ownTopics" :key="topic" class="grid">
+            <button type="button" class="card flex min-h-24 w-full items-center gap-4 text-left text-xl font-semibold state-layer" @click="generate({ topic })">
+              <TopicIcon :slug="topic" />
+              <span class="min-w-0">{{ topicName(topic) }}<span v-if="index === 0 && ownTopics.length > 1" class="block text-sm font-medium text-primary">{{ t("web.path.topics.day") }}</span></span>
+            </button>
+          </li>
+        </ul>
+        <h2 class="pt-3 text-xl font-bold">{{ t("web.learn.pick.otherTopics") }}</h2>
+      </section>
       <ul class="grid gap-3 sm:grid-cols-2">
         <li v-for="preset in offered" :key="preset.id" class="grid">
           <!-- Room for two lines, so a deal of longer titles does not move the button below. -->
-          <button type="button" class="card flex min-h-24 w-full items-center gap-4 text-left text-xl font-semibold state-layer" @click="generate(preset.id)">
+          <button type="button" class="card flex min-h-24 w-full items-center gap-4 text-left text-xl font-semibold state-layer" @click="generate({ presetId: preset.id })">
             <TopicIcon :slug="preset.slug" />{{ preset.title }}
           </button>
         </li>
@@ -58,7 +70,7 @@
           <button type="button" class="btn-secondary" :disabled="set.items.every((item) => saveState(item) === 'saved')" @click="saveAll">
             {{ t("web.learn.pick.saveAll") }}
           </button>
-          <button type="button" class="btn-primary" @click="generate(set.run.presetId)">{{ t("web.learn.pick.more") }}</button>
+          <button type="button" class="btn-primary" @click="opened && generate(opened)">{{ t("web.learn.pick.more") }}</button>
         </div>
       </div>
     </section>
@@ -72,8 +84,11 @@ import { computed, onMounted, ref, watch } from "vue";
 import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { markStep } from "../lib/first-steps";
+import { loadMe } from "../lib/me-store";
+import { pathStageIn } from "../lib/path-stage";
+import { topicName, topicsFrom } from "../lib/path-topics";
 import { practiceStep } from "../lib/practice-log";
-import { type LangOption, learnApi, type PickedSet, type PickItem, type PickPreset } from "../lib/learn-api";
+import { type LangOption, learnApi, type PickedSet, type PickItem, type PickPreset, type PickSource } from "../lib/learn-api";
 import type { SaveState } from "../lib/save-button";
 import { settings } from "../lib/settings-store";
 import { toast } from "../lib/toast";
@@ -90,7 +105,8 @@ defineProps<{ inSheet?: boolean }>();
 const loading = ref(true);
 const noLanguage = ref(false);
 const presets = ref<PickPreset[]>([]);
-const lang = ref<string | undefined>(undefined);
+/** Opened as a stage of the day: the words are for the language of that plan. */
+const lang = ref<string | undefined>(pathStageIn(window.location.search)?.lang);
 const set = ref<PickedSet | null>(null);
 const busy = ref(false);
 const empty = ref(false);
@@ -112,7 +128,15 @@ const shownPresets = computed(() => presets.value.filter((preset) => preset.lang
 
 const deal = ref(0);
 const offered = computed(() => dealt(shownPresets.value, deal.value));
-const openedSlug = computed(() => presets.value.find((preset) => preset.id === set.value?.run.presetId)?.slug);
+const opened = ref<PickSource | null>(null);
+const openedSlug = computed(() => {
+  const about = opened.value;
+  if (!about) return undefined;
+  return "topic" in about ? about.topic : presets.value.find((preset) => preset.id === about.presetId)?.slug;
+});
+/** Nothing new was left in these a moment ago: asked again, they would cost a try and give the same. */
+const usedUp = ref<string[]>([]);
+const ownTopics = computed(() => topicsFrom().filter((topic) => !usedUp.value.includes(topic)));
 watch(lang, () => {
   deal.value = 0;
 });
@@ -131,17 +155,19 @@ function keepLangValid(): void {
   if (!langs.value.some((option) => option.code === lang.value)) lang.value = langs.value[0]?.code;
 }
 
-async function generate(presetId: number | null): Promise<void> {
+async function generate(about: PickSource): Promise<void> {
   const code = set.value?.run.lang.code ?? lang.value;
-  if (presetId === null || !code) return;
+  if (!code) return;
+  opened.value = about;
   busy.value = true;
   limit.value = null;
   errorKey.value = null;
   practiceStep("pick", "started");
   try {
-    const outcome = await learnApi.pickSet(presetId, code);
+    const outcome = await learnApi.pickSet(about, code);
     if (outcome.status === "empty") {
       empty.value = true;
+      if ("topic" in about) usedUp.value = [...usedUp.value, about.topic];
       set.value = null;
       presets.value = outcome.others;
       deal.value = 0;
@@ -234,7 +260,8 @@ async function saveAll(): Promise<void> {
 
 onMounted(async () => {
   try {
-    const listing = await learnApi.pickPresets();
+    // With the learner's own topics, which stand above: arriving later, they would push the list down.
+    const [listing] = await Promise.all([learnApi.pickPresets(), loadMe()]);
     presets.value = listing.presets;
     noLanguage.value = listing.noLanguage;
     keepLangValid();

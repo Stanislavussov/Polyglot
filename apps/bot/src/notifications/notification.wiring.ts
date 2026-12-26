@@ -65,6 +65,13 @@ import {
 } from "./notification.formatter.js";
 import { notificationSchedule } from "./notification-schedule.js";
 import {
+  buildStudyCallKeyboard,
+  findStudyCall,
+  formatStudyCall,
+  formatStudyCallPush,
+  type StudyCallOptions,
+} from "./study-call.js";
+import {
   formatEmptyDictionaryPush,
   formatReEngagementPush,
   formatWordPush,
@@ -196,6 +203,8 @@ export interface NotificationSchedulingOverrides {
    * delivery off. Tests pass a fake so no request leaves for a real push service.
    */
   webPushSender?: WebPushSender | null;
+  /** Calls learners on the Ascent to their plan; absent, everyone gets words alone. */
+  studyCall?: StudyCallOptions;
 }
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -450,7 +459,7 @@ Return translations as JSON array.`;
     settings: Pick<UserLanguageSettings, "notificationChannel"> | null,
     message: WebPushMessage,
     journal: {
-      kind: "word_card" | "expression" | "re_engagement" | "dictionary_empty";
+      kind: "word_card" | "expression" | "re_engagement" | "dictionary_empty" | "study_call";
       meta?: Record<string, string | number | null>;
     },
   ): Promise<boolean> => {
@@ -586,6 +595,32 @@ Return translations as JSON array.`;
     await weeklyProof?.commit();
   };
 
+  const sendStudyCall = async (userId: number, { featureAccess, webAppOrigin }: StudyCallOptions): Promise<boolean> => {
+    const found = await findStudyCall(userId, featureAccess, now());
+    if (!found) return false;
+    const { call, settings: learner, lang } = found;
+    const meta = { lang: call.lang, tasks: call.tasks.map(({ id }) => id).join(",") };
+    if (await deliverToWeb(userId, learner, formatStudyCallPush(call, lang), { kind: "study_call", meta })) return true;
+    const telegramId = await resolveTelegramId(userId);
+    if (telegramId === null) return false;
+    const text = formatStudyCall(call, lang);
+    const sent = await withDeliveryMetrics(() =>
+      api.sendMessage(telegramId, text, {
+        parse_mode: "HTML",
+        reply_markup: buildStudyCallKeyboard(lang, webAppOrigin),
+      }),
+    );
+    await logDelivery(notificationDeliveryRepository, {
+      userId,
+      kind: "study_call",
+      text,
+      parseMode: "HTML",
+      telegramMessageId: sent.message_id,
+      meta,
+    });
+    return true;
+  };
+
   const reEngagementSendFn = async (userId: number, message: string): Promise<void> => {
     const settings = await userRepository.getSettings(userId);
     if (await deliverToWeb(userId, settings, formatReEngagementPush(message), { kind: "re_engagement" })) return;
@@ -677,6 +712,7 @@ Return translations as JSON array.`;
     pickExpression: (user, recentWords) => expressionPicker.pickExpression(user, recentWords),
     pickReviewDeck: (userId: number, size: number, recentWords: string[]) =>
       reviewDeckPicker(userId, size, recentWords),
+    ...(overrides.studyCall && { sendStudyCall: (userId: number) => sendStudyCall(userId, overrides.studyCall!) }),
     sendDictionaryEmptyPrompt: async (userId: number, lang: string) => {
       const userLang = (isSupported(lang) ? lang : "en") as SupportedLang;
       const settings = await userRepository.getSettings(userId);
@@ -712,8 +748,9 @@ Return translations as JSON array.`;
 export async function wireNotificationScheduler(
   api: Api<RawApi>,
   whileDatabaseAwake: () => Promise<void>,
+  studyCall?: StudyCallOptions,
 ): Promise<void> {
-  const { sendFn, reEngagementSendFn, deps } = await buildNotificationScheduling(api);
+  const { sendFn, reEngagementSendFn, deps } = await buildNotificationScheduling(api, { studyCall });
   startScheduler(sendFn, reEngagementSendFn, { ...deps, whileDatabaseAwake });
   logger.info("Notification scheduler wired and started");
 }

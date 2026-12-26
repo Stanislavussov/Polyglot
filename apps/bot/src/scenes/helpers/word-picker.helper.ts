@@ -14,6 +14,7 @@ import {
   generateWordPickSet,
   isSupported,
   logger,
+  presetAngle,
   type SupportedLang,
   savePickedItem,
   t,
@@ -281,9 +282,8 @@ async function generateAndShowSet(
   const outcome = await generateWordPickSet(ctx.services, {
     userId,
     plan: ctx.user.subscriptionPlan,
-    preset,
+    angle: presetAngle(preset, lang),
     langCode,
-    interfaceLang: lang,
     creditCost,
   });
 

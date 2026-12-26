@@ -2,11 +2,16 @@ import {
   eligiblePresetLangs,
   errorFields,
   generateWordPickSet,
+  levelAhead,
   logEvent,
+  presetAngle,
   presetTitle,
   rotateTopics,
   type SupportedLang,
   savePickedItem,
+  topicAngle,
+  topicsInUse,
+  type WordPickAngle,
   type WordPickerItem,
   type WordPickerPreset,
   type WordPickerRun,
@@ -17,7 +22,12 @@ import type { WebServices } from "../services.js";
 import { type AudioAccess, audioAccess, speak } from "./card-audio.js";
 import { learnerSettings, meterCredits } from "./learn-shared.js";
 
-const setBody = z.object({ presetId: z.number().int().positive(), lang: z.string().min(2).max(8) });
+const setLang = z.string().min(2).max(8);
+const setBody = z.union([
+  z.object({ presetId: z.number().int().positive(), lang: setLang }),
+  /** One of the learner's own, as it is stored. */
+  z.object({ topic: z.string().min(1).max(200), lang: setLang }),
+]);
 const idParam = z.object({ id: z.coerce.number().int().positive() });
 
 function langOption(services: WebServices, code: string, lang: SupportedLang) {
@@ -89,11 +99,20 @@ export function wordPickerRoutes(app: FastifyInstance, services: WebServices): v
     if (!parsed.success) return reply.status(400).send({ code: "invalid_request" });
     const user = request.learner;
     const { settings, lang } = await learnerSettings(services, user);
-    const preset = await services.wordPickerPresetRepository.findById(parsed.data.presetId);
-    if (!preset?.isActive) return reply.status(404).send({ code: "preset_gone" });
-    if (!eligiblePresetLangs(preset, settings?.learningLangs ?? []).includes(parsed.data.lang)) {
-      return reply.status(422).send({ code: "no_language" });
+    const wanted = parsed.data;
+    const learningLangs = settings?.learningLangs ?? [];
+    let angle: WordPickAngle;
+    let langs = learningLangs;
+    if ("topic" in wanted) {
+      if (!topicsInUse(settings).includes(wanted.topic)) return reply.status(404).send({ code: "preset_gone" });
+      angle = topicAngle(wanted.topic, lang);
+    } else {
+      const preset = await services.wordPickerPresetRepository.findById(wanted.presetId);
+      if (!preset?.isActive) return reply.status(404).send({ code: "preset_gone" });
+      angle = presetAngle(preset, lang);
+      langs = eligiblePresetLangs(preset, learningLangs);
     }
+    if (!langs.includes(wanted.lang)) return reply.status(422).send({ code: "no_language" });
 
     const creditCost = await meterCredits(services, user, reply, "wordPick");
     if (creditCost === null) return reply;
@@ -101,19 +120,24 @@ export function wordPickerRoutes(app: FastifyInstance, services: WebServices): v
     const outcome = await generateWordPickSet(services, {
       userId: user.id,
       plan: user.subscriptionPlan,
-      preset,
-      langCode: parsed.data.lang,
-      interfaceLang: lang,
+      angle,
+      langCode: wanted.lang,
+      // A topic of the Ascent is taken up at the level found there, not at the goal it leads to.
+      level: "topic" in wanted ? await levelAhead(services, user.id, wanted.lang) : undefined,
       creditCost,
     });
     if (outcome.status === "failed") {
-      logEvent("word_pick.failed", { presetId: preset.id, channel: "web", ...errorFields(outcome.error) }, "error");
+      logEvent(
+        "word_pick.failed",
+        { presetId: angle.presetId, channel: "web", ...errorFields(outcome.error) },
+        "error",
+      );
       return reply.status(502).send({ code: "pick_failed" });
     }
     if (outcome.status === "empty") {
       // An exhausted angle hands back the other angles, never itself: offering it again only invites a second billed call.
-      const others = await offeredTopics(user.id, settings?.learningLangs ?? [], lang);
-      return { status: "empty", others: others.filter((other) => other.id !== preset.id) };
+      const others = await offeredTopics(user.id, learningLangs, lang);
+      return { status: "empty", others: others.filter((other) => other.id !== angle.presetId) };
     }
     const audio = await audioAccess(services, user);
     return { status: "generated", ...setView(services, outcome.run, outcome.items, lang, audio) };

@@ -13,6 +13,8 @@ export interface ExpressionRequest {
   seed: number;
   /** Recently shown expressions, newest first. */
   avoid: readonly string[];
+  /** What the learner wants to get better at; then the phrase is about one of these, in a language they learn. */
+  topics?: readonly string[];
 }
 
 export interface GenerateExpressionDeps {
@@ -27,8 +29,10 @@ export async function generateExpression(
   request: ExpressionRequest,
   deps: GenerateExpressionDeps,
 ): Promise<GeneratedExpression> {
-  const langs = [...new Set([request.nativeLang, ...request.learningLangs].filter(Boolean))];
-  const angle = pickExpressionAngle(request.seed, langs);
+  const topics = request.learningLangs.length > 0 ? (request.topics ?? []) : [];
+  const native = topics.length > 0 ? [] : [request.nativeLang];
+  const langs = [...new Set([...native, ...request.learningLangs].filter(Boolean))];
+  const angle = pickExpressionAngle(request.seed, langs, topics);
   const prompt = buildExpressionPrompt({ angle, nativeLang: request.nativeLang, avoid: request.avoid });
 
   const result = await deps.generateObjectFn<Expression>(prompt, expressionSchema, deps.modelId, {

@@ -4,21 +4,30 @@
  * - the server never says which option is right; the last answer stores the result, and sent again stores nothing more;
  * - the real level is its own fact: the goal level in the settings stays as it was;
  * - a language the learner does not learn, and answers that fit no test, are refused;
- * - after the test there is a plan: a goal, things for today and steps, and what the learner ticks is kept;
+ * - after the test there is a plan: a goal, things for today and the skills of the level by stage, in the interface
+ *   language; a skill ticked is kept beside those of other levels, and the steps ticked before the skills still count;
+ * - a skill is played as a scene: the other person speaks first, an aim counts only by the learner's own words, each
+ *   answer is one use of the mentor, and a model that fails costs nothing;
+ * - a word of the scene goes to the dictionary as a card;
  * - the learner chooses the Path or studies without it, and can change their mind: without it no level is asked;
+ * - the learner says what they want to get better at, in our words or their own, and any device knows it;
+ * - a saved word is still to be learnt: the day counts it once it is recalled, and its cards come from what is unlearnt;
+ * - now and then the model looks at how it goes, once a week however often it is asked, and what it puts first comes
+ *   first; when it fails the plan stands, and it is not asked again the same day;
  * - a day begun on one device goes on and ends on another, and is put away on both;
  * - the bot shows the result taken on the site: one set of rules, one result.
  */
-import { placementRepository, userRepository } from "@polyglot/adapter-db";
-import { placementSummary } from "@polyglot/core";
+import { learningPathRepository, momentumRepository, placementRepository, userRepository } from "@polyglot/adapter-db";
+import { type AIPort, adviceSchema, placementSummary, sceneTurnSchema } from "@polyglot/core";
 import { describe, expect, it } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
-import { callbackQueryUpdate } from "../../bot/src/test-helpers/integration/bot-harness.js";
+import { callbackQueryUpdate, type HarnessOptions } from "../../bot/src/test-helpers/integration/bot-harness.js";
 import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
+import { deterministicTranslateAi } from "../../bot/src/test-helpers/integration/translate-ai-mock.js";
 import { createWebHarness } from "./test-helpers/web-harness.js";
 
-async function setUp(audience: "admin" | "tester" | "product") {
-  const web = await createWebHarness();
+async function setUp(audience: "admin" | "tester" | "product", options: HarnessOptions = {}) {
+  const web = await createWebHarness(options);
   const telegramId = uniqueTelegramId();
   const userId = await arrangeOnboardedTranslator(telegramId, { nativeLang: "ru", learningLangs: ["en", "de"] });
   await userRepository.updateAudienceGroup(userId, audience);
@@ -34,6 +43,8 @@ describe("web level test", () => {
     expect(await call("GET", "/api/path")).toMatchObject({ status: 403, body: { code: "feature_locked" } });
     expect((await call("POST", "/api/path/level", { lang: "en", answers: "new" })).status).toBe(403);
     expect((await call("PUT", "/api/path/choice", { on: true })).status).toBe(403);
+    expect((await call("POST", "/api/path/advice", { lang: "en" })).status).toBe(403);
+    expect((await call("POST", "/api/path/scene", { lang: "en", skill: "A1.1.1", lines: [] })).status).toBe(403);
     expect((await call("GET", "/api/me")).body).toMatchObject({ offersLevelTest: false, access: { path: "off" } });
     expect(await placementRepository.latest(userId)).toEqual([]);
   });
@@ -82,7 +93,12 @@ describe("web level test", () => {
     await userRepository.setLanguageLevel(userId, "en", "B1");
     type Path = {
       languages: {
-        plan: { goal: string; minutes: number; tasks: object[]; steps: { id: string; done: boolean }[] } | null;
+        plan: {
+          goal: string;
+          minutes: number;
+          tasks: object[];
+          stages: { id: string; skills: { id: string; title: string; done: boolean }[] }[];
+        } | null;
       }[];
     };
     const plan = async () => ((await call("GET", "/api/path?tz=Europe/Prague")).body as Path).languages[0]?.plan;
@@ -90,13 +106,14 @@ describe("web level test", () => {
       goal: "B1",
       tasks: [
         { id: "words", done: false, target: 5 },
+        { id: "learn", done: false, target: 5 },
         { id: "practice", done: false },
       ],
     });
 
     const saved = await call("PUT", "/api/path?tz=Europe/Prague", {
       lang: "en",
-      steps: ["A1-1"],
+      skill: { id: "A1.2.1", done: true },
       practicedToday: true,
     });
     expect(saved.status).toBe(200);
@@ -106,18 +123,160 @@ describe("web level test", () => {
       minutes: 60,
       tasks: [
         { id: "words", target: 7 },
+        { id: "learn", target: 7 },
         { id: "practice", done: true },
       ],
     });
-    expect(after?.steps.filter(({ done }) => done).map(({ id }) => id)).toEqual(["A1-1"]);
+    const learnt = async () =>
+      (await plan())?.stages.flatMap(({ skills }) => skills.filter(({ done }) => done).map(({ id }) => id));
+    expect(await learnt()).toEqual(["A1.2.1"]);
+
+    // Ticked as a step before there were skills, and a skill of another level.
+    await learningPathRepository.save(userId, "en", { steps: ["A1-1", "B2.1.1"] });
+    const before = await learnt();
+    expect(before?.length).toBeGreaterThan(1);
+    expect(before?.every((id) => id.startsWith("A1.1."))).toBe(true);
+    await call("PUT", "/api/path", { lang: "en", skill: { id: "A1.1.1", done: false } });
+    expect(await learnt()).toEqual(before?.filter((id) => id !== "A1.1.1"));
+    const kept = (await learningPathRepository.list(userId)).find(({ lang }) => lang === "en");
+    expect(kept?.steps).toContain("B2.1.1");
 
     for (const payload of [
       { lang: "fr", minutes: 30 },
       { lang: "en", minutes: 25 },
-      { lang: "en", steps: ["Z9-1"] },
+      { lang: "en", skill: { id: "Z9.1.1", done: true } },
     ]) {
       expect((await call("PUT", "/api/path", payload)).status).toBe(400);
     }
+  });
+
+  it("plays a skill as a scene, and its words can be kept", async () => {
+    const prompts: string[] = [];
+    let failing = false;
+    const words = deterministicTranslateAi();
+    const generateObject: AIPort["generateObject"] = async (prompt, schema, ...rest) => {
+      if ((schema as unknown) !== sceneTurnSchema) return words.generateObject!(prompt, schema, ...rest);
+      if (failing) throw new Error("model down");
+      prompts.push(prompt);
+      return schema.parse({
+        inOwnWords: null,
+        reply: "Hi! I'm Tom.",
+        meaning: "Привет! Я Том.",
+        aims: ["My name is Ann", "Nobody said this", null],
+        better: null,
+        hints: [{ text: "Nice to meet you!", meaning: "Приятно познакомиться!" }],
+        words: [{ text: "nice to meet you", meaning: "приятно познакомиться" }],
+      });
+    };
+    const { web, call, userId } = await setUp("tester", { ai: { ...words, generateObject } });
+    const play = (payload: object) =>
+      call("POST", "/api/path/scene", { lang: "en", skill: "A1.1.1", done: [false, false, false], ...payload });
+
+    expect(await play({ lines: [] })).toMatchObject({
+      status: 200,
+      body: { reply: "Hi! I'm Tom.", aims: [null, null, null] },
+    });
+    const lines = [
+      { role: "assistant", content: "Hi! I'm Tom." },
+      { role: "user", content: "Hello! My name is Ann." },
+    ];
+    expect((await play({ lines })).body).toMatchObject({ aims: ["My name is Ann", null, null] });
+    expect(prompts[1]).toContain("Hello! My name is Ann.");
+    const used = () =>
+      web.bot.services.translationRequestRepository.countRequestsInWindow(
+        userId,
+        "[mentor]",
+        new Date(Date.now() - 60_000),
+      );
+    expect(await used()).toBe(2);
+
+    failing = true;
+    expect(await play({ lines })).toMatchObject({ status: 502, body: { code: "mentor_failed" } });
+    expect(await used()).toBe(2);
+
+    for (const payload of [
+      { lines: lines.slice(0, 1) },
+      { lines, lang: "fr" },
+      { lines, skill: "Z9.1.1" },
+      { lines, done: [true] },
+      { lines: [{ role: "user", content: " " }] },
+    ]) {
+      expect((await play(payload)).status).toBe(400);
+    }
+
+    expect(await call("POST", "/api/path/words", { lang: "en", text: "hello" })).toMatchObject({
+      status: 200,
+      body: { entryId: expect.any(Number) },
+    });
+    expect((await call("POST", "/api/path/words", { lang: "fr", text: "bonjour" })).status).toBe(400);
+  });
+
+  it("asks to learn what was saved, and counts a word once it is recalled", async () => {
+    const { call } = await setUp("tester", { ai: deterministicTranslateAi() });
+    await call("POST", "/api/path/level", { lang: "en", answers: "new" });
+    const tasks = async () => {
+      const { languages } = (await call("GET", "/api/path")).body as {
+        languages: { plan: { tasks: { id: string; count: number }[] } }[];
+      };
+      return Object.fromEntries((languages[0]?.plan.tasks ?? []).map(({ id, count }) => [id, count]));
+    };
+    await call("POST", "/api/path/words", { lang: "en", text: "hello" });
+    expect(await tasks()).toMatchObject({ words: 1, learn: 0 });
+
+    // Due only tomorrow, so the plain deck holds it as practice ahead; the deck of unlearnt words has it now.
+    const next = async () =>
+      (await call("GET", "/api/review/next?unlearnt=1")).body as { card: { entryId: number } | null };
+    const entryId = (await next()).card?.entryId;
+    expect(entryId).toEqual(expect.any(Number));
+    await call("POST", `/api/review/${entryId}`, { rating: "again", seen: [entryId], unlearnt: true });
+    expect(await tasks()).toMatchObject({ learn: 0 });
+    expect((await next()).card?.entryId).toBe(entryId);
+    await call("POST", `/api/review/${entryId}`, { rating: "good", seen: [entryId], unlearnt: true });
+    expect(await tasks()).toMatchObject({ learn: 1 });
+    expect(await tasks()).not.toHaveProperty("review");
+    expect((await next()).card).toBeNull();
+  });
+
+  it("is looked over by the model once a week, and what it puts first comes first", async () => {
+    let failing = true;
+    const prompts: string[] = [];
+    const generateObject: AIPort["generateObject"] = async (prompt, schema) => {
+      if ((schema as unknown) !== adviceSchema) throw new Error("not asked for here");
+      prompts.push(prompt);
+      if (failing) throw new Error("model down");
+      return schema.parse({ text: "Дальше разговоры о семье.", focus: ["A1.2.1", "Z9"], pace: "shorter" });
+    };
+    const { call, userId } = await setUp("tester", { ai: { ...deterministicTranslateAi(), generateObject } });
+    await call("POST", "/api/path/level", { lang: "en", answers: "new" });
+    type Advised = { languages: { plan: { adviceDue: boolean; advice: object | null } }[] };
+    const plan = async () => ((await call("GET", "/api/path")).body as Advised).languages[0]?.plan;
+    const ask = () => call("POST", "/api/path/advice", { lang: "en" });
+
+    expect(await plan()).toMatchObject({ adviceDue: false, advice: null });
+    expect((await ask()).status).toBe(200);
+    expect(prompts).toHaveLength(0);
+
+    const day = 24 * 60 * 60 * 1000;
+    for (const ago of [1, 2, 3]) {
+      const occurredAt = new Date(Date.now() - ago * day);
+      await momentumRepository.recordEvent({ userId, kind: "review", weight: 1, occurredAt, dedupeKey: `t:${ago}` });
+    }
+    expect(await plan()).toMatchObject({ adviceDue: true });
+    expect((await ask()).status).toBe(200);
+    expect(await plan()).toMatchObject({ adviceDue: false, advice: null });
+    await ask();
+    expect(prompts).toHaveLength(1);
+
+    failing = false;
+    await learningPathRepository.save(userId, "en", { advisedAt: new Date(Date.now() - 8 * day) });
+    const answers = await Promise.all([ask(), ask()]);
+    expect(answers.map(({ status }) => status)).toEqual([200, 200]);
+    expect(prompts).toHaveLength(2);
+    expect(await plan()).toMatchObject({
+      adviceDue: false,
+      advice: { text: "Дальше разговоры о семье.", focus: ["A1.2.1"], minutes: 10 },
+    });
+    expect((await call("POST", "/api/path/advice", { lang: "fr" })).status).toBe(400);
   });
 
   it("is begun on one device and finished on another", async () => {
@@ -160,6 +319,21 @@ describe("web level test", () => {
     await choose(true);
     expect(await me()).toMatchObject({ learnsByPath: true, firstSteps: { levelTested: true, planBegun: true } });
     expect(await choose("yes")).toBe(400);
+  });
+
+  it("keeps the topics the learner named, for any device", async () => {
+    const { call } = await setUp("tester");
+    const topics = async () => ((await call("GET", "/api/me")).body as { learningTopics: string[] }).learningTopics;
+    expect(await topics()).toEqual([]);
+    const own = ["it", " Морская  биология ", "IT", "a", "b", "c", "d"];
+    expect((await call("PUT", "/api/path/topics", { topics: own })).status).toBe(204);
+    expect(await topics()).toEqual(["it", "Морская биология", "a", "b", "c"]);
+    expect((await call("PUT", "/api/path/topics", { topics: "it" })).status).toBe(400);
+    expect((await call("PUT", "/api/path/topics", { topics: [] })).status).toBe(204);
+    expect(await topics()).toEqual([]);
+
+    const stranger = await setUp("product");
+    expect((await stranger.call("PUT", "/api/path/topics", { topics: ["it"] })).status).toBe(403);
   });
 
   it("refuses what is no test of this learner", async () => {

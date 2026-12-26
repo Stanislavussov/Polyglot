@@ -59,6 +59,9 @@ Behavioral invariants, not API surface — read source for signatures.
   a reachability ceiling, not targeting. Re-engaging users who never subscribed is a
   separate, unbuilt job. (Known tension: `processInactiveUsers` auto-pauses an opt-in
   after 14 days, sending `notifPaused` first.)
+- **A learner on the Ascent gets one call to study a day in place of a word** (`sendStudyCall`, bot
+  `notifications/study-call.ts`): what is left of the day and a link to the plan. No call to make, or a
+  failed one, and the word goes out as usual, so the slot is never silent.
 - **The `/settings` toggle is the only enable path.** Anything setting
   `notification_enabled = true` must also seed the admin default into an empty
   `notification_times` — an enabled user with an empty schedule never receives anything.

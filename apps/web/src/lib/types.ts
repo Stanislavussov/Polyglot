@@ -1,4 +1,4 @@
-import type { PathMinutes, PathPractice } from "@polyglot/core";
+import type { PathMinutes } from "@polyglot/core";
 import type { Monster } from "@polyglot/core/learner-profile";
 import type { FeatureState } from "@polyglot/core/paid-features";
 import type { RewardId } from "@polyglot/core/rewards";
@@ -46,6 +46,8 @@ export interface Me {
   offersLevelTest?: boolean;
   /** Studies by the Path or without it; null until they choose. */
   learnsByPath?: boolean | null;
+  /** What they want to get better at: ids of the ready topics, or their own words. */
+  learningTopics?: string[];
   /** An admin is trying the site as this throwaway learner. */
   testAccount?: boolean;
 }
@@ -594,17 +596,51 @@ export interface PathPlan {
   minutes: PathMinutes;
   /** When the goal is reached, for every pace. */
   arrivals: { minutes: PathMinutes; at: string }[];
-  tasks: { id: "review" | "words" | "practice"; done: boolean; count: number; target: number }[];
-  /** The level the steps lead to. */
+  tasks: { id: "review" | "words" | "learn" | "practice"; done: boolean; count: number; target: number }[];
+  /** The level the skills lead to. */
   level: GoalLevel;
-  steps: { id: string; done: boolean; practice: PathPractice[] }[];
+  stages: PathStage[];
+  /** What the model said last about how it goes; `minutes` is another pace it offers. */
+  advice: { text: string; focus: string[]; minutes: PathMinutes | null } | null;
+  /** The page asks for new advice. */
+  adviceDue: boolean;
+}
+
+export interface PathStage {
+  id: string;
+  title: string;
+  skills: PathSkill[];
+}
+
+/** One "I can ...", practised as a scene. */
+export interface PathSkill {
+  id: string;
+  title: string;
+  scene: string;
+  aims: string[];
+  done: boolean;
+}
+
+export interface Phrase {
+  text: string;
+  meaning: string;
+}
+
+/** What the other person in a scene said, and what the learner has managed so far. */
+export interface SceneTurn {
+  reply: string;
+  meaning: string;
+  /** The learner's own words that did each aim. */
+  aims: (string | null)[];
+  better: { said: string; say: string } | null;
+  hints: Phrase[];
+  words: Phrase[];
 }
 
 export interface PathPatch {
   lang: string;
   minutes?: PathMinutes;
-  /** Every step ticked, not only the one just pressed. */
-  steps?: string[];
+  skill?: { id: string; done: boolean };
   practicedToday?: boolean;
   /** Set out on the day\'s plan, or put it away. */
   started?: boolean;

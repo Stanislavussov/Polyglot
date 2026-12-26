@@ -292,6 +292,12 @@ export interface SchedulerDeps {
     recentWords?: string[],
   ) => Promise<SuggestedWord | null>;
 
+  /**
+   * Call a learner on the Ascent to today's plan in place of a word, once a day. False when there is nothing to call
+   * them to: a word goes out as usual. Optional: absent where there is no site to open.
+   */
+  sendStudyCall?: (userId: number) => Promise<boolean>;
+
   /** Send a prompt when user has no dictionary words at notification time. Takes the neutral `userId`. */
   sendDictionaryEmptyPrompt: (userId: number, lang: string) => Promise<void>;
 

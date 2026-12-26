@@ -1,3 +1,5 @@
+import { topicBrief } from "../learning-topics/learning-topics.js";
+
 /** What kind of phrase to ask for. Wording is fed to the model verbatim. */
 export const EXPRESSION_CATEGORIES = [
   "a memorable line from a well-known film",
@@ -12,6 +14,14 @@ export const EXPRESSION_CATEGORIES = [
   "a sports metaphor used outside sport",
   "a line from a famous song that became a saying",
   "an elegant word or turn of phrase that makes speech sound educated",
+] as const;
+
+/** For a topic the learner chose: films and proverbs about it are few, what people say there is not. */
+const TOPIC_CATEGORIES = [
+  "a set phrase people in this field or situation say every day",
+  "a collocation that makes a person sound at home in this topic",
+  "an idiom often heard when people talk about this",
+  "a short ready-made line for a conversation about this",
 ] as const;
 
 const THEMES = [
@@ -77,12 +87,17 @@ export function expressionSeed(userId: number, date: Date, hour: number): number
  * language × category × theme × tone per slot keeps answers varied without
  * reading what was sent before.
  */
-export function pickExpressionAngle(seed: number, langs: readonly string[]): ExpressionAngle {
+export function pickExpressionAngle(
+  seed: number,
+  langs: readonly string[],
+  topics: readonly string[] = [],
+): ExpressionAngle {
   const next = seededRandom(seed);
+  const own = topics.length > 0;
   return {
     lang: langs.length > 0 ? pick(langs, next) : "en",
-    category: pick(EXPRESSION_CATEGORIES, next),
-    theme: pick(THEMES, next),
+    category: pick(own ? TOPIC_CATEGORIES : EXPRESSION_CATEGORIES, next),
+    theme: own ? topicBrief(pick(topics, next)) : pick(THEMES, next),
     tone: pick(TONES, next),
   };
 }

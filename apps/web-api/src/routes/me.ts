@@ -86,6 +86,8 @@ export async function toMe(services: WebServices, user: User, { adminPanelUrl }:
     offersLevelTest: canTestLevel && levels.length === 0,
     /** Studies by the Path or without it; null until they choose. */
     learnsByPath,
+    /** What they want to get better at on the Path. */
+    learningTopics: settings?.learningTopics ?? [],
     /** Nickname and monster; null until onboarding is done. */
     profile,
     /** Whether friends may see how this learner is doing. */

@@ -8,9 +8,12 @@ export type { CefrLevel, PickedItem, PickedItemType, PickResult, WordPickRequest
 export {
   eligiblePresetLangs,
   generateWordPickSet,
+  presetAngle,
   presetTitle,
   type SavePickedItemOptions,
   savePickedItem,
+  topicAngle,
+  type WordPickAngle,
   type WordPickDeps,
   type WordPickOutcome,
   type WordPickSetRequest,
