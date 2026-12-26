@@ -44,7 +44,14 @@ import {
 } from "drizzle-orm";
 import { getDb } from "../connection.js";
 import { escapeLikePattern } from "../like-escape.js";
-import { vocabularyDictionaryEntries, vocabularyEntries, vocabularyTranslations, wordReviewLog } from "../schema.js";
+import {
+  languages,
+  userLanguageSettings,
+  vocabularyDictionaryEntries,
+  vocabularyEntries,
+  vocabularyTranslations,
+  wordReviewLog,
+} from "../schema.js";
 
 export type {
   CreateVocabularyInput,
@@ -253,6 +260,24 @@ function neverRecalled(before?: Date): SQL {
           before ? lt(wordReviewLog.reviewedAt, before) : undefined,
         ),
       ),
+  );
+}
+
+/** The port's rule for which words are of a language (`countAddedBetween`). Without `lang`, no filter. */
+function ofLanguage(userId: number, lang: string | undefined): SQL | undefined {
+  if (lang === undefined) return undefined;
+  const learnt = getDb().select({ id: languages.id }).from(languages).where(eq(languages.code, lang));
+  const native = getDb()
+    .select({ id: languages.id })
+    .from(userLanguageSettings)
+    .innerJoin(languages, eq(languages.code, userLanguageSettings.nativeLang))
+    .where(eq(userLanguageSettings.userId, userId));
+  return or(
+    inArray(vocabularyEntries.sourceLangId, learnt),
+    and(
+      inArray(vocabularyEntries.sourceLangId, native),
+      liveTranslationWhere(inArray(vocabularyTranslations.targetLangId, learnt)),
+    ),
   );
 }
 
@@ -711,32 +736,46 @@ export const vocabularyRepository = {
     return result[0]?.value ?? 0;
   },
 
-  async countAddedBetween(userId: number, from: Date, to: Date): Promise<number> {
+  async countAddedBetween(userId: number, from: Date, to: Date, lang: string): Promise<number> {
     const { createdAt, isActive } = vocabularyEntries;
     const [row] = await getDb()
       .select({ value: count() })
       .from(vocabularyEntries)
-      .where(and(eq(vocabularyEntries.userId, userId), eq(isActive, true), gte(createdAt, from), lt(createdAt, to)));
+      .where(
+        and(
+          eq(vocabularyEntries.userId, userId),
+          eq(isActive, true),
+          gte(createdAt, from),
+          lt(createdAt, to),
+          ofLanguage(userId, lang),
+        ),
+      );
     return row?.value ?? 0;
   },
 
-  async findUnlearnt(userId: number, limit: number): Promise<SrsDueVocabularyCard[]> {
+  async findUnlearnt(userId: number, limit: number, lang?: string): Promise<SrsDueVocabularyCard[]> {
     return getDb()
       .select(srsCardColumns)
       .from(vocabularyTranslations)
       .innerJoin(vocabularyEntries, eq(vocabularyTranslations.entryId, vocabularyEntries.id))
-      .where(and(reviewableTranslationsOf(userId), neverRecalled()))
+      .where(and(reviewableTranslationsOf(userId), neverRecalled(), ofLanguage(userId, lang)))
       .orderBy(desc(vocabularyEntries.createdAt), desc(vocabularyEntries.id), asc(vocabularyTranslations.id))
       .limit(limit);
   },
 
-  async countForDay(userId: number, now: Date, { start, end }: { start: Date; end: Date }): Promise<DayWordCounts> {
+  async countForDay(
+    userId: number,
+    now: Date,
+    { start, end }: { start: Date; end: Date },
+    lang: string,
+  ): Promise<DayWordCounts> {
+    const inLanguage = ofLanguage(userId, lang);
     const words = (where: SQL | undefined) =>
       getDb()
         .select({ value: countDistinct(vocabularyTranslations.entryId) })
         .from(vocabularyTranslations)
         .innerJoin(vocabularyEntries, eq(vocabularyTranslations.entryId, vocabularyEntries.id))
-        .where(where);
+        .where(and(where, inLanguage));
     const answered = (where: SQL | undefined) =>
       getDb()
         .select({ value: countDistinct(wordReviewLog.entryId) })
@@ -748,6 +787,7 @@ export const vocabularyRepository = {
             gte(wordReviewLog.reviewedAt, start),
             lt(wordReviewLog.reviewedAt, end),
             where,
+            inLanguage,
           ),
         );
     const [due, repeated, unlearnt, learnt] = await Promise.all([
@@ -778,8 +818,8 @@ export const vocabularyRepository = {
     return dueCards(dueForSrsFilter(userId, now, dictionaryId), limit);
   },
 
-  async findDueLearnt(userId: number, now: Date, limit: number): Promise<SrsDueVocabularyCard[]> {
-    return dueCards(and(dueForSrsFilter(userId, now), not(neverRecalled())), limit);
+  async findDueLearnt(userId: number, now: Date, limit: number, lang?: string): Promise<SrsDueVocabularyCard[]> {
+    return dueCards(and(dueForSrsFilter(userId, now), not(neverRecalled()), ofLanguage(userId, lang)), limit);
   },
 
   async findAheadForSrs(

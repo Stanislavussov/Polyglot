@@ -196,6 +196,7 @@ export const learnApi = {
     again?: number[];
     againStarters?: string[];
     language?: string;
+    learnt?: boolean;
   }) => request<{ game: SnakeSession | null; audio: AudioAccess }>("POST", "/games/snake", body),
   snakeSaveStarter: (id: string, language: string) =>
     request<{ entryId: number }>("POST", "/games/snake/starters", { id, language }),
@@ -211,6 +212,7 @@ export const learnApi = {
     againStarters: string[];
     language?: string;
     unlearnt?: boolean;
+    learnt?: boolean;
     byEar?: boolean;
   }) => request<{ game: FeedSession | null; audio: AudioAccess }>("POST", "/games/feed", body),
   explainGame: (body: { seen: number[]; seenStarters: string[]; language?: string }) =>

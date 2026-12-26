@@ -18,12 +18,15 @@ import { rateWord } from "./rate-word.js";
 const seenSchema = z.array(z.number().int().positive()).max(200).default([]);
 // Reviews only this dictionary's words; without it, every word.
 const dictionarySchema = z.coerce.number().int().positive().max(2_147_483_647).optional();
+/** Of the day's plan: goes with `unlearnt` or `learnt`. */
+const deckLang = z.string().min(2).max(8).optional();
 const rateSchema = z.object({
   rating: z.enum(["again", "hard", "good", "easy"]),
   seen: seenSchema,
   dictionary: dictionarySchema,
   unlearnt: z.boolean().optional(),
   learnt: z.boolean().optional(),
+  lang: deckLang,
 });
 const nextQuerySchema = z.object({
   seen: z
@@ -35,7 +38,15 @@ const nextQuerySchema = z.object({
   unlearnt: z.literal("1").optional(),
   /** Only due words answered right before: the repeating of a day on the Path counts no others. */
   learnt: z.literal("1").optional(),
+  lang: deckLang,
 });
+/** Which words to deal: of one dictionary, or those of a day on the Path, in the language of its plan. */
+interface Deck {
+  dictionary?: number;
+  unlearnt?: boolean;
+  learnt?: boolean;
+  lang?: string;
+}
 /** Enough rows to fill a session past words shown in several languages, as the bot's overshoot. */
 const CANDIDATES_PER_CARD = 4;
 const paramsSchema = z.object({ entryId: z.coerce.number().int().positive() });
@@ -103,14 +114,14 @@ async function nextCard(
   services: WebServices,
   user: User,
   seen: readonly number[],
-  { dictionary: dictionaryId, unlearnt, learnt }: { dictionary?: number; unlearnt?: boolean; learnt?: boolean } = {},
+  { dictionary: dictionaryId, unlearnt, learnt, lang }: Deck,
 ) {
   const now = new Date();
   const { flashcardLimit } = await services.settings.getDictionaryConfig();
   const candidates = (flashcardLimit + seen.length) * CANDIDATES_PER_CARD;
   const words = () => {
-    if (unlearnt) return services.vocabularyRepository.findUnlearnt(user.id, candidates);
-    if (learnt) return services.vocabularyRepository.findDueLearnt(user.id, now, candidates);
+    if (unlearnt) return services.vocabularyRepository.findUnlearnt(user.id, candidates, lang);
+    if (learnt) return services.vocabularyRepository.findDueLearnt(user.id, now, candidates, lang);
     return services.vocabularyRepository.findDueForSrs(user.id, now, candidates, dictionaryId);
   };
   const [due, ahead, dueCount, dictionary] = await Promise.all([
@@ -136,6 +147,7 @@ export function reviewRoutes(app: FastifyInstance, services: WebServices): void 
       dictionary: query.data?.dictionary,
       unlearnt: query.data?.unlearnt === "1",
       learnt: query.data?.learnt === "1",
+      lang: query.data?.lang,
     });
   });
 

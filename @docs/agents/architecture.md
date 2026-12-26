@@ -240,6 +240,7 @@ Behavioral invariants, not API surface — read source for signatures.
   anything that sounds the same (`soundKey`, coarse on purpose); the route deals it only when the learner's pronunciation is open. Grades are the same: either way it is one of three. A right pick of three, or none in time, grades only a due word (`FeedItem.due`); a wrong pick always does, once a game. A missed word is
   asked again after the dealt ones (`FeedItem.returned`), so six right in ten usually fill the monster; it still opens the next game.
   Opened from the day's plan to learn new words (`unlearnt`), it deals the ones never recalled yet before all others.
+  Opened to repeat, both this game and the snake deal the words that day counts first (`learnt`: due, recalled before, of the language asked for).
   Words not due are drawn at random from the dictionary.
   Its browser entry is `@polyglot/core/word-feed` (`session.ts`).
 - `packages/core/src/modules/word-explain` ("Explain it to the monster") has no browser engine: `explainWord` judges each

@@ -213,7 +213,7 @@ const dictionaryId = Number(new URLSearchParams(window.location.search).get("dic
 const stage = pathStageIn(window.location.search);
 /** Opened as the learning of the day: words saved and not recalled yet, before the ones that are due. */
 const learning = stage?.task === "learn" ? stage : null;
-const deck: ReviewDeck = { dictionary: dictionaryId, unlearnt: learning ? true : undefined, learnt: stage?.task === "review" || undefined };
+const deck: ReviewDeck = { dictionary: dictionaryId, unlearnt: learning ? true : undefined, learnt: stage?.task === "review" || undefined, lang: stage?.lang };
 const state = ref<ReviewState | null>(null);
 const card = computed(() => state.value?.card ?? null);
 const split = computed(() =>
@@ -247,11 +247,11 @@ function markSeen(entryId: number): void {
 }
 
 // Left and opened again, a stage of the day goes on with the next card, not with those just answered.
-const shownToday = keptToday<{ task: string; seen: number[] }>("web.path.cards");
+const shownToday = keptToday<{ lang: string; task: string; seen: number[] }>("web.path.cards");
 if (stage) {
   const kept = shownToday.read();
-  if (kept?.task === stage.task) seen.value = kept.seen;
-  watch(seen, (now) => shownToday.write({ task: stage.task, seen: now }));
+  if (kept?.task === stage.task && kept.lang === stage.lang) seen.value = kept.seen;
+  watch(seen, (now) => shownToday.write({ lang: stage.lang, task: stage.task, seen: now }));
 }
 
 // A stage has no rounds: it goes on until the plan has its words. How many it wants is known once, then counted here,

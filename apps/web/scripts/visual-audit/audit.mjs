@@ -1247,15 +1247,18 @@ async function pathDayWalk(page, shot) {
     return { card: id ? { ...card, entryId: id, front: { ...card.front, headword: `${deck}-${id}` } } : null, dueCount: 3 };
   };
   const asked = [];
+  const langs = new Set();
   let sets = 0;
   await page.route(/\/api\/path(\?|$)/, (route) => route.fulfill({ json: path() }));
   await page.route(/\/api\/review\/next/, (route) => {
     const query = new URL(route.request().url()).searchParams;
     asked.push(query.get("seen") ?? "");
+    langs.add(query.get("lang"));
     return route.fulfill({ json: deal(query.has("learnt") ? "learnt" : "unlearnt", (query.get("seen") ?? "").split(",").filter(Boolean).map(Number)) });
   });
   await page.route(/\/api\/review\/\d+$/, (route) => {
-    const { rating, seen, learnt } = route.request().postDataJSON();
+    const { rating, seen, learnt, lang } = route.request().postDataJSON();
+    langs.add(lang);
     const id = Number(route.request().url().split("/").at(-1));
     const deck = learnt ? "learnt" : "unlearnt";
     if (learnt || rating !== "again") {
@@ -1333,6 +1336,7 @@ async function pathDayWalk(page, shot) {
   await on.click();
   await page.waitForURL("**/path/?lang=en&skill=*");
   await page.locator("#scene-aims").waitFor();
+  if ([...langs].join() !== "en") throw new Error(`the cards of the day were asked for in ${[...langs].join()}, not in the language of the plan`);
   return check.stages;
 }
 

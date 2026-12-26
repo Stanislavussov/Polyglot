@@ -252,6 +252,8 @@ export interface ReviewDeck {
   dictionary?: number;
   unlearnt?: boolean;
   learnt?: boolean;
+  /** Of the day's plan: its words are of one language. */
+  lang?: string;
 }
 
 export const api = {
@@ -492,6 +494,7 @@ export const api = {
     if (deck.dictionary) params.set("dictionary", String(deck.dictionary));
     if (deck.unlearnt) params.set("unlearnt", "1");
     if (deck.learnt) params.set("learnt", "1");
+    if (deck.lang) params.set("lang", deck.lang);
     return request<ReviewState>("GET", `/review/next?${params}`);
   },
   reviewCard: (entryId: number) => request<ReviewState>("GET", `/review/card/${entryId}`),

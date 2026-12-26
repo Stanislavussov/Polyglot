@@ -12,6 +12,7 @@
  * - the learner chooses the Path or studies without it, and can change their mind: without it no level is asked;
  * - the learner says what they want to get better at, in our words or their own, and any device knows it;
  * - a saved word is still to be learnt: the day counts it once it is recalled, and its cards come from what is unlearnt;
+ * - the words of a day are those of its plan's language: its cards, its games and its counts leave the others out;
  * - the cards of "repeat words" are the words that task counts: every answer moves it on, a new word that is due as well is not dealt;
  * - the word games move the same day as the cards: a word of the learner's own answered in one is repeated or learnt, a
  *   miss of a word to repeat included, a miss of a word to learn not; a ready-made word is neither. A description the
@@ -394,6 +395,89 @@ describe("web level test", () => {
     expect(await play("feed", fresh, "fed", true)).toBe(204);
     expect(await play("snake", fresh, "solved")).toBe(204);
     expect(await tasks()).toMatchObject({ review: "4/4", learn: "1/1" });
+  });
+
+  it("deals and counts only the words of the language the plan is for", async () => {
+    const { call, userId } = await setUp("tester", { ai: deterministicTranslateAi() });
+    await call("POST", "/api/path/level", { lang: "en", answers: "new" });
+    await call("POST", "/api/path/level", { lang: "de", answers: "new" });
+    const seed = async (original: string, from: string, to: string, recalled: boolean) => {
+      const [source, target, ru] = await Promise.all(
+        [from, to, "ru"].map((code) => languageRepository.findByCode(code)),
+      );
+      if (!source || !target || !ru) throw new Error("Expected the seeded languages");
+      const entry = await vocabularyRepository.create(userId, {
+        original,
+        sourceLangId: source.id,
+        inputType: "word",
+        translations: [
+          { targetLangId: ru.id, text: `слово ${original}`, details: { synonyms: [], examples: [] } },
+          { targetLangId: target.id, text: `${original}x`, details: { synonyms: [], examples: [] } },
+        ],
+      });
+      const dueDate = new Date(Date.now() - DAY_MS);
+      for (const { id } of entry.translations)
+        await vocabularyRepository.updateSrsState(id, { easeFactor: 2.5, interval: 1, dueDate, reviewCount: 1 });
+      if (recalled)
+        await wordReviewRepository.logReview(userId, entry.id, "web", {
+          rating: "good",
+          at: new Date(Date.now() - 2 * DAY_MS),
+        });
+      return entry.id;
+    };
+    // English first: older, it would lead every deck that forgot the language.
+    const [oldEnglish, oldGerman] = [await seed("bridge", "en", "de", true), await seed("Brot", "de", "en", true)];
+    const [newGerman, newEnglish] = [await seed("Stuhl", "de", "en", false), await seed("window", "en", "de", false)];
+
+    const deck = async (query: string) => {
+      const { body } = await call("GET", `/api/review/next?${query}`);
+      return (body as { card: { entryId: number } | null }).card?.entryId ?? null;
+    };
+    expect(await deck("unlearnt=1&lang=de")).toBe(newGerman);
+    expect(await deck(`unlearnt=1&lang=de&seen=${newGerman}`)).toBeNull();
+    expect(await deck("unlearnt=1&lang=en")).toBe(newEnglish);
+    expect(await deck("learnt=1&lang=de")).toBe(oldGerman);
+    expect(await deck(`learnt=1&lang=de&seen=${oldGerman}`)).toBeNull();
+    expect(await deck("learnt=1&lang=en")).toBe(oldEnglish);
+
+    const first = async (game: "feed" | "snake", part: object) => {
+      const { body } = await call("POST", `/api/games/${game}`, {
+        language: "de",
+        seen: [],
+        seenStarters: [],
+        ...part,
+      });
+      return (body as { game: FeedSession }).game.items[0];
+    };
+    expect(await first("feed", { unlearnt: true })).toMatchObject({ entryId: newGerman });
+    expect(await first("feed", { learnt: true })).toMatchObject({ entryId: oldGerman, due: true });
+    expect(await first("snake", { learnt: true })).toMatchObject({ entryId: oldGerman, due: true });
+
+    const tasks = async () => {
+      const { languages } = (await call("GET", "/api/path")).body as {
+        languages: { lang: string; plan: { tasks: { id: string; count: number; target: number }[] } }[];
+      };
+      return Object.fromEntries(
+        languages.map(({ lang, plan }) => [
+          lang,
+          Object.fromEntries(plan.tasks.map(({ id, count, target }) => [id, `${count}/${target}`])),
+        ]),
+      );
+    };
+    expect(await tasks()).toMatchObject({ en: { review: "0/1", words: "2/5" }, de: { review: "0/1", words: "2/5" } });
+    // The next card after an answer is of the same language.
+    const rated = await call("POST", `/api/review/${newGerman}`, {
+      rating: "good",
+      seen: [newGerman],
+      unlearnt: true,
+      lang: "de",
+    });
+    expect(rated.body).toMatchObject({ card: null });
+    await call("POST", `/api/review/${oldGerman}`, { rating: "good", seen: [], learnt: true, lang: "de" });
+    expect(await tasks()).toMatchObject({
+      en: { review: "0/1", learn: "0/5" },
+      de: { review: "1/1", learn: "1/5" },
+    });
   });
 
   it("deals the unlearnt words first in the game opened to learn them", async () => {
