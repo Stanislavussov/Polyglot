@@ -33,10 +33,10 @@
 <script setup lang="ts">
 import { CircleCheck } from "lucide-vue-next";
 import { nextTick, ref } from "vue";
-import { api } from "../platform/api";
-import { handCodeToExtension } from "../lib/extension-connect";
+import { createExtensionConnect } from "../client/extension";
 import { EXTENSION_STORE_URL } from "../lib/extension-store";
 import { t } from "../vue/i18n";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import BackLink from "./BackLink.vue";
 import ExtensionHistory from "./ExtensionHistory.vue";
 import InstallExtensionCard from "./InstallExtensionCard.vue";
@@ -45,20 +45,13 @@ import MonsterPlug from "./MonsterPlug.vue";
 
 // Only the extension opens this page with a challenge; without one there is nothing to connect.
 const challenge = new URLSearchParams(window.location.search).get("challenge") ?? "";
-const state = ref<"idle" | "busy" | "done" | "failed">("idle");
+const screen = useScreen(createExtensionConnect, challenge);
+const { state } = fieldsOf(screen);
 const done = ref<HTMLElement | null>(null);
 
 async function connect(): Promise<void> {
-  state.value = "busy";
-  try {
-    const { code } = await api.extensionCode(challenge);
-    state.value = (await handCodeToExtension(code)) ? "done" : "failed";
-  } catch {
-    state.value = "failed";
-  }
-  if (state.value === "done") {
-    await nextTick();
-    done.value?.focus();
-  }
+  if (!(await screen.connect())) return;
+  await nextTick();
+  done.value?.focus();
 }
 </script>

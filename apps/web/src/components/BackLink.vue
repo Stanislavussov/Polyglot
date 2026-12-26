@@ -7,7 +7,7 @@
 
 <script setup lang="ts">
 import { ChevronLeft } from "lucide-vue-next";
-import { cameFrom, goBack } from "../lib/came-from";
+import { cameFrom, goBack } from "../dom/came-from";
 import { t } from "../vue/i18n";
 import { isPlainClick } from "../lib/navigation";
 import { PAGE_TITLE, pageAt } from "../lib/pages";

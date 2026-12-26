@@ -1,7 +1,19 @@
 import type { LockBook, LockLang } from "@polyglot/core/lock-books";
+import type { EmojiWords } from "../lib/emoji-set";
 import type { Picture } from "../lib/photo-image";
 import type { PlacedWord } from "../lib/photo-selection";
 import type { Api } from "./api";
+import type {
+  BrowserExtension,
+  Connection,
+  Device,
+  Installer,
+  Passkeys,
+  PushChannel,
+  Screenshots,
+  SignInDoors,
+  Updates,
+} from "./device-ports";
 import type { GameBooks, GameSounds, GameStages, KidsSounds, Radios } from "./game-ports";
 import type { LearnApi } from "./learn-api";
 import type { LessonApi } from "./lesson-api";
@@ -69,6 +81,11 @@ export interface DeviceStorage {
   set: (key: string, value: string | null) => boolean;
 }
 
+export interface WholeStorage extends DeviceStorage {
+  /** Of all that is kept. */
+  keys: () => string[];
+}
+
 /** The texts of the app, by language. */
 export interface Texts {
   /** Always at hand, so that a page reads as text when nothing else could be loaded. */
@@ -79,6 +96,8 @@ export interface Texts {
   speaks: (code: string) => void;
   /** The language of the learner's device: a guess, for whoever is not known yet. */
   ofDevice: () => string;
+  /** What the emoji are called; null for a language that has no such list. */
+  emojiWords: (code: string) => Promise<EmojiWords | null>;
 }
 
 /** The pages of the app, by the addresses the site gives them. */
@@ -211,9 +230,9 @@ export interface Ports {
   haptics: Haptics;
   clock: Clock;
   today: TodayStorage;
-  storage: DeviceStorage;
+  storage: WholeStorage;
   /** The same, but only until the learner closes the app. */
-  visit: DeviceStorage;
+  visit: WholeStorage;
   texts: Texts;
   pages: Pages;
   clipboard: Clipboard;
@@ -239,4 +258,13 @@ export interface Ports {
   release: Release;
   ids: Ids;
   exclusive: Exclusive;
+  screenshots: Screenshots;
+  extension: BrowserExtension;
+  device: Device;
+  passkeys: Passkeys;
+  signInDoors: SignInDoors;
+  pushChannel: PushChannel;
+  installer: Installer;
+  updates: Updates;
+  connection: Connection;
 }

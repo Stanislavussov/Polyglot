@@ -40,13 +40,15 @@ import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka
 import { nextTick, ref, watch } from "vue";
 import { EMOJI_POPOVER_HEIGHT } from "../lib/emoji-set";
 import { t } from "../vue/i18n";
-import { quickReactions, recentReactions, rememberReaction } from "../lib/recent-reactions";
-import { visibleSpot } from "../lib/visible-spot";
+import { createRecentReactions } from "../client/recent-reactions";
+import { useScreen } from "../vue/use-screen";
+import { visibleSpot } from "../dom/visible-spot";
 import EmojiPicker from "./EmojiPicker.vue";
 
 const props = defineProps<{ reaction: string | null }>();
 const emit = defineEmits<{ react: [reaction: string | null] }>();
 
+const reactions = useScreen(createRecentReactions);
 const open = ref(false);
 const all = ref(false);
 const button = ref<InstanceType<typeof PopoverTrigger> | null>(null);
@@ -56,7 +58,7 @@ watch(open, (now) => {
   if (!now) return;
   all.value = false;
   // Read on opening only, so the row never reorders under the finger.
-  quick.value = quickReactions(recentReactions());
+  quick.value = reactions.quick();
 });
 
 // "+" goes away with the quick row, and the focus on it would go too.
@@ -70,7 +72,7 @@ async function showAll(event: MouseEvent): Promise<void> {
 function pick(emoji: string | null): void {
   open.value = false;
   const next = emoji === props.reaction ? null : emoji;
-  if (next) rememberReaction(next);
+  if (next) reactions.remember(next);
   emit("react", next);
 }
 </script>

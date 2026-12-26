@@ -45,7 +45,7 @@
 <script setup lang="ts">
 import { MAX_EXPLORE_QUESTION, type RevealTarget } from "../client/word-explore";
 import { computed, useId, watch } from "vue";
-import { bringIntoView } from "../lib/bring-into-view";
+import { bringIntoView } from "../dom/bring-into-view";
 import { t } from "../vue/i18n";
 import { type WordExplore } from "../vue/word-explore";
 import ExploreNotice from "./ExploreNotice.vue";

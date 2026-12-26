@@ -23,32 +23,21 @@
 
 <script setup lang="ts">
 import { nextTick, onMounted, ref } from "vue";
-import { ApiError } from "../lib/api-error";
-import { setLang, t } from "../vue/i18n";
-import { enterByTestLink } from "../lib/test-accounts";
+import { createTestLink } from "../client/test-accounts";
+import { t } from "../vue/i18n";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import MonsterMark from "./MonsterMark.vue";
 
-const token = window.location.hash.slice(1);
-const state = ref<"idle" | "busy" | "failed" | "gone">(token ? "idle" : "gone");
-const ready = ref(false);
+const link = useScreen(createTestLink, window.location.hash.slice(1));
+const { ready, state } = fieldsOf(link);
 const gone = ref<HTMLElement | null>(null);
 
 async function enter(): Promise<void> {
-  state.value = "busy";
-  try {
-    await enterByTestLink(token);
-  } catch (error) {
-    state.value = error instanceof ApiError && error.status === 404 ? "gone" : "failed";
-    if (state.value === "gone") {
-      await nextTick();
-      gone.value?.focus();
-    }
-  }
+  await link.enter();
+  if (state.value !== "gone") return;
+  await nextTick();
+  gone.value?.focus();
 }
 
-onMounted(async () => {
-  // As on the login page: nobody's settings are known here. English stays if the language does not load.
-  await setLang(navigator.language.slice(0, 2)).catch(() => undefined);
-  ready.value = true;
-});
+onMounted(link.open);
 </script>

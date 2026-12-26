@@ -11,7 +11,7 @@
       type="button"
       class="min-h-11 px-2 font-semibold underline underline-offset-4 disabled:opacity-60"
       :disabled="leaving"
-      @click="leave"
+      @click="exit.leave"
     >
       {{ t("web.testAccounts.leave") }}
     </button>
@@ -21,24 +21,14 @@
 
 <script setup lang="ts">
 import { FlaskConical } from "lucide-vue-next";
-import { onMounted, ref } from "vue";
+import { onMounted } from "vue";
+import { createTestAccountExit } from "../client/test-accounts";
 import { t } from "../vue/i18n";
 import { loadMe, me } from "../vue/me";
-import { leaveTestAccount } from "../lib/test-accounts";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 
-const leaving = ref(false);
-const failed = ref(false);
-
-async function leave(): Promise<void> {
-  leaving.value = true;
-  failed.value = false;
-  try {
-    await leaveTestAccount();
-  } catch {
-    failed.value = true;
-    leaving.value = false;
-  }
-}
+const exit = useScreen(createTestAccountExit);
+const { leaving, failed } = fieldsOf(exit);
 
 onMounted(() => void loadMe());
 </script>

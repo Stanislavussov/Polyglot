@@ -1,30 +1,20 @@
-import { onMounted, ref } from "vue";
-import { layoutForDrag, parseSidebarLayout, type SidebarLayout } from "../lib/sidebar-width";
-
-// Same key the inline script in BaseLayout reads before first paint.
-const STORAGE_KEY = "web.sidebar";
+import { ref } from "vue";
+import { createSidebar } from "../client/sidebar";
+import { fieldsOf, useScreen } from "./use-screen";
 
 export function useSidebar() {
-  const layout = ref<SidebarLayout>(parseSidebarLayout(null));
-  const collapsed = ref(false);
+  const sidebar = useScreen(createSidebar);
+  const { collapsed } = fieldsOf(sidebar);
   const dragging = ref(false);
 
-  function apply(next: SidebarLayout): void {
-    layout.value = next;
-    collapsed.value = next.collapsed;
+  // The inline script in BaseLayout sets both before the first paint; from then on they follow the learner.
+  function paint(): void {
+    const { width, collapsed } = sidebar.get();
     const root = document.documentElement;
-    root.style.setProperty("--sidebar-w", `${next.width}px`);
-    root.classList.toggle("sidebar-collapsed", next.collapsed);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      // Blocked storage (private mode): the menu still works, it is just not remembered.
-    }
+    root.style.setProperty("--sidebar-w", `${width}px`);
+    root.classList.toggle("sidebar-collapsed", collapsed);
   }
-
-  function toggle(): void {
-    apply({ ...layout.value, collapsed: !layout.value.collapsed });
-  }
+  sidebar.subscribe(paint);
 
   function startDrag(event: PointerEvent): void {
     if (event.button !== 0) return;
@@ -33,7 +23,7 @@ export function useSidebar() {
     const body = document.body.style;
     body.cursor = "col-resize";
     body.userSelect = "none";
-    const onMove = (move: PointerEvent) => apply(layoutForDrag(move.clientX, layout.value));
+    const onMove = (move: PointerEvent) => sidebar.drag(move.clientX);
     const onUp = () => {
       dragging.value = false;
       body.removeProperty("cursor");
@@ -47,17 +37,5 @@ export function useSidebar() {
     window.addEventListener("pointercancel", onUp);
   }
 
-  onMounted(() => {
-    let raw: string | null = null;
-    try {
-      raw = localStorage.getItem(STORAGE_KEY);
-    } catch {
-      // Blocked storage: defaults.
-    }
-    const saved = parseSidebarLayout(raw);
-    layout.value = saved;
-    collapsed.value = saved.collapsed;
-  });
-
-  return { collapsed, dragging, toggle, startDrag };
+  return { collapsed, dragging, toggle: sidebar.toggle, startDrag };
 }

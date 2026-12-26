@@ -23,7 +23,7 @@ simple, minimal, large — "broad strokes", sized like the Google Store
 5. **Same thing, same look.** Reuse the shared component instead of restyling in place:
    `LangBadge` for a language label, `.card`, `.btn-primary`, `.btn-secondary`, `.field`,
    `.page-title` (every page's `h1`, no exceptions — the loading page draws it too), `BackLink` above a
-   sub-page's title (it leads to where the learner came from, `lib/came-from.ts`; its `href` is only for a page opened
+   sub-page's title (it leads to where the learner came from, `dom/came-from.ts`; its `href` is only for a page opened
    directly, and an address is opened in place with `openAddress`, never a bare `pushState`), `LibraryRow` for a saved video or article, `TopStrip`, `BottomSheet`,
    `DaysBar` for days towards a reward, `RewardShelf` for the rewards (emblems, not cartoons:
    `AGENTS.md` rule 10).
@@ -43,7 +43,7 @@ simple, minimal, large — "broad strokes", sized like the Google Store
    (`/path/?lang=en&skill=B2.2.1`, `PathScene`): the scene and its three aims, then the talk under them. No monster beside page titles.
 8. **The strip above the page is silent by default.** It shows only news, decided by `lib/top-strip.ts`:
    a reward just earned (`TopStrip`, any page, once), once after signing up with a passkey the advice
-   to add a second way to sign in (`lib/second-way.ts`, Translate only), or the install offer (`InstallBanner`, Translate only). No standing goals or progress there.
+   to add a second way to sign in (`client/second-way.ts`, Translate only), or the install offer (`InstallBanner`, Translate only). No standing goals or progress there.
    Above it, while the site is in beta, `BetaBar` stands on every page but onboarding and cannot be closed (owner,
    2026-12-24): it opens the feedback form (`ReportSheet`) in place. The sign-in page only says "beta", with no link:
    the form needs an account.
@@ -217,7 +217,7 @@ checked is named in the reply. A bug the owner finds on a device becomes a row h
 
 The emoji picker passes them in both its places: `VIEWS=all PAGES=icons,words pnpm --filter @polyglot/web visual`.
 An iPhone's keyboard covers the page **without resizing it**: `innerHeight`, `dvh` and `position: fixed` do not notice.
-Only `visualViewport` does, so a tall popover, or one with a field, takes its place from `lib/visible-spot.ts`. The audit
+Only `visualViewport` does, so a tall popover, or one with a field, takes its place from `dom/visible-spot.ts`. The audit
 imitates that keyboard; the real one still needs an iPhone.
 
 ## Do not make the learner wait for a save
@@ -548,7 +548,7 @@ drawing. It is glad with the learner or thinks; it is never sad, ill or angry wi
 Another person is shown by `PersonRow`: their monster, nickname and the actions.
 `/monster/` is where it is built. One floating Save bar (`.floating-bar`) serves the monster and the nickname together, with a small live monster on phones.
 No piercings or anything else a parent would mind: children build monsters too. A random monster wears one or two extras and nothing
-unfriendly (`randomMonster`). A monster in the static page carries `data-prerendered` (`lib/prerendered.ts`), so the
+unfriendly (`randomMonster`). A monster in the static page carries `data-prerendered` (`dom/prerendered.ts`), so the
 app's one never flashes before the learner's.
 The logo beside the app's name (`BrandMark`) and the browser tab's icon (`showTabIcon`) are the learner's monster too, on the
 logo's navy tile. Signed-out pages and the installed app's icon keep the app's own.

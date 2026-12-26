@@ -74,7 +74,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
 import { createPath } from "../client/path";
-import { openAddress } from "../lib/came-from";
+import { openAddress } from "../dom/came-from";
 import { t } from "../vue/i18n";
 import { isPlainClick } from "../lib/navigation";
 import { skillHref } from "../lib/path-stage";

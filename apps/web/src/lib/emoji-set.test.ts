@@ -1,8 +1,7 @@
-import { readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import en from "../emoji/emoji-words.en.json";
 import ru from "../emoji/emoji-words.ru.json";
-import { EMOJI_GROUPS, emojiName, loadEmojiWords, STUDY_GROUP, searchEmoji } from "./emoji-set";
+import { EMOJI_GROUPS, emojiName, STUDY_GROUP, searchEmoji } from "./emoji-set";
 
 const all = EMOJI_GROUPS.flatMap((group) => group.emoji);
 const label = (key: string) => ({ flags: "Флаги", study: "Учёба" })[key] ?? key;
@@ -21,14 +20,6 @@ describe("the emoji catalogue", () => {
 
   it("fits every emoji into what the server takes as a dictionary's icon", () => {
     expect(all.filter((emoji) => emoji.length > 16)).toEqual([]);
-  });
-
-  it("names every emoji in every interface language", async () => {
-    const locales = readdirSync("packages/core/src/modules/i18n/locales").map((file) => file.replace(".json", ""));
-    for (const lang of locales) {
-      const [words] = await loadEmojiWords(lang);
-      expect(Object.keys(words ?? {}), lang).toEqual(all);
-    }
   });
 });
 

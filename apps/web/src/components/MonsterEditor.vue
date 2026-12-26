@@ -9,10 +9,10 @@
       <div class="card grid place-items-center">
         <MonsterFigure :monster="draft" :face="face" class="my-2 h-44 w-44 sm:h-60 sm:w-60" />
         <div class="mt-4 flex flex-wrap justify-center gap-2">
-          <button type="button" class="btn-secondary" @click="change(randomMonster(Math.random))">
+          <button type="button" class="btn-secondary" @click="editor.random">
             <Dices class="size-5" aria-hidden="true" />{{ t("web.monster.random") }}
           </button>
-          <button type="button" class="btn-secondary" :disabled="past.length === 0" @click="undo">
+          <button type="button" class="btn-secondary" :disabled="past.length === 0" @click="editor.undo">
             <Undo2 class="size-5" aria-hidden="true" />{{ t("web.monster.undo") }}
           </button>
         </div>
@@ -21,19 +21,19 @@
       <div class="card lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <div class="flex" role="group" :aria-label="t('web.monster.title')">
           <button
-            v-for="(parts, name) in GROUPS"
+            v-for="(parts, name) in PART_GROUPS"
             :key="name"
             type="button"
             class="group-tab"
             :aria-pressed="parts.includes(part)"
-            @click="part = parts[0]!"
+            @click="editor.open(parts[0]!)"
           >
             {{ t(`web.monster.group.${name}`) }}
           </button>
         </div>
         <div class="rounded-b-2xl bg-surface-muted px-3 pb-3 sm:px-4 sm:pb-4">
           <div class="flex flex-wrap gap-x-5 border-b border-line" role="group" :aria-label="t(`web.monster.group.${group}`)">
-            <button v-for="name in GROUPS[group]" :key="name" type="button" class="part-tab" :aria-pressed="part === name" @click="part = name">
+            <button v-for="name in PART_GROUPS[group]" :key="name" type="button" class="part-tab" :aria-pressed="part === name" @click="editor.open(name)">
               {{ t(`web.monster.part.${name}`) }}
             </button>
           </div>
@@ -47,7 +47,7 @@
                   :name="part"
                   :checked="draft[part] === option"
                   :aria-label="t('web.monster.option', { n: index + 1 })"
-                  @change="change({ ...draft, [part]: option })"
+                  @change="editor.change({ ...draft, [part]: option })"
                 />
                 <MonsterFigure :monster="{ ...draft, [part]: option }" :close="CLOSE_UP.has(part)" class="h-16 w-full sm:h-20 lg:h-28" />
                 <Check v-if="draft[part] === option" class="absolute right-1.5 top-1.5 size-5 rounded-full bg-primary p-0.5 text-primary-fg" aria-hidden="true" />
@@ -70,7 +70,6 @@
           maxlength="40"
           :aria-invalid="problem !== null"
           aria-describedby="nickname-hint"
-          @input="problem = null"
         />
         <p id="nickname-hint" class="mt-2 text-sm" :class="problem ? 'text-danger' : 'text-ink-muted'" aria-live="polite">
           {{ t(problem ? `web.monster.problem.${problem}` : "web.monster.nicknameHint") }}
@@ -80,15 +79,15 @@
       <div class="card lg:col-span-2">
         <h2 class="text-xl font-bold">{{ t("web.monster.ready") }}</h2>
         <div class="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3">
-          <button v-for="(monster, index) in ready" :key="index" type="button" class="option" :aria-label="t('web.monster.take', { n: index + 1 })" @click="change(monster)">
+          <button v-for="(monster, index) in ready" :key="index" type="button" class="option" :aria-label="t('web.monster.take', { n: index + 1 })" @click="editor.change(monster)">
             <MonsterFigure :monster="monster" class="h-20 w-full" />
           </button>
         </div>
         <div class="mt-4 flex flex-wrap gap-2">
-          <button type="button" class="btn-secondary" @click="ready = crowd()">
+          <button type="button" class="btn-secondary" @click="editor.moreReady">
             <RefreshCw class="size-5" aria-hidden="true" />{{ t("web.monster.more") }}
           </button>
-          <button type="button" class="btn-secondary" :disabled="sameMonster(draft, DEFAULT_MONSTER)" @click="change(DEFAULT_MONSTER)">
+          <button type="button" class="btn-secondary" :disabled="sameMonster(draft, DEFAULT_MONSTER)" @click="editor.change(DEFAULT_MONSTER)">
             {{ t("web.monster.default") }}
           </button>
         </div>
@@ -108,108 +107,35 @@
 </template>
 
 <script setup lang="ts">
-import { ApiError } from "../lib/api-error";
-import {
-  checkNickname,
-  DEFAULT_MONSTER,
-  MONSTER_PARTS,
-  type Monster,
-  type MonsterPart,
-  type NicknameProblem,
-  randomMonster,
-} from "@polyglot/core/learner-profile";
+import { DEFAULT_MONSTER, MONSTER_PARTS, type MonsterPart } from "@polyglot/core/learner-profile";
 import { Check, Dices, RefreshCw, Undo2 } from "lucide-vue-next";
-import { computed, onMounted, ref, shallowRef } from "vue";
-import { api } from "../platform/api";
+import { computed, onMounted, ref } from "vue";
+import { createMonsterEditor, groupOf, PART_GROUPS } from "../client/monster-editor";
+import { sameMonster } from "../client/own-monster";
 import { t } from "../vue/i18n";
-import { loadMe, me } from "../vue/me";
-import type { MonsterFace } from "../lib/monster-art";
-import { sameMonster, setOwnMonster } from "../vue/own-monster";
-import { toast } from "../vue/toast";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import MonsterFigure from "./MonsterFigure.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 
 const emit = defineEmits<{ saved: [] }>();
 
-type Group = "shape" | "face" | "hair" | "extras";
-const GROUPS: Record<Group, readonly MonsterPart[]> = {
-  shape: ["body", "ears", "color"],
-  face: ["eyes", "brows", "nose", "mouth", "mark"],
-  hair: ["hair", "hairColor"],
-  extras: ["glasses", "earrings"],
-};
 // Too small to tell apart on a whole monster. Earrings are not here: they hang outside the face.
 const CLOSE_UP: ReadonlySet<MonsterPart> = new Set(["eyes", "brows", "nose", "mouth", "mark", "glasses"]);
-const READY_COUNT = 6;
 
-const crowd = () => Array.from({ length: READY_COUNT }, () => randomMonster(Math.random));
-
-const loaded = ref(false);
-const draft = shallowRef<Monster>(DEFAULT_MONSTER);
-const past = shallowRef<Monster[]>([]);
-const ready = shallowRef(crowd());
-const part = ref<MonsterPart>("body");
-const nickname = ref("");
-const problem = ref<NicknameProblem | "taken" | null>(null);
-const face = ref<MonsterFace>("calm");
-const busy = ref(false);
-const failed = ref(false);
+const editor = useScreen(createMonsterEditor);
+const { loaded, draft, past, ready, part, problem, face, busy, failed } = fieldsOf(editor);
+const nickname = computed({ get: () => editor.get().nickname, set: editor.name });
+const group = computed(() => groupOf(part.value));
+const unsaved = computed(editor.unsaved);
 const field = ref<HTMLInputElement | null>(null);
 
-const group = computed(() => (Object.keys(GROUPS) as Group[]).find((name) => GROUPS[name].includes(part.value)) ?? "shape");
-const unsaved = computed(() => {
-  const saved = me.value?.profile;
-  return !saved || nickname.value.trim() !== saved.nickname || !sameMonster(draft.value, saved.monster);
-});
-
-function change(monster: Monster): void {
-  past.value = [...past.value, draft.value];
-  draft.value = monster;
-  face.value = "calm";
-}
-
-function undo(): void {
-  const previous = past.value.at(-1);
-  if (!previous) return;
-  past.value = past.value.slice(0, -1);
-  draft.value = previous;
-  face.value = "calm";
-}
-
-function refuse(reason: NicknameProblem | "taken"): void {
-  problem.value = reason;
-  field.value?.focus();
-}
-
 async function save(): Promise<void> {
-  failed.value = false;
-  const check = checkNickname(nickname.value);
-  if (!check.ok) return refuse(check.problem);
-  busy.value = true;
-  try {
-    const profile = await api.saveProfile({ nickname: check.nickname, monster: draft.value });
-    if (me.value) me.value = { ...me.value, profile };
-    setOwnMonster(profile.monster);
-    nickname.value = profile.nickname;
-    face.value = "happy";
-    toast(t("web.common.saved"));
-    emit("saved");
-  } catch (error) {
-    if (error instanceof ApiError && error.code === "nickname_taken") refuse("taken");
-    else failed.value = true;
-  } finally {
-    busy.value = false;
-  }
+  const outcome = await editor.save();
+  if (outcome === "saved") emit("saved");
+  if (outcome === "refused") field.value?.focus();
 }
 
-onMounted(async () => {
-  const learner = await loadMe();
-  if (learner?.profile) {
-    draft.value = learner.profile.monster;
-    nickname.value = learner.profile.nickname;
-  }
-  loaded.value = true;
-});
+onMounted(editor.load);
 </script>
 
 <style scoped>

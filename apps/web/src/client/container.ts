@@ -1,10 +1,14 @@
 import { type Access, createAccess } from "./access";
+import { type Account, createAccount } from "./account";
+import { type AccountData, createAccountData } from "./account-data";
 import { type Appearance, createAppearance } from "./appearance";
 import { createDayPlace, type DayPlace } from "./day-place";
+import type { Connection, Updates } from "./device-ports";
 import { createFirstSteps, type FirstSteps } from "./first-steps";
 import { createFreshness, type Freshness } from "./freshness";
 import { createFriendNews, type FriendNews } from "./friend-news";
 import { createGameSwitches, type GameSwitches } from "./game-switches";
+import { createInstall, type Install } from "./install";
 import { createLanguage, type Language } from "./language";
 import { createLearner, type Learner } from "./learner";
 import { createLevelTests, type LevelTests } from "./level-test";
@@ -15,7 +19,11 @@ import { createOutbox, type Outbox } from "./outbox";
 import { createOwnMonster, type OwnMonster } from "./own-monster";
 import type { Ports, Release } from "./ports";
 import { createPractice, type Practice } from "./practice";
+import { createPushes, type Pushes } from "./pushes";
 import { createQueue, type Queue } from "./queue";
+import { createTypedTopic, type TypedTopic } from "./reminders-form";
+import { createReport, type Report } from "./report";
+import { createSecondWay, type SecondWay } from "./second-way";
 import { createSettings, type SettingsScreen } from "./settings";
 import { createSharing, type Sharing } from "./sharing";
 import { once } from "./store";
@@ -33,6 +41,8 @@ interface Shared {
   readonly freshness: Freshness;
   readonly friendNews: FriendNews;
   readonly release: Release;
+  readonly updates: Updates;
+  readonly connection: Connection;
   readonly outbox: Outbox;
   readonly practice: Practice;
   readonly toasts: Toasts;
@@ -51,6 +61,13 @@ interface Shared {
   readonly appearance: Appearance;
   readonly gameSwitches: GameSwitches;
   readonly likes: Likes;
+  readonly account: Account;
+  readonly accountData: AccountData;
+  readonly install: Install;
+  readonly pushes: Pushes;
+  readonly report: Report;
+  readonly secondWay: SecondWay;
+  readonly typedTopic: TypedTopic;
 }
 
 /** What a screen may ask for: it names the few things it needs, and gets them here. */
@@ -104,6 +121,22 @@ export function createClient(ports: Ports): Client {
   const appearance = once(() => createAppearance(ports));
   const freshness = once(() => createFreshness(ports));
   const friendNews = once(() => createFriendNews({ ...ports, learner: learner() }));
+  const account = once(() =>
+    createAccount({
+      ...ports,
+      outbox: outbox(),
+      accountData: accountData(),
+      pushes: pushes(),
+    }),
+  );
+  const accountData = once(() => createAccountData(ports));
+  const install = once(() =>
+    createInstall({ ...ports, firstSteps: firstSteps(), language: language(), toasts: toasts() }),
+  );
+  const pushes = once(() => createPushes({ ...ports, settings: settings() }));
+  const report = once(() => createReport({ ...ports, language: language(), toasts: toasts() }));
+  const secondWay = once(() => createSecondWay(ports));
+  const typedTopic = once(createTypedTopic);
 
   const shared: Shared = {
     get language() {
@@ -126,6 +159,12 @@ export function createClient(ports: Ports): Client {
     },
     get release() {
       return ports.release;
+    },
+    get updates() {
+      return ports.updates;
+    },
+    get connection() {
+      return ports.connection;
     },
     get outbox() {
       return outbox();
@@ -177,6 +216,27 @@ export function createClient(ports: Ports): Client {
     },
     get likes() {
       return likes();
+    },
+    get account() {
+      return account();
+    },
+    get accountData() {
+      return accountData();
+    },
+    get install() {
+      return install();
+    },
+    get pushes() {
+      return pushes();
+    },
+    get report() {
+      return report();
+    },
+    get secondWay() {
+      return secondWay();
+    },
+    get typedTopic() {
+      return typedTopic();
     },
   };
   // The ports stand behind the shared things, not copied beside them: a copy would make all of them at once.

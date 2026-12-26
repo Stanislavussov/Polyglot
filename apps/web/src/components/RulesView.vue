@@ -70,7 +70,7 @@
 import { Check, ChevronRight } from "lucide-vue-next";
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { createRules, languageOfRun, lessonOfTopic, type RulesPlace, topicGroups } from "../client/rules";
-import { cameFrom, openAddress } from "../lib/came-from";
+import { cameFrom, openAddress } from "../dom/came-from";
 import { t } from "../vue/i18n";
 import { isPlainClick } from "../lib/navigation";
 import { languageName } from "../vue/settings";

@@ -6,7 +6,7 @@
         v-if="items.length > 0"
         type="button"
         class="-mr-2 -mt-2 min-h-11 shrink-0 rounded-full px-2 text-sm font-semibold text-primary state-layer"
-        @click="clear"
+        @click="history.clear"
       >
         {{ t("web.translate.clearHistory") }}
       </button>
@@ -35,13 +35,13 @@
           class="inline-flex size-11 shrink-0 items-center justify-center text-ink-muted hover:text-danger"
           :aria-label="t('web.translate.removeFromHistory', { word: item.text })"
           :title="t('web.translate.removeFromHistory', { word: item.text })"
-          @click="forget(item.id)"
+          @click="history.forget(item.id)"
         >
           <Trash2 class="size-4" aria-hidden="true" />
         </button>
       </li>
     </ul>
-    <button v-if="more" type="button" class="btn-secondary mt-4" :disabled="busy" @click="run(loadMore)">{{ t("web.translate.showMore") }}</button>
+    <button v-if="more" type="button" class="btn-secondary mt-4" :disabled="busy" @click="history.loadMore">{{ t("web.translate.showMore") }}</button>
     <p v-if="failed" role="alert" class="mt-4 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
   </section>
 </template>
@@ -49,54 +49,19 @@
 <script setup lang="ts">
 import { Trash2 } from "lucide-vue-next";
 import { nextTick, onMounted, ref } from "vue";
-import { api } from "../platform/api";
-import { lang, t } from "../vue/i18n";
+import { createLookedUp } from "../client/extension";
 import { longDate } from "../lib/format";
-import type { ExtensionHistoryPage } from "../lib/types";
+import { lang, t } from "../vue/i18n";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 
-const items = ref<ExtensionHistoryPage["items"]>([]);
-const more = ref(false);
-const loaded = ref(false);
-const busy = ref(false);
-const failed = ref(false);
+const history = useScreen(createLookedUp);
+const { items, more, loaded, busy, failed } = fieldsOf(history);
 const root = ref<HTMLElement | null>(null);
 
 const hostOf = (url: string) => new URL(url).hostname;
 
-async function run(action: () => Promise<void>): Promise<void> {
-  busy.value = true;
-  failed.value = false;
-  try {
-    await action();
-  } catch {
-    failed.value = true;
-  } finally {
-    busy.value = false;
-  }
-}
-
-async function loadMore(): Promise<void> {
-  const page = await api.extensionHistory(items.value.at(-1)?.id);
-  items.value.push(...page.items);
-  more.value = page.more;
-  loaded.value = true;
-}
-
-const forget = (id: number) =>
-  run(async () => {
-    await api.forgetExtensionWord(id);
-    items.value = items.value.filter((item) => item.id !== id);
-  });
-
-const clear = () =>
-  run(async () => {
-    await api.clearExtensionHistory();
-    items.value = [];
-    more.value = false;
-  });
-
 onMounted(async () => {
-  await run(loadMore);
+  await history.loadMore();
   if (window.location.hash !== "#history") return;
   // The browser looked for this place before it was drawn.
   await nextTick();

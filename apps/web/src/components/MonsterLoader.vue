@@ -30,7 +30,7 @@
 </template>
 
 <script setup lang="ts">
-import { PRERENDERED } from "../lib/prerendered";
+import { PRERENDERED } from "../dom/prerendered";
 import MonsterBody from "./MonsterBody.vue";
 
 defineProps<{ label?: string; compact?: boolean; inline?: boolean; onMuted?: boolean }>();

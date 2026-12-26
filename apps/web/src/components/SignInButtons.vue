@@ -40,10 +40,11 @@
 
 <script setup lang="ts">
 import { Fingerprint } from "lucide-vue-next";
-import { onMounted, ref } from "vue";
-import { startGoogleSignIn } from "../lib/google-sign-in";
-import { lang, t } from "../vue/i18n";
-import { loadTelegramWidget, openTelegramLogin } from "../lib/sign-in-widgets";
+import { onMounted } from "vue";
+import { createDoors } from "../client/sign-in";
+import type { TelegramLoginUser } from "../lib/types";
+import { t } from "../vue/i18n";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import GoogleLogo from "./GoogleLogo.vue";
 import TelegramLogo from "./TelegramLogo.vue";
 
@@ -51,7 +52,7 @@ import TelegramLogo from "./TelegramLogo.vue";
 const props = defineProps<{
   botId: number | null;
   googleClientId: string | null;
-  /** Face ID, fingerprint or device PIN; the parent asks `passkeysWork` first. */
+  /** Face ID, fingerprint or device PIN; the parent knows whether they work here. */
   passkey?: boolean;
   busy?: boolean;
   /** The bot's sign-in link; without it the button opens Telegram's own window, which asks for a phone number. */
@@ -64,32 +65,18 @@ const emit = defineEmits<{
   unavailable: [];
 }>();
 
-const telegram = ref<"loading" | "ready" | "failed">("loading");
+const doors = useScreen(createDoors);
+const { telegram } = fieldsOf(doors);
 
 function openTelegram(): void {
-  if (props.botId === null) return;
-  if (!openTelegramLogin(props.botId, lang.value, (user) => emit("telegram", user))) emit("unavailable");
+  if (props.botId !== null && !doors.openTelegram(props.botId, (user) => emit("telegram", user))) emit("unavailable");
 }
 
-// Google answers by opening the page again (takeGoogleReturn). Blocked storage would leave that answer unproven.
 function openGoogle(): void {
-  if (!props.googleClientId) return;
-  try {
-    startGoogleSignIn(props.googleClientId, lang.value);
-  } catch {
-    emit("unavailable");
-  }
+  if (props.googleClientId && !doors.openGoogle(props.googleClientId)) emit("unavailable");
 }
 
-onMounted(() => {
-  if (props.botId !== null && !props.telegramHref) {
-    loadTelegramWidget().then(
-      () => (telegram.value = "ready"),
-      () => {
-        telegram.value = "failed";
-        emit("unavailable");
-      },
-    );
-  }
+onMounted(async () => {
+  if (props.botId !== null && !props.telegramHref && !(await doors.prepare())) emit("unavailable");
 });
 </script>

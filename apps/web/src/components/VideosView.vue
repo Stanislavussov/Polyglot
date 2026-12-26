@@ -198,7 +198,7 @@ import {
   videoSection,
   videoSections,
 } from "../client/videos";
-import { openAddress } from "../lib/came-from";
+import { openAddress } from "../dom/came-from";
 import type { Video, VideoCreatorGroupId } from "../lib/learn-types";
 import { client } from "../vue/client";
 import { t } from "../vue/i18n";

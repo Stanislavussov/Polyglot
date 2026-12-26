@@ -19,13 +19,13 @@
             :aria-pressed="notif.channel === channel"
             :disabled="subscribing || (channel === 'web' && !appCanNotify)"
             class="filter-chip !px-3"
-            @click="chooseChannel(channel)"
+            @click="form.chooseChannel(channel)"
           >
             {{ t(`web.notif.channel.${channel}`) }}
           </button>
         </div>
         <p v-if="!appCanNotify" class="mt-2 text-sm text-ink-muted">{{ t("web.notif.channelInstallHint") }}</p>
-        <p v-else-if="permissionDenied" class="mt-2 text-sm text-ink-muted">{{ t("web.notif.channelDenied") }}</p>
+        <p v-else-if="denied" class="mt-2 text-sm text-ink-muted">{{ t("web.notif.channelDenied") }}</p>
       </fieldset>
 
       <fieldset>
@@ -33,7 +33,7 @@
         <p class="mb-2 text-sm text-ink-muted">{{ t("web.notif.timesHint", { max: notif.options.maxTimes }) }}</p>
         <!-- The chosen times as chips plus one "add" list: a grid of 48 buttons buried the two that mattered. -->
         <ul class="flex flex-wrap gap-2">
-          <li v-for="slot in sortedTimes" :key="slot">
+          <li v-for="slot in form.times()" :key="slot">
             <button
               type="button"
               class="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary-soft px-4 text-sm font-semibold tabular-nums text-primary-soft-fg disabled:opacity-50"
@@ -61,7 +61,7 @@
         <AppSelect id="notif-type" :model-value="notif.type" :options="typeOptions" @update:model-value="(value) => save({ type: value as NotificationType })" />
       </div>
 
-      <div v-if="sendsDeck">
+      <div v-if="sendsDeck(notif)">
         <label class="mb-1 block text-sm font-medium" for="notif-batch">{{ t("web.notif.batch") }}</label>
         <AppSelect id="notif-batch" :model-value="String(notif.batchSize)" :options="batchOptions" @update:model-value="(value) => save({ batchSize: Number(value) })" />
       </div>
@@ -85,12 +85,12 @@
         <p id="notif-context-hint" class="mb-2 text-sm text-ink-muted">{{ t("web.notif.contextHint") }}</p>
         <textarea
           id="notif-context"
-          :value="typedTopic ?? notif.context ?? ''"
+          :value="form.topic()"
           class="field min-h-24"
           maxlength="500"
           aria-describedby="notif-context-hint"
-          @input="typedTopic = ($event.target as HTMLTextAreaElement).value"
-          @change="saveTopic"
+          @input="form.typeTopic(($event.target as HTMLTextAreaElement).value)"
+          @change="form.saveTopic"
         />
       </div>
     </template>
@@ -100,121 +100,27 @@
   </div>
 </template>
 
-<script lang="ts">
-/** The topic as typed, until the server has it: outside the component, so a failed save does not lose it with the sheet. */
-const typedTopic = ref<string | null>(null);
-</script>
-
 <script setup lang="ts">
-import { browserZone } from "../lib/browser-zone";
 import { X } from "lucide-vue-next";
-import { computed, onBeforeUnmount, ref } from "vue";
+import { computed } from "vue";
+import { createRemindersForm, sendsDeck } from "../client/reminders-form";
+import type { NotificationChannel, NotificationType } from "../lib/types";
 import { t } from "../vue/i18n";
-import { reminders as notif, saveNotifications } from "../vue/settings";
-import { toastFailure } from "../vue/toast";
+import { reminders as notif } from "../vue/settings";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import AppSelect from "./AppSelect.vue";
-import { dismissOffer, isStandalone, pushPermission, pushSupported, subscribeThisDevice } from "../lib/push";
-import type { NotificationChannel, NotificationPatch, NotificationType } from "../lib/types";
-
-// The bot's grid: every half hour of the day.
-const SLOTS = Array.from({ length: 48 }, (_, slot) => {
-  const minutes = slot * 30;
-  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-});
 
 const CHANNELS: NotificationChannel[] = ["bot", "web"];
-// Only an app opened from the home screen can receive pushes on iOS, so a browser tab never offers it.
-const appCanNotify = isStandalone() && pushSupported();
-const permissionDenied = ref(appCanNotify && pushPermission() === "denied");
 
-async function chooseChannel(channel: NotificationChannel): Promise<void> {
-  if (channel === notif.value?.channel) return;
-  if (channel === "bot") {
-    dismissOffer();
-    return save({ channel });
-  }
-  const key = notif.value?.pushPublicKey;
-  if (!key) return;
-  subscribing.value = true;
-  failed.value = null;
-  try {
-    const subscribed = await subscribeThisDevice(key, false);
-    permissionDenied.value = !subscribed;
-    if (!subscribed) return;
-  } catch {
-    failed.value = "web.common.error";
-    return;
-  } finally {
-    subscribing.value = false;
-  }
-  await save({ channel });
-}
+const form = useScreen(createRemindersForm);
+const { appCanNotify, deviceZone, save, canToggle, toggleTime } = form;
+const { subscribing, denied, saved, failed } = fieldsOf(form);
 
-const subscribing = ref(false);
-const saved = ref(false);
-const failed = ref<"web.common.error" | "web.notif.notSaved" | null>(null);
-
-// Contextual and expressions reminders bring AI content, never a deck, so the deck size does nothing for them.
-const sendsDeck = computed(() => notif.value?.type !== "contextual" && notif.value?.type !== "expressions");
-
-const deviceZone = browserZone();
-
-const timezones = computed(() => {
-  const current = notif.value?.timezone ?? "UTC";
-  const all = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
-  return [...new Set([current, ...(deviceZone ? [deviceZone] : []), "UTC", ...all])];
-});
-
-const sortedTimes = computed(() => [...(notif.value?.times ?? [])].sort());
-const freeSlots = computed(() =>
-  SLOTS.filter((slot) => !notif.value?.times.includes(slot)).map((slot) => ({ value: slot, label: slot })),
-);
-
+const asOptions = (values: readonly string[]) => values.map((value) => ({ value, label: value }));
+const freeSlots = computed(() => asOptions(form.freeSlots()));
 const typeOptions = computed(() =>
   (notif.value?.options.types ?? []).map((type) => ({ value: type, label: t(`web.notif.type.${type}`) })),
 );
-const batchOptions = computed(() => (notif.value?.options.batchSizes ?? []).map((size) => ({ value: String(size), label: String(size) })));
-const timezoneOptions = computed(() => timezones.value.map((zone) => ({ value: zone, label: zone })));
-
-// The last time cannot be removed: an empty schedule means "not configured", as in the bot.
-function canToggle(slot: string): boolean {
-  const times = notif.value?.times ?? [];
-  if (times.includes(slot)) return times.length > 1;
-  return times.length < (notif.value?.options.maxTimes ?? 0);
-}
-
-function toggleTime(slot: string): void {
-  const times = notif.value?.times ?? [];
-  void save({ times: times.includes(slot) ? times.filter((time) => time !== slot) : [...times, slot] });
-}
-
-let closed = false;
-
-/** Shown as saved at once; a refusal after the sheet has closed is told over the page. */
-async function save(patch: NotificationPatch): Promise<void> {
-  saved.value = true;
-  failed.value = null;
-  try {
-    await saveNotifications(patch);
-    if (patch.context !== undefined && topicOf(typedTopic.value) === patch.context) typedTopic.value = null;
-  } catch {
-    saved.value = false;
-    failed.value = "web.notif.notSaved";
-    if (closed) toastFailure(t("web.notif.notSaved"));
-  }
-}
-
-const topicOf = (text: string | null): string | null => text?.trim() || null;
-
-function saveTopic(): void {
-  if (typedTopic.value === null || !notif.value) return;
-  const context = topicOf(typedTopic.value);
-  if (context !== notif.value.context) void save({ context });
-}
-
-// Escape or a pull down closes the sheet with the cursor still in the box, and then no `change` comes.
-onBeforeUnmount(() => {
-  closed = true;
-  saveTopic();
-});
+const batchOptions = computed(() => asOptions((notif.value?.options.batchSizes ?? []).map(String)));
+const timezoneOptions = computed(() => asOptions(form.zones()));
 </script>

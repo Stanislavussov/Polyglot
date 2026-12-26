@@ -200,20 +200,21 @@ Behavioral invariants, not API surface — read source for signatures.
 ### Screens apart from components — `apps/web/src`
 
 The library that draws the site can be swapped without touching what the site does (owner, 2026-12-26: Vue now, React later).
-Five folders, each knowing only what stands above it; `pnpm lint:deps` breaks the build on an import against the arrows:
+Six folders, each knowing only what stands above it; `pnpm lint:deps` breaks the build on an import against the arrows:
 
 | Folder | Holds | Knows |
 | --- | --- | --- |
 | `lib/` | plain functions and types | core |
 | `client/` | what a screen knows and does; the ports it asks for | `lib/` |
 | `platform/` | how a browser does it: requests, storage, vibration, the live stream | `client/`, `lib/` |
-| `vue/` | how Vue follows it: refs over the stores, gestures, focus, icons | all three |
-| `components/` | what is drawn and which press calls what | `vue/`, `client/`, `lib/` |
+| `dom/` | the page a component stands in: history, scrolling, the tab's icon | `lib/` |
+| `vue/` | how Vue follows it: refs over the stores, gestures, focus, icons | all of them |
+| `components/` | what is drawn and which press calls what | `vue/`, `client/`, `dom/`, `lib/` |
 
-- **To swap the library, replace `vue/` and `components/`.** The other three name no library. A phone app also replaces
-  `platform/`. `client/tsconfig.json` has no DOM and runs in the build, so nothing of a browser slips in either.
-- **`webNotMovedYet` in `.dependency-cruiser.cjs` lists the files written before the layers.** It only gets shorter: move a
-  file's logic to `client/`, take the file off. Never add to it; a new screen starts in `client/`.
+- **To swap the library, replace `vue/` and `components/`.** The others name no library. A phone app also replaces
+  `platform/` and `dom/`. `client/tsconfig.json` has no DOM, covers `client/` and `lib/` and runs in the build, so nothing
+  of a browser slips into them either.
+- **There are no exceptions to the arrows, and none are added:** a new screen starts in `client/`.
 - **A screen asks for interfaces, never for who does the work.** `client/ports.ts` names what screens need; a screen takes
   only its own part of them (`ReviewPorts`). `createClient(ports)` in `container.ts` is the one place that puts everything
   together: what the app has one of (the learner, the settings, the language, the outbox, toasts) is made once and handed to
@@ -316,7 +317,7 @@ Five folders, each knowing only what stands above it; `pnpm lint:deps` breaks th
   shows beside it: most famous templates are somebody's photo or film still and are not free (owner, 2026-12-26). The allowance is its own
   (`meme_talk` setting, zero credits). Which memes were seen is kept on the device (`client/meme-talk.ts`); those marked `famous` come first.
 - What is still being tried out is not shown until the server says who may open it; whoever had it on the last visit sees it at once
-  (`apps/web/src/vue/tried-out.ts`), or its tile would push the page down on every visit.
+  (`apps/web/src/client/tried-out.ts`), or its tile would push the page down on every visit.
 - "Radio intercept" (for testers until it is opened in the admin panel) is a listening game: turn a knob until a voice comes through the noise,
   then put its sentence together. It says the phrases of the run and plays the run's recordings (`public/run/audio`), a clip fetched only when its
   wave comes, so listening costs nothing on any plan. In `apps/web/src`, `lib/radio/radio.ts` holds the rules (the dial, the tiles, the verdict),

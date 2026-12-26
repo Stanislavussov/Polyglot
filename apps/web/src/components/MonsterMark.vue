@@ -11,7 +11,7 @@
 </template>
 
 <script setup lang="ts">
-import { PRERENDERED } from "../lib/prerendered";
+import { PRERENDERED } from "../dom/prerendered";
 import { ownMonster } from "../vue/own-monster";
 import MonsterBody from "./MonsterBody.vue";
 </script>

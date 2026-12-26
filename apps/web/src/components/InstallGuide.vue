@@ -1,5 +1,5 @@
 <template>
-  <BottomSheet :open="installGuide.open && steps.length > 0" @close="closeInstallGuide('later')">
+  <BottomSheet :open="guide.open && steps.length > 0" @close="install.close('later')">
     <template #title>{{ t("web.pwa.installTitle") }}</template>
 
     <div class="flex items-start gap-3">
@@ -16,20 +16,20 @@
       <h3 ref="heading" tabindex="-1" class="min-w-0 text-xl font-semibold outline-none">{{ t(step.text) }}</h3>
     </div>
 
-    <button v-if="installGuide.auto" type="button" class="filter-reset -ml-3 mt-2" @click="closeInstallGuide('never')">
+    <button v-if="guide.auto" type="button" class="filter-reset -ml-3 mt-2" @click="install.close('never')">
       {{ t("web.install.never") }}
     </button>
 
     <template #footer>
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <button v-if="index === 0" type="button" class="btn-secondary" @click="closeInstallGuide('later')">{{ t("web.install.later") }}</button>
+        <button v-if="index === 0" type="button" class="btn-secondary" @click="install.close('later')">{{ t("web.install.later") }}</button>
         <button v-else type="button" class="btn-secondary" @click="go(index - 1)">{{ t("web.welcome.back") }}</button>
 
-        <button v-if="kind === 'prompt'" type="button" class="btn-primary" @click="install">
+        <button v-if="kind === 'prompt'" type="button" class="btn-primary" @click="install.finish">
           <Download class="size-5" aria-hidden="true" />{{ t("web.pwa.installButton") }}
         </button>
         <button v-else-if="index < steps.length - 1" type="button" class="btn-primary" @click="go(index + 1)">{{ t("web.welcome.next") }}</button>
-        <button v-else type="button" class="btn-primary" @click="closeInstallGuide('done')">{{ t("web.common.done") }}</button>
+        <button v-else type="button" class="btn-primary" @click="install.close('done')">{{ t("web.common.done") }}</button>
       </div>
     </template>
   </BottomSheet>
@@ -52,8 +52,8 @@ import {
 import { type Component, computed, nextTick, ref, watch } from "vue";
 import { t } from "../vue/i18n";
 import { type GuideIcon, guideSteps } from "../lib/install-guide";
-import { closeInstallGuide, currentGuideKind, installGuide, promptInstall } from "../vue/pwa-runtime";
-import { toast } from "../vue/toast";
+import { client } from "../vue/client";
+import { fieldsOf } from "../vue/use-screen";
 import BottomSheet from "./BottomSheet.vue";
 import StepProgress from "./StepProgress.vue";
 
@@ -72,7 +72,9 @@ const ICONS: Record<GuideIcon, Component> = {
   compass: Compass,
 };
 
-const kind = computed(currentGuideKind);
+const { install } = client;
+const { guide } = fieldsOf(install);
+const kind = computed(install.kind);
 const steps = computed(() => guideSteps(kind.value));
 const index = ref(0);
 const step = computed(() => steps.value[index.value] ?? null);
@@ -86,15 +88,9 @@ async function go(next: number): Promise<void> {
 }
 
 watch(
-  () => installGuide.value.open,
+  () => guide.value.open,
   (open) => {
     if (open) index.value = 0;
   },
 );
-
-async function install(): Promise<void> {
-  const accepted = await promptInstall();
-  closeInstallGuide(accepted ? "done" : "later");
-  if (accepted) toast(t("web.pwa.installed"));
-}
 </script>

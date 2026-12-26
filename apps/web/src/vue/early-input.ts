@@ -1,4 +1,6 @@
 import { ref } from "vue";
+import { createPageTitles } from "../client/page-titles";
+import { client } from "./client";
 
 // The translate page shows a plain textarea before the app has loaded, so typing starts at once;
 // the app picks up what was typed and where the caret was when it takes over.
@@ -20,23 +22,11 @@ export function captureEarlyInput(): void {
   earlyFocused.value ||= document.activeElement === field || !!window.__earlyInput;
 }
 
-// The loading page shows the real title from the last visit (in the learner's language), so nothing shifts on load.
-const TITLE_KEY = "pageTitle:";
+const titles = client.open(createPageTitles);
 
-export function rememberedTitle(): string {
-  try {
-    return localStorage.getItem(TITLE_KEY + window.location.pathname) ?? "";
-  } catch {
-    return "";
-  }
-}
+export const rememberedTitle = (): string => titles.of(window.location.pathname);
 
 export function rememberTitle(): void {
   const title = document.querySelector("main h1.page-title")?.textContent?.trim();
-  if (!title) return;
-  try {
-    localStorage.setItem(TITLE_KEY + window.location.pathname, title);
-  } catch {
-    // Storage off: the loader just shows an empty title line.
-  }
+  if (title) titles.remember(window.location.pathname, title);
 }

@@ -9,8 +9,12 @@ export function navigationStep(target: PageName, current: PageName, search: stri
 }
 
 // A plain click switches the view in place; modified clicks (new tab, etc.) keep normal link behaviour.
-export function isPlainClick(
-  event: Pick<MouseEvent, "button" | "metaKey" | "ctrlKey" | "shiftKey" | "altKey">,
-): boolean {
+export function isPlainClick(event: {
+  button: number;
+  metaKey: boolean;
+  ctrlKey: boolean;
+  shiftKey: boolean;
+  altKey: boolean;
+}): boolean {
   return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 }

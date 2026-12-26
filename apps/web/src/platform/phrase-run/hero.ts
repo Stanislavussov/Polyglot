@@ -1,8 +1,8 @@
 import type { Monster } from "@polyglot/core/learner-profile";
 import * as THREE from "three";
 import { drawMonster, drawMonsterBack, type MonsterFace, monsterColor, monsterEars } from "../../lib/monster-art";
-import { monsterPicture, PICTURE_BOX, withColors } from "../../lib/monster-picture";
 import type { Run } from "../../lib/phrase-run/run";
+import { monsterPicture, PICTURE_BOX, withColors } from "../monster-picture";
 import { FLAT, Kit, LANE, SHAPE, SHIELD } from "./scenery/kit";
 
 /**

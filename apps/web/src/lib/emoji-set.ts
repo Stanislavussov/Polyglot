@@ -26,25 +26,16 @@ export const STUDY_GROUP: EmojiGroup = {
     ),
 };
 
-// 30-50 KB a language, so only the languages in use are downloaded, and only once the picker is opened.
-const loaders = import.meta.glob<EmojiWords>("../emoji/emoji-words.*.json", { import: "default" });
-
-/** The learner's language first, then English: it names the emoji, and both find it. */
-export async function loadEmojiWords(lang: string): Promise<EmojiWords[]> {
-  const files = [...new Set([lang, "en"])].map((code) => loaders[`../emoji/emoji-words.${code}.json`]?.());
-  const loaded = await Promise.allSettled(files);
-  return loaded.flatMap((file) => (file.status === "fulfilled" && file.value ? [file.value] : []));
-}
-
-export const emojiName = (emoji: string, words: EmojiWords[]): string => words[0]?.[emoji]?.split("|")[0] ?? emoji;
+export const emojiName = (emoji: string, words: readonly EmojiWords[]): string =>
+  words[0]?.[emoji]?.split("|")[0] ?? emoji;
 
 /** Accents and case never decide a match: "ёлка" is typed "елка", "káva" is typed "kava". */
 const plain = (text: string): string => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 /** The emoji whose words begin with every word of the query; a group named by the query comes whole. */
 export function searchEmoji(
-  groups: EmojiGroup[],
-  words: EmojiWords[],
+  groups: readonly EmojiGroup[],
+  words: readonly EmojiWords[],
   query: string,
   label: (key: string) => string,
 ): EmojiGroup[] {

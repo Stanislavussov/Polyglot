@@ -7,9 +7,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Me } from "../lib/types";
 import { api } from "../platform/api";
+import { client } from "./client";
 import { me, refreshMe } from "./me";
 import { featureAccess } from "./paid-features";
-import { restoreTriedOut } from "./tried-out";
 
 const store = new Map<string, string>();
 
@@ -19,7 +19,7 @@ async function visit(access: Partial<NonNullable<Me["access"]>>): Promise<void> 
 }
 function openAgain(): void {
   me.value = null;
-  restoreTriedOut();
+  client.triedOut.restore();
 }
 
 beforeEach(() => {

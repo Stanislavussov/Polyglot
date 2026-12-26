@@ -1,8 +1,6 @@
 import type { Monster } from "@polyglot/core/learner-profile";
 import { drawMonster, monsterColor } from "./monster-art";
 
-const APP_ICON = "/favicon.svg";
-
 /** The monster on the logo's tile, as SVG in a 64-unit box: public/favicon.svg with the learner's own monster. */
 export function drawMonsterIcon(monster: Monster): string {
   const color = monsterColor(monster);
@@ -17,11 +15,4 @@ export function drawMonsterIcon(monster: Monster): string {
 export function monsterIconUrl(monster: Monster, token: (name: string) => string): string {
   const drawing = drawMonsterIcon(monster).replace(/var\((--[\w-]+)\)/g, (_, name: string) => token(name));
   return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${drawing}</svg>`)}`;
-}
-
-export function showTabIcon(monster: Monster | null): void {
-  const link = document.querySelector<HTMLLinkElement>('link[rel="icon"][type="image/svg+xml"]');
-  if (!link) return;
-  const styles = getComputedStyle(document.documentElement);
-  link.href = monster ? monsterIconUrl(monster, (name) => styles.getPropertyValue(name).trim()) : APP_ICON;
 }

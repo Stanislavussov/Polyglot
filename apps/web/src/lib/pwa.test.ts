@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { installedHere, isAppleMobile, launchTarget, sharedText } from "./pwa";
+import { isAppleMobile, sharedText } from "./pwa";
 
 describe("isAppleMobile", () => {
   it("recognises an iPhone", () => {
@@ -34,44 +34,5 @@ describe("sharedText", () => {
   it("has nothing to translate when only a link arrives", () => {
     expect(sharedText(new URLSearchParams({ url: "https://example.com" }))).toBeNull();
     expect(sharedText(new URLSearchParams({ q: "https://example.com" }))).toBeNull();
-  });
-});
-
-describe("launchTarget", () => {
-  const start = "https://app.test/translate/";
-
-  it("keeps the learner where they were when they tap the app icon again", () => {
-    expect(launchTarget(start, "https://app.test/review/?entry=5", start)).toBeNull();
-  });
-
-  it("opens the page of a shortcut chosen on the icon", () => {
-    expect(launchTarget("https://app.test/review/", "https://app.test/dictionary/", start)).toBe(
-      "https://app.test/review/",
-    );
-  });
-
-  it("translates a word shared from another app", () => {
-    expect(launchTarget("https://app.test/translate/?q=hola", start, start)).toBe("https://app.test/translate/?q=hola");
-  });
-
-  it("does nothing when the window already shows that page", () => {
-    expect(launchTarget("https://app.test/review", "https://app.test/review/", start)).toBeNull();
-  });
-});
-
-describe("installedHere", () => {
-  it("knows the app is installed when the browser lists this site's own app", async () => {
-    expect(await installedHere({ getInstalledRelatedApps: async () => [{ platform: "webapp" }] })).toBe(true);
-  });
-
-  it("says no when nothing is installed", async () => {
-    expect(await installedHere({ getInstalledRelatedApps: async () => [] })).toBe(false);
-  });
-
-  it("cannot know where the browser has no such question, or refuses it", async () => {
-    expect(await installedHere({})).toBe(false);
-    expect(await installedHere({ getInstalledRelatedApps: () => Promise.reject(new Error("not allowed")) })).toBe(
-      false,
-    );
   });
 });

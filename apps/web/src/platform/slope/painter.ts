@@ -1,9 +1,9 @@
 import type { Monster } from "@polyglot/core/learner-profile";
 import { partnerOf, type WordPair } from "@polyglot/core/slope-pairs";
 import { drawMonster } from "../../lib/monster-art";
-import { monsterPicture, PICTURE_BOX, withColors } from "../../lib/monster-picture";
 import type { Room } from "../../lib/slope/hud";
 import { type Answer, ground, type Ride, steepness } from "../../lib/slope/ride";
+import { monsterPicture, PICTURE_BOX, withColors } from "../monster-picture";
 
 /** Draws a ride from the side: snowy hills at sunset. Lengths are the skier's height, up is up. */
 

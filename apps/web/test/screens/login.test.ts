@@ -2,6 +2,7 @@
  * Spec — signing in: which ways are offered, waiting for the bot, a login that comes back in the address, a passkey, a
  * friend's or a promo link on the way, and the one-time link of a test account.
  */
+import { createHash } from "node:crypto";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { fixtures } from "../../scripts/visual-audit/fixtures.mjs";
 import { type Answers, expectStory, Late, OFFLINE, openScreen, Refusal } from "./screen";
@@ -19,6 +20,13 @@ const withPasskeys = () => {
   vi.stubGlobal("PublicKeyCredential", class {});
   // The link to the bot carries a secret: the same one each time here.
   vi.spyOn(crypto, "getRandomValues").mockImplementation((bytes) => bytes);
+  // The browser's own hash answers from another thread, sooner or later than the page is drawn.
+  vi.spyOn(crypto.subtle, "digest").mockImplementation(async (_, data) => {
+    const bytes = ArrayBuffer.isView(data)
+      ? new Uint8Array(data.buffer, data.byteOffset, data.byteLength)
+      : new Uint8Array(data);
+    return new Uint8Array(createHash("sha256").update(bytes).digest()).buffer;
+  });
 };
 const open = (answers: Answers = {}, address = "/login/", options = {}) =>
   openScreen("login", address, { answers: { ...nobody, ...answers }, before: withPasskeys, ...options });
@@ -28,7 +36,6 @@ const stay = (event: Event) => {
 };
 beforeAll(() => document.addEventListener("click", stay));
 afterAll(() => document.removeEventListener("click", stay));
-/** The answers of `crypto.subtle` come at a time of their own. */
 const settled = () => vi.waitFor(() => expect(document.querySelector("a.provider-btn")).toBeTruthy());
 
 it("waits for the bot, and signs in when it was confirmed", async () => {

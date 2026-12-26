@@ -91,5 +91,7 @@ watch(
   (feature) => {
     if (feature) void screen.show(feature);
   },
+  // A link that asks for the plans may have named the feature before this stands on the page.
+  { immediate: true },
 );
 </script>

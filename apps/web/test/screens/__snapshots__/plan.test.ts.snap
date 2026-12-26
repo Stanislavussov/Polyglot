@@ -347,6 +347,7 @@ exports[`shows over the page which plans have what was locked 1`] = `
 > GET /auth/config
 > GET /auth/methods
 > GET /extensions
+> GET /plan
 > POST /template/preview {"fields":{"synonyms":true,"examples":true,"alternatives":false,"equivalentNote":true,"connotationWarning":true}}
 button "web.beta.labelweb.beta.help"
 # web.settings.title
@@ -374,18 +375,20 @@ button "web.pwa.installTitle"
 button "web.extension.title"
 button "web.report.title"
 dialog ""
-##
+## web.plan.feature.etymology
 button "web.dictionary.close"
-web.common.loading
+alert ""
+web.common.error
 button "web.dictionary.close"
 link "web.limit.seePlans" [/plan/]
 focus web.dictionary.close
 
 == press web.dictionary.close
 - dialog ""
-- ##
+- ## web.plan.feature.etymology
 - button "web.dictionary.close"
-- web.common.loading
+- alert ""
+- web.common.error
 - button "web.dictionary.close"
 - link "web.limit.seePlans" [/plan/]
 focus lost
@@ -403,6 +406,7 @@ exports[`shows over the page which plans have what was locked 2`] = `
 > GET /auth/config
 > GET /auth/methods
 > GET /extensions
+> GET /plan
 > POST /template/preview {"fields":{"synonyms":true,"examples":true,"alternatives":false,"equivalentNote":true,"connotationWarning":true}}
 button "web.beta.labelweb.beta.help"
 # web.settings.title
@@ -430,9 +434,48 @@ button "web.pwa.installTitle"
 button "web.extension.title"
 button "web.report.title"
 dialog ""
-##
+## web.paid.short.translations
 button "web.dictionary.close"
-web.common.loading
+web.plan.current(plan=Plus)
+Free€0
+Plus€5web.plan.yourPlan
+Pro€10
+button "web.paid.short.translations" [expanded=false]
+30
+web.paid.unlimited
+web.paid.unlimited
+button "web.paid.short.video" [expanded=false]
+web.paid.no
+web.paid.yes
+web.paid.yes
+button "web.paid.short.clarification" [expanded=false]
+web.paid.no
+web.paid.no
+web.paid.yes
+button "web.paid.short.pronunciation" [expanded=false]
+web.paid.no
+web.paid.no
+web.paid.yes
+button "web.paid.short.voiceInput" [expanded=false]
+web.paid.no
+web.paid.no
+web.paid.yes
+button "web.paid.short.photoTranslate" [expanded=false]
+web.paid.no
+web.paid.yes
+web.paid.yes
+button "web.paid.short.mentor" [expanded=false]
+web.paid.no
+web.paid.yes
+web.paid.yes
+button "web.paid.short.etymology" [expanded=false]
+web.paid.no
+web.paid.yes
+web.paid.yes
+button "web.paid.short.extension" [expanded=false]
+30
+150
+300
 button "web.dictionary.close"
 link "web.limit.seePlans" [/plan/]
 focus web.dictionary.close
@@ -448,6 +491,7 @@ exports[`shows over the page which plans have what was locked 3`] = `
 > GET /auth/config
 > GET /auth/methods
 > GET /extensions
+> GET /plan
 > POST /template/preview {"fields":{"synonyms":true,"examples":true,"alternatives":false,"equivalentNote":true,"connotationWarning":true}}
 button "web.beta.labelweb.beta.help"
 # web.settings.title
@@ -475,9 +519,49 @@ button "web.pwa.installTitle"
 button "web.extension.title"
 button "web.report.title"
 dialog ""
-##
+## web.plan.feature.etymology
 button "web.dictionary.close"
-web.common.loading
+web.paid.includedIn(plans=Plus, Pro)
+web.plan.current(plan=Free)
+Free€0web.plan.yourPlan
+Plus€5
+Pro€10
+button "web.paid.short.etymology" [expanded=false]
+web.paid.no
+web.paid.yes
+web.paid.yes
+button "web.paid.short.video" [expanded=false]
+web.paid.no
+web.paid.yes
+web.paid.yes
+button "web.paid.short.clarification" [expanded=false]
+web.paid.no
+web.paid.no
+web.paid.yes
+button "web.paid.short.pronunciation" [expanded=false]
+web.paid.no
+web.paid.no
+web.paid.yes
+button "web.paid.short.voiceInput" [expanded=false]
+web.paid.no
+web.paid.no
+web.paid.yes
+button "web.paid.short.photoTranslate" [expanded=false]
+web.paid.no
+web.paid.yes
+web.paid.yes
+button "web.paid.short.mentor" [expanded=false]
+web.paid.no
+web.paid.yes
+web.paid.yes
+button "web.paid.short.translations" [expanded=false]
+30
+web.paid.unlimited
+web.paid.unlimited
+button "web.paid.short.extension" [expanded=false]
+30
+150
+300
 button "web.dictionary.close"
 link "web.limit.seePlans" [/plan/]
 focus web.dictionary.close
@@ -531,6 +615,7 @@ exports[`shows over the page which plans have what was locked 5`] = `
 > GET /auth/config
 > GET /auth/methods
 > GET /extensions
+> GET /plan
 > POST /template/preview {"fields":{"synonyms":true,"examples":true,"alternatives":false,"equivalentNote":true,"connotationWarning":true}}
 button "web.beta.labelweb.beta.help"
 # web.settings.title
@@ -558,7 +643,7 @@ button "web.pwa.installTitle"
 button "web.extension.title"
 button "web.report.title"
 dialog ""
-##
+## web.plan.feature.etymology
 button "web.dictionary.close"
 web.common.loading
 button "web.dictionary.close"
@@ -566,6 +651,15 @@ link "web.limit.seePlans" [/plan/]
 focus web.dictionary.close
 
 == it was bought meanwhile
+> GET /me
+- dialog ""
+- ## web.plan.feature.etymology
+- button "web.dictionary.close"
+- web.common.loading
+- button "web.dictionary.close"
+- link "web.limit.seePlans" [/plan/]
++ web.paid.nowOpen
+focus lost
 
 == wait 500 ms
 "

@@ -521,7 +521,7 @@
   to { background-position: 0 0; }
 }
 
-/* See lib/prerendered.ts. */
+/* See dom/prerendered.ts. */
 .own-monster [data-prerendered] {
   visibility: hidden;
 }

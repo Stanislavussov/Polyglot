@@ -19,8 +19,8 @@
         :key="group.key"
         type="button"
         class="grid h-11 min-w-0 flex-1 place-items-center rounded-lg text-xl hover:bg-surface-muted"
-        :title="groupLabel(group.key)"
-        :aria-label="groupLabel(group.key)"
+        :title="groupName(group.key)"
+        :aria-label="groupName(group.key)"
         @click="jump(group.key)"
       >
         {{ group.emoji[0] }}
@@ -28,7 +28,7 @@
     </nav>
     <div ref="scroller" class="relative min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain pr-1">
       <section v-for="group in shown" :key="group.key" :data-group="group.key">
-        <h4 class="mb-1 text-sm text-ink-muted">{{ groupLabel(group.key) }}</h4>
+        <h4 class="mb-1 text-sm text-ink-muted">{{ groupName(group.key) }}</h4>
         <div class="grid grid-cols-8 gap-1">
           <button
             v-for="emoji in group.emoji"
@@ -38,8 +38,8 @@
               'grid aspect-square place-items-center rounded-lg text-2xl transition-colors hover:bg-surface-muted',
               emoji === modelValue && 'bg-primary-soft',
             ]"
-            :title="emojiName(emoji, words)"
-            :aria-label="emojiName(emoji, words)"
+            :title="nameOf(emoji)"
+            :aria-label="nameOf(emoji)"
             :aria-pressed="emoji === modelValue"
             @click="emit('update:modelValue', emoji)"
           >
@@ -47,7 +47,7 @@
           </button>
         </div>
       </section>
-      <p v-if="wordsReady && shown.length === 0" role="status" class="py-6 text-center text-sm text-ink-muted">
+      <p v-if="ready && shown.length === 0" role="status" class="py-6 text-center text-sm text-ink-muted">
         {{ t("web.dictionaries.iconNone") }}
       </p>
     </div>
@@ -56,26 +56,21 @@
 
 <script setup lang="ts">
 import { Search } from "lucide-vue-next";
-import { computed, nextTick, onMounted, ref, shallowRef } from "vue";
-import { EMOJI_GROUPS, type EmojiWords, emojiName, loadEmojiWords, STUDY_GROUP, searchEmoji } from "../lib/emoji-set";
-import { lang, t } from "../vue/i18n";
+import { computed, nextTick, onMounted, ref } from "vue";
+import { createEmojiPicker } from "../client/emoji-picker";
+import { t } from "../vue/i18n";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 
 /** `study`: the picks that suit a list of words open the picker. */
 const props = defineProps<{ modelValue: string | null; study?: boolean }>();
 const emit = defineEmits<{ "update:modelValue": [icon: string | null] }>();
 
-const groups = props.study ? [STUDY_GROUP, ...EMOJI_GROUPS] : EMOJI_GROUPS;
-const query = ref("");
+const picker = useScreen(createEmojiPicker, { study: props.study });
+const { groups, groupName, nameOf } = picker;
+const { ready } = fieldsOf(picker);
+const query = computed({ get: () => picker.get().query, set: picker.search });
+const shown = computed(picker.found);
 const scroller = ref<HTMLElement | null>(null);
-const words = shallowRef<EmojiWords[]>([]);
-const wordsReady = ref(false);
-
-onMounted(async () => {
-  words.value = await loadEmojiWords(lang.value);
-  wordsReady.value = true;
-});
-
-const groupLabel = (key: string): string => t(`web.dictionaries.iconGroup.${key}`);
 
 async function jump(key: string): Promise<void> {
   query.value = "";
@@ -88,5 +83,5 @@ async function jump(key: string): Promise<void> {
   section.querySelector("button")?.focus({ preventScroll: true });
 }
 
-const shown = computed(() => (query.value.trim() ? searchEmoji(groups, words.value, query.value, groupLabel) : groups));
+onMounted(picker.load);
 </script>

@@ -24,7 +24,7 @@
 import { History } from "lucide-vue-next";
 import { useId, watch } from "vue";
 import { t } from "../vue/i18n";
-import { bringIntoView } from "../lib/bring-into-view";
+import { bringIntoView } from "../dom/bring-into-view";
 import type { WordExplore } from "../vue/word-explore";
 import CardFold from "./CardFold.vue";
 import ExploreNotice from "./ExploreNotice.vue";

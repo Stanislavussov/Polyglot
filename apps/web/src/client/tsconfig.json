@@ -9,6 +9,6 @@
     "allowJs": false,
     "plugins": []
   },
-  "include": ["./**/*.ts"],
-  "exclude": ["./**/*.test.ts"]
+  "include": ["./**/*.ts", "../lib/**/*.ts"],
+  "exclude": ["./**/*.test.ts", "../lib/**/*.test.ts"]
 }

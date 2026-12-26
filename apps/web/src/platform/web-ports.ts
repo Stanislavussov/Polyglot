@@ -1,7 +1,11 @@
-import type { DeviceStorage, Ports } from "../client/ports";
-import { replacePage } from "../lib/came-from";
+import type { Ports, WholeStorage } from "../client/ports";
+import { replacePage } from "../dom/came-from";
 import { api } from "./api";
+import { installer } from "./app-install";
 import { attention } from "./attention";
+import { extension } from "./browser-extension";
+import { connection } from "./connection";
+import { device } from "./device";
 import { openFriendStream } from "./friend-stream";
 import { gameBooks } from "./game-books";
 import { gameStages } from "./game-stages";
@@ -13,32 +17,30 @@ import { learnApi } from "./learn-api";
 import { lessonApi } from "./lesson-api";
 import { lessonEars } from "./lesson-capture";
 import { lockLibrary } from "./lock-books";
+import { passkeys } from "./passkeys";
 import { photos } from "./photos";
 import { gameSounds } from "./phrase-run/sound";
 import { player } from "./player";
 import { presence } from "./presence";
+import { pushChannel } from "./push-channel";
 import { radios } from "./radio-sound";
 import { recorder } from "./recorder";
 import { release } from "./required-update";
+import { screenshots } from "./screenshots";
 import { request } from "./server";
 import { onServerPlan } from "./server-plan";
 import { onServerWrite } from "./server-writes";
+import { signInDoors } from "./sign-in-doors";
 import { speakers } from "./speakers";
 import { talkApi } from "./talk-api";
+import { texts } from "./texts";
 import { look } from "./theme";
 import { tutorVoices } from "./tutor-voice";
+import { updates } from "./updates";
 import { callMicrophone } from "./wav-recorder";
 
-type Messages = Record<string, string>;
-// Lazy per-language chunks: a learner downloads only English and their own language.
-const loaders = import.meta.glob<Messages>(["../i18n/generated/*.json", "!../i18n/generated/en.json"], {
-  import: "default",
-});
-// English ships in the main bundle so the page still reads as text when settings fail to load.
-const bundledEnglish = import.meta.glob<Messages>("../i18n/generated/en.json", { import: "default", eager: true });
-
 /** Even naming the storage throws where the browser has it off. */
-function keptIn(storage: () => Storage): DeviceStorage {
+function keptIn(storage: () => Storage): WholeStorage {
   return {
     get(key) {
       try {
@@ -54,6 +56,14 @@ function keptIn(storage: () => Storage): DeviceStorage {
         return true;
       } catch {
         return false;
+      }
+    },
+    keys() {
+      try {
+        const kept = storage();
+        return Array.from({ length: kept.length }, (_, i) => kept.key(i) ?? "");
+      } catch {
+        return [];
       }
     },
   };
@@ -83,16 +93,7 @@ export const webPorts: Ports = {
   },
   storage: keptIn(() => localStorage),
   visit: keptIn(() => sessionStorage),
-  texts: {
-    english: bundledEnglish["../i18n/generated/en.json"] ?? {},
-    async load(code) {
-      return (await loaders[`../i18n/generated/${code}.json`]?.()) ?? {};
-    },
-    speaks(code) {
-      document.documentElement.lang = code;
-    },
-    ofDevice: () => navigator.language,
-  },
+  texts,
   pages: {
     origin: () => window.location.origin,
     replace: replacePage,
@@ -131,4 +132,13 @@ export const webPorts: Ports = {
       return locks ? locks.request<void>(name, action) : action();
     },
   },
+  screenshots,
+  extension,
+  device,
+  passkeys,
+  signInDoors,
+  pushChannel,
+  installer,
+  updates,
+  connection,
 };

@@ -41,7 +41,7 @@ import { onMounted, ref } from "vue";
 import { MAX_DICTIONARY_NAME } from "../lib/dictionary-limits";
 import { EMOJI_POPOVER_HEIGHT } from "../lib/emoji-set";
 import { t } from "../vue/i18n";
-import { visibleSpot } from "../lib/visible-spot";
+import { visibleSpot } from "../dom/visible-spot";
 import EmojiPicker from "./EmojiPicker.vue";
 
 const name = defineModel<string>("name", { required: true });
