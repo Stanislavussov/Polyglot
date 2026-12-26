@@ -14,6 +14,7 @@ import {
   aiRequestLatencyRepository,
   articleVocabularyRepository,
   cardTemplateRepository,
+  climbCompanionRepository,
   conversationRepository,
   createContextLookup,
   createWordLanguageSweep,
@@ -127,7 +128,7 @@ export function createWebServices(): WebServices {
   const botSignals = createBotSignals(process.env.BOT_INTERNAL_URL);
   const friendNews = createFriendNews();
   const social = withFriendNews(
-    { friendRepository, sharedWordRepository, sharedDictionaryRepository, rewardRepository },
+    { friendRepository, sharedWordRepository, sharedDictionaryRepository, rewardRepository, climbCompanionRepository },
     friendNews,
   );
 

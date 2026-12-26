@@ -25,7 +25,7 @@
         <template v-else-if="open">
           <p v-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
           <button v-if="failed && !languages" type="button" class="btn-secondary" @click="load">{{ t("web.common.retry") }}</button>
-          <div v-else-if="!languages" class="space-y-4" role="status" :aria-label="t('web.common.loading')">
+          <div v-else-if="!languages || !friendsKnown" class="space-y-4" role="status" :aria-label="t('web.common.loading')">
             <div v-for="height in ['h-24', 'h-40', 'h-64']" :key="height" class="card"><div :class="['skeleton rounded-xl', height]" /></div>
           </div>
           <p v-else-if="!current" class="card text-base text-ink-muted">{{ t("web.path.level.none") }}</p>
@@ -74,6 +74,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { openAddress } from "../lib/came-from";
+import { companions, loadCompanions } from "../lib/climb-together";
 import { markStep } from "../lib/first-steps";
 import { t } from "../lib/i18n";
 import { me } from "../lib/me-store";
@@ -236,7 +237,7 @@ refreshAfterWrites(refresh);
 // Once an opening: were the answer to say again that it is time, nobody may be asked in a circle.
 const asked = new Set<string>();
 watch(
-  () => (current.value?.plan?.adviceDue && !props.inSheet ? current.value.lang : null),
+  () => (current.value?.plan?.summariesDue.length && !props.inSheet ? current.value.lang : null),
   (lang) => {
     if (!lang || asked.has(lang)) return;
     asked.add(lang);
@@ -248,6 +249,13 @@ watch(
 /** Chosen, with the level of this language still to be found. */
 const settingOut = computed(() => open.value && !asking.value && current.value !== null && !current.value.plan);
 /** Who the learner is may come after the page; until then nobody knows whether there is a plan above the figures. */
-const settled = computed(() => me.value !== null && (!open.value || asking.value || languages.value !== null || failed.value));
-watch(() => open.value && !asking.value, (now) => now && !languages.value && load(), { immediate: true });
+const settled = computed(() => me.value !== null && (!open.value || asking.value || (languages.value !== null && friendsKnown.value) || failed.value));
+
+/** Their card stands in the middle of the plan: coming after it, it would push the rest down. */
+const friendsKnown = ref(props.inSheet || companions.value !== null);
+async function loadAll(): Promise<void> {
+  if (!props.inSheet) void loadCompanions().then(() => (friendsKnown.value = true));
+  if (!languages.value) await load();
+}
+watch(() => open.value && !asking.value, (now) => now && loadAll(), { immediate: true });
 </script>

@@ -39,6 +39,7 @@
       <button type="button" class="btn-secondary mt-3" @click="load">{{ t("web.common.retry") }}</button>
     </div>
     <template v-else>
+      <div v-if="climbing" class="card mt-4"><ClimbAsks @answered="(yes) => yes && openAddress('/path/')" /></div>
       <DictionaryInvitations :waiting="invitations" />
       <p v-if="people.length === 0" class="mt-6 text-base text-ink-muted">{{ t("web.friends.empty") }}</p>
 
@@ -102,14 +103,18 @@ import { Link2, UserMinus, UserRound } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref } from "vue";
 import type { BarAction } from "../lib/action-bar";
 import { api } from "../lib/api";
+import { openAddress } from "../lib/came-from";
+import { companions, loadCompanions } from "../lib/climb-together";
 import { t } from "../lib/i18n";
 import { inviteTokenIn } from "../lib/invite-link";
 import { me } from "../lib/me-store";
 import { oneAtATime } from "../lib/one-at-a-time";
+import { featureAccess } from "../lib/paid-features";
 import { useFriendNews } from "../lib/friend-news";
 import { toast } from "../lib/toast";
 import type { AskFriendOutcome, DictionaryInvitation, Friend, FriendInList } from "../lib/types";
 import ActionMenu from "./ActionMenu.vue";
+import ClimbAsks from "./ClimbAsks.vue";
 import DictionaryInvitations from "./DictionaryInvitations.vue";
 import FriendInviteCard from "./FriendInviteCard.vue";
 import InviteSheet from "./InviteSheet.vue";
@@ -137,6 +142,9 @@ const invitations = ref<DictionaryInvitation[]>([]);
 const field = ref<HTMLInputElement | null>(null);
 const friendsTitle = ref<HTMLElement | null>(null);
 
+/** A friend waits for an answer about climbing together. */
+const climbing = computed(() => companions.value?.some(({ state }) => state === "asks"));
+
 const inState = (state: Friend["state"]) => computed(() => (people.value ?? []).filter((person) => person.state === state));
 const incoming = inState("incoming");
 const friends = inState("friend");
@@ -151,7 +159,7 @@ const load = oneAtATime(async () => {
   failed.value = false;
   try {
     // Together, so nothing moves down when the second answer comes; without the invitations the page still works.
-    const [friends, waiting] = await Promise.all([api.friends(), api.dictionaryInvitations().catch(() => ({ items: [] }))]);
+    const [friends, waiting] = await Promise.all([api.friends(), api.dictionaryInvitations().catch(() => ({ items: [] })), featureAccess("path") === "ok" && loadCompanions()]);
     invitations.value = waiting.items;
     show(friends.items);
   } catch {

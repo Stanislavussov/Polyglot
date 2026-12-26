@@ -1,5 +1,4 @@
-/** What a learner chose and ticked on the Path of one language. */
-/** What the model said about the last weeks (`advice.ts`), and what it changed. */
+/** What the model said about the last week (`advice.ts`), and what it changed. */
 export interface PathAdvice {
   /** For the learner, in their interface language. */
   text: string;
@@ -7,8 +6,19 @@ export interface PathAdvice {
   focus: string[];
   /** Another pace worth offering; the choice stays the learner's. */
   minutes: number | null;
+  /** Ids of the skills ticked by then: what is new next time is what is not here. Not kept before 2026-12-26. */
+  steps?: string[];
 }
 
+/** What the model said about the last month. */
+export interface PathMonth {
+  text: string;
+  steps: string[];
+}
+
+export type SummarySpan = "week" | "month";
+
+/** What a learner chose and ticked on the Path of one language. */
 export interface LearningPathState {
   lang: string;
   minutes: number;
@@ -20,13 +30,15 @@ export interface LearningPathState {
   startedOn: string | null;
   advisedAt: Date | null;
   advice: PathAdvice | null;
+  monthAt: Date | null;
+  month: PathMonth | null;
   /** The learner's words to themselves. For their eyes only: no reminder quotes it and no model reads it. */
   note: string | null;
 }
 
 export interface LearningPathRepository {
   list(userId: number): Promise<LearningPathState[]>;
-  /** Takes the turn to ask for advice, unless one was taken after `last`: two open pages must not pay for two. */
-  claimAdvice(userId: number, lang: string, now: Date, last: Date): Promise<boolean>;
+  /** Takes the turn to ask for a summary, unless one was taken after `last`: two open pages must not pay for two. */
+  claimSummary(userId: number, lang: string, span: SummarySpan, now: Date, last: Date): Promise<boolean>;
   save(userId: number, lang: string, patch: Partial<Omit<LearningPathState, "lang">>): Promise<void>;
 }

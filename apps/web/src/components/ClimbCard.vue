@@ -2,7 +2,7 @@
   <!-- The first card of every screen of the Ascent: the way up, and with it the one thing to do now. -->
   <article class="card climb-card !p-0">
     <div class="climb-view relative overflow-hidden">
-      <ClimbPicture :plan="plan" :night="night" class="size-full" />
+      <ClimbPicture :plan="plan" :night="night" :climbers="climbers" class="size-full" />
       <slot name="over" />
     </div>
     <div class="climb-body min-w-0 p-4 sm:p-6"><slot /></div>
@@ -10,10 +10,11 @@
 </template>
 
 <script setup lang="ts">
+import type { Climber } from "../lib/climb-together";
 import type { PathPlan } from "../lib/types";
 import ClimbPicture from "./ClimbPicture.vue";
 
-defineProps<{ plan?: PathPlan | null; night?: boolean }>();
+defineProps<{ plan?: PathPlan | null; night?: boolean; climbers?: Climber[] }>();
 </script>
 
 <style scoped>

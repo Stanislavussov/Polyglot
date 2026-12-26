@@ -1,4 +1,12 @@
-export { type AdviceFacts, adviceRetryMark, adviceSchema, adviseOnPath, lastAdviceBefore } from "./advice.js";
+export {
+  type AdviceFacts,
+  adviceSchema,
+  adviseOnPath,
+  lastSummaryBefore,
+  monthSchema,
+  summaryRetryMark,
+  sumUpMonth,
+} from "./advice.js";
 export * from "./advice.service.js";
 export * from "./current-skill.js";
 export * from "./learning-path.js";

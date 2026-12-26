@@ -14,6 +14,7 @@ import { articleRoutes } from "./routes/articles.js";
 import { authRoutes } from "./routes/auth.js";
 import { cardAudioRoutes } from "./routes/card-audio.js";
 import { cardExploreRoutes } from "./routes/card-explore.js";
+import { climbTogetherRoutes } from "./routes/climb-together.js";
 import { conversationRoutes } from "./routes/conversation.js";
 import { dictionaryRoutes } from "./routes/dictionary.js";
 import { entryExploreRoutes } from "./routes/entry-explore.js";
@@ -162,6 +163,7 @@ export async function buildWebApiApp(
   articleRoutes(app, services);
   progressRoutes(app, services);
   pathRoutes(app, services);
+  climbTogetherRoutes(app, services);
   rulesRoutes(app, services);
   onboardingRoutes(app, services, config.jwtSecret);
   voiceRoutes(app, services);

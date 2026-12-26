@@ -1,7 +1,7 @@
 import {
+  type AIPort,
   AITimeoutError,
   adviceFacts,
-  adviceRetryMark,
   adviseOnPath,
   buildAiFailover,
   buildQuotaPorts,
@@ -11,7 +11,7 @@ import {
   findSkill,
   hasPlacementTest,
   isLearningTopicId,
-  lastAdviceBefore,
+  lastSummaryBefore,
   learningPlans,
   localDayKey,
   logEvent,
@@ -21,6 +21,7 @@ import {
   PATH_MINUTES,
   PATH_NOTE_LENGTH,
   PATH_SKILL_IDS,
+  type PathPlan,
   type PlacementStep,
   placementOpensAt,
   placementOptions,
@@ -29,7 +30,10 @@ import {
   recordAiUsage,
   resolveMentorModels,
   SKILL_AIM_COUNT,
+  type SummarySpan,
   type SupportedLang,
+  summaryRetryMark,
+  sumUpMonth,
   TRANSLATION_HARD_TIMEOUT_MS,
   takePlacement,
   tickSkill,
@@ -188,7 +192,7 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
     },
   );
 
-  // Asked by the page itself when the plan says it is time, once a week at most, so it costs the learner no use of anything.
+  // Asked by the page itself when the plan says it is time, once a week and once a month at most, so it costs the learner no use of anything.
   app.post(
     "/api/path/advice",
     { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } },
@@ -205,37 +209,49 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
       if (!plan || !settings?.learningLangs?.includes(learnt))
         return reply.status(400).send({ code: "invalid_request" });
       const paths = services.learningPathRepository;
-      if (!plan.adviceDue || !(await paths.claimAdvice(user.id, learnt, at, lastAdviceBefore(at)))) {
-        return pathOf(user, request.query);
-      }
-      try {
-        const learner = { lang: learnt, interfaceLang: lang, timezone: zone, topics: topicsInUse(settings) };
-        const [facts, { model, fallbackModel }] = await Promise.all([
-          adviceFacts(services, user.id, plan, learner, at),
-          resolveMentorModels(services, user.id, user.subscriptionPlan),
-        ]);
-        const advice = await adviseOnPath(
-          facts,
-          (prompt, schema, id, call) => services.ai.generateObject(prompt, schema, id, call),
-          model,
-          {
+      const learner = { lang: learnt, interfaceLang: lang, timezone: zone, topics: topicsInUse(settings) };
+      const steps = plan.stages.flatMap(({ skills }) => skills.filter(({ done }) => done).map(({ id }) => id));
+
+      async function sumUp(user: User, plan: PathPlan, span: SummarySpan): Promise<void> {
+        if (!(await paths.claimSummary(user.id, learnt, span, at, lastSummaryBefore(span, at)))) return;
+        try {
+          const [facts, { model, fallbackModel }] = await Promise.all([
+            adviceFacts(services, user.id, span, plan, learner, at),
+            resolveMentorModels(services, user.id, user.subscriptionPlan),
+          ]);
+          const generateObject: AIPort["generateObject"] = (...call) => services.ai.generateObject(...call);
+          const options = {
             userId: user.id,
             budgetMs: TRANSLATION_HARD_TIMEOUT_MS,
             failover: buildAiFailover(TRANSLATION_HARD_TIMEOUT_MS, fallbackModel),
-          },
-        );
-        await paths.save(user.id, learnt, { advice });
-        logEvent("path.advice", {
-          userId: user.id,
-          lang: learnt,
-          focus: advice.focus,
-          minutes: plan.minutes,
-          offered: advice.minutes,
-        });
-      } catch (err) {
-        await paths.save(user.id, learnt, { advisedAt: adviceRetryMark(at) });
-        logEvent("path.advice_failed", { userId: user.id, lang: learnt, ...errorFields(err) }, "error");
+          };
+          if (span === "month") {
+            const text = await sumUpMonth(facts, generateObject, model, options);
+            await paths.save(user.id, learnt, { month: { text, steps } });
+            logEvent("path.month", { userId: user.id, lang: learnt });
+            return;
+          }
+          const advice = await adviseOnPath(facts, generateObject, model, options);
+          await paths.save(user.id, learnt, { advice: { ...advice, steps } });
+          logEvent("path.advice", {
+            userId: user.id,
+            lang: learnt,
+            focus: advice.focus,
+            minutes: plan.minutes,
+            offered: advice.minutes,
+          });
+        } catch (err) {
+          const mark = summaryRetryMark(span, at);
+          // The new date must not bring back words that were no longer shown, or were said too early to be.
+          const kept =
+            span === "week"
+              ? { advisedAt: mark, advice: plan.advice }
+              : { monthAt: mark, ...(plan.month ? {} : { month: null }) };
+          await paths.save(user.id, learnt, kept);
+          logEvent("path.advice_failed", { userId: user.id, lang: learnt, span, ...errorFields(err) }, "error");
+        }
       }
+      await Promise.all(plan.summariesDue.map((span) => sumUp(user, plan, span)));
       return pathOf(user, request.query);
     },
   );

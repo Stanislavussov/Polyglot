@@ -41,10 +41,11 @@ async function countWordNews({ sharedWordRepository }: WebServices, userId: numb
 
 /** The numbers on the menu. Every open page asks for them after each piece of news, so they stay cheap. */
 export async function friendCounts(services: WebServices, userId: number) {
-  const [friendRequests, wordNews, dictionaryInvites, rewards] = await Promise.all([
+  const [friendRequests, wordNews, dictionaryInvites, climbAsks, rewards] = await Promise.all([
     services.friendRepository.countIncoming(userId),
     countWordNews(services, userId),
     services.sharedDictionaryRepository.invitations(userId),
+    services.climbCompanionRepository.countAsks(userId),
     services.rewardRepository.earned(userId),
   ]);
   return {
@@ -53,6 +54,8 @@ export async function friendCounts(services: WebServices, userId: number) {
     ...wordNews,
     /** Shared dictionaries that wait for this learner's yes. */
     dictionaryInvites: dictionaryInvites.length,
+    /** Friends who ask to climb together. */
+    climbAsks,
     /** Rewards the learner has not been told about: a friend's word can earn them too. */
     newRewards: rewards.filter(({ seen }) => !seen).map(({ reward }) => reward),
   };
