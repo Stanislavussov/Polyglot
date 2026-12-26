@@ -1,7 +1,9 @@
 import type { PathMinutes } from "@polyglot/core";
 import type { Monster } from "@polyglot/core/learner-profile";
-import type { FeatureState } from "@polyglot/core/paid-features";
+import type { FeatureState, PaidFeatureId } from "@polyglot/core/paid-features";
 import type { RewardId } from "@polyglot/core/rewards";
+import type { FeedSession } from "@polyglot/core/word-feed";
+import type { SnakeSession } from "@polyglot/core/word-snake";
 import type { GOAL_LEVELS } from "./learning-langs";
 
 export interface Me {
@@ -240,6 +242,29 @@ export interface PlanOffer {
 
 export type SettleOutcome = "granted" | "already" | "pending" | "failed" | "unknown";
 
+/** The first month for less, until the day onboarding was finished is over. */
+export interface WelcomeOffer {
+  plan: string;
+  label: string;
+  firstMonthCents: number;
+  fullPriceCents: number;
+  endsAt: string;
+  features: PaidFeatureId[];
+  /** false = the shop cannot charge the card again: the month simply ends. */
+  renews: boolean;
+}
+
+/** The two short games of onboarding, over the same words. */
+export interface FirstWords {
+  feed: FeedSession;
+  snake: SnakeSession;
+}
+
+export interface WelcomeEnding {
+  trial: { days: number; words: number; extraDays: number } | null;
+  offer: WelcomeOffer | null;
+}
+
 export interface PlanInfo {
   current: {
     name: string;
@@ -256,6 +281,7 @@ export interface PlanInfo {
   plans: PlanOffer[];
   /** The site sells by card; false = buying happens in the bot via `upgradeUrl`. */
   checkout: boolean;
+  offer: WelcomeOffer | null;
   upgradeUrl: string;
 }
 

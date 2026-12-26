@@ -571,23 +571,39 @@ export function fixtures(long, ui = "en") {
       definition: long ? W.sentence : "ein Gebäude, in dem Menschen wohnen",
       example: long ? W.sentence : "Das Haus hat einen kleinen Garten.",
     }),
-    // The first two words have their whole card ready, "Katze" goes to the live translator.
-    "GET /onboarding": {
-      onboarded: false,
-      step: 0,
-      hookWords: { de: [W.word, "Feierabend", "Katze"] },
-      demoCards: [
-        { ...card, audio: { langs: ["de", "en"], access: "ok" } },
-        {
-          ...card,
-          original: "Feierabend",
-          emoji: "🍻",
-          sourceUsage: { ...card.sourceUsage, headword: "der Feierabend", synonyms: ["Dienstschluss"] },
-          senses: null,
-        },
-      ],
+    "GET /onboarding": { onboarded: false, step: 0 },
+    "GET /onboarding/words": {
+      audio: "ok",
+      words: (() => {
+        const met = [
+          { starterId: "bottle", answer: "Flasche", clue: long ? W.tr2 : "бутылка" },
+          { starterId: "tree", answer: "Baum", clue: long ? W.tr2 : "дерево" },
+          { starterId: "house", answer: "Haus", clue: "дом" },
+        ].map((item) => ({ entryId: null, ...item, lang: "de", due: false }));
+        const feed = createFeedSession(
+          met.map((item, i) => {
+            const options = [{ text: long ? "das Schwimmbad" : "Hund", lang: "de", meaning: "собака" }, { text: "Katze", lang: "de", meaning: "кошка" }];
+            options.splice(i, 0, { text: item.answer, lang: "de", meaning: item.clue });
+            return { ...item, options, right: i };
+          }),
+        );
+        const items = met.slice(1).map((item) => ({ ...item, kind: "word", level: "A1" }));
+        return { feed: { ...feed, goal: met.length }, snake: createSnakeSession({ seed: "audit", languageCode: "de", level: "A1", items }) };
+      })(),
     },
-    "POST /onboarding/complete": { trial: { days: 7, words: 100, extraDays: 7 } },
+    "POST /onboarding/words": ({ id }) => ({ entryId: { bottle: 910, tree: 911, house: 912 }[id] }),
+    "POST /onboarding/complete": {
+      trial: { days: 7, words: 100, extraDays: 7 },
+      offer: {
+        plan: "pro",
+        label: long ? "Professional" : "Pro",
+        firstMonthCents: long ? 525 : 500,
+        fullPriceCents: long ? 1050 : 1000,
+        endsAt: new Date(Math.ceil(Date.now() / 86400000) * 86400000).toISOString(),
+        features: ["clarification", "pronunciation", "voiceInput", "photoTranslate", "mentor", "etymology"],
+        renews: true,
+      },
+    },
     "POST /translate/save": { entryId: 1 },
     "GET /word-picker/presets": {
       presets: ["dark-past", "self-contradicting", "said-vs-meant", "hidden-sting", "beyond-very", "born-online", "false-friends", "added-in-admin"].map((slug, i) => ({

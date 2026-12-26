@@ -45,6 +45,8 @@ export const ROUTE_FEATURES: Record<string, RouteFeature | null> = {
   "POST /api/push/unsubscribe": null,
   "GET /api/onboarding": null,
   "POST /api/onboarding/step": null,
+  "GET /api/onboarding/words": null,
+  "POST /api/onboarding/words": null,
   "POST /api/onboarding/complete": null,
   "POST /api/auth/link/google": null,
   "POST /api/auth/link/passkey": null,

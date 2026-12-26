@@ -75,7 +75,7 @@
         <h2 ref="clue" tabindex="-1" class="outline-none">
           <span class="flex flex-wrap items-center gap-x-2 text-sm text-ink-muted"><span class="wants">{{ wants }}</span> <LangBadge :code="view.item.lang" /></span>
           <!-- Never clamped, and a new element for every order: an iPhone painted a clamped word cut in mid-letter with room to spare. -->
-          <span v-if="!view.item.byEar" :key="view.index" :class="['clue block break-words font-semibold', clueSize]">{{ view.item.clue }}</span>
+          <span v-if="!view.item.byEar" :key="view.index" :class="['clue block break-words font-semibold', clueSize(view.item.clue)]">{{ view.item.clue }}</span>
         </h2>
         <!-- The height is held for a word with its meaning, so the stage stays put when they come. -->
         <div v-if="view.item.byEar" class="flex min-h-12 items-center gap-3">
@@ -138,6 +138,7 @@ import { Heart, LoaderCircle, Pause, SkipForward, Star, Volume2, X } from "lucid
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { t } from "../lib/i18n";
 import { feedWordKey } from "../lib/feed-store";
+import { clueSize, feedMessage } from "../lib/feed-text";
 import { showPlansFor } from "../lib/paid-features";
 import { pathStageIn } from "../lib/path-stage";
 import { sceneTime } from "../lib/scene-time";
@@ -234,23 +235,7 @@ const shownWord = computed(() => {
   return now?.item.byEar && (written.value || now.tone !== "play") ? now.item.answer : "";
 });
 
-const message = computed(() => {
-  const now = view.value;
-  if (!now || now.tone === "play") return "";
-  if (now.tone === "fed") {
-    const count = game.value?.streak ?? 0;
-    return count > 1 ? t("web.feed.fedStreak", { count }) : t("web.feed.fed");
-  }
-  const { byEar: heard, lang, options, right } = now.item;
-  const answer = options[right]?.text ?? now.item.answer;
-  const given = now.choice === null ? undefined : options[now.choice];
-  if (!given) return t("web.feed.late", { answer });
-  // The word that was heard stands above with its meaning.
-  if (heard) return t("web.feed.ear.wrong", { given: given.text, word: given.meaning });
-  return given.lang === lang
-    ? t("web.feed.wrong", { meaning: given.meaning, answer })
-    : t("web.feed.wrongLang", { language: languageName(given.lang), answer });
-});
+const message = computed(() => feedMessage(view.value, game.value?.streak ?? 0));
 
 async function changeWord(item: FeedItem, change: "save" | "remove" | "restore"): Promise<void> {
   const run = { save: (word: FeedItem) => saveWords([word]), remove: removeWord, restore: restoreWord }[change];
@@ -279,13 +264,6 @@ async function playAgain(): Promise<void> {
 function pause(): void {
   if (view.value?.tone === "play") paused.value = true;
 }
-
-/** A long order takes smaller type, so it stays within two lines and the stage keeps its height. */
-const clueSize = computed(() => {
-  const letters = Array.from(view.value?.item.clue ?? "").length;
-  if (letters <= 20) return "text-2xl";
-  return letters <= 32 ? "text-xl" : "text-base";
-});
 
 async function toClue(): Promise<void> {
   await nextTick();

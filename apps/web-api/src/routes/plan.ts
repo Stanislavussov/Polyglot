@@ -10,10 +10,12 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebApiConfig } from "../config.js";
 import type { WebServices } from "../services.js";
+import { offerBody, offerFor } from "./welcome-offer.js";
 
 const FREE_PLAN = "free";
 
-const checkoutBody = z.object({ plan: z.string().min(1).max(50) });
+/** `offer`: the page showed the first month for less. Asked for by name, so the card is never charged another price than was shown. */
+const checkoutBody = z.object({ plan: z.string().min(1).max(50), offer: z.boolean().default(false) });
 const renewalBody = z.object({ on: z.boolean() });
 const settleBody = z.object({ chargeId: z.string().min(1).max(100) });
 const notifyBody = z.object({ transId: z.string().min(1).max(100) });
@@ -31,12 +33,13 @@ export function planRoutes(
   app.get("/api/plan", async (request) => {
     const user = request.learner;
     const access = services.featureAccess ?? defaultFeatureAccess;
-    const [catalog, active, granted, grants, quickLookup] = await Promise.all([
+    const [catalog, active, granted, grants, quickLookup, offer] = await Promise.all([
       services.settings.getPlanLimits(),
       services.subscriptionRepository?.findActiveByUser(user.id) ?? null,
       access.listFeatures(user),
       services.promoRepository.listOpenGrants(user.id, new Date()),
       services.settings.getQuickLookupConfig(),
+      offerFor(services, user),
     ]);
     const current = catalog.find((plan) => plan.name === user.subscriptionPlan);
 
@@ -85,6 +88,7 @@ export function planRoutes(
         })),
       plans,
       checkout: Boolean(services.hostedCheckout),
+      offer: await offerBody(services, offer),
       upgradeUrl: `https://t.me/${config.botUsername}?start=plan`,
     };
   });
@@ -104,16 +108,24 @@ export function planRoutes(
     if (!decision.ok) {
       return reply.status(409).send({ code: decision.reason });
     }
+    const offer = parsed.data.offer ? await offerFor(services, user) : null;
+    if (parsed.data.offer && offer?.plan !== decision.plan.name) return reply.status(409).send({ code: "offer_ended" });
     const started = await checkout.start({
       userId: user.id,
       plan: decision.plan.name,
       label: `Polyglot ${decision.plan.label}`,
       // Comgate substitutes ${id} with its transaction id on the way back.
       returnUrl: `${config.appOrigin}/plan?charge=\${id}`,
+      ...(offer && { firstMonthMinor: offer.firstMonthCents }),
       ...(settings?.interfaceLang && { lang: settings.interfaceLang }),
     });
     if (!started.ok) return reply.status(409).send({ code: "not_for_sale" });
-    logEvent("payment.checkout_started", { userId: user.id, plan: decision.plan.name, provider: checkout.provider });
+    logEvent("payment.checkout_started", {
+      userId: user.id,
+      plan: decision.plan.name,
+      provider: checkout.provider,
+      offer: offer !== null,
+    });
     return { url: started.url };
   });
 

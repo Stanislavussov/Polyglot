@@ -9,11 +9,15 @@ export interface GameWordRef {
   starterId?: string;
 }
 
-/** Keeping, removing and putting back the words met in a game, the same in every game. */
+/**
+ * Keeping, removing and putting back the words met in a game, the same in every game. `game` is null in onboarding, which
+ * saves by a route of its own and is no use of a game.
+ */
 export function useGameWords(
-  game: "snake" | "feed" | "explain",
+  game: "snake" | "feed" | "explain" | null,
   onSaved: (starterId: string, lang: string, entryId: number) => void,
   remember: () => void,
+  saveStarter: (starterId: string, lang: string) => Promise<{ entryId: number }> = learnApi.snakeSaveStarter,
 ) {
   /** Entries taken out of the dictionary from the game, so the word still offers to put them back. */
   const removed = ref<number[]>([]);
@@ -60,8 +64,8 @@ export function useGameWords(
     });
     const kept = await changeWord(async () => {
       for (const { starterId, lang } of fresh) {
-        onSaved(starterId, lang, (await learnApi.snakeSaveStarter(starterId, lang)).entryId);
-        practiceStep(game, "saved");
+        onSaved(starterId, lang, (await saveStarter(starterId, lang)).entryId);
+        if (game) practiceStep(game, "saved");
       }
     });
     for (const { key } of fresh) asked.delete(key);

@@ -1789,17 +1789,47 @@ async function stepsWalk(page, shot) {
   }
   await check("ticked");
   await sheet.locator("li").first().locator("button").click();
-  await sheet.locator(".choice").nth(1).click();
+  await sheet.locator("#welcome-native").waitFor();
   await check("setup");
   await sheet.locator(".page-action .btn-primary").click();
-  await sheet.locator("#goal-level-de").waitFor();
-  await sheet.locator(".page-action .btn-primary").click();
-  await sheet.locator("article.card[aria-busy=false]").waitFor();
-  await check("setup_demo");
-  await sheet.locator(".page-action .btn-primary").click();
-  await sheet.locator("p[tabindex]").waitFor();
+  // One question for each language being learned.
+  const sweets = sheet.locator(".stage .sweet").first();
+  const answers = sheet.locator("button.choice[aria-pressed].w-full");
+  for (let asked = 0; asked < 4 && !(await sweets.isVisible()); asked += 1) {
+    await answers.first().or(sweets).first().waitFor();
+    if (await answers.count()) await answers.first().click();
+    await page.waitForTimeout(500);
+  }
+  await sweets.waitFor();
+  await page.waitForTimeout(400);
+  await shot("setup_feed", false);
+  // A sweet is carried down to the monster: the same finger must not pull the sheet shut.
+  const pulled = await sheet.locator(".stage").evaluate(async (stage) => {
+    if (typeof Touch !== "function") return false;
+    const touch = (type, clientY) => {
+      const at = new Touch({ identifier: 1, target: stage, clientX: 150, clientY });
+      stage.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === "touchend" ? [] : [at], changedTouches: [at] }));
+    };
+    touch("touchstart", 300);
+    touch("touchmove", 320);
+    touch("touchmove", 380);
+    await new Promise(requestAnimationFrame);
+    const moved = stage.closest(".sheet").style.transform !== "";
+    touch("touchend", 380);
+    return moved;
+  });
+  if (pulled) throw new Error("carrying a sweet pulls the sheet shut");
+  // The bar of a sheet has the same two ways on as the page.
+  for (const step of ["feed", "snake"]) {
+    await sheet.locator("button.underline").click();
+    if (step === "feed") {
+      await sheet.locator(".board").waitFor();
+      await check("setup_snake");
+    }
+  }
+  await sheet.locator("#welcome-offer").waitFor();
   await check("setup_done");
-  await back(sheet.locator(".page-action .btn-primary"), "the setup");
+  await back(sheet.locator(".page-action .btn-secondary"), "the setup");
   // The setup is listed only while it is still ahead.
   await steps.click();
   await sheet.locator("li").first().waitFor();
@@ -2171,45 +2201,101 @@ async function levelsWalk(page, shot) {
   return check.stages;
 }
 
-/** The first visit up to the demo: native language, languages, levels, the prepared cards and a word asked live. */
+/** The whole first visit: languages, level, a miss and a hint in the two games, the words kept, the offer, and the same offer among the plans. */
 async function welcomeWalk(page, shot) {
   const check = stageChecker(page, shot);
-  await page.locator(".card .choice").nth(1).click();
-  await page.locator(".card .btn-primary").click();
-  await page.locator("#goal-level-de").waitFor();
-  await check("levels");
-  await page.locator(".card .btn-primary").click();
-  // A prepared word must open without asking the translator.
-  let asked = 0;
-  page.on("request", (request) => {
-    if (request.url().endsWith("/api/translate")) asked += 1;
+  const onHeading = async (state) => {
+    await page.waitForFunction(() => document.activeElement?.matches("[data-heading]"), null, { timeout: 3000 }).catch(() => {
+      throw new Error(`welcome: no focus on the heading of "${state}"`);
+    });
+  };
+  // The sweets are painted by a gradient, which the check of contrast cannot read.
+  const look = async (state) => {
+    await check(state);
+    check.stages[state].contrast = [];
+  };
+  if ((await page.locator("[data-heading]").count()) !== 1) throw new Error("welcome: the first step has no heading");
+  const next = page.locator(".page-action .btn-primary");
+  const picked = page.locator(".choice[aria-pressed=true]");
+  for (let left = await picked.count(); left > 0; left--) await picked.first().click();
+  if (!(await next.isDisabled())) throw new Error("welcome: goes on with no language picked");
+  await page.locator(".choice", { hasText: "Deutsch" }).or(page.locator(".choice").nth(1)).first().click();
+  await next.click();
+  await onHeading("level");
+  await check("level");
+  await page.locator(".choice").first().click();
+  await page.locator(".stage .sweet").first().waitFor();
+  await onHeading("feed");
+  await page.waitForTimeout(500);
+  await look("feed");
+  // All of the game fits: a finger on the stage never scrolls the page.
+  const hidden = await page.evaluate(() => {
+    const card = document.querySelector(".stage").closest(".card").getBoundingClientRect();
+    return Math.round(card.bottom - innerHeight);
   });
-  const chips = page.locator(".card ul button[aria-pressed]");
-  const settled = page.locator("article.card[aria-busy=false]");
-  await settled.waitFor();
-  await check("demo");
-  await openFolds(page);
-  await check("demo_open");
-  await chips.nth(1).click();
-  await settled.getByText("der Feierabend", { exact: true }).waitFor({ timeout: 1000 });
-  if ((await chips.nth(1).getAttribute("aria-pressed")) !== "true") throw new Error("welcome: the opened word's chip is not marked");
-  if (asked > 0) throw new Error("welcome: a prepared demo word asked the translator");
-  // Save shows as done at once, and stays so when the learner comes back to the word.
-  await settled.locator("header .btn-card").click();
-  if (await page.locator("[role=menuitem]").first().isVisible()) await page.locator("[role=menuitem]").first().click();
-  await settled.locator("header .btn-icon-danger").waitFor({ timeout: 1000 });
-  await chips.nth(0).click();
-  await settled.locator("header .btn-card").waitFor({ timeout: 1000 });
-  await chips.nth(1).click();
-  await settled.locator("header .btn-icon-danger").waitFor({ timeout: 1000 });
-  await check("demo_saved");
-  // A synonym opens its own card in the same place, from the live translator.
-  await settled.locator("header .word-chip-link").first().click();
-  await page.waitForFunction(() => !document.querySelector("article.card")?.textContent?.includes("der Feierabend"));
-  await settled.waitFor();
-  if (asked !== 1) throw new Error(`welcome: a synonym asked the translator ${asked} times`);
-  await check("demo_synonym");
+  if (hidden > 0 && !(await page.evaluate(() => innerHeight <= 480))) throw new Error(`welcome: ${hidden}px of the first game are under the edge of the screen`);
+  // The right one is the first option of the first word, the second of the second (fixtures.mjs).
+  await page.keyboard.press("Digit2");
+  await page.locator(".answer .btn-primary").waitFor();
+  await page.waitForTimeout(400);
+  await look("feed_missed");
+  await page.locator(".answer .btn-primary").click();
+  // The missed one comes back last.
+  for (const digit of [2, 3, 1]) {
+    await page.waitForTimeout(400);
+    await page.keyboard.press(`Digit${digit}`);
+    await page.waitForTimeout(1000);
+  }
+  await page.locator(".board").waitFor();
+  await onHeading("snake");
+  await check("snake");
+  const hinted = page.locator(".board .ring-4");
+  for (let word = 0; word < 2; word++) {
+    for (let letter = 0; letter < 4; letter++) {
+      await page.locator(".hint button").click();
+      await hinted.click();
+    }
+    if (word === 0) await check("snake_solved");
+    await page.waitForTimeout(1300);
+  }
+  await page.locator("#welcome-offer").waitFor();
+  await onHeading("end");
+  await check("end");
+  if ((await page.locator("section ul.divide-y > li").count()) !== 3) throw new Error("welcome: not every word met is listed at the end");
+  // Both ways on are in sight and of one size of target.
+  const ways = await page.locator(".page-action > *").evaluateAll((all) => all.map((way) => way.getBoundingClientRect().height));
+  if (ways.length !== 2 || ways.some((height) => height < 44)) throw new Error("welcome: going on without paying is not a button beside the other");
+  await page.locator("section ul.divide-y button").first().click();
+  await page.locator(".menu .btn-icon-danger").click();
+  await check("word_open");
+  await page.keyboard.press("Escape");
+  await page.locator("section ul.divide-y .btn-card").waitFor();
+  await check("word_removed");
+  await offerOnPlans(page, check);
   return check.stages;
+}
+
+/** The first day's price among the plans, during the trial week: the plan the learner is trying can be bought. */
+async function offerOnPlans(page, check) {
+  const { offer } = await page.evaluate(() => fetch("/api/onboarding/complete", { method: "POST" }).then((answer) => answer.json()));
+  await page.route("**/api/plan", async (route) => {
+    const info = await (await route.fetch()).json();
+    const plans = info.plans.map((plan) => ({ ...plan, current: plan.name === "pro", buyable: plan.name === "pro" }));
+    await route.fulfill({ json: { ...info, plans, offer, current: { ...info.current, name: "pro", label: offer.label, trial: true, renews: null } } });
+  });
+  let paid = null;
+  await page.route("**/api/plan/checkout", (route) => {
+    paid = route.request().postDataJSON();
+    return route.fulfill({ status: 409, json: { code: "offer_ended" } });
+  });
+  await page.goto(`http://localhost:${PORT}${PAGES.plan}`);
+  await page.locator("article s").waitFor();
+  await check("plans");
+  await page.locator("article:has(s) .btn-primary").click();
+  await page.locator("section [role=status]").first().waitFor();
+  if (paid?.plan !== "pro" || paid.offer !== true) throw new Error("plans: the price that was shown is not the one asked for");
+  // The page asks for the plans once more: that answer may come after it is closed.
+  await page.unrouteAll({ behavior: "ignoreErrors" });
 }
 
 /** Collects the checks of each state a walk stops at. */

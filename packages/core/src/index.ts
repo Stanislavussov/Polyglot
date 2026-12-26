@@ -511,8 +511,8 @@ export {
   safeTimezone,
 } from "./modules/momentum/progress-goals.js";
 export * from "./modules/notifications/index.js";
-export { demoWordCard } from "./modules/onboarding/demo-word-card.js";
 export { firstStepsFor, installOfferDue, SETUP_DONE_STEP, SETUP_LEFT_STEP } from "./modules/onboarding/first-steps.js";
+export { dealFirstWords, type FirstWords } from "./modules/onboarding/first-words.js";
 export type { HookWord, HookWordCategory } from "./modules/onboarding/hook-words.js";
 export { getHookWordLanguages, getHookWords, HOOK_WORDS } from "./modules/onboarding/hook-words.js";
 export type { ResolvedVideoSuggestion, VideoSuggestion } from "./modules/onboarding/video-suggestions.js";
@@ -560,6 +560,7 @@ export * from "./modules/subscriptions/plan-price.js";
 export * from "./modules/subscriptions/purchase.js";
 export * from "./modules/subscriptions/start-on-plan.js";
 export * from "./modules/subscriptions/trial.js";
+export { type WelcomeOffer, welcomeOffer } from "./modules/subscriptions/welcome-offer.js";
 export * from "./modules/topics/index.js";
 export * from "./modules/translate-flow/index.js";
 export * from "./modules/translation/index.js";
