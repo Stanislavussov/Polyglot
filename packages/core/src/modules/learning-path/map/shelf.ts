@@ -1,14 +1,10 @@
+import type { SceneGame } from "./game.js";
 import type { SkillTextLang } from "./types.js";
 
-export const SHELF_TRAITS = ["color", "size", "detail", "inside"] as const;
-export type ShelfTrait = (typeof SHELF_TRAITS)[number];
-export type ShelfThing = Readonly<Record<ShelfTrait, string>>;
+type ShelfThing = Readonly<Record<"color" | "size" | "detail" | "inside", string>>;
 
-/**
- * Things in front of the learner, one of them the other person's, who alone knows which: the learner asks, puts aside
- * those that do not fit and hands over the one left. That last act is the scene's last aim.
- */
-export interface Shelf {
+/** Things in front of the learner, one of them the character's own, to be told from the others by asking. */
+interface Shelf {
   /** No single answer leaves only one of them, or there would be nothing to ask. */
   things: readonly ShelfThing[];
   text: Readonly<Record<SkillTextLang, ShelfText>>;
@@ -21,30 +17,10 @@ interface ShelfText {
   names: Readonly<Record<string, string>>;
 }
 
-/** The shelf as the learner sees it: `label` says in words what is drawn. */
-export interface ShelfView {
-  how: string;
-  give: string;
-  things: (ShelfThing & { label: string })[];
-}
-
-export function shelfView({ things, text }: Shelf, lang: SkillTextLang): ShelfView {
-  const { how, give, inside, names } = text[lang];
-  const name = (word: string) => names[word] ?? word;
-  return {
-    how,
-    give,
-    things: things.map((thing) => ({
-      ...thing,
-      label: `${name(thing.color)}, ${name(thing.size)}, ${name(thing.detail)}. ${inside}: ${name(thing.inside)}`,
-    })),
-  };
-}
-
-export const describeThing = ({ color, size, detail, inside }: ShelfThing): string =>
+const describe = ({ color, size, detail, inside }: ShelfThing): string =>
   `${color}, ${size}, ${detail === "plain" ? "plain, with no picture on it" : `with a white ${detail}`}, inside: ${inside}`;
 
-export const BACKPACKS: Shelf = {
+const BACKPACKS: Shelf = {
   things: [
     { color: "blue", size: "large", detail: "stripe", inside: "umbrella" },
     { color: "red", size: "small", detail: "stripe", inside: "book" },
@@ -92,5 +68,39 @@ export const BACKPACKS: Shelf = {
         headphones: "наушники",
       },
     },
+  },
+};
+
+const { things, text } = BACKPACKS;
+const saidOf = (index: number) => {
+  const thing = things[index];
+  return thing ? describe(thing) : "";
+};
+
+export const LOST_BACKPACK: SceneGame = {
+  secrets: things.length,
+  answers: things.length,
+  isRight: (secret, answer) => secret === answer,
+  brief: (secret) =>
+    `Your backpack, for you alone to know: ${saidOf(secret)}. The learner sees ${things.length} backpacks and has to find yours by asking. Answer truly and tell only what was asked; asked in general what it is like, tell one of these. Asked for anything not named here, say you do not remember. You get it only when the learner hands it over, never by words.`,
+  outcome: (secret, answer) => {
+    const now = `The learner has just handed you a backpack: ${saidOf(answer)}.`;
+    return secret === answer
+      ? `${now} It is yours: say so, thank them and say goodbye.`
+      : `${now} It is not yours: say so, and say one thing that is different about yours.`;
+  },
+  view: (lang) => {
+    const { how, give, inside, names } = text[lang];
+    const name = (word: string) => names[word] ?? word;
+    return {
+      kind: "shelf",
+      how,
+      give,
+      secrets: things.length,
+      answers: things.map(
+        (thing) => `${name(thing.color)}, ${name(thing.size)}, ${name(thing.detail)}. ${inside}: ${name(thing.inside)}`,
+      ),
+      things: things.map((thing) => ({ ...thing })),
+    };
   },
 };

@@ -1,5 +1,9 @@
-import { BACKPACKS } from "./shelf.js";
-import { type PathStage, skill } from "./types.js";
+import { KEYS_IN_FLAT } from "./flat.js";
+import { LOST_BACKPACK } from "./shelf.js";
+import { MARKET_STALL } from "./stall.js";
+import { MUSEUM_MAP } from "./street-map.js";
+import { gameSkill, type PathStage, skill } from "./types.js";
+import { CINEMA_WEEK } from "./week.js";
 
 export const A1_STAGES: readonly PathStage[] = [
   {
@@ -86,35 +90,34 @@ export const A1_STAGES: readonly PathStage[] = [
           ["Назовите двух людей на фото", "Скажите что-нибудь об одном из них", "Спросите о её семье"],
         ],
       ),
-      {
-        ...skill(
-          "A1.2.2",
-          "a person who left a backpack on the train and has come to the lost property office. Says only that they lost a backpack; tells its colour, its size, what is on it and what is inside only when asked, one of them at a time.",
-          [
-            "Ask about a thing and find whose it is",
-            "You work at a lost property office. Someone has left their backpack on the train, and there are eight on your shelf.",
-            ["Ask what the backpack looks like", "Ask what is inside", "Give them the right backpack"],
-          ],
-          [
-            "Расспросить о вещи и понять, чья она",
-            "Вы работаете в бюро находок. Пришёл человек, который забыл рюкзак в поезде, а у вас на полке их восемь.",
-            ["Спросите, как выглядит рюкзак", "Спросите, что внутри", "Отдайте нужный рюкзак"],
-          ],
-        ),
-        shelf: BACKPACKS,
-      },
-      skill(
-        "A1.2.3",
-        "a guest who has just come into the learner's flat for a week and cannot find anything.",
+      gameSkill(
+        "A1.2.2",
+        LOST_BACKPACK,
+        "a person who left a backpack on the train and has come to the lost property office. Says only that they lost a backpack; tells its colour, its size, what is on it and what is inside only when asked, one of them at a time.",
         [
-          "Describe your home and say where things are",
-          "A friend is staying at your place while you are away. They write: “I'm in! Where is everything?”",
-          ["Say what rooms there are", "Say where the keys or towels are", "Say what is not there"],
+          "Ask about a thing and find whose it is",
+          "You work at a lost property office. Someone has left their backpack on the train, and there are eight on your shelf.",
+          ["Ask what the backpack looks like", "Ask what is inside", "Give them the right backpack"],
         ],
         [
-          "Описать жильё и сказать, где что лежит",
-          "Пока вы в отъезде, у вас живёт друг. Он пишет: «Я на месте! Где тут что?»",
-          ["Скажите, какие есть комнаты", "Объясните, где ключи или полотенца", "Скажите, чего в квартире нет"],
+          "Расспросить о вещи и понять, чья она",
+          "Вы работаете в бюро находок. Пришёл человек, который забыл рюкзак в поезде, а у вас на полке их восемь.",
+          ["Спросите, как выглядит рюкзак", "Спросите, что внутри", "Отдайте нужный рюкзак"],
+        ],
+      ),
+      gameSkill(
+        "A1.2.3",
+        KEYS_IN_FLAT,
+        "a friend away on business, in whose flat the learner is staying. In the first line only says hello and that the spare keys are somewhere in the flat; which room and where is told only when guessed.",
+        [
+          "Say where things are at home",
+          "You are staying at a friend's flat and cannot find the spare keys. The friend is in a meeting and answers only yes or no.",
+          ["Guess which room they are in", "Guess where in the room", "Find the keys"],
+        ],
+        [
+          "Сказать, где что лежит в квартире",
+          "Вы живёте в квартире друга и не можете найти запасные ключи. Он на совещании и отвечает только «да» или «нет».",
+          ["Угадайте, в какой они комнате", "Угадайте, где именно", "Найдите ключи"],
         ],
       ),
       skill(
@@ -151,32 +154,34 @@ export const A1_STAGES: readonly PathStage[] = [
           ["Закажите еду и напиток", "Попросите приготовить без чего-нибудь", "Попросите счёт"],
         ],
       ),
-      skill(
+      gameSkill(
         "A1.3.2",
-        "a market seller at closing time, cheerful. The last peaches are cheaper today; how much they cost is said only when asked. Tries to add more than asked.",
+        MARKET_STALL,
+        "a market seller, cheerful and quick, with no price tags on the stall. Prices, and which kind is cheaper, are told only when asked.",
         [
           "Buy food and understand the price",
-          "The market is about to close. The seller is offering the last peaches cheaper.",
-          ["Say what you want and how much", "Ask the price", "Turn down what you do not need"],
+          "You are at the market with ten euros. You need apples, bread and cheese, and there are no price tags.",
+          ["Ask the prices", "Ask what is cheaper", "Buy all three with the money you have"],
         ],
         [
           "Купить продукты и понять цену",
-          "Рынок скоро закроется. Продавец отдаёт последние персики дешевле.",
-          ["Скажите, что вам нужно и сколько", "Спросите цену", "Откажитесь от лишнего"],
+          "Вы на рынке, у вас десять евро. Нужны яблоки, хлеб и сыр, а ценников нет.",
+          ["Спросите цены", "Спросите, что дешевле", "Купите всё, чтобы хватило денег"],
         ],
       ),
-      skill(
+      gameSkill(
         "A1.3.3",
-        "a passer-by who sees that the learner is lost and offers help. Knows the way to the museum: straight on, left at the bank, then opposite the park, ten minutes on foot; says how far it is only when asked.",
+        MUSEUM_MAP,
+        "a passer-by who sees that the learner is lost and offers help. Knows the way to the museum and tells it only when asked, a step at a time.",
         [
           "Ask where a place is and get there",
           "Your phone is dead and you are looking for the museum. A passer-by stops to help.",
-          ["Ask the way to the museum", "Ask whether it is far", "Repeat the way to check it"],
+          ["Ask the way to the museum", "Repeat a step to check it", "Get to the museum"],
         ],
         [
           "Спросить дорогу и дойти до места",
           "Телефон сел, а вы ищете музей. Прохожий останавливается помочь.",
-          ["Спросите дорогу к музею", "Спросите, далеко ли это", "Повторите путь, чтобы проверить"],
+          ["Спросите дорогу к музею", "Повторите шаг, чтобы проверить", "Дойдите до музея"],
         ],
       ),
       skill(
@@ -213,18 +218,19 @@ export const A1_STAGES: readonly PathStage[] = [
           ["Скажите, когда встаёте", "Расскажите, что делаете днём", "Спросите о его дне"],
         ],
       ),
-      skill(
+      gameSkill(
         "A1.4.2",
-        "a friend who wants to go to the cinema and leaves the day and the place to the learner. Busy on Friday, free on Sunday morning; says so when a day is suggested, and asks when the learner cannot.",
+        CINEMA_WEEK,
+        "a friend who wants to go to the cinema this week and asks which evening suits the learner. Which evenings are free is told only when asked.",
         [
-          "Agree when and where to meet",
-          "A friend writes: “Cinema this week?” You need to find a day that suits you both.",
-          ["Suggest a day and a time", "Say when you cannot", "Agree on the place"],
+          "Agree when to meet",
+          "A friend writes: “Cinema this week?” You need to find an evening when you are both free.",
+          ["Ask when she is free", "Say when you cannot", "Pick the evening that suits you both"],
         ],
         [
-          "Договориться, когда и где встретиться",
-          "Подруга пишет: «Сходим на этой неделе в кино?» Нужно найти день, когда свободны и вы, и она.",
-          ["Предложите день и время", "Скажите, когда не можете", "Договоритесь о месте"],
+          "Договориться, когда встретиться",
+          "Подруга пишет: «Сходим на этой неделе в кино?» Нужно найти вечер, когда свободны и вы, и она.",
+          ["Спросите, когда она свободна", "Скажите, когда не можете", "Выберите вечер, который подходит обоим"],
         ],
       ),
       skill(

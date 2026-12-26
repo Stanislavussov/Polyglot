@@ -9,7 +9,6 @@ import { NOT_A_MISTAKE_RULE } from "../grammar-check/not-a-mistake.prompt.js";
 import { getLanguageName } from "../i18n/language-registry.js";
 import { topicBrief } from "../learning-topics/learning-topics.js";
 import { skillTextLang } from "./map/map.js";
-import { describeThing, type Shelf } from "./map/shelf.js";
 import { type PathSkill, SKILL_AIM_COUNT } from "./map/types.js";
 
 export interface SceneLine {
@@ -70,10 +69,10 @@ export interface SceneInput {
   done?: readonly boolean[];
   /** What the learner wants to talk about today (`topicOfDay`). */
   topic?: string | null;
-  /** With a shelf: the number of the character's own thing. Pages loaded before there was one send none, and play without. */
-  theirs?: number;
-  /** The number of the thing the learner has just handed over, instead of saying anything. */
-  gave?: number;
+  /** With a riddle: which secret the character holds. Pages loaded before there was one send none, and play without. */
+  secret?: number;
+  /** What the learner has just done on the board, instead of saying anything. */
+  answer?: number;
 }
 
 const HOW_TO_SPEAK: Readonly<Record<CefrLevel, string>> = {
@@ -85,23 +84,6 @@ const HOW_TO_SPEAK: Readonly<Record<CefrLevel, string>> = {
   C2: "Speak exactly as you would to another native speaker, with nothing made easier.",
 };
 
-function shelfRules({ things }: Shelf, theirs: number): string {
-  const own = things[theirs];
-  if (!own) return "";
-  return `
-Your thing, for you alone to know: ${describeThing(own)}. The learner sees ${things.length} things and has to find yours by asking. Answer truly and tell only what was asked; asked in general what it is like, tell one of these. Asked for anything not named here, say you do not remember. You get it only when the learner hands it over, never by words.
-`;
-}
-
-function handedOver({ things }: Shelf, theirs: number, gave: number): string {
-  const thing = things[gave];
-  if (!thing) return "";
-  const now = `The learner has just handed you a thing: ${describeThing(thing)}.`;
-  return gave === theirs
-    ? `${now} It is yours: say so, thank them and say goodbye.`
-    : `${now} It is not yours: say so, and say one thing that is different about yours.`;
-}
-
 export function buildScenePrompt({
   skill,
   level,
@@ -110,15 +92,18 @@ export function buildScenePrompt({
   lines,
   done = [],
   topic,
-  theirs,
-  gave,
+  secret,
+  answer,
 }: SceneInput): string {
   const language = getLanguageName(lang);
   const own = getLanguageName(interfaceLang);
   const { scene, aims } = skill.text.en;
-  const shelf = theirs === undefined ? undefined : skill.shelf;
-  const answer =
-    shelf && gave !== undefined ? handedOver(shelf, theirs ?? 0, gave) : "Answer the learner's last message.";
+  const { game } = skill;
+  const riddle = game && secret !== undefined ? `\n${game.brief(secret)}\n` : "";
+  const next =
+    game && secret !== undefined && answer !== undefined
+      ? game.outcome(secret, answer)
+      : "Answer the learner's last message.";
   const read = skill.text[skillTextLang(interfaceLang)];
   // English says "a friend" where the learner reads «подруга», and the character then spoke of himself as a man.
   const asRead =
@@ -141,7 +126,7 @@ You are: ${skill.partner}
 The scene, as told to the learner: ${scene}${asRead}
 The learner has three aims:
 ${aims.map((aim, index) => `${index + 1}. ${aim}`).join("\n")}
-${progress}${interest}${shelf ? shelfRules(shelf, theirs ?? 0) : ""}
+${progress}${interest}${riddle}
 
 reply:
 - Always in ${language}, whatever is quoted in English above. ${HOW_TO_SPEAK[level]} If the learner's own lines are clearly easier or harder than that, go one step their way, no further.
@@ -150,7 +135,7 @@ reply:
 - Never do an open aim for the learner. What they are to ask or find out, you do not tell before they ask, not even in passing: your name, a price, a time, how you feel. What they are to suggest, admit, check or sum up, you do not say first. Give them a reason to say it, and answer in full once they have.
 - React to what the learner really said. If you did not understand it, or it is not in ${language}, say so in character.
 - Once all three aims are done, end the scene naturally.
-- ${lines.length === 0 ? "The scene has not begun: open it with your first line." : answer}
+- ${lines.length === 0 ? "The scene has not begun: open it with your first line." : next}
 
 aims: exactly three items. An aim is done only by the learner's own lines in ${language}, never by yours. Form does not matter here: broken language that does the job counts. Aims may be done in any order, and one line may do several. An aim with two parts is done when both are. If a line of yours has already told what an aim asks for, the learner need not ask it: the rest of the aim, or their answer to that line, is enough.
 
@@ -207,13 +192,14 @@ export async function playScene(
   model: string,
   options?: GenerateOptions,
 ): Promise<SceneTurn> {
-  const { theirs, gave } = input;
-  const answer = await generateObject(buildScenePrompt(input), sceneTurnSchema, model, options);
-  const { inOwnWords, better, reply, meaning, hints, words } = answer;
-  const aims = provenAims(answer.aims, input.lines);
-  if (input.skill.shelf && theirs !== undefined) {
-    // Handing over the right thing is an act, and the page knows whether it was done; what stands for it is the thanks.
-    aims[SKILL_AIM_COUNT - 1] = gave === theirs ? reply.trim() : null;
+  const { secret, answer } = input;
+  const { game } = input.skill;
+  const turn = await generateObject(buildScenePrompt(input), sceneTurnSchema, model, options);
+  const { inOwnWords, better, reply, meaning, hints, words } = turn;
+  const aims = provenAims(turn.aims, input.lines);
+  if (game && secret !== undefined) {
+    // The last aim is an act, and whether it was the right one is known here; what stands for it is the character's answer.
+    aims[SKILL_AIM_COUNT - 1] = answer !== undefined && game.isRight(secret, answer) ? reply.trim() : null;
   }
   // Kept in the browser and sent back, a blank line would make every later request a bad one.
   if (!reply.trim()) throw new Error("The scene got an empty reply");

@@ -487,8 +487,8 @@ export const api = {
     skill: string;
     lines: MentorTurn[];
     done: boolean[];
-    theirs?: number;
-    gave?: number;
+    secret?: number;
+    answer?: number;
   }) => request<SceneTurn>("POST", "/path/scene", body),
   pathAdvice: (language: string) =>
     request<{ languages: PathLanguage[] }>("POST", `/path/advice${zoneQuery()}`, { lang: language }),

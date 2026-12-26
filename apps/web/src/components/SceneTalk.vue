@@ -4,9 +4,9 @@
     <li v-for="(line, index) in lines" :key="index" :class="['flex flex-col gap-2', line.role === 'user' ? 'items-end' : 'items-start']">
       <div :class="['max-w-[85%] min-w-0 rounded-2xl px-4 py-3 text-base [overflow-wrap:anywhere]', line.role === 'user' ? 'bg-primary-soft text-primary-soft-fg' : 'bg-surface-muted']">
         <span v-if="line.role === 'user'" class="sr-only">{{ t("web.talk.you") }}: </span>
-        <template v-if="line.gave !== undefined">
-          <BackpackIcon v-if="shelf?.things[line.gave]" class="h-18 w-12" :color="shelf.things[line.gave].color" :size="shelf.things[line.gave].size" :detail="shelf.things[line.gave].detail" :inside="shelf.things[line.gave].inside" />
-          <span class="sr-only">{{ shelf?.things[line.gave]?.label }}</span>
+        <template v-if="line.answer !== undefined">
+          <BackpackIcon v-if="game?.kind === 'shelf' && game.things[line.answer]" class="h-18 w-12" v-bind="game.things[line.answer]" />
+          <p :class="game?.kind === 'shelf' && 'sr-only'">{{ game?.answers[line.answer] }}</p>
         </template>
         <p v-else class="whitespace-pre-line" :lang="lang" v-bind="line.role === 'user' ? {} : READABLE">{{ line.content }}</p>
         <p v-if="line.meaning && translated.has(index)" class="mt-2 border-t border-line pt-2">{{ line.meaning }}</p>
@@ -27,11 +27,11 @@
 import { Check } from "lucide-vue-next";
 import { reactive } from "vue";
 import { t } from "../lib/i18n";
-import type { SceneLine, SceneShelf } from "../lib/types";
+import type { SceneLine, SceneGame } from "../lib/types";
 import { READABLE } from "../lib/word-help";
 import BackpackIcon from "./BackpackIcon.vue";
 
-defineProps<{ lines: SceneLine[]; lang: string; aims: string[]; shelf?: SceneShelf }>();
+defineProps<{ lines: SceneLine[]; lang: string; aims: string[]; game?: SceneGame }>();
 
 const translated = reactive(new Set<number>());
 </script>

@@ -15,7 +15,7 @@
  * BROWSER=webkit runs the same in Safari's engine, the one behind every browser on an iPhone or iPad.
  * VIEWS=all takes every screen of @docs/agents/web-design.md, "Every screen and platform", instead of the four.
  *
- * PATH_SHELF=1 has the learner at A1, for the page pathShelf (the lost property office).
+ * PATH_A1=1 has the learner at A1, for the page pathGames (the scenes with a riddle).
  * PATH_STARTED=1 has the day's plan under way, so its bar leads over every page.
  * TOPICS=1 has the learner's topics chosen.
  * NOW=2026-07-15T21:00 stops the clock of the page at that time (menus that wait for a moment do not open then): the sky of the Ascent follows the hour and the season.
@@ -30,6 +30,7 @@ import http from "node:http";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { findSkill, PATH_SKILL_IDS } from "@polyglot/core";
 import { DEFAULT_MONSTER } from "@polyglot/core/learner-profile";
 import { fullPhrase, phraseWords } from "@polyglot/core/run-phrases";
 import runPhrases from "@polyglot/core/run-phrases.json" with { type: "json" };
@@ -71,8 +72,8 @@ export const PAGES = {
   path: "/path/",
   // One skill of the Path; with LENS=long the page has the texts of C1.
   pathScene: "/path/",
-  // Needs PATH_SHELF=1, which has the learner at A1, where the lost property office is.
-  pathShelf: "/path/?lang=en&skill=A1.2.2",
+  // Needs PATH_A1=1, which has the learner at A1, where these scenes are.
+  pathGames: "/path/?lang=en&skill=A1.2.2",
   pathHistory: "/path/history/",
   pathPastDay: "/review/?day=2026-12-24&lang=de",
   pathStage: "/review/?path=en.review",
@@ -1245,36 +1246,58 @@ async function pathSceneWalk(page, shot) {
   return check.stages;
 }
 
-/** The learner puts backpacks aside until one is left and hands it over: a wrong one is refused, the right one ends the scene. */
-async function pathShelfWalk(page, shot) {
+/** What to press on a board for an answer: the backpacks to put aside, a kind of each good, or the answer itself. */
+function pressesFor(kind, answer, tried) {
+  if (kind === "shelf") return [0, 1, 2, 3, 4, 5, 6, 7].filter((index) => index !== answer && !tried.includes(index));
+  return kind === "stall" ? [0, 1, 2].map((good) => good * 2 + ((answer >> good) & 1)) : [answer];
+}
+
+/** Every scene with a riddle: a wrong answer is refused and cannot be given again, the right one ends the scene. */
+async function pathGamesWalk(page, shot) {
   const check = stageChecker(page, shot);
-  const shelf = page.locator("section ul.grid-cols-4 button");
-  await shelf.first().waitFor();
-  await check("shelf");
-  await page.locator(".page-action .btn-primary").click();
-  const box = page.locator("#scene-answer");
-  const lines = page.locator("ul[data-talk] > li");
-  await lines.locator("[lang=en]").first().waitFor();
-  await box.fill("What colour is it?");
-  await box.press("Enter");
-  await lines.nth(2).locator("[lang=en]").first().waitFor();
-  await page.waitForTimeout(700);
-  const seen = await shelf.first().evaluate((item) => item.getBoundingClientRect().top >= 0 && item.getBoundingClientRect().bottom <= innerHeight);
-  if (!seen) throw new Error("the shelf is out of sight after an answer");
-  const theirs = await page.evaluate(() => JSON.parse(localStorage.getItem("web.path.scene")).theirs);
-  const wrong = (theirs + 1) % 8;
-  for (let index = 0; index < 8; index++) if (index !== wrong) await shelf.nth(index).click();
-  await check("one-left");
-  await page.reload();
-  const give = page.locator("section .card:has(ul.grid-cols-4) .btn-secondary");
-  await give.click();
-  await lines.nth(4).locator("[lang=en]").first().waitFor();
-  if (await give.isVisible()) throw new Error("the refused backpack can be handed over again");
-  await shelf.nth(theirs).click();
-  await give.click();
-  await page.locator("#scene-done").waitFor();
-  await page.waitForTimeout(700);
-  await check("found");
+  for (const id of PATH_SKILL_IDS) {
+    const { game } = findSkill(id).skill;
+    if (!game) continue;
+    const { kind, answers } = game.view("en");
+    await page.goto(new URL(`/path/?lang=en&skill=${id}`, page.url()).href);
+    const board = page.locator("section .card [role=group][aria-describedby]");
+    await board.waitFor();
+    await check(`${kind}-start`);
+    await page.locator(".page-action .btn-primary").click();
+    const box = page.locator("#scene-answer");
+    const lines = page.locator("ul[data-talk] > li");
+    await lines.locator("[lang=en]").first().waitFor();
+    await box.fill("Can you help me?");
+    await box.press("Enter");
+    await lines.nth(2).locator("[lang=en]").first().waitFor();
+    await page.waitForTimeout(700);
+    if (await box.evaluate((field) => field.getBoundingClientRect().top > innerHeight)) throw new Error(`${kind}: the answer box is out of sight`);
+    const secret = await page.evaluate(() => JSON.parse(localStorage.getItem("web.path.scene")).secret);
+    const all = answers.map((_, index) => index);
+    const right = all.find((answer) => game.isRight(secret, answer));
+    // In the week a day with plans cannot be pressed.
+    const wrong = all.find((answer) => !game.isRight(secret, answer) && (kind !== "week" || [1, 3, 5, 6].includes(answer)));
+    const give = board.locator("xpath=following-sibling::button");
+    const press = async (answer, tried) => {
+      const buttons = board.locator("button");
+      for (const index of pressesFor(kind, answer, tried)) {
+        const button = ["map", "week"].includes(kind) ? board.getByRole("button", { name: game.view(UI === "ru" ? "ru" : "en").answers[index], exact: true }) : buttons.nth(index);
+        if ((await button.getAttribute("aria-pressed")) !== "true") await button.click();
+      }
+    };
+    await press(wrong, []);
+    await check(`${kind}-marked`);
+    await page.reload();
+    await give.click();
+    await lines.nth(4).locator("[lang=en]").first().waitFor();
+    if (await give.isVisible()) throw new Error(`${kind}: the refused answer can be given again`);
+    if (kind === "shelf") await board.locator("button").nth(right).click();
+    else await press(right, [wrong]);
+    await give.click();
+    await page.locator("#scene-done").waitFor();
+    await page.waitForTimeout(700);
+    await check(`${kind}-solved`);
+  }
   return check.stages;
 }
 
@@ -2805,7 +2828,7 @@ async function audit() {
           pick: pickWalk,
           path: pathWalk,
           pathScene: pathSceneWalk,
-          pathShelf: pathShelfWalk,
+          pathGames: pathGamesWalk,
           pathHistory: pathHistoryWalk,
           pathStage: pathStageWalk,
           pathDay: pathDayWalk,

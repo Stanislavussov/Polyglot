@@ -1,4 +1,4 @@
-import type { Shelf } from "./shelf.js";
+import type { SceneGame } from "./game.js";
 
 /** Scenes are written by hand in these languages; every other interface language reads the English text. */
 export const SKILL_TEXT_LANGS = ["en", "ru"] as const;
@@ -25,8 +25,7 @@ export interface PathSkill {
    */
   partner: string;
   text: Readonly<Record<SkillTextLang, SkillText>>;
-  /** The scene is about finding the learner's own thing among those alike. */
-  shelf?: Shelf;
+  game?: SceneGame;
 }
 
 export interface PathStage {
@@ -41,4 +40,9 @@ const toText = ([title, scene, aims]: Words): SkillText => ({ title, scene, aims
 
 export function skill(id: string, partner: string, en: Words, ru: Words): PathSkill {
   return { id, partner, text: { en: toText(en), ru: toText(ru) } };
+}
+
+/** A scene with a riddle, solved on a board. */
+export function gameSkill(id: string, game: SceneGame, partner: string, en: Words, ru: Words): PathSkill {
+  return { ...skill(id, partner, en, ru), game };
 }

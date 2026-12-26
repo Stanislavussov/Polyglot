@@ -6,26 +6,54 @@
  * 4. An interface language without texts of its own reads English.
  * 5. What an aim has the learner ask or find out, the character's brief holds back in so many words.
  * 6. What was ticked while a level was four broad steps still counts, and an unknown id is passed over.
- * 7. Things on a shelf all look different, no single answer leaves only one, and each word of them has a name.
+ * 7. A riddle has an answer for every secret, most answers are wrong, and each has its words in every language. The backpacks
+ *    all look different, and no single answer leaves only one.
  */
 import { describe, expect, it } from "vitest";
 import { CEFR_LEVELS } from "../../../shared/cefr.js";
 import { doneSkills, findSkill, PATH_SKILL_IDS, pathStages, skillTextLang } from "./map.js";
-import { SHELF_TRAITS } from "./shelf.js";
 import { SKILL_TEXT_LANGS } from "./types.js";
 
-it("has every thing of a shelf look its own way, and no single answer that gives it away", () => {
-  const shelves = PATH_SKILL_IDS.flatMap((id) => findSkill(id)?.skill.shelf ?? []);
-  expect(shelves.length).toBeGreaterThan(0);
-  for (const { things, text } of shelves) {
-    expect(new Set(things.map(({ color, size, detail }) => `${color} ${size} ${detail}`)).size).toBe(things.length);
-    for (const thing of things)
-      for (const trait of SHELF_TRAITS) {
-        const same = things.filter((other) => other[trait] === thing[trait]);
-        expect(same.length, thing[trait]).toBeGreaterThan(1);
-        for (const lang of SKILL_TEXT_LANGS) expect(text[lang].names[thing[trait]], thing[trait]).toBeTruthy();
+describe("the riddles", () => {
+  const games = PATH_SKILL_IDS.flatMap((id) => {
+    const game = findSkill(id)?.skill.game;
+    return game ? [{ id, game }] : [];
+  });
+  const upTo = (count: number) => Array.from({ length: count }, (_, index) => index);
+
+  it.each(games)("$id: can be solved, never by any answer, and differs from one secret to another", ({ game }) => {
+    const right = upTo(game.secrets).map((secret) =>
+      upTo(game.answers).filter((answer) => game.isRight(secret, answer)),
+    );
+    for (const answers of right) {
+      expect(answers.length).toBeGreaterThan(0);
+      expect(answers.length).toBeLessThanOrEqual(2);
+    }
+    expect(new Set(right.map(String)).size).toBe(game.secrets);
+    expect(new Set(upTo(game.secrets).map(game.brief)).size).toBe(game.secrets);
+  });
+
+  it.each(games)("$id: has every answer in words, each its own, in every language", ({ game }) => {
+    for (const lang of SKILL_TEXT_LANGS) {
+      const { answers, how, give, secrets } = game.view(lang);
+      expect(answers).toHaveLength(game.answers);
+      expect(secrets).toBe(game.secrets);
+      expect(new Set(answers).size).toBe(answers.length);
+      for (const text of [how, give, ...answers]) {
+        expect(text).not.toMatch(/undefined/);
+        expect(/[а-яё]/i.test(text), text).toBe(lang === "ru");
       }
-  }
+    }
+  });
+
+  it("has every backpack look its own way, and no single answer that gives it away", () => {
+    const view = findSkill("A1.2.2")?.skill.game?.view("en");
+    const things = view?.kind === "shelf" ? view.things : [];
+    expect(new Set(things.map(({ color, size, detail }) => `${color} ${size} ${detail}`)).size).toBe(8);
+    for (const trait of ["color", "size", "detail", "inside"] as const)
+      for (const thing of things)
+        expect(things.filter((other) => other[trait] === thing[trait]).length, thing[trait]).toBeGreaterThan(1);
+  });
 });
 
 describe("the map of skills", () => {

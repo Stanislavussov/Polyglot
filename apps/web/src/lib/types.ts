@@ -701,15 +701,17 @@ export interface PathSkill {
   scene: string;
   aims: string[];
   done: boolean;
-  shelf?: SceneShelf;
+  game?: SceneGame;
 }
 
-/** One of the things is the other person's: the learner asks, and hands over the one that is left. */
-export interface SceneShelf {
-  how: string;
-  give: string;
-  things: { color: string; size: string; detail: string; inside: string; label: string }[];
-}
+/** The riddle of a scene as its board shows it (core `map/game.ts`). `answers`: each one in words. */
+export type SceneGame = { how: string; give: string; secrets: number; answers: string[] } & (
+  | { kind: "shelf"; things: { color: string; size: string; detail: string; inside: string }[] }
+  | { kind: "map"; start: string }
+  | { kind: "flat"; rooms: { name: string; spots: string[] }[] }
+  | { kind: "week"; days: { short: string; plan: string | null }[] }
+  | { kind: "stall"; goods: string[][] }
+);
 
 export interface Phrase {
   text: string;
@@ -735,8 +737,8 @@ export interface SceneLine {
   /** Of the learner's line: what to say better in it, and the aims it got done, by number. */
   better?: SceneTurn["better"];
   got?: number[];
-  /** Not said but done: the number of the thing handed over. */
-  gave?: number;
+  /** Not said but done on the board: the number of the answer. */
+  answer?: number;
 }
 
 /** A scene at its end: the learner's words for each aim, and what is better said another way. */

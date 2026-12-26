@@ -4,7 +4,7 @@
  * Keys are "METHOD /path" without the /api prefix; a page that calls something missing gets a 404 and the
  * audit prints MISSING, so add the answer here when a page grows a new request.
  */
-import { pathStages, shelfView, skillTextLang } from "@polyglot/core";
+import { findSkill, pathStages, skillTextLang } from "@polyglot/core";
 import { createFeedSession } from "@polyglot/core/word-feed";
 import { createSnakeSession } from "@polyglot/core/word-snake";
 import fs from "node:fs";
@@ -214,10 +214,10 @@ export function fixtures(long, ui = "en") {
           summariesDue: [],
           short: null,
           // The real texts: C1 has the longest ones.
-          stages: pathStages(process.env.PATH_SHELF ? "A1" : level).map((stage, at) => ({
+          stages: pathStages(process.env.PATH_A1 ? "A1" : level).map((stage, at) => ({
             id: stage.id,
             title: stage.title[texts],
-            skills: stage.skills.map(({ id, text, shelf }, index) => ({ id, ...text[texts], done: at === 0 && index < 2, ...(shelf && { shelf: shelfView(shelf, texts) }) })),
+            skills: stage.skills.map(({ id, text, game }, index) => ({ id, ...text[texts], done: at === 0 && index < 2, ...(game && { game: game.view(texts) }) })),
           })),
         },
       },
@@ -427,13 +427,14 @@ export function fixtures(long, ui = "en") {
       }),
     }),
     // Every line of the learner gets one more aim done.
-    // With a shelf the last aim is the right thing handed over.
-    "POST /path/scene": ({ lines, theirs, gave }) => {
+    // With a riddle the last aim is the right act on the board.
+    "POST /path/scene": ({ lines, skill, secret, answer }) => {
+      const solved = answer !== undefined && findSkill(skill).skill.game.isRight(secret, answer);
       const said = lines.filter(({ role }) => role === "user").map(({ content }) => content);
       return {
         reply: long ? W.sentence : "I'm sorry to hear that. What exactly is wrong with your room?",
         meaning: long ? W.sentence : "Мне очень жаль. Что именно не так с вашим номером?",
-        aims: [0, 1, 2].map((index) => (theirs !== undefined && index === 2 ? (gave === theirs ? "Thank you!" : null) : (said[index] ?? null))),
+        aims: [0, 1, 2].map((index) => (secret !== undefined && index === 2 ? (solved ? "Thank you!" : null) : (said[index] ?? null))),
         better: said.length === 1 ? { said: long ? W.sentence : "is not work", say: long ? W.sentence : "isn't working" } : null,
         hints: [
           { text: long ? W.sentence : "The heating isn't working.", meaning: long ? W.sentence : "Отопление не работает." },

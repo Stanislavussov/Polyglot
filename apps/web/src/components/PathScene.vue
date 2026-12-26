@@ -3,7 +3,7 @@
   <div class="space-y-4">
     <article class="card">
       <p class="text-base">{{ skill.scene }}</p>
-      <SceneShelf v-if="shelf && !begun" class="mt-4" :shelf="shelf" :aside="[]" disabled />
+      <SceneBoard v-if="game && !begun" class="mt-4" :game="game" disabled />
       <h2 id="scene-aims" class="mt-5 text-xl font-bold">{{ t("web.path.scene.aims") }}</h2>
       <ul class="mt-2 space-y-1" aria-labelledby="scene-aims">
         <li v-for="(aim, index) in skill.aims" :key="aim" class="flex min-h-11 items-start gap-3 py-2.5 text-base">
@@ -27,7 +27,7 @@
       </div>
     </article>
 
-    <SceneTalk v-if="begun" :key="round" :lines="scene.lines.value" :lang="lang" :aims="skill.aims" :shelf="shelf" aria-live="polite">
+    <SceneTalk v-if="begun" :key="round" :lines="scene.lines.value" :lang="lang" :aims="skill.aims" :game="game" aria-live="polite">
       <li v-if="scene.busy.value" class="px-4" role="status"><ThinkingPulse :label="t('web.explore.thinking')" /></li>
     </SceneTalk>
 
@@ -61,7 +61,7 @@
     </article>
 
     <div v-else-if="begun" ref="box" class="space-y-4">
-      <article v-if="shelf" class="card"><SceneShelf :shelf="shelf" :aside="scene.aside.value" :disabled="scene.busy.value" @toggle="scene.toggle" @give="give" /></article>
+      <article v-if="game" class="card"><SceneBoard :game="game" :marks="scene.marks.value" :tried="scene.tried.value" :disabled="scene.busy.value" @press="scene.press" @give="give" /></article>
       <CardFold v-if="scene.hints.value.length > 0 && !scene.busy.value" :key="scene.lines.value.length" :icon="Lightbulb" :label="t('web.path.scene.hint')">
         <ul class="space-y-3">
           <li v-for="hint in scene.hints.value" :key="hint.text" class="text-base [overflow-wrap:anywhere]">
@@ -105,7 +105,7 @@ import ComposerCard from "./ComposerCard.vue";
 import ListMark from "./ListMark.vue";
 import MentorNotice from "./MentorNotice.vue";
 import PaidBadge from "./PaidBadge.vue";
-import SceneShelf from "./SceneShelf.vue";
+import SceneBoard from "./SceneBoard.vue";
 import SceneTalk from "./SceneTalk.vue";
 import SuggestedWord from "./SuggestedWord.vue";
 import ThinkingPulse from "./ThinkingPulse.vue";
@@ -133,7 +133,7 @@ const scene = usePathScene(props.lang, props.skill, { onLocked: showPlansFor, on
 onMounted(scene.tell);
 const { gate, nameOf, press } = usePaidFeature("mentor", () => featureAccess("mentor"), showPlansFor);
 const begun = computed(() => scene.lines.value.length > 0 || (scene.busy.value && !scene.done.value));
-const shelf = computed(() => (scene.theirs.value === null ? undefined : props.skill.shelf));
+const game = computed(() => (scene.secret.value === null ? undefined : props.skill.game));
 const openAim = computed(() => scene.aims.value.indexOf(null));
 /** The learner's lines with the mistake put right, to be read whole. */
 const mended = computed(() =>
@@ -170,8 +170,8 @@ async function say(): Promise<void> {
   await toLatest();
 }
 
-async function give(thing: number): Promise<void> {
-  if (await scene.give(thing)) await toLatest();
+async function give(answer: number): Promise<void> {
+  if (await scene.give(answer)) await toLatest();
 }
 
 async function toLatest(): Promise<void> {

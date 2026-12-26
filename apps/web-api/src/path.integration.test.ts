@@ -291,13 +291,13 @@ describe("web level test", () => {
         lang: "en",
         skill: "A1.2.2",
         done: [false, false, false],
-        theirs: 2,
+        secret: 2,
         ...payload,
       });
     const lines = [{ role: "assistant", content: "I lost my backpack." }];
-    expect(await play({ lines, gave: 1 })).toMatchObject({ status: 200, body: { aims: [null, null, null] } });
-    expect(await play({ lines, gave: 2 })).toMatchObject({ status: 200, body: { aims: [null, null, "Thank you!"] } });
-    for (const payload of [{ lines }, { lines, gave: 8 }, { lines: [], theirs: 8 }])
+    expect(await play({ lines, answer: 1 })).toMatchObject({ status: 200, body: { aims: [null, null, null] } });
+    expect(await play({ lines, answer: 2 })).toMatchObject({ status: 200, body: { aims: [null, null, "Thank you!"] } });
+    for (const payload of [{ lines }, { lines, answer: 8 }, { lines: [], secret: 8 }])
       expect((await play(payload)).status).toBe(400);
   });
 

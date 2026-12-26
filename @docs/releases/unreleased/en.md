@@ -304,4 +304,4 @@
 - Any word on the website can now be translated on the spot: tap it in a lesson's text or select it anywhere, and its meaning and Save appear beside it, on a phone and on a computer.
 - Grammar exercises now accept a fuller answer too: you can write "I was crossing" where "was crossing" would do.
 - The level test now also tells you which is ahead: your words or your grammar.
-- A new scene, the lost property office: ask someone about the backpack they lost, put aside those that do not fit and hand over the right one.
+- Five scenes of the Ascent are games now: find whose backpack it is, get to the museum by the map, find the keys in a flat, shop with ten euros and pick an evening for the cinema.

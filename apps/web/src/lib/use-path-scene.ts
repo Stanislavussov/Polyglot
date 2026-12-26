@@ -3,6 +3,7 @@ import { api } from "./api";
 import { haptic } from "./haptics";
 import { type MentorLimit, mentorRefusal } from "./mentor-refusal";
 import type { PaidFeatureEmits } from "./paid-features";
+import { pressed } from "./scene-game";
 import type { PathSkill, Phrase, SceneLine, ScenePlayed, SceneTurn } from "./types";
 
 interface Kept {
@@ -13,8 +14,8 @@ interface Kept {
   words: Phrase[];
   /** Done, and the page has not been told: the last answer came after the learner had left. */
   untold: boolean;
-  theirs?: number;
-  aside?: number[];
+  secret?: number;
+  marks?: number[];
 }
 
 // One scene is kept, the last one played: enough for a reload or a look at another page.
@@ -52,20 +53,22 @@ export function usePathScene(
   const aims = ref<(string | null)[]>(before?.aims ?? skill.aims.map(() => null));
   const hints = ref<Phrase[]>(before?.hints ?? []);
   const words = ref<Phrase[]>(before?.words ?? []);
-  const things = skill.shelf?.things.length ?? 0;
-  /** The other person's thing on the shelf, by number; null: there is no shelf, or the scene was begun before there was one. */
-  const theirs = ref<number | null>(before ? (before.theirs ?? null) : things > 0 ? pick(things, null) : null);
-  /** What the learner has put aside. */
-  const aside = ref<number[]>(before?.aside ?? []);
+  const secrets = skill.game?.secrets ?? 0;
+  /** What the other person knows; null: there is no riddle, or the scene was begun before there was one. */
+  const secret = ref<number | null>(before ? (before.secret ?? null) : secrets > 0 ? pick(secrets, null) : null);
+  /** What is marked on the board. */
+  const marks = ref<number[]>(before?.marks ?? []);
+  /** Every answer given and still not over: each was wrong. */
+  const tried = computed(() => (done.value ? [] : lines.value.flatMap(({ answer }) => answer ?? [])));
   let untold = before?.untold ?? false;
   let gone = false;
   if (getCurrentScope()) onScopeDispose(() => (gone = true));
   const busy = ref(false);
   const limit = ref<MentorLimit | null>(null);
   const errorText = ref<string | null>(null);
-  /** With a shelf the last aim ends it: once the thing is back with its owner, there is nothing left to ask. */
+  /** With a riddle the last aim ends it: once it is solved, there is nothing left to ask. */
   const done = computed(() =>
-    theirs.value === null ? aims.value.every((aim) => aim !== null) : aims.value.at(-1) !== null,
+    secret.value === null ? aims.value.every((aim) => aim !== null) : aims.value.at(-1) !== null,
   );
 
   function keep(): void {
@@ -77,8 +80,8 @@ export function usePathScene(
         hints: hints.value,
         words: words.value,
         untold,
-        theirs: theirs.value ?? undefined,
-        aside: aside.value,
+        secret: secret.value ?? undefined,
+        marks: marks.value,
       };
       localStorage.setItem(KEY, JSON.stringify(now));
     } catch {
@@ -113,9 +116,9 @@ export function usePathScene(
     keep();
   }
 
-  const spoken = (): SceneLine[] => lines.value.filter(({ gave }) => gave === undefined).slice(-MAX_LINES);
+  const spoken = (): SceneLine[] => lines.value.filter(({ answer }) => answer === undefined).slice(-MAX_LINES);
 
-  async function ask(failed: string, gave?: number): Promise<boolean> {
+  async function ask(failed: string, answer?: number): Promise<boolean> {
     busy.value = true;
     limit.value = null;
     errorText.value = null;
@@ -129,7 +132,7 @@ export function usePathScene(
           skill: skill.id,
           lines: said,
           done: earlier,
-          ...(theirs.value !== null && { theirs: theirs.value, gave }),
+          ...(secret.value !== null && { secret: secret.value, answer }),
         }),
       );
       haptic("success");
@@ -153,15 +156,15 @@ export function usePathScene(
 
   /** The other person speaks first. What was played before stays if they do not. */
   async function begin(): Promise<boolean> {
-    const earlier = [lines.value, aims.value, hints.value, words.value, theirs.value, aside.value] as const;
-    if (things > 0 && (lines.value.length > 0 || theirs.value === null)) theirs.value = pick(things, theirs.value);
-    aside.value = [];
+    const earlier = [lines.value, aims.value, hints.value, words.value, secret.value, marks.value] as const;
+    if (secrets > 0 && (lines.value.length > 0 || secret.value === null)) secret.value = pick(secrets, secret.value);
+    marks.value = [];
     lines.value = [];
     aims.value = skill.aims.map(() => null);
     hints.value = [];
     words.value = [];
     if (await ask("web.common.error")) return true;
-    [lines.value, aims.value, hints.value, words.value, theirs.value, aside.value] = earlier;
+    [lines.value, aims.value, hints.value, words.value, secret.value, marks.value] = earlier;
     return false;
   }
 
@@ -177,25 +180,38 @@ export function usePathScene(
     return false;
   }
 
-  /** Puts a thing aside, or takes it back. */
-  function toggle(thing: number): void {
+  function press(index: number): void {
+    if (!skill.game) return;
     haptic("tap");
-    aside.value = aside.value.includes(thing) ? aside.value.filter((one) => one !== thing) : [...aside.value, thing];
+    marks.value = pressed(skill.game, marks.value, index);
     keep();
   }
 
-  /** A wrong one goes aside too: it is known by now not to be theirs. */
-  async function give(thing: number): Promise<boolean> {
+  async function give(answer: number): Promise<boolean> {
     if (busy.value) return false;
     const earlier = lines.value;
-    lines.value = [...earlier, { role: "user", content: "", gave: thing }];
-    if (!(await ask("web.path.scene.error", thing))) {
-      lines.value = earlier;
-      return false;
-    }
-    if (thing !== theirs.value) toggle(thing);
-    return true;
+    lines.value = [...earlier, { role: "user", content: "", answer }];
+    if (await ask("web.path.scene.error", answer)) return true;
+    lines.value = earlier;
+    return false;
   }
 
-  return { lines, aims, hints, words, aside, theirs, toggle, give, busy, limit, errorText, done, begin, say, tell };
+  return {
+    lines,
+    aims,
+    hints,
+    words,
+    marks,
+    tried,
+    secret,
+    press,
+    give,
+    busy,
+    limit,
+    errorText,
+    done,
+    begin,
+    say,
+    tell,
+  };
 }

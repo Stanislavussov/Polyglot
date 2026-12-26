@@ -10,8 +10,8 @@
  * 6. A line in another language is not corrected: how to say it comes back as the first phrase to say.
  * 7. The character leaves the aims to the learner: told "ask their name", they must not have heard it already.
  * 8. The character is the person the learner reads about, in the learner's language too.
- * 9. With a shelf the character alone knows which thing is theirs and answers from it. The last aim is done by handing that
- *    one over, whatever the model claims; a wrong one is refused with one difference named.
+ * 9. With a riddle the character gets the secret dealt and nothing of the others. The last aim is done by the right act on the
+ *    board, whatever the model claims; a wrong one is taken for wrong.
  */
 import { describe, expect, it } from "vitest";
 import type { GenerateObjectFn } from "../../ports/ai.port.js";
@@ -144,27 +144,27 @@ describe("a turn", () => {
   });
 });
 
-describe("a shelf", () => {
+describe("a riddle", () => {
   const lost = findSkill("A1.2.2");
-  if (!lost?.skill.shelf) throw new Error("no shelf");
+  if (!lost?.skill.game) throw new Error("no riddle");
   const asked: SceneLine[] = [{ role: "user", content: "Jakou má barvu?" }];
-  const at: SceneInput = { ...lost, lang: "cs", interfaceLang: "ru", lines: asked, theirs: 0 };
+  const at: SceneInput = { ...lost, lang: "cs", interfaceLang: "ru", lines: asked, secret: 0 };
 
-  it("tells the model its own thing and none of the others", () => {
+  it("tells the model its secret and none of the others", () => {
     const prompt = buildScenePrompt(at);
     expect(prompt).toContain("blue, large, with a white stripe, inside: umbrella");
     expect(prompt).not.toContain("headphones");
     expect(prompt).toContain("Answer the learner's last message.");
-    expect(buildScenePrompt({ ...at, theirs: undefined })).not.toContain("umbrella");
+    expect(buildScenePrompt({ ...at, secret: undefined })).not.toContain("umbrella");
   });
 
-  it("is ended by the right thing alone, not by what the model claims", async () => {
+  it("is ended by the right act alone, not by what the model claims", async () => {
     const model = answers({ ...turn, aims: ["Jakou má barvu", null, "Jakou má barvu"] });
-    const aims = async (gave?: number) => (await playScene({ ...at, gave }, model, "model")).aims;
+    const aims = async (answer?: number) => (await playScene({ ...at, answer }, model, "model")).aims;
     expect(await aims()).toEqual(["Jakou má barvu", null, null]);
     expect(await aims(3)).toEqual(["Jakou má barvu", null, null]);
     expect(await aims(0)).toEqual(["Jakou má barvu", null, "Gern!"]);
-    expect(buildScenePrompt({ ...at, gave: 3 })).toMatch(/red, large, with a white star.* It is not yours/);
-    expect(buildScenePrompt({ ...at, gave: 0 })).toContain("It is yours");
+    expect(buildScenePrompt({ ...at, answer: 3 })).toMatch(/red, large, with a white star.* It is not yours/);
+    expect(buildScenePrompt({ ...at, answer: 0 })).toContain("It is yours");
   });
 });
