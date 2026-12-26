@@ -273,7 +273,9 @@ Behavioral invariants, not API surface — read source for signatures.
   with that: no model looks at the picture. The pictures are `apps/web/public/memes/<id>.webp`, kept on our own server. **Only a picture
   whose licence allows it** (public domain, CC0, CC BY, CC BY-SA) may be added, with its author, licence and source, which `MemePicture`
   shows beside it: most famous templates are somebody's photo or film still and are not free (owner, 2026-12-26). The allowance is its own
-  (`meme_talk` setting, zero credits). Which memes were seen is kept on the device (`lib/memes.ts`); those marked `famous` come first.
+  (`meme_talk` setting, zero credits). Who would rather not write taps "What does the meme mean?": the caption and the joke are shown in
+  the interface language from `apps/web/src/memes/meme-meanings.<lang>.json`, prepared beforehand, so it costs nothing and works with the
+  allowance used up; for English it is `joke` itself. A new meme needs its text in all ten files (a test asks for it). Which memes were seen is kept on the device (`lib/memes.ts`); those marked `famous` come first.
 - What is still being tried out is not shown until the server says who may open it; whoever had it on the last visit sees it at once
   (`apps/web/src/lib/tried-out.ts`), or its tile would push the page down on every visit.
 - "Radio intercept" (for testers until it is opened in the admin panel) is a listening game: turn a knob until a voice comes through the noise,
