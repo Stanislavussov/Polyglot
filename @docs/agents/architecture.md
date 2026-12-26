@@ -323,6 +323,13 @@ Behavioral invariants, not API surface — read source for signatures.
 - **A reaction never writes to Telegram** (owner, 2026-12-25): it only adds to the count on the menu and the friend's row,
   until the word's sender opens the history (`shared_words.reaction_new_at`).
 
+### History of the Ascent — `packages/core/src/modules/learning-path/path-history.ts`
+
+One month of the climb by the learner's own days, over all their languages. `path_journal` keeps only what nothing else does
+(scenes, ticks made by hand, summaries); rows are added, never changed. Words come from the dictionary and `word_review_log`
+by the rules of the day's plan (`listStudied`, beside `countForDay`), level tests from `placement_results`. A new kind of
+task on the Path writes its result there too, or the history has a hole.
+
 ### Climbing together — `packages/core/src/modules/climb-together`
 
 Two friends see each other's place on the Ascent once both have said yes (`climb_companions`: one row for each answer).

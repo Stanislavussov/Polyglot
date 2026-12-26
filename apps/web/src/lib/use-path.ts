@@ -33,6 +33,9 @@ export function patchedPlan(plan: PathPlan, patch: PathPatch): PathPlan {
 // One queue for every place that shows the plan: the page opened next must not read it before the last save has landed.
 let saving: Promise<unknown> = Promise.resolve();
 
+/** Every change made so far has reached the server, or failed to. */
+export const pathSaved = (): Promise<unknown> => saving;
+
 /** `known`: what to show until the server has answered. */
 export function usePath(known: PathLanguage[] | null = null) {
   const languages = ref<PathLanguage[] | null>(known);

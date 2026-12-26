@@ -195,6 +195,12 @@ export interface DayWordCounts {
   learnt: number;
 }
 
+export interface StudiedWords {
+  saved: { word: string; at: Date }[];
+  /** `knownSince`: the first answer ever that showed the word is known; null when there is none yet. */
+  answered: { word: string; at: Date; knownSince: Date | null }[];
+}
+
 export interface VocabularyRepository {
   findById(id: number): Promise<VocabularyEntryWithTranslations | null>;
   findByUser(userId: number, page?: number, pageSize?: number): Promise<VocabularyEntryWithTranslations[]>;
@@ -246,6 +252,8 @@ export interface VocabularyRepository {
   /** The rest of `findDueForSrs`: due and answered right before, as `countForDay` counts `due`. */
   findDueLearnt(userId: number, now: Date, limit: number): Promise<SrsDueVocabularyCard[]>;
   countForDay(userId: number, now: Date, stretch: { start: Date; end: Date }): Promise<DayWordCounts>;
+  /** The words themselves behind the counts of `countForDay` and `countAddedBetween`, over a longer stretch. */
+  listStudied(userId: number, stretch: { start: Date; end: Date }): Promise<StudiedWords>;
   updateSrsState(translationId: number, state: UpdateSrsStateInput): Promise<void>;
   /** Live SRS rows of one owned entry — a rating grades the word, so every language row is rescheduled. */
   findEntrySrsRows(userId: number, entryId: number): Promise<EntrySrsRow[]>;

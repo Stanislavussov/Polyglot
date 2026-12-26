@@ -16,6 +16,7 @@ import type {
   MomentumEventKind,
   Monster,
   PathAdvice,
+  PathDeed,
   PathMonth,
   PlacementLevel,
   ProductEvent,
@@ -1759,6 +1760,21 @@ export const learningPaths = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.lang] })],
+);
+
+/** What was done on the Path and nothing else keeps: scenes, ticks, summaries. Rows are only added. */
+export const pathJournal = pgTable(
+  "path_journal",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    lang: text("lang").notNull(),
+    deed: jsonb("deed").$type<PathDeed>().notNull(),
+    at: timestamp("at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("path_journal_user_idx").on(t.userId, t.at)],
 );
 
 /** Lessons written beforehand (Task 102). Rows come by migration alone; `retired_at` takes one away, nothing is deleted. */

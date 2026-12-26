@@ -22,6 +22,7 @@ function memory() {
     add: async (result) => void rows.unshift({ ...result, takenAt: at }),
     latest: async (userId) =>
       rows.filter((row, i) => row.userId === userId && rows.findIndex((r) => r.lang === row.lang) === i),
+    all: async () => rows,
   };
   const take = (
     answers: string,

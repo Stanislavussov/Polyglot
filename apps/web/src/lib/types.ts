@@ -566,6 +566,7 @@ export type PageName =
   | "friend"
   | "words"
   | "path"
+  | "pathHistory"
   | LearnPageName;
 
 /** A browser whose extension may translate and save for this learner. */
@@ -675,11 +676,41 @@ export interface SceneTurn {
   words: Phrase[];
 }
 
+/** A scene at its end: the learner's words for each aim, and what is better said another way. */
+export interface ScenePlayed {
+  said: string[];
+  better: { said: string; say: string }[];
+}
+
+export type PathHistoryItem =
+  | { kind: "level"; lang: string; title: string; text: string }
+  | { kind: "repeated" | "learnt" | "saved"; words: string[] }
+  | {
+      kind: "scene";
+      lang: string;
+      skill: string;
+      title: string;
+      aims: { aim: string; said: string }[];
+      better: ScenePlayed["better"];
+    }
+  | { kind: "step"; lang: string; skill: string; title: string }
+  | { kind: "week" | "month"; lang: string; text: string };
+
+/** What was done on the climb in one month, the newest day first. */
+export interface PathHistory {
+  month: string;
+  /** The month before, if the climb had begun by then. */
+  earlier: string | null;
+  days: { day: string; items: PathHistoryItem[] }[];
+}
+
 export interface PathPatch {
   lang: string;
   minutes?: PathMinutes;
   skill?: { id: string; done: boolean };
   practicedToday?: boolean;
+  /** `skill` was played to its end: what the learner said, for the history. */
+  scene?: ScenePlayed;
   /** Set out on the day's plan, or put it away. */
   started?: boolean;
   /** Empty takes it away. */

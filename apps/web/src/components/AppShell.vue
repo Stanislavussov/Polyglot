@@ -242,6 +242,7 @@ import MonsterView from "./MonsterView.vue";
 import PaidFeatureSheet from "./PaidFeatureSheet.vue";
 import { featureAccess, planRowIn, plansFor, showPlansFor } from "../lib/paid-features";
 import PathBar from "./PathBar.vue";
+import PathHistoryView from "./PathHistoryView.vue";
 import PathView from "./PathView.vue";
 import PlanView from "./PlanView.vue";
 import PromoView from "./PromoView.vue";
@@ -317,6 +318,7 @@ const views = {
   friend: FriendView,
   words: FriendWordsView,
   path: PathView,
+  pathHistory: PathHistoryView,
 } as const;
 
 function setTitle(target: PageName): void {
@@ -334,7 +336,7 @@ const visit = ref(0);
 const content = computed(() => views[page.value]);
 // Opened by its address, or closed in the admin panel while the page stood open. Not before the server has answered.
 const closedPage = computed(() => {
-  const id = page.value;
+  const id = page.value === "pathHistory" ? "path" : page.value;
   return me.value && isGroupedFeatureId(id) && featureAccess(id) !== "ok" ? id : null;
 });
 // Which stage of the Path this page was opened for: it stands in the address, so a reload and Back keep it.

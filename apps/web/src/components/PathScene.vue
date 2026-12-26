@@ -107,7 +107,7 @@ import { MAX_MENTOR_QUESTION } from "../lib/mentor-refusal";
 import { featureAccess, showPlansFor, usePaidFeature } from "../lib/paid-features";
 import { skillHref } from "../lib/path-stage";
 import { languageName } from "../lib/settings-store";
-import type { PathSkill } from "../lib/types";
+import type { PathSkill, ScenePlayed } from "../lib/types";
 import { usePathScene } from "../lib/use-path-scene";
 import { useSaves } from "../lib/use-saves";
 import CardFold from "./CardFold.vue";
@@ -132,12 +132,12 @@ const emit = defineEmits<{
   tick: [done: boolean];
   begun: [];
   /** All three things are done. */
-  played: [];
+  played: [result: ScenePlayed];
   /** Null: the Path itself. */
   open: [event: MouseEvent, id: string | null];
 }>();
 
-const scene = usePathScene(props.lang, props.skill, { onLocked: showPlansFor, onDone: () => emit("played") });
+const scene = usePathScene(props.lang, props.skill, { onLocked: showPlansFor, onDone: (result) => emit("played", result) });
 onMounted(scene.tell);
 const { gate, nameOf, press } = usePaidFeature("mentor", () => featureAccess("mentor"), showPlansFor);
 const begun = computed(() => scene.lines.value.length > 0 || (scene.busy.value && !scene.done.value));

@@ -1,7 +1,25 @@
-import type { PlacementRepository } from "@polyglot/core";
+import type { PlacementRepository, PlacementResult } from "@polyglot/core";
 import { asc, desc, eq } from "drizzle-orm";
 import { getDb } from "../connection.js";
 import { placementResults } from "../schema.js";
+
+const toResult = ({
+  fromLevel,
+  toLevel,
+  createdAt,
+  userId,
+  lang,
+  answers,
+  missed,
+}: typeof placementResults.$inferSelect): PlacementResult => ({
+  userId,
+  lang,
+  from: fromLevel,
+  to: toLevel,
+  answers,
+  missed,
+  takenAt: createdAt,
+});
 
 export const placementRepository: PlacementRepository = {
   async add({ from, to, ...result }) {
@@ -16,14 +34,15 @@ export const placementRepository: PlacementRepository = {
       .from(placementResults)
       .where(eq(placementResults.userId, userId))
       .orderBy(asc(placementResults.lang), desc(placementResults.createdAt), desc(placementResults.id));
-    return rows.map(({ fromLevel, toLevel, createdAt, lang, answers, missed }) => ({
-      userId,
-      lang,
-      from: fromLevel,
-      to: toLevel,
-      answers,
-      missed,
-      takenAt: createdAt,
-    }));
+    return rows.map(toResult);
+  },
+
+  async all(userId) {
+    const rows = await getDb()
+      .select()
+      .from(placementResults)
+      .where(eq(placementResults.userId, userId))
+      .orderBy(asc(placementResults.createdAt), asc(placementResults.id));
+    return rows.map(toResult);
   },
 };

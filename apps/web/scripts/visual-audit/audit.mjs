@@ -62,6 +62,7 @@ export const PAGES = {
   path: "/path/",
   // One skill of the Path; with LENS=long the page has the texts of C1.
   pathScene: "/path/",
+  pathHistory: "/path/history/",
   pathStage: "/review/?path=en.review",
   // A day of the Path from its first button to the scene.
   pathDay: "/path/",
@@ -149,7 +150,7 @@ function startServer(length) {
       if (key === "GET /friends/live") return res.writeHead(204).end();
       const answer = answers[key];
       // A function answers by what was sent.
-      const body = typeof answer === "function" ? answer(await sentJson(req)) : answer;
+      const body = typeof answer === "function" ? answer(await sentJson(req), url.searchParams) : answer;
       if (body === undefined) {
         if (req.method === "GET") process.stdout.write(`MISSING ${key}\n`);
         res.writeHead(req.method === "GET" ? 404 : 204, { "content-type": "application/json" });
@@ -1183,6 +1184,23 @@ async function pathBarClear(page, where) {
 
 /** The link above the title, once it leads to this address. */
 const backLink = (page, href) => page.locator(`main section a[href="${href}"]:has(svg)`).first();
+
+/** Every row shut and open, then the month before, which is the first and takes the focus. */
+async function pathHistoryWalk(page, shot) {
+  const check = stageChecker(page, shot);
+  const rows = page.locator("main li details");
+  await rows.first().waitFor();
+  await noFalseButtons(page);
+  await check("closed");
+  for (const row of await rows.all()) await row.locator("summary").click();
+  await noFalseButtons(page);
+  await check("open");
+  await page.locator("main button.btn-secondary").click();
+  await page.locator("#month-2026-11").waitFor();
+  if (!(await page.locator("#month-2026-11").evaluate((heading) => heading === document.activeElement))) throw new Error("the month loaded did not take the focus");
+  if (await page.locator("main button.btn-secondary").count()) throw new Error("earlier than the beginning is offered");
+  return check.stages;
+}
 
 /** From one stage of the Path to the next by the bar alone, then back to the Path; the back link returns to the stage before. */
 async function pathStageWalk(page, shot) {
@@ -2288,6 +2306,7 @@ async function audit() {
           pick: pickWalk,
           path: pathWalk,
           pathScene: pathSceneWalk,
+          pathHistory: pathHistoryWalk,
           pathStage: pathStageWalk,
           pathDay: pathDayWalk,
           rules: rulesWalk,

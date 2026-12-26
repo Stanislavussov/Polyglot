@@ -644,6 +644,8 @@ question or the day, then one floating button.
   then leads on. A task that is done is ticked and struck through (owner, 2026-12-26).
   The bar is one line in every language, no taller than its button (owner, 2026-12-26: a bubble of three lines was too fat):
   the short name of the part, the count, the way on. Where it stands in the page and floats over nothing it has no fill.
+- **The history is a diary, not a report** (owner, 2026-12-26: "the results of everything done"): a card a day, a folded row for
+  each thing done, its result inside. No totals and no charts. A row with nothing inside has no chevron (`PathHistoryRow`).
 - **Another time a day plans the day anew** (owner, 2026-12-26), at the tap: the tasks for every pace come with the plan
   (`arrivals`), and the new day stands right under the choice (`PathPace`). What was done today counts in it.
 - **A word to oneself is behind the picture** (`PathNote`; owner, 2026-12-26: "but not so much that they avoid the app"). A tap on

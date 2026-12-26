@@ -8,6 +8,7 @@ import type {
   EntrySrsRow,
   SourceUsage,
   SrsDueVocabularyCard,
+  StudiedWords,
   UpdateSrsStateInput,
   UpdateTranslationData,
   VocabDifficulty,
@@ -34,6 +35,7 @@ import {
   isNull,
   lt,
   lte,
+  min,
   ne,
   not,
   notExists,
@@ -762,6 +764,33 @@ export const vocabularyRepository = {
       unlearnt: unlearnt[0]?.value ?? 0,
       learnt: learnt[0]?.value ?? 0,
     };
+  },
+
+  async listStudied(userId: number, { start, end }: { start: Date; end: Date }): Promise<StudiedWords> {
+    const db = getDb();
+    const { original: word, createdAt, isActive } = vocabularyEntries;
+    const { entryId, reviewedAt } = wordReviewLog;
+    const recalled = db
+      .select({ entryId, since: min(reviewedAt).as("since") })
+      .from(wordReviewLog)
+      .where(and(eq(wordReviewLog.userId, userId), isRecall))
+      .groupBy(entryId)
+      .as("recalled");
+    const [saved, answered] = await Promise.all([
+      db
+        .select({ word, at: createdAt })
+        .from(vocabularyEntries)
+        .where(and(eq(vocabularyEntries.userId, userId), eq(isActive, true), gte(createdAt, start), lt(createdAt, end)))
+        .orderBy(asc(createdAt), asc(vocabularyEntries.id)),
+      db
+        .select({ word, at: reviewedAt, knownSince: recalled.since })
+        .from(wordReviewLog)
+        .innerJoin(vocabularyEntries, eq(entryId, vocabularyEntries.id))
+        .leftJoin(recalled, eq(recalled.entryId, entryId))
+        .where(and(eq(wordReviewLog.userId, userId), isAnswer, gte(reviewedAt, start), lt(reviewedAt, end)))
+        .orderBy(asc(reviewedAt), asc(wordReviewLog.id)),
+    ]);
+    return { saved, answered };
   },
 
   /**

@@ -21,6 +21,8 @@
  *   is asked, and what it puts first comes first; what was said too early is not shown; when it fails the plan stands,
  *   and it is not asked again the same day; once a month it sums up the month beside it;
  * - the learner's words to themselves are kept by language, cut to a few lines, and taken away when emptied;
+ * - the history of the climb keeps what was done, day by day: the level found, the words by name, a scene with the learner's
+ *   own words, a tick made by hand while it stands, the summaries; nobody else's, and nothing for a wrong month;
  * - a day begun on one device goes on and ends on another, and is put away on both;
  * - the bot shows the result taken on the site: one set of rules, one result.
  */
@@ -40,6 +42,7 @@ import {
   adviceSchema,
   type FeedSession,
   monthSchema,
+  type PathHistory,
   placementSummary,
   sceneTurnSchema,
 } from "@polyglot/core";
@@ -91,6 +94,7 @@ describe("web level test", () => {
     expect((await call("PUT", "/api/path/choice", { on: true })).status).toBe(403);
     expect((await call("POST", "/api/path/advice", { lang: "en" })).status).toBe(403);
     expect((await call("POST", "/api/path/scene", { lang: "en", skill: "A1.1.1", lines: [] })).status).toBe(403);
+    expect((await call("GET", "/api/path/history")).status).toBe(403);
     expect((await call("GET", "/api/me")).body).toMatchObject({ offersLevelTest: false, access: { path: "off" } });
     expect(await placementRepository.latest(userId)).toEqual([]);
   });
@@ -413,6 +417,50 @@ describe("web level test", () => {
     expect((await first({ unlearnt: true }))?.entryId).not.toBe(entryId);
   });
 
+  it("keeps the history of what was done", async () => {
+    const { call, userId } = await setUp("tester", { ai: deterministicTranslateAi() });
+    const history = async (query = "") => (await call("GET", `/api/path/history${query}`)).body as PathHistory;
+    expect(await history()).toMatchObject({ earlier: null, days: [] });
+    await call("POST", "/api/path/level", { lang: "en", answers: "new" });
+    const known = await seedKnownWord(userId, "ridge", -1);
+    const fresh = await seedKnownWord(userId, "summit", -1);
+    await getDb().$client`delete from word_review_log where entry_id = ${fresh}`;
+    for (const id of [known, fresh]) await wordReviewRepository.logReview(userId, id, "web", { rating: "good" });
+
+    const played = { said: ["Hello!", "I am Ann", "Bye"], better: [{ said: "I are", say: "I am" }] };
+    const put = (body: object) => call("PUT", "/api/path", { lang: "en", ...body });
+    expect((await put({ skill: { id: "A1.1.1", done: true }, practicedToday: true, scene: played })).status).toBe(200);
+    await put({ skill: { id: "A1.1.2", done: true } });
+    await put({ skill: { id: "A1.1.3", done: true } });
+    await put({ skill: { id: "A1.1.3", done: false } });
+    expect((await put({ skill: { id: "A1.1.4", done: true }, scene: { said: ["One"], better: [] } })).status).toBe(400);
+
+    const { days, earlier } = await history();
+    expect(earlier).toBeNull();
+    expect(days).toHaveLength(1);
+    expect(days[0]?.items).toEqual([
+      expect.objectContaining({ kind: "level", lang: "en" }),
+      { kind: "repeated", words: ["ridge"] },
+      { kind: "saved", words: ["ridge", "summit"] },
+      { kind: "learnt", words: ["summit"] },
+      expect.objectContaining({
+        kind: "scene",
+        skill: "A1.1.1",
+        aims: played.said.map((said) => ({ said, aim: expect.any(String) })),
+        better: played.better,
+      }),
+      expect.objectContaining({ kind: "step", skill: "A1.1.2" }),
+    ]);
+    expect(await history("?month=2020-01")).toEqual({ month: "2020-01", earlier: null, days: [] });
+    expect((await call("GET", "/api/path/history?month=2026-13")).status).toBe(400);
+
+    const other = await setUp("tester");
+    await other.call("POST", "/api/path/level", { lang: "en", answers: "new" });
+    expect((await other.call("GET", "/api/path/history")).body).toMatchObject({
+      days: [{ items: [{ kind: "level" }] }],
+    });
+  });
+
   it("is looked over by the model once a week, and what it puts first comes first", async () => {
     let failing = true;
     const prompts: string[] = [];
@@ -477,6 +525,11 @@ describe("web level test", () => {
     await ask();
     expect(await plan()).toMatchObject({ summariesDue: [], month: "За месяц вы повторяли слова." });
     expect(prompts).toHaveLength(2);
+    const { days } = (await call("GET", "/api/path/history")).body as PathHistory;
+    expect(days[0]?.items.slice(-2)).toEqual([
+      { kind: "week", lang: "en", text: "Дальше разговоры о семье." },
+      { kind: "month", lang: "en", text: "За месяц вы повторяли слова." },
+    ]);
   });
 
   it("is begun on one device and finished on another", async () => {

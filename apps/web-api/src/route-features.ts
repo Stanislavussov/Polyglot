@@ -119,6 +119,7 @@ export const ROUTE_FEATURES: Record<string, RouteFeature | null> = {
   "POST /api/word-of-day/:id/save": action("wordOfDay"),
   "GET /api/progress": visit("progress"),
   "GET /api/path": visit("path"),
+  "GET /api/path/history": visit("path"),
   "PUT /api/path": within("path"),
   "PUT /api/path/choice": within("path"),
   "PUT /api/path/topics": within("path"),

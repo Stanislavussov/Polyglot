@@ -37,6 +37,7 @@ export const PAGE_PATH: Record<PageName, string> = {
   friend: "/friends/profile/",
   words: "/friends/words/",
   path: "/path/",
+  pathHistory: "/path/history/",
 };
 // Message keys: a tab title in English sat next to a page in the learner's language.
 export const PAGE_TITLE: Record<PageName, string> = {
@@ -76,6 +77,7 @@ export const PAGE_TITLE: Record<PageName, string> = {
   friend: "web.friends.profile",
   words: "web.friends.title",
   path: "web.learn.hub.path.title",
+  pathHistory: "web.path.history.title",
 };
 
 export function pageAt(pathname: string): PageName | undefined {

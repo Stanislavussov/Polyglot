@@ -309,6 +309,25 @@ export function fixtures(long, ui = "en") {
     },
     "POST /friends/3/words/seen": { newWords: 0, newReactions: 0 },
     "POST /friends/invite": { token: "audit" },
+    "GET /path/history": (_, query) => {
+      const lang = long ? "de" : "en";
+      const words = Array.from({ length: long ? 40 : 4 }, (_, i) => (i % 3 ? W.word : W.tr));
+      const scene = (kind = "scene") => ({
+        kind, lang, skill: "B2.1.1", title: long ? W.sentence : "Рассказать историю из своей жизни",
+        aims: [1, 2, 3].map((n) => ({ aim: long ? W.sentence : `Aim ${n}`, said: long ? W.sentence : "It happened last summer" })),
+        better: [{ said: "I have went", say: long ? W.sentence : "I went" }],
+      });
+      const level = { kind: "level", lang, title: long ? W.sentence : "You are between A2 and B1", text: W.sentence };
+      return query.get("month")
+        ? { month: "2026-11", earlier: null, days: [{ day: "2026-11-30", items: [level] }] }
+        : {
+            month: "2026-12", earlier: "2026-11",
+            days: [
+              { day: "2026-12-26", items: [{ kind: "repeated", words }, { kind: "saved", words }, { kind: "learnt", words }, scene(), { kind: "step", lang: "cs", skill: "B2.1.2", title: long ? W.sentence : "Описать вещь так, чтобы её узнали" }, { kind: "week", lang, text: W.sentence }] },
+              { day: "2026-12-24", items: [{ kind: "repeated", words: [W.word] }, { kind: "month", lang, text: W.sentence }] },
+            ],
+          };
+    },
     "GET /path/together": {
       companions: ["asks", "together", "together", "asked"].map((state, i) => ({
         id: i + 2,

@@ -89,6 +89,6 @@ export function isInMenuItem(item: PageName, page: PageName): boolean {
   if (item === "games") return isGamesPage(page);
   if (item === "learn") return isLearnPage(page) && !isGamesPage(page);
   if (item === "dictionary") return page === "ask";
-  if (item === "path") return page === "progress";
+  if (item === "path") return page === "progress" || page === "pathHistory";
   return item === "friends" && (page === "friend" || page === "words");
 }

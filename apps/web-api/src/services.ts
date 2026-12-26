@@ -12,6 +12,7 @@ import type {
   LookupSectionsRepository,
   OnboardingDemoWordRepository,
   PasskeyRepository,
+  PathJournalRepository,
   PushSubscriptionRepository,
   QuickDetailRepository,
   QuickTranslationRepository,
@@ -80,6 +81,8 @@ export type WebServices = Pick<
   learnerProfileRepository: LearnerProfileRepository;
   /** Web-only until the bot shows shared words: who a learner shares words with. */
   friendRepository: FriendRepository;
+  /** Web-only: what was done on the Path, for its history. */
+  pathJournalRepository: PathJournalRepository;
   /** Web-only: which friends climb together. */
   climbCompanionRepository: ClimbCompanionRepository;
   /** Web-only until the bot shows shared words: the words friends sent each other. */

@@ -40,6 +40,11 @@
         </ul>
       </section>
     </CardFold>
+    <a href="/path/history/" class="state-layer -mx-2 my-1 flex min-h-12 items-center gap-3 rounded-xl px-2 text-base font-medium">
+      <History class="size-5 shrink-0 text-ink-muted" aria-hidden="true" />
+      <span class="min-w-0 flex-1 py-2">{{ t("web.path.history.title") }}</span>
+      <ChevronRight class="size-5 shrink-0 text-ink-muted" aria-hidden="true" />
+    </a>
     <CardFold class="py-1" plain :icon="Tags" :label="t('web.path.topics.mine')">
       <ul v-if="myTopics.length > 0" class="text-base">
         <li v-for="item in myTopics" :key="item" class="inline break-words [&:not(:last-child)]:after:content-['_·_']">{{ topicName(item) }}</li>
@@ -64,7 +69,7 @@
 
 <script setup lang="ts">
 import { currentSkill } from "@polyglot/core/current-skill";
-import { Bell, Flag, ListChecks, Mountain, Tags } from "lucide-vue-next";
+import { Bell, ChevronRight, Flag, History, ListChecks, Mountain, Tags } from "lucide-vue-next";
 import { computed, ref } from "vue";
 import { climbersOn, companions } from "../lib/climb-together";
 import { t } from "../lib/i18n";

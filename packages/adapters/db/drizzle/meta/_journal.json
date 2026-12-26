@@ -855,6 +855,13 @@
       "when": 1798296191527,
       "tag": "0121_large_risque",
       "breakpoints": true
+    },
+    {
+      "idx": 122,
+      "version": "7",
+      "when": 1798298873934,
+      "tag": "0122_shocking_mole_man",
+      "breakpoints": true
     }
   ]
 }

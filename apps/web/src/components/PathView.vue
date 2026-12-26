@@ -86,7 +86,7 @@ import { rememberPlace } from "../lib/path-place";
 import { nextStage, PATH_LANG_KEY, pathSkills, skillAfter, skillHref, stageHref } from "../lib/path-stage";
 import { myTopics } from "../lib/path-topics";
 import { languageName } from "../lib/settings-store";
-import type { PathLanguage } from "../lib/types";
+import type { PathLanguage, ScenePlayed } from "../lib/types";
 import { usePath } from "../lib/use-path";
 import BackLink from "./BackLink.vue";
 import DoneSoFar from "./DoneSoFar.vue";
@@ -183,8 +183,8 @@ function setOut(day: Pick<PathLanguage, "lang" | "plan"> | null): void {
   void save({ lang: day.lang, started: true });
 }
 
-function played(): void {
-  if (scene.value) void save({ lang: scene.value.lang, skill: { id: scene.value.skill.id, done: true }, practicedToday: true });
+function played(result: ScenePlayed): void {
+  if (scene.value) void save({ lang: scene.value.lang, skill: { id: scene.value.skill.id, done: true }, practicedToday: true, scene: result });
 }
 
 onMounted(() => {

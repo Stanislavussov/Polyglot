@@ -11,6 +11,7 @@ import {
   findSkill,
   hasPlacementTest,
   isLearningTopicId,
+  isMonthKey,
   lastSummaryBefore,
   learningPlans,
   localDayKey,
@@ -21,8 +22,10 @@ import {
   PATH_MINUTES,
   PATH_NOTE_LENGTH,
   PATH_SKILL_IDS,
+  type PathDeed,
   type PathPlan,
   type PlacementStep,
+  pathHistory,
   placementOpensAt,
   placementOptions,
   placementSummary,
@@ -57,6 +60,9 @@ const skillId = z.string().refine((id) => PATH_SKILL_IDS.includes(id));
 /** Longer lists and words are cut to what is kept, not refused: the page cuts them by the same rule. */
 const topicsBody = z.object({ topics: z.array(z.string().max(500)).max(50) });
 
+/** Kept for the history: a very long line is cut, not refused, or the tick beside it would be lost. */
+const heard = z.string().transform((text) => text.trim().slice(0, 500));
+
 const planBody = z.object({
   lang: z.string().max(8),
   minutes: z
@@ -65,10 +71,19 @@ const planBody = z.object({
     .optional(),
   skill: z.object({ id: skillId, done: z.boolean() }).optional(),
   practicedToday: z.boolean().optional(),
+  /** The scene of `skill`, played to its end: the learner's words for each aim, and what is better said another way. */
+  scene: z
+    .object({
+      said: z.array(heard).length(SKILL_AIM_COUNT),
+      better: z.array(z.object({ said: heard, say: heard })).max(MAX_SCENE_LINES),
+    })
+    .optional(),
   started: z.boolean().optional(),
   /** Empty takes it away. The page stops at the same length, so a longer one is cut, not refused. */
   note: z.string().max(5_000).optional(),
 });
+
+const historyQuery = z.object({ month: z.string().refine(isMonthKey).optional() });
 
 const adviceBody = z.object({ lang: z.string().max(8) });
 
@@ -130,11 +145,19 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
 
   app.get("/api/path", async (request) => pathOf(request.learner, request.query));
 
+  app.get("/api/path/history", async (request, reply) => {
+    const query = historyQuery.safeParse(request.query);
+    if (!query.success) return reply.status(400).send({ code: "invalid_request" });
+    const { settings, lang } = await learnerSettings(services, request.learner);
+    const timezone = learnerZone(settings?.timezone, request.query);
+    return pathHistory(services, request.learner.id, { timezone, interfaceLang: lang, now: now(), ...query.data });
+  });
+
   app.put("/api/path", async (request, reply) => {
     const body = planBody.safeParse(request.body);
     if (!body.success) return reply.status(400).send({ code: "invalid_request" });
     const user = request.learner;
-    const { lang, practicedToday, started, minutes, skill, note } = body.data;
+    const { lang, practicedToday, started, minutes, skill, note, scene } = body.data;
     const { settings } = await learnerSettings(services, user);
     if (!settings?.learningLangs?.includes(lang)) return reply.status(400).send({ code: "invalid_request" });
     const day = localDayKey(learnerZone(settings.timezone, request.query), now());
@@ -145,6 +168,10 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
       ...(started === undefined ? {} : { startedOn: started ? day : null }),
       ...(note === undefined ? {} : { note: note.trim().slice(0, PATH_NOTE_LENGTH) || null }),
     });
+    if (skill?.done) {
+      const deed: PathDeed = scene ? { kind: "scene", skill: skill.id, ...scene } : { kind: "step", skill: skill.id };
+      await services.pathJournalRepository.add(user.id, lang, deed);
+    }
     return pathOf(user, request.query);
   });
 
@@ -228,11 +255,13 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
           if (span === "month") {
             const text = await sumUpMonth(facts, generateObject, model, options);
             await paths.save(user.id, learnt, { month: { text, steps } });
+            await services.pathJournalRepository.add(user.id, learnt, { kind: "month", text });
             logEvent("path.month", { userId: user.id, lang: learnt });
             return;
           }
           const advice = await adviseOnPath(facts, generateObject, model, options);
           await paths.save(user.id, learnt, { advice: { ...advice, steps } });
+          await services.pathJournalRepository.add(user.id, learnt, { kind: "week", text: advice.text });
           logEvent("path.advice", {
             userId: user.id,
             lang: learnt,

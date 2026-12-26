@@ -94,6 +94,7 @@ export type {
 export type { NotificationTemplateRepository } from "./ports/notification-template.repository.js";
 export type { PasskeyAnswer, PasskeyVerifier } from "./ports/passkey.port.js";
 export type { PasskeyRepository } from "./ports/passkey.repository.js";
+export type { PathDeed, PathDeedKept, PathJournalRepository } from "./ports/path-journal.repository.js";
 export type {
   ChargeState,
   ChargeStatus,
@@ -253,6 +254,7 @@ export type {
   EntrySrsLevel,
   EntrySrsRow,
   SrsDueVocabularyCard,
+  StudiedWords,
   UpdateSrsStateInput,
   UpdateTranslationData,
   VocabDifficulty,

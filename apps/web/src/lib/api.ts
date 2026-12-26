@@ -37,6 +37,7 @@ import type {
   Me,
   MentorTurn,
   NotificationPatch,
+  PathHistory,
   PathLanguage,
   PathPatch,
   PhotoTranslation,
@@ -466,6 +467,10 @@ export const api = {
   progress: () => request<Progress>("GET", "/progress"),
   path: () => request<{ languages: PathLanguage[] }>("GET", `/path${zoneQuery()}`),
   // Kept alive: the link into a game sets the day going and leaves the page.
+  pathHistory: (month?: string) => {
+    const zone = zoneQuery();
+    return request<PathHistory>("GET", `/path/history${zone}${month ? `${zone ? "&" : "?"}month=${month}` : ""}`);
+  },
   savePath: (patch: PathPatch) =>
     request<{ languages: PathLanguage[] }>("PUT", `/path${zoneQuery()}`, patch, { keepalive: true }),
   pathScene: (body: { lang: string; skill: string; lines: MentorTurn[]; done: boolean[] }) =>

@@ -3,7 +3,7 @@ import { api } from "./api";
 import { haptic } from "./haptics";
 import { type MentorLimit, mentorRefusal } from "./mentor-refusal";
 import type { PaidFeatureEmits } from "./paid-features";
-import type { PathSkill, Phrase, SceneTurn } from "./types";
+import type { PathSkill, Phrase, ScenePlayed, SceneTurn } from "./types";
 
 export interface SceneLine {
   role: "user" | "assistant";
@@ -43,7 +43,10 @@ function kept(of: string): Kept | null {
 export function usePathScene(
   lang: string,
   skill: PathSkill,
-  { onLocked, onDone }: { onLocked: (...args: PaidFeatureEmits["locked"]) => void; onDone: () => void },
+  {
+    onLocked,
+    onDone,
+  }: { onLocked: (...args: PaidFeatureEmits["locked"]) => void; onDone: (played: ScenePlayed) => void },
 ) {
   const of = `${lang}/${skill.id}`;
   const before = kept(of);
@@ -72,7 +75,10 @@ export function usePathScene(
     if (!untold || gone) return;
     untold = false;
     keep();
-    onDone();
+    onDone({
+      said: aims.value.map((aim) => aim ?? ""),
+      better: lines.value.flatMap(({ better }) => better ?? []),
+    });
   }
 
   function take(turn: SceneTurn): void {
