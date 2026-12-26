@@ -111,13 +111,13 @@ import { lang, t } from "../lib/i18n";
 import { loadPart } from "../lib/load-part";
 import { ownMonster } from "../lib/own-monster";
 import type { RunResult } from "../lib/phrase-run/engine";
-import { fullPhrase, phrasesFor, RUN_LEVELS, RUN_TOPICS, type RunPhrase, type RunTopic } from "@polyglot/core/run-phrases";
+import { phrasesFor, RUN_LEVELS, RUN_TOPICS, type RunPhrase, type RunTopic } from "@polyglot/core/run-phrases";
 import { type BagItem, buy, FIRST_BAG, type ShopItem, spend } from "../lib/phrase-run/shop";
+import { shownPhrase } from "../lib/phrase-run/shown";
 import { RunSound } from "../lib/phrase-run/sound";
 import { loadRun, remembered, type RunSettings, saveRun } from "../lib/phrase-run/store";
 import { practiceStep } from "../lib/practice-log";
 import { settings } from "../lib/settings-store";
-import type { PlayedPhrase } from "../lib/use-game-phrases";
 import AppChecks from "./AppChecks.vue";
 import BackLink from "./BackLink.vue";
 import GameLevel from "./GameLevel.vue";
@@ -210,15 +210,7 @@ const right = computed(() => {
   return result.value ? phrases.value.filter(({ id }) => finished.has(id) && !missed.has(id)) : [];
 });
 
-function shown(phrase: RunPhrase): PlayedPhrase {
-  const text = phrase.hints[hintLang.value];
-  return {
-    id: phrase.id,
-    text: fullPhrase(phrase),
-    ...(text ? { meaning: { lang: hintLang.value, text } } : {}),
-    savable: Boolean(text),
-  };
-}
+const shown = (phrase: RunPhrase) => shownPhrase(phrase, hintLang.value);
 const play = ref<HTMLElement | null>(null);
 const doneTitle = ref<HTMLElement | null>(null);
 

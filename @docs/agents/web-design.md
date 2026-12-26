@@ -541,6 +541,8 @@ trains, a pencil and a ruler as barriers, the monster's head on the coins. The m
 the way belong only to the languages being learned, shown by one small flag and no names, and alternate with nature, so nobody takes
 the flag for the language of the answer. One press up is enough for everything: a short jump, or a high one when a stack of books is next in the lane (owner, 2026-12-24); the first run teaches each
 movement while time waits. The time to choose a word is the same however fast the run gets, and longer in a calm run: the game teaches words, not reactions (owner, 2026-12-24). A sound button stays in sight for the whole run and silences everything in one press (owner, 2026-12-24). Before a run the learner ticks what to practise in one field (`AppChecks`; owner, 2026-12-24), each topic with an example under its name. The mode shows only to those who learn English, the one language it has phrases in.
+In onboarding it is three phrases with the lessons (`WelcomeRun`, `short` in `phrase-run/run.ts`). **The games of onboarding are silent until the learner turns the sound on** (owner,
+2026-12-26), by a switch of their own (`soundOn` in `use-welcome.ts`) that leaves the setting of the games outside alone.
 "Word slope" is seen from the side, at sunset, and never asks to pick one of several words: that read as a second run (owner,
 2026-12-24). There is one hero, the skier (owner, 2026-12-24). They hold one word and slide on by themselves; the only move is a
 jump, which catches the word that comes, and letting it go by is the other answer. Caught words trail behind as lanterns; a wrong

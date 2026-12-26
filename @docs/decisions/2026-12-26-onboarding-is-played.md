@@ -9,6 +9,11 @@ The offer is a real one: the server alone decides who has it and until when, not
 it until the same minute. Whoever finishes late in the evening has at least two hours. The days of the trial week are
 kept: the paid month begins after them.
 
+**Added the same day (owner):** a short run by English phrases after the spelling, three phrases and the three movements, for
+whoever learns English, the one language it has phrases in. All the games of these steps are silent until the learner turns the
+sound on. The phrases met are listed on the last screen, each with its own Save: whole sentences do not go to the dictionary by
+themselves. A phone that cannot draw the run goes on to the end.
+
 **Why:** The owner (2026-12-26): the demo of the word card was the weak step, the screen of instructions after it was not
 good either, and going to the translator gave a newcomer nothing. Instead: "a short smooth wizard through the games", and
 at its end payment with a discount "if they buy today", 50 %, the first month only.

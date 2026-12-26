@@ -42,6 +42,7 @@ import {
  * - A shield takes one crash, never a wrong word; a spare life goes on after the last one is lost. Each is spent only then.
  * - A hint takes one wrong word off a gate, once.
  * - Each three right words in a row make a coin worth one more, up to three; a wrong word begins again from one.
+ * - A short run, the first look at the game in onboarding, is three phrases of the first stretch: a missed one does not come back.
  * - After the first stretch the letters of a word already met lie on the way, one in each phrase, in order; the whole word brings coins.
  */
 const PHRASES = phrasesJson as unknown as readonly RunPhrase[];
@@ -145,6 +146,26 @@ describe("the phrases of a run", () => {
     expect(second.filter((id) => first.includes(id))).toEqual([]);
     expect(first.length + second.length).toBe(pool.length);
     expect(idsOf([...first, ...second], 99).sort()).toEqual([...first].sort());
+  });
+});
+
+describe("a short run", () => {
+  const short = (options: RunOptions = {}) => track({ short: true, teach: true, threeLives: false, ...options }, "A1");
+
+  it("is over after three phrases of the first stretch, in under a minute", () => {
+    const { run, count } = short();
+    expect(play(run)).toBeLessThan(60);
+    expect(run.phrases.map(({ step }) => step)).toEqual([0, 0, 0]);
+    expect(run).toMatchObject({ over: true, right: 3, solved: 3, step: 0 });
+    expect(count("step")).toBe(0);
+  });
+
+  it("does not ask a missed phrase again", () => {
+    const { run, events } = short();
+    play(run, () => false);
+    expect(run).toMatchObject({ over: true, gates: 3, solved: 3 });
+    expect(run.missed.size).toBe(3);
+    expect(events).toContainEqual({ type: "end", won: true });
   });
 });
 

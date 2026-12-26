@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  guessNative,
-  LEVEL_ANSWERS,
-  languageOfWord,
-  resumeStep,
-  stepNumber,
-  WELCOME_STEP_COUNT,
-} from "./welcome-steps";
+import { guessNative, LEVEL_ANSWERS, languageOfWord, resumeStep, welcomeSteps } from "./welcome-steps";
 
 describe("resumeStep", () => {
   it("starts with the languages until the level is known", () => {
@@ -23,9 +16,10 @@ describe("resumeStep", () => {
   });
 });
 
-describe("stepNumber", () => {
-  it("counts the four steps the learner walks", () => {
-    expect((["languages", "level", "feed", "snake"] as const).map(stepNumber)).toEqual([1, 2, 3, WELCOME_STEP_COUNT]);
+describe("welcomeSteps", () => {
+  it("has the run last, and only for whoever can play it", () => {
+    expect(welcomeSteps(false)).toEqual(["languages", "level", "feed", "snake"]);
+    expect(welcomeSteps(true)).toEqual([...welcomeSteps(false), "run"]);
   });
 });
 

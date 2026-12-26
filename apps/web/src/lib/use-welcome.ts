@@ -9,9 +9,10 @@ import { featureAccess } from "./paid-features";
 import { HOME, returnPath } from "./return-path";
 import { saveSettings, settings } from "./settings-store";
 import type { GoalLevel, WelcomeEnding } from "./types";
+import { useFirstRun } from "./use-first-run";
 import { useFirstWords } from "./use-first-words";
 import { isOfferEnded } from "./welcome-offer";
-import { guessNative, languageOfWord, resumeStep, type WelcomeStep } from "./welcome-steps";
+import { guessNative, languageOfWord, resumeStep, type WelcomeStep, welcomeSteps } from "./welcome-steps";
 
 interface WelcomePage {
   /** The query of the address: where the learner was going before these steps. */
@@ -20,7 +21,7 @@ interface WelcomePage {
   leave: (url: string) => void;
 }
 
-/** The first visit: languages, level, two short games, then what was met in them and an offer for the first day. */
+/** The first visit: languages, level, short games, then what was met in them and an offer for the first day. */
 export function useWelcome({ search, deviceLangs, leave }: WelcomePage) {
   const step = ref<WelcomeStep>("languages");
   const starting = ref(true);
@@ -38,9 +39,13 @@ export function useWelcome({ search, deviceLangs, leave }: WelcomePage) {
   const buyFailed = ref(false);
   /** Who sent the link that waits after these steps, and the language of its word. */
   const inviter = ref<{ name: string; word: boolean; wordLang: string | null } | null>(null);
-  const words = useFirstWords();
+  /** Silent until asked (owner, 2026-12-26). Its own switch: what is chosen here says nothing about the games outside. */
+  const soundOn = ref(false);
+  const words = useFirstWords(soundOn);
+  const run = useFirstRun(soundOn, () => levels.value.en ?? settings.value?.levels?.en);
 
   const learnable = computed(() => settings.value?.languages.filter(({ code }) => code !== native.value) ?? []);
+  const steps = computed(() => welcomeSteps(learning.value.includes("en") && featureAccess("run") !== "off"));
   const levelLang = computed(() => learning.value[levelIndex.value] ?? "");
   const target = returnPath(search);
   // To more of what was just played: the empty translator told a newcomer nothing (owner, 2026-12-26).
@@ -50,7 +55,7 @@ export function useWelcome({ search, deviceLangs, leave }: WelcomePage) {
     return open.length > 0 ? "/learn/games/" : HOME;
   });
 
-  async function run(action: () => Promise<void>): Promise<void> {
+  async function attempt(action: () => Promise<void>): Promise<void> {
     busy.value = true;
     failed.value = false;
     try {
@@ -102,7 +107,7 @@ export function useWelcome({ search, deviceLangs, leave }: WelcomePage) {
   }
 
   function saveLanguages(): Promise<void> {
-    return run(async () => {
+    return attempt(async () => {
       const code = native.value;
       if (!code || learning.value.length === 0) return;
       await nativeSaved;
@@ -141,7 +146,7 @@ export function useWelcome({ search, deviceLangs, leave }: WelcomePage) {
       const dealt = await api.firstWords();
       if (mine !== deals) return;
       if (dealt.words) words.deal(dealt.words, dealt.audio);
-      else void finish();
+      else afterWords();
     } catch {
       if (mine === deals) dealFailed.value = true;
     } finally {
@@ -172,7 +177,7 @@ export function useWelcome({ search, deviceLangs, leave }: WelcomePage) {
   function finish(): Promise<void> {
     deals += 1;
     step.value = "done";
-    return run(async () => {
+    return attempt(async () => {
       try {
         ending.value = await complete();
         // The page under the sheet stays: its list ticks the step.
@@ -185,9 +190,19 @@ export function useWelcome({ search, deviceLangs, leave }: WelcomePage) {
     });
   }
 
+  function afterWords(): void {
+    if (!steps.value.includes("run")) return void finish();
+    run.reset();
+    step.value = "run";
+  }
+
   function skip(): void {
     if (step.value === "feed" && words.snake.value && !dealing.value) step.value = "snake";
-    else void finish();
+    else if (step.value === "run") void finish();
+    else {
+      deals += 1;
+      afterWords();
+    }
   }
 
   watch(words.feedOver, (over) => {
@@ -196,11 +211,18 @@ export function useWelcome({ search, deviceLangs, leave }: WelcomePage) {
   watch(
     () => words.snake.value !== null && words.snake.value.board === null && step.value === "snake",
     (last) => {
-      if (last) void complete().catch(() => undefined);
+      if (last && !steps.value.includes("run")) void complete().catch(() => undefined);
     },
   );
   watch(words.snakeOver, (over) => {
-    if (over && step.value === "snake") void finish();
+    if (over && step.value === "snake") afterWords();
+  });
+  watch(run.lastMet, (last) => {
+    if (last && step.value === "run") void complete().catch(() => undefined);
+  });
+  watch(run.phase, (phase) => {
+    // A phone that cannot draw it loses a game, not the way in.
+    if ((phase === "over" || phase === "failed") && step.value === "run") void finish();
   });
 
   async function buy(): Promise<void> {
@@ -271,11 +293,14 @@ export function useWelcome({ search, deviceLangs, leave }: WelcomePage) {
     pickLevel,
     pickNative,
     retryDeal: () => openGames(true),
+    run,
     saveLanguages,
     skip,
+    soundOn,
     start,
     starting,
     step,
+    steps,
     toggle,
     tooMany,
     words,

@@ -25,7 +25,7 @@
         <!-- A shorter bar on a phone: beside the two buttons "Schritt 10 von 10" would wrap and push the board down. -->
         <StepProgress class="max-sm:[&>div]:w-16 max-sm:[&>div]:gap-0.5" :current="view.index + 1" :total="game.items.length" />
         <div class="flex shrink-0 items-center gap-3">
-          <GameVoiceSwitch :access="audio" />
+          <GameVoiceSwitch v-model="gameVoiceOn" :access="audio" />
           <GameLanguage compact :code="game.languageCode" @pick="playInLanguage" />
         </div>
       </div>
@@ -91,6 +91,7 @@ import { settings } from "../lib/settings-store";
 import { builtWord, snakeMessage, WORD_TONE } from "../lib/snake-text";
 import { useSnakeGame } from "../lib/use-snake-game";
 import type { HistoryWord } from "../lib/snake-store";
+import { gameVoiceOn } from "../lib/word-game-settings";
 import BackLink from "./BackLink.vue";
 import GameHistory from "./GameHistory.vue";
 import GameLanguage from "./GameLanguage.vue";

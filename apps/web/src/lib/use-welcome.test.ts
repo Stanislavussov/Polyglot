@@ -13,6 +13,10 @@
  * 7. A friend's guest gets in with the languages alone, the word's own language picked for them.
  * 8. The end leads to the games, or where the learner was going. Buying asks for the price that was shown; when that is
  *    over, the offer goes away and says so.
+ * 9. Whoever learns English also gets a short run by English phrases after the spelling; for the others there is no such
+ *    step. A phone that cannot draw it goes on to the end.
+ * 10. The games are silent until the learner turns the sound on, whatever the games outside these steps are set to; that
+ *     setting is left as it was.
  */
 import { createFeedSession, type FeedItem } from "@polyglot/core/word-feed";
 import { createSnakeSession } from "@polyglot/core/word-snake";
@@ -37,12 +41,20 @@ const server = vi.hoisted(() => ({
 }));
 vi.mock("./api", async (original) => ({ ...(await original<typeof import("./api")>()), api: server }));
 const voice = vi.hoisted(() => ({ unlock: vi.fn(), prepare: vi.fn(), say: vi.fn(), stop: vi.fn() }));
-vi.mock("./game-voice", () => ({ useGameVoice: () => voice }));
+const voiceOn = vi.hoisted(() => ({ ref: { value: true } }));
+vi.mock("./game-voice", () => ({
+  useGameVoice: (_access: unknown, on: { value: boolean }) => {
+    voiceOn.ref = on;
+    return voice;
+  },
+}));
+vi.stubGlobal("window", { matchMedia: () => ({ matches: false }) });
 // The page's language is set on it.
 vi.stubGlobal("document", { documentElement: {} });
 vi.mock("./haptics", () => ({ haptic: () => undefined }));
 
 const { useWelcome } = await import("./use-welcome");
+const { gameVoiceOn } = await import("./word-game-settings");
 
 const word = (answer: string, clue: string): FeedItem => ({
   entryId: null,
@@ -306,6 +318,92 @@ describe("the games", () => {
     const welcome = await visit();
     expect(welcome.step.value).toBe("feed");
     expect(server.updateSettings).not.toHaveBeenCalled();
+  });
+});
+
+describe("the short run", () => {
+  async function toRun(): Promise<Visit> {
+    const welcome = await visit();
+    welcome.toggle("en");
+    await welcome.saveLanguages();
+    welcome.pickLevel("A1");
+    await settle();
+    welcome.skip();
+    spell(welcome);
+    await vi.advanceTimersByTimeAsync(1200);
+    return welcome;
+  }
+
+  it("comes after the spelling for whoever learns English, and ends the steps", async () => {
+    const welcome = await toRun();
+    expect(welcome.step.value).toBe("run");
+    expect(welcome.steps.value).toEqual(["languages", "level", "feed", "snake", "run"]);
+    expect(server.completeOnboarding).not.toHaveBeenCalled();
+
+    await welcome.run.begin();
+    expect(welcome.run.phase.value).toBe("running");
+    expect(welcome.run.pace.value).toMatchObject({ short: true, teach: true });
+    const [phrase] = welcome.run.phrases.value;
+    if (!phrase) throw new Error("no phrases");
+    expect(phrase.level).toBe("A1");
+    welcome.run.met(phrase.id, true);
+    welcome.run.end();
+    await settle();
+    expect(welcome.step.value).toBe("done");
+    expect(welcome.run.played.value.right.map(({ id }) => id)).toEqual([phrase.id]);
+    expect(server.completeOnboarding).toHaveBeenCalledTimes(1);
+  });
+
+  it("lists a missed phrase as missed, even when it was right the second time", async () => {
+    const welcome = await toRun();
+    await welcome.run.begin();
+    const [phrase] = welcome.run.phrases.value;
+    if (!phrase) throw new Error("no phrases");
+    welcome.run.met(phrase.id, false);
+    welcome.run.met(phrase.id, true);
+    expect(welcome.run.played.value).toMatchObject({ missed: [{ id: phrase.id }], right: [] });
+  });
+
+  it("is no step for the others", async () => {
+    const welcome = await visit();
+    await toGames(welcome);
+    expect(welcome.steps.value).not.toContain("run");
+  });
+
+  it("can be skipped, and a phone that cannot draw it goes on", async () => {
+    const skipped = await toRun();
+    skipped.skip();
+    await settle();
+    expect(skipped.step.value).toBe("done");
+
+    const failed = await toRun();
+    await failed.run.begin();
+    failed.run.fail();
+    await settle();
+    expect(failed.step.value).toBe("done");
+  });
+
+  it("is there even with no words to play", async () => {
+    server.firstWords.mockResolvedValue({ words: null, audio: "off" });
+    const welcome = await visit();
+    welcome.toggle("en");
+    await welcome.saveLanguages();
+    welcome.pickLevel("A1");
+    await settle();
+    expect(welcome.step.value).toBe("run");
+  });
+});
+
+describe("the sound", () => {
+  it("is off until it is turned on, and leaves the other games' setting alone", async () => {
+    gameVoiceOn.value = true;
+    const welcome = await visit();
+    expect(welcome.soundOn.value).toBe(false);
+    expect(voiceOn.ref.value).toBe(false);
+    welcome.soundOn.value = true;
+    expect(voiceOn.ref.value).toBe(true);
+    welcome.soundOn.value = false;
+    expect(gameVoiceOn.value).toBe(true);
   });
 });
 

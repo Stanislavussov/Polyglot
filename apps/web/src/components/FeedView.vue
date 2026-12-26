@@ -67,7 +67,7 @@
         <p class="left flex shrink-0 gap-0.5" role="img" :aria-label="t(game.threeLives ? 'web.feed.lives' : 'web.feed.starsLeft', { count: left })">
           <component :is="game.threeLives ? Heart : Star" v-for="n in FEED_STARS" :key="n" :class="['size-5', n > left ? 'text-control-line' : game.threeLives ? 'fill-current text-hue-red' : 'earned']" aria-hidden="true" />
         </p>
-        <GameVoiceSwitch :access="audio" />
+        <GameVoiceSwitch v-model="gameVoiceOn" :access="audio" />
         <button type="button" class="btn-icon shrink-0" :aria-label="t('web.feed.pause')" :title="t('web.feed.pause')" :disabled="view.tone !== 'play'" @click="pause"><Pause class="size-4" aria-hidden="true" /></button>
       </div>
       <!-- The language stands in the order itself: apart from it, it was missed and a word in another language was fed. -->
@@ -144,6 +144,7 @@ import { pathStageIn } from "../lib/path-stage";
 import { sceneTime } from "../lib/scene-time";
 import { languageName } from "../lib/settings-store";
 import { useFeedGame } from "../lib/use-feed-game";
+import { gameVoiceOn } from "../lib/word-game-settings";
 import BackLink from "./BackLink.vue";
 import FeedLanguages from "./FeedLanguages.vue";
 import FeedMonster from "./FeedMonster.vue";
