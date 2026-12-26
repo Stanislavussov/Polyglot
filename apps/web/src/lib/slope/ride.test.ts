@@ -1,7 +1,17 @@
 import { headOf, PAIR_KINDS, PAIR_LEVELS, type WordPair } from "@polyglot/core/slope-pairs";
 import pairsJson from "@polyglot/core/slope-pairs.json";
 import { describe, expect, it } from "vitest";
-import { type Answer, chooseFamilies, familiesOf, ground, Ride, type RideOptions, type Word } from "./ride";
+import {
+  type Answer,
+  chooseFamilies,
+  type Family,
+  familiesOf,
+  ground,
+  Ride,
+  type RideOptions,
+  type Word,
+} from "./ride";
+import { rememberRide } from "./store";
 
 /**
  * Spec:
@@ -13,7 +23,9 @@ import { type Answer, chooseFamilies, familiesOf, ground, Ride, type RideOptions
  * - Whatever is done, nothing at all included, the ride ends.
  * - From the word to the lantern there are at least 3.9 s, 6.9 s with no hurry, at any speed.
  * - Only words marked as not fitting come as strangers.
- * - What is due comes first, then what is new, then the rest.
+ * - What is due comes first, then what is new, then what was met longest ago.
+ * - Every pair comes up as a right answer sooner or later, a word with a single partner included. Two such words at most
+ *   share a ride with bigger families, so a ride always asks about as many words.
  */
 const PAIRS = pairsJson as unknown as readonly WordPair[];
 const EASY = PAIRS.filter(({ kind, level }) => kind === "phrasal" && level === "A2");
@@ -68,9 +80,9 @@ describe("the ride", () => {
     expect(ride.missed.size).toBe(0);
     expect(ride.done).toBe(ride.total);
     expect(new Set(answers.map(({ outcome }) => outcome))).toEqual(new Set(["caught", "passed"]));
-    expect(ride.played.size).toBe(9);
-    expect([ride.right, ride.asked]).toEqual([15, 15]);
-    expect(ride.best).toBe(18);
+    expect(ride.played.size).toBe(8);
+    expect([ride.right, ride.asked]).toEqual([16, 16]);
+    expect(ride.best).toBe(16);
     expect(seconds).toBeLessThan(190);
   });
 
@@ -123,7 +135,7 @@ describe("the ride", () => {
       const { ride } = play({}, () => act);
       expect(ride.over).toBe(true);
       expect(ride.done).toBe(ride.total);
-      expect([ride.right, ride.asked]).toEqual([act === "catch" ? 9 : 6, 15]);
+      expect([ride.right, ride.asked]).toEqual([8, 16]);
     }
   });
 
@@ -143,30 +155,91 @@ describe("the ride", () => {
 
 describe("the families of a ride", () => {
   const day = 100;
-  it("are four for either topic at every level, with strangers known not to fit", () => {
-    for (const kind of PAIR_KINDS)
-      for (const level of PAIR_LEVELS) {
-        const families = familiesOf(PAIRS.filter((pair) => pair.kind === kind && pair.level === level));
-        expect(families.length, `${kind} ${level}`).toBe(4);
-        for (const { head, partners, strangers } of families) {
-          expect(partners.length, `${kind} ${level} ${head}`).toBeGreaterThan(2);
-          expect(strangers.length, `${kind} ${level} ${head}`).toBeGreaterThan(2);
-          for (const { words } of strangers) expect(words.indexOf(head)).toBeGreaterThan(0);
-        }
+  const TOPICS = PAIR_KINDS.flatMap((kind) =>
+    PAIR_LEVELS.map((level) => ({
+      name: `${kind} ${level}`,
+      all: PAIRS.filter((pair) => pair.kind === kind && pair.level === level),
+    })),
+  );
+  const partnersOf = (families: readonly Family[]) => families.flatMap(({ partners }) => partners.map(({ id }) => id));
+  const allRight = (families: readonly Family[]) => new Map(partnersOf(families).map((id) => [id, true]));
+
+  it("leave no pair out and have strangers known not to fit", () => {
+    for (const { name, all } of TOPICS) {
+      const families = familiesOf(all);
+      expect(partnersOf(families).sort(), name).toEqual(all.map(({ id }) => id).sort());
+      for (const { head, strangers } of families) {
+        expect(strangers.length, `${name} ${head}`).toBeGreaterThan(2);
+        for (const { words } of strangers) expect(words.indexOf(head)).toBeGreaterThan(0);
       }
+    }
+  });
+
+  it("ask for every pair of the dataset within four rides of one evening", () => {
+    const caught = new Set<string>();
+    for (const { all } of TOPICS) {
+      const random = dice(3);
+      let knowledge = {};
+      for (let i = 0; i < 4; i += 1) {
+        const ride = new Ride(chooseFamilies(all, knowledge, day, random), {
+          random,
+          known: new Set(Object.keys(knowledge)),
+          on: ({ type }) => {
+            if (type === "word" && ride.word?.fits) ride.jump();
+          },
+        });
+        while (!ride.over) ride.tick(TICK * 2);
+        for (const [id, good] of ride.played) if (good) caught.add(id);
+        knowledge = rememberRide(knowledge, ride.played, day);
+      }
+    }
+    expect([...ALL].filter((id) => !caught.has(id))).toEqual([]);
+  });
+
+  it("make rides of one length, with room for no more than two words of a single partner", () => {
+    for (const { name, all } of TOPICS) {
+      let knowledge = {};
+      for (let i = 0; i < 8; i += 1) {
+        const families = chooseFamilies(all, knowledge, day + i, dice(i + 1));
+        const partners = partnersOf(families).length;
+        const asked = partners + families.flatMap(({ strangers }) => strangers).length;
+        expect(asked, name).toBeGreaterThan(14);
+        expect(asked, name).toBeLessThan(17);
+        // Jumping at everything is right this often, and no more.
+        expect(partners / asked, name).toBeLessThanOrEqual(0.6);
+        expect(families.filter((family) => family.partners.length < 3).length, name).toBeLessThan(3);
+        knowledge = rememberRide(knowledge, allRight(families), day + i);
+      }
+    }
   });
 
   it("begin with what is due and leave for later what is not", () => {
-    const up = PAIRS.filter(({ kind, level, words }) => kind === "phrasal" && level === "B2" && words[0] === "up");
-    const [due, early] = up;
+    const all = PAIRS.filter(({ kind, level }) => kind === "phrasal" && level === "B2");
+    const [due, early] = all.filter(({ words }) => words[0] === "up");
     const knowledge = {
       [due?.id ?? ""]: { good: 1, due: day },
       [early?.id ?? ""]: { good: 2, due: day + 3 },
     };
-    const all = PAIRS.filter(({ kind, level }) => kind === "phrasal" && level === "B2");
-    const [first] = chooseFamilies(all, knowledge, day, dice(5));
-    expect(first?.head).toBe("up");
-    expect(first?.partners).toContain(due);
-    expect(first?.partners).not.toContain(early);
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const ids = partnersOf(chooseFamilies(all, knowledge, day, dice(seed)));
+      expect(ids).toContain(due?.id);
+      expect(ids).not.toContain(early?.id);
+    }
+  });
+
+  it("bring back what was met longest ago when nothing is new or due", () => {
+    const { all } = TOPICS.find(({ name }) => name === "phrasal B2") as (typeof TOPICS)[number];
+    let knowledge = rememberRide({}, new Map(all.map(({ id }) => [id, true])), day);
+    let before: readonly string[] = [];
+    for (let i = 0; i < 6; i += 1) {
+      const families = chooseFamilies(all, knowledge, day, dice(i + 1));
+      const [oldest = ""] = Object.keys(knowledge);
+      expect(partnersOf(families)).toContain(oldest);
+      const small = families.filter(({ partners }) => partners.length < 3).flatMap(({ partners }) => partners);
+      // There are three words of one partner here: at most one of the two can be the same as a ride ago.
+      expect(small.filter(({ id }) => before.includes(id)).length).toBeLessThan(2);
+      before = partnersOf(families);
+      knowledge = rememberRide(knowledge, allRight(families), day);
+    }
   });
 });
