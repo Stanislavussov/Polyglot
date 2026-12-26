@@ -6,7 +6,7 @@ import { request } from "./api";
 import type { AudioAccess, MentorTurn } from "./types";
 
 /** The games with phrases of their own. */
-export type PhraseGame = "run" | "slope";
+export type PhraseGame = "run" | "slope" | "radio";
 
 export interface GrammarIssue {
   fragment: string;
@@ -195,6 +195,7 @@ export const learnApi = {
     request<{ ids: string[] }>("POST", `/games/${game}/phrases/saved`, { ids }),
   saveGamePhrase: (game: PhraseGame, id: string) =>
     request<{ entryId: number }>("POST", `/games/${game}/phrases`, { id }),
+  saveHeardWord: (id: string, word: string) => request<{ entryId: number }>("POST", "/games/radio/words", { id, word }),
   feedGame: (body: {
     seen: number[];
     seenStarters: string[];

@@ -51,6 +51,19 @@
       </g>
     </svg>
 
+    <svg v-else-if="game === 'radio'" class="absolute inset-0 size-full" viewBox="0 0 320 180">
+      <rect x="34" y="34" width="252" height="118" rx="20" class="steel" />
+      <rect x="48" y="48" width="224" height="44" rx="10" class="drum" />
+      <path v-for="i in 15" :key="i" :d="`M${46 + i * 14} 82V${i % 4 === 0 ? 60 : 70}`" class="notch" />
+      <path d="M176 53V87" class="needle" />
+      <text x="50" y="121" class="telling">The </text>
+      <text x="80" y="121" class="telling faint">s · · p</text>
+      <text x="126" y="121" class="telling">is too hot.</text>
+      <circle cx="248" cy="121" r="22" class="drum" />
+      <circle cx="248" cy="121" r="16" class="knob" />
+      <path d="M248 109V117" class="grip" />
+    </svg>
+
     <img v-else :src="`/games/${game}.webp`" alt="" width="880" height="495" class="photo absolute inset-0 size-full object-cover" />
   </div>
 </template>
@@ -166,6 +179,30 @@ const SWEETS = [
 }
 .set {
   fill: var(--gold);
+}
+/* A receiver at night. */
+.of-radio {
+  --tone: color-mix(in srgb, var(--slate) 70%, var(--ink));
+}
+.notch {
+  stroke: var(--gold);
+  stroke-width: 2;
+}
+.needle {
+  stroke: color-mix(in srgb, var(--color-monster-red) 75%, var(--color-monster-eye));
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.knob {
+  fill: var(--paper);
+}
+.grip {
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.faint {
+  opacity: 0.7;
 }
 .told {
   fill: color-mix(in srgb, var(--color-monster-eye) 16%, transparent);

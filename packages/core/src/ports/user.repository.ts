@@ -39,6 +39,8 @@ export interface UserLanguageSettings {
   limitDayStart?: Date | null;
   limitDayEnd?: Date | null;
   activeMode: string;
+  /** Studies by the Path; null until they choose. Absent only in hand-built fixtures. */
+  learnsByPath?: boolean | null;
   lastSourceLang: string | null;
   notificationEnabled: boolean;
   notificationTimes: string[];
@@ -106,6 +108,8 @@ export interface UserRepository {
   updateLearningLangs(userId: number, langs: string[]): Promise<UserLanguageSettings | null>;
   updateInterfaceLang(userId: number, lang: string): Promise<UserLanguageSettings | null>;
   updateActiveMode(userId: number, mode: string): Promise<UserLanguageSettings | null>;
+  /** Study by the Path, or without it. */
+  setLearnsByPath(userId: number, on: boolean): Promise<void>;
   updateLastSourceLang(userId: number, lang: string | null): Promise<void>;
   updateNotificationPrefs(
     userId: number,

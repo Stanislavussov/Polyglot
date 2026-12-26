@@ -5,7 +5,7 @@
     <!-- Pinned to the foot of the screen, over the phone's quick buttons: what the call is doing and the buttons stay
          in view however long the talk grows. At the end of the page it settles back in place under the last line. -->
     <div
-      class="sticky bottom-[calc(var(--dock-h,0px)+0.5rem)] z-10 -mx-2 space-y-3 rounded-3xl bg-surface-overlay p-3 shadow-level2 sm:-mx-3 md:bottom-4"
+      class="sticky bottom-[calc(var(--dock-h,0px)+0.5rem)] z-10 -mx-2 space-y-3 rounded-3xl bg-surface-overlay p-3 shadow-level2 sm:-mx-3 md:bottom-[calc(var(--dock-h,0px)+1rem)]"
     >
       <VoiceWave :level="level" :processing="false" :label="statusText" />
 

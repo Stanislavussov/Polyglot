@@ -51,7 +51,7 @@ export interface WebHarness {
   login(telegramId: number, username?: string): Promise<{ cookie: string; status: number; body: unknown }>;
   call(
     cookie: string,
-    method: "GET" | "POST" | "PATCH" | "DELETE",
+    method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
     url: string,
     payload?: unknown,
   ): Promise<{ status: number; body: unknown }>;

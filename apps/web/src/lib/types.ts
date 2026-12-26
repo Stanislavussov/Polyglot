@@ -44,6 +44,8 @@ export interface Me {
   access?: Record<AccessId, FeatureState>;
   /** The start page invites to the level test. */
   offersLevelTest?: boolean;
+  /** Studies by the Path or without it; null until they choose. */
+  learnsByPath?: boolean | null;
   /** An admin is trying the site as this throwaway learner. */
   testAccount?: boolean;
 }
@@ -533,6 +535,7 @@ export type LearnPageName =
   | "run"
   | "lock"
   | "slope"
+  | "radio"
   | "kids";
 export type PageName =
   | "translate"
@@ -585,6 +588,8 @@ export interface PathLanguage {
 }
 
 export interface PathPlan {
+  /** Under way today, on this device or another. */
+  started?: boolean;
   goal: GoalLevel;
   minutes: PathMinutes;
   /** When the goal is reached, for every pace. */
@@ -601,6 +606,8 @@ export interface PathPatch {
   /** Every step ticked, not only the one just pressed. */
   steps?: string[];
   practicedToday?: boolean;
+  /** Set out on the day\'s plan, or put it away. */
+  started?: boolean;
 }
 
 export interface LevelQuestion {

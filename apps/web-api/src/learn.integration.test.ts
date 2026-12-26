@@ -28,7 +28,14 @@
  *    answers 502 search_failed, and a found video goes through the same submit flow as a
  *    pasted link.
  */
-import { getDb, getLang, vocabularyRepository, wordPickerPresetRepository } from "@polyglot/adapter-db";
+import {
+  getDb,
+  getLang,
+  placementRepository,
+  userRepository,
+  vocabularyRepository,
+  wordPickerPresetRepository,
+} from "@polyglot/adapter-db";
 import {
   fetchChannel,
   fetchMetadata,
@@ -392,6 +399,16 @@ describe("web word picker", () => {
       status: 200,
       body: { saved: 1, alreadySaved: false, entries: [{ itemId: picked.items[1]!.id, entryId: second!.id }] },
     });
+
+    // The day's plan on the Path sends the learner here for new words, so it counts them.
+    await userRepository.updateAudienceGroup(userId, "tester");
+    await userRepository.updateLearningLangs(userId, ["cs", "en"]);
+    await placementRepository.add({ userId, lang: "en", from: null, to: "A1", answers: "new", missed: [] });
+    const path = (await web.call(cookie, "GET", "/api/path")).body as {
+      languages: { lang: string; plan: { tasks: { id: string }[] } | null }[];
+    };
+    const tasks = path.languages.find(({ lang }) => lang === "en")?.plan?.tasks;
+    expect(tasks?.find(({ id }) => id === "words")).toMatchObject({ count: 2, done: false });
 
     const stranger = await arrange();
     expect(

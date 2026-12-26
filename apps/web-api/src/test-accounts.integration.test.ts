@@ -57,6 +57,17 @@ describe("test accounts", () => {
     expect((await web.call(test.cookie, "GET", "/api/me")).status).toBe(401);
   });
 
+  it("shows what testers try out, the Path too, with the limits of a free learner", async () => {
+    const { web, cookie, post } = await arrange();
+    const test = await post(cookie, "/api/test-accounts");
+    await userRepository.updateSettings(test.id, { interfaceLang: "ru", nativeLang: "ru", learningLangs: ["en"] });
+    expect((await web.call(test.cookie, "GET", "/api/me")).body).toMatchObject({
+      plan: "free",
+      access: { path: "ok", lesson: "ok", talk: "off", mentor: "locked" },
+    });
+    expect((await web.call(test.cookie, "GET", "/api/path")).status).toBe(200);
+  });
+
   it.each(["tester", "product"] as const)("is closed to a %s", async (role) => {
     const { web, cookie, post } = await arrange(role);
     expect((await post(cookie, "/api/test-accounts")).status).toBe(403);

@@ -22,7 +22,7 @@ describe("quick buttons", () => {
   });
 
   it("keeps Games lit on its page and in every game", () => {
-    for (const page of ["games", "snake", "feed", "explain", "run", "slope", "lock"] as const) {
+    for (const page of ["games", "snake", "feed", "explain", "run", "slope", "lock", "radio"] as const) {
       expect(quickTargetFor(page)).toBe("games");
     }
   });

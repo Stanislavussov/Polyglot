@@ -168,6 +168,12 @@ export const FEATURE_CATALOG: readonly CatalogSection[] = [
         about: ENGLISH_ONLY,
         modes: [...PAIR_KINDS.map((kind) => PAIR_KIND_NAMES[kind]), ...levels(PAIR_LEVELS)],
       },
+      {
+        name: "Radio intercept",
+        feature: "radio",
+        about: ENGLISH_ONLY,
+        modes: ["With sound", "Without sound", ...levels(RUN_LEVELS)],
+      },
     ],
   },
   {

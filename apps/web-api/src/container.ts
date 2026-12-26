@@ -157,6 +157,7 @@ export function createWebServices(): WebServices {
       settings,
       planFeatureAccess: planFeatureAccessRepository,
       grants: promoRepository,
+      testAccounts: testAccountRepository,
     }),
     promoRepository,
     cardTemplateRepository,

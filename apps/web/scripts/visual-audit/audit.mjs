@@ -15,6 +15,7 @@
  * BROWSER=webkit runs the same in Safari's engine, the one behind every browser on an iPhone or iPad.
  * VIEWS=all takes every screen of @docs/agents/web-design.md, "Every screen and platform", instead of the four.
  *
+ * PATH_STARTED=1 has the day's plan under way, so its bar leads over every page.
  * Narrow it with env: PAGES=translate,review VIEWS=390x844 THEMES=dark LENS=phrasal UI=ru WORKERS=4 OUT=dir PORT=4399.
  * ACCESS='{"snake":"locked","feed":"off"}' shows features moved to a dearer plan or kept to testers.
  * Playwright comes from the environment (pre-installed in cloud sessions; locally `npx playwright install chromium`).
@@ -25,6 +26,8 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DEFAULT_MONSTER } from "@polyglot/core/learner-profile";
+import { fullPhrase, phraseWords } from "@polyglot/core/run-phrases";
+import runPhrases from "@polyglot/core/run-phrases.json" with { type: "json" };
 import { fixtures, translateStream, withLazyDetails } from "./fixtures.mjs";
 import { withPhrasalVerb } from "./phrasal-verb.mjs";
 
@@ -83,6 +86,7 @@ export const PAGES = {
   run: "/learn/run/",
   lock: "/learn/lock/",
   slope: "/learn/slope/",
+  radio: "/learn/radio/",
   kids: "/learn/kids/",
   welcome: "/welcome/",
   extension: "/extension/?challenge=audit",
@@ -185,10 +189,10 @@ function pageChecks() {
     fonts.add(style.fontFamily.split(",")[0].replaceAll('"', "").trim());
   }
   // The floating bar of a phone: whole above the dock, nothing in it cut off, and the page's last lines can be scrolled clear of it.
-  const bars = [];
+  const bars = window.__clashes();
   const dock = document.querySelector(".shadow-dock")?.getBoundingClientRect();
   const floor = dock?.height ? dock.top : innerHeight;
-  for (const bar of document.querySelectorAll(".page-action, .block-action, .floating-bar")) {
+  for (const bar of document.querySelectorAll(".page-action, .block-action, .floating-bar, .path-bar")) {
     const { position } = getComputedStyle(bar);
     const box = bar.getBoundingClientRect();
     if (!["fixed", "sticky"].includes(position) || !box.height) continue;
@@ -223,6 +227,41 @@ function pageChecks() {
   window.__shifts = [];
   window.__jumps = [];
   return result;
+}
+
+// Runs in the page, before it loads: names what floats or sticks (the bar of the Path, a page's buttons, the dock, the
+// header, a message) and lies over something else that does. An open sheet or menu
+// and a passing message cover the page on purpose.
+function watchClashes() {
+  window.__clashes = () => {
+    const floating = [...document.querySelectorAll("body *")].filter((el) => {
+      const style = getComputedStyle(el);
+      if (!["fixed", "sticky"].includes(style.position) || style.visibility === "hidden") return false;
+      const box = el.getBoundingClientRect();
+      const seen = box.width > 0 && box.height > 0 && box.bottom > 0 && box.top < innerHeight;
+      return seen && el.textContent.trim() && !el.closest("[role=dialog], [aria-hidden=true], [data-reka-popper-content-wrapper], .pointer-events-none[role=status]");
+    });
+    const name = (el) => `${el.tagName.toLowerCase()}.${String(el.className).split(" ").slice(0, 2).join(".")}`;
+    return floating.flatMap((one, index) =>
+      floating.slice(index + 1).flatMap((other) => {
+        if (one.contains(other) || other.contains(one)) return [];
+        const [a, b] = [one.getBoundingClientRect(), other.getBoundingClientRect()];
+        const over = a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+        return over ? [`${name(one)} lies over ${name(other)}`] : [];
+      }),
+    );
+  };
+}
+
+/** At the top, in the middle and at the end of the page: what sticks moves as the page scrolls. */
+async function clashesWhileScrolling(page) {
+  const found = [];
+  for (const part of [0.5, 1, 0]) {
+    await page.evaluate((to) => window.scrollTo({ top: to * document.documentElement.scrollHeight, behavior: "instant" }), part);
+    await page.waitForTimeout(60);
+    found.push(...(await page.evaluate(() => window.__clashes())));
+  }
+  return found;
 }
 
 // Runs in the page: WCAG AA for every visible text (4.5:1, 3:1 when large) and 3:1 for the edge of a control whose
@@ -645,6 +684,117 @@ async function lockWalk(page, shot) {
   return states;
 }
 
+/**
+ * "Radio intercept": the search, the voice near, a wrong answer, a right one with a word saved, the answer shown, a wave without sound, the end.
+ * The knob is turned by the finger, by the arrow keys and by its buttons in turn: each of them alone must catch a wave.
+ */
+async function radioWalk(page, shot) {
+  const states = {};
+  const check = async (state) => {
+    await page.waitForTimeout(500);
+    states[state] = await inspect(page);
+    await shot(state);
+  };
+  const knob = page.locator(".game [role=slider]");
+  const form = page.locator(".game form");
+  const tiles = form.locator("[aria-labelledby=radio-task] button");
+  const waveCaught = () => form.waitFor({ timeout: 900 }).then(() => true, () => false);
+  const ways = {
+    buttons: async (up) => page.locator(".radio .key").nth(up ? 1 : 0).click(),
+    keys: async (up) => knob.press(up ? "ArrowUp" : "ArrowDown"),
+    finger: async (up) => {
+      // Taking a shot scrolls the page.
+      await knob.evaluate((dial) => dial.scrollIntoView({ block: "center" }));
+      const box = await knob.boundingBox();
+      const [x, y, r] = [box.x + box.width / 2, box.y + box.height / 2, box.width / 3];
+      const turn = Math.PI / 12;
+      await page.mouse.move(x + r, y);
+      await page.mouse.down();
+      await page.mouse.move(x + r * Math.cos(turn), y + r * Math.sin(turn) * (up ? 1 : -1), { steps: 3 });
+      await page.mouse.up();
+    },
+  };
+  const isNear = () => page.locator(".radio .level").evaluate((bar) => Number.parseFloat(bar.style.width));
+  const search = async (way, onNear) => {
+    let up = true;
+    for (let turns = 0; turns < 200; turns++) {
+      const width = await isNear();
+      if (width >= 88 && (await waveCaught())) return;
+      if (width > 45 && onNear) {
+        await onNear();
+        onNear = undefined;
+      }
+      if (Number(await knob.getAttribute("aria-valuenow")) >= 107.9) up = false;
+      await ways[way](up);
+    }
+    throw new Error(`radio: ${way} never caught the wave`);
+  };
+  const answer = async () => {
+    const shown = (await tiles.allTextContents()).map((text) => text.trim());
+    const fits = (words) => {
+      const left = [...shown];
+      return words.every((word) => left.includes(word) && left.splice(left.indexOf(word), 1)) && left.length === 2;
+    };
+    const words = runPhrases.map((phrase) => phraseWords(fullPhrase(phrase))).find(fits);
+    return words.reduce((order, word) => [...order, shown.findIndex((text, i) => text === word && !order.includes(i))], []);
+  };
+  const submit = form.locator("[type=submit]");
+  const next = page.locator(".game .btn-primary");
+
+  await page.locator("section > .card .btn-primary").click();
+  await knob.waitFor();
+  if (!(await knob.evaluate((dial) => dial === document.activeElement))) throw new Error("radio: the knob has no focus");
+  const inSight = await page.evaluate(() =>
+    [".radio .glass", ".radio .knob"].every((part) => {
+      const box = document.querySelector(part).getBoundingClientRect();
+      return [box.top + 4, box.bottom - 4].every((y) => document.elementFromPoint(box.x + box.width / 2, y)?.closest(part));
+    }),
+  );
+  const isWider = await page.evaluate(() => {
+    const [card, set] = [".game", ".radio"].map((part) => document.querySelector(part).getBoundingClientRect());
+    return set.right > card.right || set.left < card.left;
+  });
+  if (isWider) throw new Error("radio: the receiver is wider than its card");
+  if (!inSight) throw new Error("radio: the dial or the knob is covered or off the screen");
+  await check("search");
+  await search("finger", () => check("near"));
+  await check("build");
+  const order = await answer();
+  const decoy = [...Array(await tiles.count()).keys()].find((i) => !order.includes(i));
+  await tiles.nth(decoy).click();
+  await tiles.nth(order[0]).click();
+  await submit.click();
+  await check("wrong");
+  await form.locator(".line-through").click();
+  for (const i of order.slice(1)) await tiles.nth(i).click();
+  await submit.click();
+  await next.waitFor();
+  await page.locator(".game .filter-chip").first().click();
+  await check("right");
+  await next.click();
+
+  await search("keys");
+  await form.locator(".btn-secondary").click();
+  await check("shown");
+  await next.click();
+
+  await page.locator(".game [role=switch]").click();
+  await check("search-mute");
+  await search("buttons");
+  await check("build-mute");
+  for (const i of await answer()) await tiles.nth(i).click();
+  await submit.click();
+  await next.click();
+  for (let left = 3; left > 0; left--) {
+    await search("keys");
+    await form.locator(".btn-secondary").click();
+    await next.click();
+  }
+  await page.locator("section > .card h3").waitFor();
+  await check("done");
+  return states;
+}
+
 /** The plan (goal and time open, a step ticked), then the level test: a double tap must answer only one, back, the end. */
 async function pathWalk(page, shot) {
   const states = {};
@@ -677,18 +827,47 @@ async function pathWalk(page, shot) {
   return states;
 }
 
+/** The Path's bar is in sight, and nothing that floats lies over it. */
+async function pathBarClear(page, where) {
+  await page.waitForTimeout(400);
+  const wrong = await page.evaluate(() => {
+    const bar = document.querySelector(".path-bar");
+    const { top, bottom } = bar.getBoundingClientRect();
+    const lost = getComputedStyle(bar).position !== "static" && (top < 0 || bottom > innerHeight);
+    return [...(lost ? ["it is out of sight"] : []), ...window.__clashes()];
+  });
+  if (wrong.length) throw new Error(`the bar of the Path on ${where}: ${wrong.join(", ")}`);
+}
+
 /** The link above the title, once it leads to this address. */
 const backLink = (page, href) => page.locator(`main section a[href="${href}"]:has(svg)`).first();
 
 /** From one stage of the Path to the next by the bar alone, then back to the Path; the back link returns to the stage before. */
 async function pathStageWalk(page, shot) {
   const states = {};
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await pathBarClear(page, "the review");
+  await page.locator("article.card .btn-primary").first().click();
+  await page.locator(".rating-grades").waitFor();
+  await pathBarClear(page, "the grades");
+  await shot("grades");
+  // A word saved is counted at once, however late the save lands.
+  await page.goto(new URL("/learn/pick/?path=en.words", page.url()).href);
+  await page.locator("main ul button.card").first().click();
+  await page.locator("section[aria-live] li").first().waitFor();
+  await pathBarClear(page, "the words");
+  await shot("words");
+  const counted = page.waitForRequest((request) => request.method() === "GET" && new URL(request.url()).pathname === "/api/path", { timeout: 3000 });
+  await page.locator("main .block-action .btn-secondary").click();
+  await counted;
+  await page.goto(new URL("/review/?path=en.review", page.url()).href);
   const bar = page.locator("main nav a[href*='path']");
   await bar.click();
   await page.waitForURL("**/learn/expressions/?path=en.practice");
   if (!(await page.evaluate(() => document.activeElement?.tagName === "MAIN"))) throw new Error("focus stayed on the stage left behind");
   const practiced = page.locator("main nav button");
   await practiced.waitFor();
+  await pathBarClear(page, "the practice");
   await page.waitForTimeout(400);
   states.practice = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
   await shot("practice");
@@ -699,7 +878,7 @@ async function pathStageWalk(page, shot) {
   await practiced.click();
   await page.waitForURL("**/path/");
   await page.locator("#path-today").waitFor();
-  if (await page.locator("main nav").count()) throw new Error("the bar followed to the Path itself");
+  if (await page.locator("main .path-bar").count()) throw new Error("the bar followed to the Path itself");
   return states;
 }
 
@@ -957,6 +1136,11 @@ async function reactionWalk(page, shot) {
 async function asNewcomer(context) {
   let setupDone = false;
   let level = null;
+  let chosen = null;
+  await context.route("**/api/path/choice", (route) => {
+    chosen = route.request().postDataJSON().on;
+    return route.fallback();
+  });
   await context.route("**/api/onboarding/complete", (route) => {
     setupDone = true;
     return route.fallback();
@@ -975,7 +1159,7 @@ async function asNewcomer(context) {
   await context.route(ME, async (route) => {
     const response = await route.fetch();
     const me = await response.json();
-    await route.fulfill({ response, json: { ...me, firstSteps: { setupDone, picked: false, levelTested: false, planBegun: false }, profile: { nickname: "Bublik", monster: DEFAULT_MONSTER } } });
+    await route.fulfill({ response, json: { ...me, learnsByPath: chosen, firstSteps: { setupDone, picked: false, levelTested: chosen === false ? null : level !== null, planBegun: chosen !== null }, profile: { nickname: "Bublik", monster: DEFAULT_MONSTER } } });
   });
   await context.route("**/api/profile", (route) => route.fulfill({ json: route.request().postDataJSON() }));
   // The reminders were never set up.
@@ -1101,14 +1285,15 @@ async function stepsWalk(page, shot) {
   await steps.click();
   await sheet.locator("li").first().waitFor();
   if ((await sheet.locator("li").count()) !== 5) throw new Error("the finished setup is still in the list");
-  // The plan is the one step that goes on elsewhere: its first stage is a page, and opening it ticks the step.
+  // Studying freely closes the sheet; the Path shows the plan, and its first stage is a page.
   await sheet.locator("li").nth(1).locator("button").click();
+  await sheet.locator("#path-choice").waitFor();
+  await check("choice");
+  await sheet.locator("[aria-labelledby=path-choice] .btn-primary").click();
   await sheet.locator("[aria-labelledby=path-today]").waitFor();
   await check("plan");
-  const begun = page.waitForRequest((request) => request.method() === "PUT" && new URL(request.url()).pathname === "/api/path");
   await sheet.locator("[aria-labelledby=path-today] a").click();
   await page.waitForURL("**/?path=en.*");
-  await begun;
   return check.stages;
 }
 
@@ -1562,6 +1747,7 @@ async function audit() {
       const context = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, colorScheme: theme, serviceWorkers: "block" });
       await context.addInitScript(watchShifts);
       await context.addInitScript(watchJumps);
+      await context.addInitScript(watchClashes);
       // Pictures from YouTube, drawn here so a run needs no network.
       const picture = '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#7a8"/><circle cx="240" cy="180" r="90" fill="#fc6"/></svg>';
       await context.route(/ytimg\.com|ggpht\.com/, (route) => route.fulfill({ contentType: "image/svg+xml", body: picture }));
@@ -1582,6 +1768,7 @@ async function audit() {
         await page.reload();
         await settle(page);
         const entry = { tag, name, view, theme, length, firstCls: first.cls, ...(await page.evaluate(pageChecks)) };
+        entry.bars.push(...(await clashesWhileScrolling(page)));
         entry.contrast = await page.evaluate(contrastChecks);
         await shot("");
         if (name === "translate") {
@@ -1617,6 +1804,7 @@ async function audit() {
         const walks = {
           photo: photoWalk,
           lock: lockWalk,
+          radio: radioWalk,
           share: shareWalk,
           icons: iconsWalk,
           words: reactionWalk,
@@ -1690,7 +1878,7 @@ function summarize(report, failures) {
     for (const check of checks) {
       for (const label of check.spilled) problems.push(`${entry.tag}: the button "${label}" leaves its row`);
       if (check.overflowX) problems.push(`${entry.tag}: horizontal scroll by ${check.overflowX}px`);
-      for (const problem of check.bars ?? []) problems.push(`${entry.tag}: the floating bar, ${problem}`);
+      for (const problem of new Set(check.bars ?? [])) problems.push(`${entry.tag}: the floating bar, ${problem}`);
       const offScale = check.sizes.filter((size) => !TYPE_SCALE.has(size));
       if (offScale.length) problems.push(`${entry.tag}: font sizes off the scale ${offScale.join(" ")}`);
       const otherFonts = check.fonts.filter((font) => !FONT_FAMILIES.has(font));

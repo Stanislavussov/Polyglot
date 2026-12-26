@@ -16,9 +16,15 @@ const withGroups = (groups: Record<string, string>) =>
   createWebHarness((base) => {
     const settings = Object.assign(Object.create(base.settings), { getFeatureGroups: async () => groups });
     const grants = { listOpenGrants: async () => [] };
+    const testAccounts = { isTestAccount: async () => false };
     return {
       settings,
-      featureAccess: createFeatureAccess({ settings, planFeatureAccess: planFeatureAccessRepository, grants }),
+      featureAccess: createFeatureAccess({
+        settings,
+        planFeatureAccess: planFeatureAccessRepository,
+        grants,
+        testAccounts,
+      }),
     };
   });
 

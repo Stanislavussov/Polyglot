@@ -8,6 +8,7 @@ import { browserZone } from "./browser-zone";
 import { outdatedBy } from "./required-update";
 import { loginUrl } from "./return-path";
 import { noteServerPlan } from "./server-plan";
+import { noteWrite } from "./server-writes";
 import type {
   AskFriendOutcome,
   CardDetailsPart,
@@ -126,6 +127,7 @@ export async function request<T>(
     throw new ApiError(response.status, parsed);
   }
 
+  noteWrite(method, path);
   if (response.status === 204) {
     return undefined as T;
   }
@@ -454,6 +456,7 @@ export const api = {
   progress: () => request<Progress>("GET", "/progress"),
   path: () => request<{ languages: PathLanguage[] }>("GET", `/path${zoneQuery()}`),
   savePath: (patch: PathPatch) => request<{ languages: PathLanguage[] }>("PUT", `/path${zoneQuery()}`, patch),
+  choosePath: (on: boolean) => request<void>("PUT", "/path/choice", { on }),
   /** `answers`: one character for each question so far, or "new" from someone who only begins. */
   levelStep: (language: string, answers: string) =>
     request<LevelStep>("POST", "/path/level", { lang: language, answers }),
