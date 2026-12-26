@@ -23,7 +23,8 @@ simple, minimal, large — "broad strokes", sized like the Google Store
 5. **Same thing, same look.** Reuse the shared component instead of restyling in place:
    `LangBadge` for a language label, `.card`, `.btn-primary`, `.btn-secondary`, `.field`,
    `.page-title` (every page's `h1`, no exceptions — the loading page draws it too), `BackLink` above a
-   sub-page's title, `LibraryRow` for a saved video or article, `TopStrip`, `BottomSheet`,
+   sub-page's title (it leads to where the learner came from, `lib/came-from.ts`; its `href` is only for a page opened
+   directly, and an address is opened in place with `openAddress`, never a bare `pushState`), `LibraryRow` for a saved video or article, `TopStrip`, `BottomSheet`,
    `DaysBar` for days towards a reward, `RewardShelf` for the rewards (emblems, not cartoons:
    `AGENTS.md` rule 10).
 6. **Appear and leave smoothly.** A block that comes or goes above other content (a banner, the
@@ -193,6 +194,7 @@ checked is named in the reply. A bug the owner finds on a device becomes a row h
 | Go through it by Tab, Enter, Escape | Every control is reached, Escape closes only the top layer, focus returns |
 | Longest language, a 30-letter word, an empty list | Nothing cut off, overlapping or jumping |
 | On a phone, look for the main action without scrolling, then scroll to the end | It floats above the quick buttons and covers nothing at the end (`bars` in the audit) |
+| Open it from two other pages, then directly by its address, and press the link above the title | It names and opens the page the learner came from, as they left it; opened directly, the section above (`BackLink`; `rulesWalk`, `pathStageWalk`, `came-from.test.ts`) |
 | Slow network, then offline | A loading state, then an error with a way to retry; nothing typed is lost |
 
 **Every popover, menu and sheet**

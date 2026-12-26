@@ -1,6 +1,6 @@
 <template>
   <section class="flex flex-1 flex-col gap-4">
-    <BackLink href="/dictionary/" :label="t('web.ask.back')" @click="back" />
+    <BackLink href="/dictionary/" :label="t('web.ask.back')" />
 
     <p v-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
     <div v-else-if="!entry" class="card"><MonsterLoader :label="t('web.common.loading')" /></div>
@@ -61,14 +61,6 @@ import WordCard from "./word/WordCard.vue";
 import WordEtymology from "./WordEtymology.vue";
 import WordExplorePanel from "./WordExplorePanel.vue";
 import WordHeadline from "./word/WordHeadline.vue";
-
-// Straight from the list: going back keeps its search, filters and page, which a fresh /dictionary/ dropped.
-function back(event: MouseEvent): void {
-  const from = document.referrer ? new URL(document.referrer) : null;
-  if (from?.origin !== window.location.origin || from.pathname !== "/dictionary/") return;
-  event.preventDefault();
-  window.history.back();
-}
 
 // One tap starts a useful conversation; typing is optional.
 const STARTERS = ["web.ask.starterExplain", "web.ask.starterUsage", "web.ask.starterExamples"];

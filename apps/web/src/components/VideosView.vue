@@ -1,7 +1,7 @@
 <template>
   <section class="space-y-4">
     <BackLink v-if="screen === null" href="/learn/" :label="t('web.nav.learn')" />
-    <BackLink v-else href="/learn/videos/" :label="backLabel" @click.prevent="goBack" />
+    <BackLink v-else inside href="/learn/videos/" :label="backLabel" @click.prevent="goBack" />
     <!-- Focused when one screen replaces another, so a keyboard or a screen reader starts at its top. -->
     <h1 ref="heading" tabindex="-1" class="page-title outline-none [overflow-wrap:anywhere]">{{ screen === "found" ? searchedFor : t("web.learn.videos") }}</h1>
 
@@ -189,6 +189,7 @@ import BackLink from "./BackLink.vue";
 import { ChevronLeft, ChevronRight, Clapperboard, CookingPot, FlaskConical, Gamepad2, Languages, Mic, Star } from "lucide-vue-next";
 import { type Component, computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ApiError } from "../lib/api";
+import { openAddress } from "../lib/came-from";
 import { t } from "../lib/i18n";
 import { practiceStep } from "../lib/practice-log";
 import { type FoundVideo, learnApi, type VideoCreator, type VideoCreatorGroupId, type VideoCreatorLang, type Video, type VideoPhrase, type VideoSuggestion } from "../lib/learn-api";
@@ -351,7 +352,7 @@ async function shown(top: number): Promise<void> {
 
 function enter(next: Screen): void {
   if (screen.value === next) return;
-  window.history.pushState(window.history.state, "", window.location.href);
+  openAddress(window.location.href);
   trail.value = [...trail.value, { screen: next, from: window.scrollY }];
   void shown(0);
 }

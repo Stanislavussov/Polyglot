@@ -173,6 +173,7 @@ import { ArrowDownAZ, ChevronLeft, ChevronRight, Clock, Plus, Search, SlidersHor
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ApiError, api } from "../lib/api";
+import { replacePage } from "../lib/came-from";
 import { MAX_SHARED_WORDS } from "../lib/dictionary-limits";
 import { scrollToBlock } from "../lib/scroll-to-block";
 import { t } from "../lib/i18n";
@@ -299,7 +300,7 @@ function syncUrl(): void {
     if (filters.value[key]) params.set(key, filters.value[key]);
   }
   const search = params.toString();
-  window.history.replaceState(null, "", `${window.location.pathname}${search ? `?${search}` : ""}`);
+  window.history.replaceState(window.history.state, "", `${window.location.pathname}${search ? `?${search}` : ""}`);
 }
 const data = ref<DictionaryPage | null>(null);
 const loading = ref(false);
@@ -449,7 +450,7 @@ async function send(item: DictionaryItem): Promise<void> {
   }
   haptic("success");
   // Replaced, so Back from the friend's page does not offer to send again.
-  window.location.replace(friendPage.value);
+  replacePage(friendPage.value);
 }
 
 async function copy(item: DictionaryItem): Promise<void> {
