@@ -128,6 +128,7 @@
       <div class="page-action">
         <button type="button" class="btn-primary w-full sm:w-auto" @click="deal">{{ t("web.snake.again") }}</button>
       </div>
+      <GameNext game="explain" :language="game.languageCode" :missed="missed" />
     </div>
   </section>
 </template>
@@ -148,6 +149,7 @@ import { useSaves } from "../lib/use-saves";
 import BackLink from "./BackLink.vue";
 import ComposerCard from "./ComposerCard.vue";
 import GameLanguage from "./GameLanguage.vue";
+import GameNext from "./GameNext.vue";
 import GameVoiceSwitch from "./GameVoiceSwitch.vue";
 import GameWordList from "./GameWordList.vue";
 import LangBadge from "./LangBadge.vue";
@@ -247,6 +249,12 @@ const speech = computed(() => {
       return t("web.explain.task");
   }
 });
+
+const missed = computed(() =>
+  played.value.flatMap(({ item: word, result }) =>
+    (result === "missed" || result === "skipped") && word.elsewhere && saveState(word) !== "removed" ? [word] : [],
+  ),
+);
 
 type GameWordRef = Pick<HistoryWord, "item" | "language">;
 

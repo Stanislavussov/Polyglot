@@ -12,10 +12,15 @@ import type { WebServices } from "../services.js";
 import { audioAccess, speak } from "./card-audio.js";
 import { playedStarterRoute, playedWordRoute } from "./played-word.js";
 
+const entries = z.array(z.number().int().positive()).max(200).default([]);
+const starters = z.array(z.string().max(60)).max(200).default([]);
 const startSchema = z.object({
   // Words this visit already played: the next game brings others first.
-  seen: z.array(z.number().int().positive()).max(200).default([]),
-  seenStarters: z.array(z.string().max(60)).max(200).default([]),
+  seen: entries,
+  seenStarters: starters,
+  // Missed in another word game: they come first.
+  again: entries,
+  againStarters: starters,
   language: z.string().min(2).max(8).optional(),
 });
 const starterSchema = z.object({ id: z.string().min(1).max(60), language: z.string().min(2).max(8) });

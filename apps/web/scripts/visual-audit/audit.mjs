@@ -536,6 +536,56 @@ async function feedWalk(page, shot) {
   return problems;
 }
 
+/**
+ * The end of a word game: focus on its heading, and one link to the game that deals the words just missed. Followed, that
+ * game asks the server for them.
+ */
+async function missedWordsWalk(page, check, to) {
+  await check("done");
+  if (!(await page.evaluate(() => document.activeElement?.matches("h2")))) throw new Error("the end of the game has no focus on its heading");
+  const link = page.locator(`section a.btn-secondary[href="/learn/${to}/"][aria-describedby]`);
+  const dealt = page.waitForRequest((request) => request.url().endsWith(`/api/games/${to}`));
+  await link.click();
+  const asked = (await dealt).postDataJSON();
+  if (asked.again.length + asked.againStarters.length === 0) throw new Error("the next game was not asked for the missed words");
+}
+
+/** "Word snake" opened from the day's plan leads back to it; opened by itself, with every word skipped, on to the monster. */
+async function snakeWalk(page, shot) {
+  const check = stageChecker(page, shot);
+  const skipAll = async () => {
+    for (let left = 3; left > 0; left--) {
+      await page.locator("section .card .btn-secondary").last().click();
+      await page.locator("section .card .btn-primary").click();
+    }
+    await page.locator("section .page-action .btn-primary").waitFor();
+  };
+  await page.goto(`http://localhost:${PORT}${PAGES.snake}?path=de.review`);
+  await page.locator("[role=grid], .card h2").first().waitFor();
+  await skipAll();
+  if ((await page.locator("section a.btn-secondary").getAttribute("href")) !== "/path/") throw new Error("no way back to the plan the game was opened from");
+  await check("plan");
+  await page.goto(`http://localhost:${PORT}${PAGES.snake}`);
+  await page.locator(".card h2").first().waitFor();
+  await skipAll();
+  await missedWordsWalk(page, check, "feed");
+  return check.stages;
+}
+
+/** On from the first miss of `feedWalk`: every order gets the same sweet until the game is over. */
+async function feedEndWalk(page, shot) {
+  const check = stageChecker(page, shot);
+  const stage = page.locator(".playing");
+  while ((await stage.count()) > 0) {
+    const next = page.locator(".playing .next");
+    if (await next.isVisible()) await next.click();
+    else await page.keyboard.press("Digit1");
+    await page.waitForTimeout(400);
+  }
+  await missedWordsWalk(page, check, "snake");
+  return check.stages;
+}
+
 /** The run's stage in the page: it fits between header and dock, and no word on it is cut off. */
 function runStageChecks() {
   const problems = [];
@@ -1783,7 +1833,7 @@ async function explainWalk(page, shot) {
   await page.locator("[role=status] li button").first().click();
   await check("guessed");
   await page.locator(".card .btn-primary").click();
-  await check("done");
+  await missedWordsWalk(page, check, "feed");
   return stages;
 }
 
@@ -1938,7 +1988,11 @@ async function audit() {
           entry.contrast.push(...Object.values(entry.walk).flatMap((stage) => stage.contrast));
         }
         if (name === "kids") entry.stage = await kidsWalk(page, shot);
-        if (name === "feed") entry.feed = await feedWalk(page, shot);
+        if (name === "feed") {
+          entry.feed = await feedWalk(page, shot);
+          entry.walk = await feedEndWalk(page, shot);
+          entry.contrast.push(...entry.walk.done.contrast);
+        }
         if (name === "run") {
           entry.run = await runWalk(page, shot);
           entry.contrast.push(...entry.run.contrast);
@@ -1950,6 +2004,7 @@ async function audit() {
         const walks = {
           photo: photoWalk,
           lock: lockWalk,
+          snake: snakeWalk,
           radio: radioWalk,
           share: shareWalk,
           icons: iconsWalk,

@@ -17,6 +17,8 @@ export interface SnakeItem {
   level?: string;
   /** Whether its review is due now. Absent in a game kept from an older page, and in games that do not ask. */
   due?: boolean;
+  /** Set where a missed word may be offered in another word game: whether that game could deal it. */
+  elsewhere?: boolean;
 }
 
 export interface SnakeDifficulty {

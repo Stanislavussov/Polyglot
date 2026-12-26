@@ -19,6 +19,8 @@ export interface FeedItem {
   due: boolean;
   /** Missed earlier in this game and asked once more, never as due: its schedule has already had its answer. */
   returned?: boolean;
+  /** "Word snake" could deal it too: a miss may be offered there. Absent in a game dealt by an older server. */
+  elsewhere?: boolean;
   options: FeedOption[];
   /** Index of the right option. */
   right: number;

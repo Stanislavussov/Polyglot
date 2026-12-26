@@ -14,6 +14,7 @@ import { loadFeed, saveFeed } from "./feed-store";
 import { useGameVoice } from "./game-voice";
 import { haptic } from "./haptics";
 import { learnApi } from "./learn-api";
+import { takeMissed } from "./missed-words";
 import { answersStuck, flushOutbox } from "./outbox";
 import type { DayStage } from "./path-stage";
 import { adoptUnsent, practiceAnswer, practiceStep } from "./practice-log";
@@ -48,6 +49,7 @@ const append = <T>(list: readonly T[], value: T) =>
  */
 export function useFeedGame(stage: DayStage | null = null) {
   const saved = loadFeed();
+  const missedElsewhere = takeMissed("feed");
   const phase = ref<"loading" | "failed" | "empty" | "intro" | "playing" | "done">("loading");
   const game = shallowRef<FeedSession | null>(null);
   // The word just played stays on screen for a moment while the engine is already on the next one.
@@ -59,7 +61,7 @@ export function useFeedGame(stage: DayStage | null = null) {
   const calm = ref(saved.calm);
   const threeLives = ref(saved.threeLives);
   const paused = ref(false);
-  const picked = ref(saved.language);
+  const picked = ref(missedElsewhere?.language ?? saved.language);
   const ofPlan = ref(stage?.lang);
   // A language dropped in Settings since then falls back to the main one.
   const language = computed(() => {
@@ -73,8 +75,12 @@ export function useFeedGame(stage: DayStage | null = null) {
   const sameDay = saved.day === today();
   let seen = sameDay ? saved.seen : [];
   let seenStarters = sameDay ? saved.seenStarters : [];
-  let again = saved.again;
-  let againStarters = saved.againStarters;
+  // The last missed are asked for first, so the words of the other game are all dealt however many wait from earlier ones.
+  let again = (missedElsewhere?.again ?? []).reduce<number[]>((list, id) => append(list, id), saved.again);
+  let againStarters = (missedElsewhere?.againStarters ?? []).reduce<string[]>(
+    (list, id) => append(list, id),
+    saved.againStarters,
+  );
   /** Own words this game has already graded: missed again on its return, a word must not fall twice. */
   let graded = new Set<number>();
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -96,10 +102,8 @@ export function useFeedGame(stage: DayStage | null = null) {
   }
   watch([calm, threeLives, picked], remember);
 
-  if (saved.unsent?.length) {
-    adoptUnsent("feed", saved.unsent);
-    remember();
-  }
+  if (saved.unsent?.length) adoptUnsent("feed", saved.unsent);
+  if (saved.unsent?.length || missedElsewhere) remember();
   const { removeWord, restoreWord, saveState, saveWords, savingWord } = useGameWords(
     "feed",
     (starterId, lang, entryId) => {

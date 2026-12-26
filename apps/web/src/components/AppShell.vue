@@ -145,7 +145,7 @@
         <LevelOffer v-if="!stepsLeft.length && page === 'translate' && levelOffered" class="mb-6" @open="setOut" @hide="hideLevelOffer" />
         <LockedPage v-if="closedPage" :id="closedPage" :title="t(PAGE_TITLE[page])" />
         <component :is="content" v-else :key="`${address}#${visit}`" />
-        <PathBar v-if="pathStage || ((!me || followsPath) && isGuided(page))" :stage="pathStage" :page="page" @go="follow" />
+        <PathBar v-if="(pathStage && !isGamesPage(page)) || ((!me || followsPath) && isGuided(page))" :stage="pathStage" :page="page" @go="follow" />
       </div>
     </main>
     <MobileDock v-if="!onboarding" :page="page" @navigate="navigate" />
@@ -210,6 +210,7 @@ import { restoreTriedOut } from "../lib/tried-out";
 import type { PageName } from "../lib/types";
 import { flushOutbox } from "../lib/outbox";
 import { choosePath, followsPath } from "../lib/path-choice";
+import { isGamesPage } from "../lib/learn-modes";
 import { isGuided, pathStageIn } from "../lib/path-stage";
 import { modeOfPage, practiceStep } from "../lib/practice-log";
 import { askForSignInSheet, endSecondWayOffer, secondWayOffer } from "../lib/second-way";

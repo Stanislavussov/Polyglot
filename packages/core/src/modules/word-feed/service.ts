@@ -3,9 +3,10 @@ import { topicWordsFirst } from "../learning-topics/topic-words.js";
 import { findStarterWord, starterWords } from "../starter-words/starter-words.js";
 import { seededRandom, shuffled } from "../word-snake/board.js";
 import { MAX_CLUE_LETTERS, nativeClues } from "../word-snake/clues.js";
-import { pickSnakeItems } from "../word-snake/pick.js";
+import type { SnakeItem } from "../word-snake/items.js";
+import { fitsSnake, pickSnakeItems } from "../word-snake/pick.js";
 import { playedBefore } from "../word-snake/played.js";
-import type { WordSnakeDeps } from "../word-snake/service.js";
+import { isWordOrPhrase, type WordSnakeDeps } from "../word-snake/service.js";
 import { ALL_LANGUAGES } from "../word-snake/session.js";
 import { takeInTurn } from "../word-snake/turns.js";
 import { type FeedWord, fitsFeed, withOptions, withoutNotes } from "./options.js";
@@ -101,12 +102,12 @@ export async function startWordFeed(
   const learning = new Set(learningLangs);
 
   const toLearn = new Set(newest.map((card) => card.entryId));
-  const missed = new Set([...toLearn, ...again]);
-  const missedStarters = new Set(againStarters);
   const saved = [...new Map([...due, ...newest, ...ahead].map((card) => [card.translationId, card])).values()];
   const clues = nativeLang ? nativeClues(saved, nativeLang, codeOf, MAX_CLUE_LETTERS) : null;
   const askable = (card: SrsDueVocabularyCard) => !clues || clues.has(card.entryId);
   const cards = saved.filter(askable);
+  // The last of the missed is asked for first.
+  const wanted = [...again, ...cards.flatMap(({ entryId }) => (toLearn.has(entryId) ? entryId : [])).reverse()];
   const dueEntries = new Set(due.map((card) => card.entryId));
   // The day and what was played already make the seed, so another game the same day lays its traps anew.
   const rng = seededRandom(`${userId}:${now.toISOString().slice(0, 10)}:${seen.length}:${seenStarters.length}`);
@@ -118,30 +119,30 @@ export async function startWordFeed(
   const perLanguage = learningLangs.map((language): FeedWord[] => {
     const picked = pickSnakeItems(
       {
-        due: [
-          ...cards.filter((card) => toLearn.has(card.entryId)),
-          ...cards.filter((card) => missed.has(card.entryId) && !toLearn.has(card.entryId)),
-          ...topicsFirst(due).filter((card) => askable(card) && !missed.has(card.entryId)),
-        ],
-        ahead: anyOrder.filter((card) => askable(card) && !missed.has(card.entryId)),
+        due: topicsFirst(due).filter(askable),
+        ahead: [...newest, ...anyOrder].filter(askable),
         nativeLang,
-        played: played.filter(({ starterId }) => !missedStarters.has(starterId ?? "")),
-        seen: seen.filter((id) => !missed.has(id)),
-        seenStarters: seenStarters.filter((id) => !missedStarters.has(id)),
+        played,
+        seen,
+        seenStarters,
+        again: wanted,
+        againStarters,
         language,
         learningLangs,
         levels,
         languageCodeOf: codeOf,
         fits: (item) => fitsFeed(withoutNotes(item.answer)),
-        startersFor: (code, level) => {
-          const words = shuffled(starterWords(level, code, nativeLang ?? ""), rng);
-          return words.sort((a, b) => Number(missedStarters.has(b.id)) - Number(missedStarters.has(a.id)));
-        },
+        startersFor: (code, level) => shuffled(starterWords(level, code, nativeLang ?? ""), rng),
       },
       FEED_ITEMS_PER_GAME + SPARE_WORDS,
     );
-    return (picked?.items ?? []).map(({ kind: _kind, ...item }) => ({
+    const inSnake = (item: SnakeItem): boolean => {
+      const starter = item.starterId ? findStarterWord(item.starterId, language, nativeLang ?? "") : null;
+      return fitsSnake(item, picked?.level ?? "") && (!starter || isWordOrPhrase(starter));
+    };
+    return (picked?.items ?? []).map(({ kind, ...item }) => ({
       ...item,
+      elsewhere: inSnake({ ...item, kind }),
       ...(item.entryId !== null && clues?.has(item.entryId)
         ? { clue: clues.get(item.entryId) ?? item.clue, clueLang: nativeLang }
         : {}),

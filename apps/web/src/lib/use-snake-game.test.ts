@@ -21,11 +21,14 @@
  *     board, and nothing waits for it. The first press wakes the sound, later ones never cut a word short.
  * 15. Opened from the day's plan it is played in the plan's language: a kept game in another one makes way. A language
  *     picked there wins, and one picked earlier is not forgotten.
+ * 16. Opened with words missed in another game, it deals them in their language, in place of a game left halfway. A deal that
+ *     failed is asked for with them again, the next game without them.
  */
 import { createSnakeSession, type SnakeSession } from "@polyglot/core/word-snake";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope, nextTick } from "vue";
 import { ApiError } from "./api";
+import { handOver } from "./missed-words";
 import type { DayStage } from "./path-stage";
 import { settings } from "./settings-store";
 import type { Settings } from "./types";
@@ -84,6 +87,7 @@ beforeEach(() => {
   vi.stubGlobal("localStorage", {
     getItem: (key: string) => store.get(key) ?? null,
     setItem: (key: string, value: string) => store.set(key, value),
+    removeItem: (key: string) => store.delete(key),
   });
   server.snakeGame.mockReset().mockImplementation(async () => ({ game: deal(), audio: "ok" }));
   request.mockReset().mockResolvedValue(undefined);
@@ -120,6 +124,25 @@ describe("useSnakeGame", () => {
     server.snakeGame.mockClear();
     await visit({ lang: "en", task: "review" }).open();
     expect(server.snakeGame).not.toHaveBeenCalled();
+  });
+
+  it("deals the words missed in another game, then plays on without them", async () => {
+    const left = visit();
+    await left.open();
+    solve(left);
+    await settle();
+
+    handOver("snake", "cs", [{ entryId: 7 }, { entryId: null, starterId: "tree" }]);
+    server.snakeGame.mockRejectedValueOnce(new Error("offline"));
+    const game = visit();
+    await game.open();
+    expect(game.phase.value).toBe("failed");
+    await game.deal();
+    const asked = { seen: [11], seenStarters: [], again: [7], againStarters: ["tree"], language: "cs" };
+    expect(server.snakeGame.mock.calls.slice(1)).toEqual([[asked], [asked]]);
+
+    await game.deal();
+    expect(server.snakeGame).toHaveBeenLastCalledWith({ seen: [11], seenStarters: [], language: "cs" });
   });
 
   it("sends each word once with how it went, then shows the result", async () => {

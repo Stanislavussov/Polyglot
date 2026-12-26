@@ -19,6 +19,8 @@
  *     Sound is unlocked inside the tap that starts the game, and stops on leaving.
  * 12. Opened from the day's plan it is played in the plan's language, and to learn the new words it asks for those never
  *     recalled yet. A language picked there wins, and one picked earlier is not forgotten.
+ * 13. Opened with words missed in another game, it asks for them first, in their language, and they stay on the list until
+ *     fed, as its own missed ones do.
  */
 import { createFeedSession, type FeedItem } from "@polyglot/core/word-feed";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -33,6 +35,7 @@ const voice = vi.hoisted(() => ({ unlock: vi.fn(), prepare: vi.fn(), say: vi.fn(
 vi.mock("./game-voice", () => ({ useGameVoice: () => voice }));
 
 type DayStage = import("./path-stage").DayStage;
+const { handOver } = await import("./missed-words");
 const { settings } = await import("./settings-store");
 const { useFeedGame } = await import("./use-feed-game");
 const { gameVoiceOn } = await import("./word-game-settings");
@@ -86,6 +89,7 @@ beforeEach(() => {
   vi.stubGlobal("localStorage", {
     getItem: (key: string) => store.get(key) ?? null,
     setItem: (key: string, value: string) => store.set(key, value),
+    removeItem: (key: string) => store.delete(key),
   });
   server.feedGame.mockReset().mockImplementation(async () => ({ game: deal(), audio: "ok" }));
   request.mockReset().mockResolvedValue(undefined);
@@ -137,6 +141,23 @@ describe("useFeedGame", () => {
     expect(game.view.value).toMatchObject({ index: 1, tone: "missed", choice: null });
     game.goOn();
     expect(game.view.value).toMatchObject({ index: 2, tone: "play" });
+  });
+
+  it("asks first for the words missed in another game, until they are fed", async () => {
+    handOver("feed", "cs", [{ entryId: 11 }, { entryId: null, starterId: "house" }]);
+    const game = await visit();
+    expect(game.language.value).toBe("cs");
+    const asked = { again: [11], againStarters: ["house"], language: "cs" };
+    expect(server.feedGame).toHaveBeenLastCalledWith(expect.objectContaining(asked));
+
+    // Opened again before a word was played.
+    const later = await visit();
+    expect(server.feedGame).toHaveBeenLastCalledWith(expect.objectContaining(asked));
+    later.start();
+    later.play(0);
+    await settle();
+    await later.again();
+    expect(server.feedGame).toHaveBeenLastCalledWith(expect.objectContaining({ ...asked, again: [] }));
   });
 
   it("reports every answer, and a miss with what was picked instead", async () => {

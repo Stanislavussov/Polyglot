@@ -12,6 +12,8 @@
  * - A word dealt ahead of its time is not marked down for a skip, nor for a hint that came by itself: both are kept only
  *   as answers. A hint the learner asked for does bring it sooner, as "hard" does to a flashcard met early.
  * - Playing again brings the words not played yet first, on any day and device, whichever word game they were met in.
+ * - Words missed in "Feed the monster" can be asked for: they are all dealt, the learner's own and ready-made ones, though
+ *   both were played today. That makes none of them due: a skip there moves no schedule.
  * - Nobody can play, or grade, another learner's words; no session, no game.
  */
 import { languageRepository, vocabularyRepository, wordReviewRepository } from "@polyglot/adapter-db";
@@ -205,6 +207,36 @@ describe("web word game (integration)", () => {
     const again = gameOf(await harness.as(userId).post("/api/games/snake", { seen: [first] }));
     expect(again?.items[0]?.entryId).toBe(second);
     expect(again?.items.some((item) => item.entryId === first)).toBe(false);
+  });
+
+  // @business The words that did not stick in one game wait for the learner in the next one.
+  it("deals the words missed in another game, and a skip there moves the schedule of none not due", async () => {
+    const harness = await createWebHarness();
+    const userId = await arrangeWebLearner(uniqueTelegramId());
+    const browser = harness.as(userId);
+    const known = await seedWord(userId, "Baum", "дерево", { dueIn: 38, interval: 40 });
+    const fresh = gameOf(await browser.post("/api/games/snake"))?.items.find((item) => item.starterId)?.starterId;
+    // Out of time in "Feed the monster": written down, not graded.
+    const late = { result: "missed", practice: true, lang: "de" };
+    expect((await browser.post(`/api/games/feed/words/${known}`, late)).status).toBe(204);
+    const missed = { id: fresh, language: "de", result: "missed" };
+    expect((await browser.post("/api/games/feed/starters/played", missed)).status).toBe(204);
+    for (const word of ["Tisch", "Katze", "Hund", "Brot", "Milch", "Stuhl", "Lampe", "Buch", "Blume", "Stadt", "Fisch"])
+      await seedWord(userId, word, "x");
+
+    const asked = { language: "de", seen: [known], again: [known], againStarters: [fresh] };
+    const session = gameOf(await browser.post("/api/games/snake", asked));
+    expect(session?.items.some((item) => item.starterId === fresh)).toBe(true);
+    const index = session?.items.findIndex((item) => item.entryId === known) ?? -1;
+    expect(session?.items[index]).toMatchObject({ answer: "Baum", due: false });
+
+    const { events } = playSnake({ ...(session as SnakeSession), index }, { type: "skip" });
+    expect(events[0]).toMatchObject({ type: "skipped", practice: true });
+    const skipped = { result: "skipped", practice: true, lang: "de" };
+    expect((await browser.post(`/api/games/snake/words/${known}`, skipped)).status).toBe(204);
+    expect(await dueInDays(userId, known)).toBe(38);
+
+    expect((await browser.post("/api/games/snake", { again: ["x"] })).status).toBe(400);
   });
 
   // @business Coming back on another day or another phone, a learner meets new words, not the first ones again.

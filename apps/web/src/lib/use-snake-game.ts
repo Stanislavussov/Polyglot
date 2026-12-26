@@ -12,6 +12,7 @@ import { computed, onScopeDispose, ref, shallowRef, watch } from "vue";
 import { useGameVoice } from "./game-voice";
 import { haptic } from "./haptics";
 import { learnApi } from "./learn-api";
+import { type MissedWords, takeMissed } from "./missed-words";
 import { answersStuck, flushOutbox } from "./outbox";
 import type { DayStage } from "./path-stage";
 import { adoptUnsent, practiceAnswer, practiceStep } from "./practice-log";
@@ -80,6 +81,8 @@ export function useSnakeGame(stage: DayStage | null = null) {
   let seen: number[] = [];
   let seenStarters: string[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
+  /** Words missed in another game, until they are dealt. */
+  let missed: MissedWords | null = null;
   /** The last wrong try at the word being played. */
   let wrongTry: string | undefined;
   const voice = useGameVoice(() => audio.value);
@@ -249,7 +252,9 @@ export function useSnakeGame(stage: DayStage | null = null) {
     // Sent first: the server picks the next words by the schedule these results change.
     await flushOutbox();
     try {
-      const dealt = await learnApi.snakeGame({ seen, seenStarters, language: ofPlan ?? language.value });
+      const again = missed && { again: missed.again, againStarters: missed.againStarters };
+      const dealt = await learnApi.snakeGame({ seen, seenStarters, ...again, language: ofPlan ?? language.value });
+      missed = null;
       game.value = dealt.game;
       audio.value = dealt.audio;
       phase.value = dealt.game ? "ready" : "empty";
@@ -261,6 +266,7 @@ export function useSnakeGame(stage: DayStage | null = null) {
 
   async function open(): Promise<void> {
     const saved = loadSnake();
+    missed = takeMissed("snake");
     if (saved) {
       if (saved.unsent?.length) {
         adoptUnsent("snake", saved.unsent);
@@ -273,7 +279,7 @@ export function useSnakeGame(stage: DayStage | null = null) {
       if (saved.day === today()) {
         seen = saved.seen;
         seenStarters = saved.seenStarters ?? [];
-        if (saved.game.board && stillFits(saved.game) && (!ofPlan || saved.game.languageCode === ofPlan)) {
+        if (!missed && saved.game.board && stillFits(saved.game) && (!ofPlan || saved.game.languageCode === ofPlan)) {
           game.value = saved.game;
           phase.value = "ready";
           void flushOutbox();
@@ -281,6 +287,7 @@ export function useSnakeGame(stage: DayStage | null = null) {
         }
       }
     }
+    if (missed) language.value = missed.language;
     await deal();
   }
 

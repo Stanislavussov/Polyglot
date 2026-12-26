@@ -125,6 +125,7 @@
       <div class="page-action">
         <button type="button" class="btn-primary w-full sm:w-auto" @click="begin">{{ t(phase === "done" ? "web.snake.again" : "web.feed.start") }}</button>
       </div>
+      <GameNext v-if="phase === 'done'" game="lock" :language="language" />
       <!-- Last, because there may be forty-eight: above the choices they would hide them. -->
       <GamePhrases v-if="phase === 'done'" short game="lock" :titles="WORD_TITLES" :missed="wordsOf(stories.helped)" :right="wordsOf(stories.clean)" :audio="speech(playedLang)" />
     </div>
@@ -150,6 +151,7 @@ import ClueText from "./ClueText.vue";
 import CodeLock from "./CodeLock.vue";
 import FeedLanguages from "./FeedLanguages.vue";
 import GameLanguage from "./GameLanguage.vue";
+import GameNext from "./GameNext.vue";
 import GamePhrases from "./GamePhrases.vue";
 import LangBadge from "./LangBadge.vue";
 import MonsterFigure from "./MonsterFigure.vue";

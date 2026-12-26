@@ -7,6 +7,8 @@
  *    `ALL_LANGUAGES` mixes every studied one, each word once and at its language's level; with one language it is that one.
  * 4. The game opens with short single words; sentences, saved or ready-made, never get in, however many come first.
  * 5. Every word says whether it is due: only a word from the due cards is, a ready-made one never.
+ * 6. Words missed in another game are all in the next one, whatever was played since and however many words are saved; in
+ *    a mixed game they do not wait their language's turn. Being asked again makes none of them due.
  */
 import { describe, expect, it } from "vitest";
 import type { SrsDueVocabularyCard } from "../../ports/vocabulary.repository.js";
@@ -136,6 +138,26 @@ describe("startWordSnake for a learner of several languages", () => {
     const due = (id: number) => game?.items.find((item) => item.entryId === id)?.due;
     expect([due(1), due(2)]).toEqual([true, false]);
     expect(game?.items.some((item) => item.starterId && item.due)).toBe(false);
+  });
+
+  it.each(["en", ALL_LANGUAGES])("deals every word missed in another game, playing %s", async (language) => {
+    const words = ["bottle", "friend", "quiet", "money", "house", "bread", "chair", "river", "cloud", "plant", "smile"];
+    const saved = words.map((word, i) => card(i + 1, word, "en", "x", "ru"));
+    // Behind more saved words than a game usually looks through.
+    const many = Array.from({ length: 300 }, (_, i) => card(100 + i, "table", "en", "x", "ru"));
+    const deps = learnerOf(["en", "cs"], saved.slice(0, 1));
+    deps.vocabularyRepository.findAheadForSrs = async (_user, _now, limit) =>
+      [...many, ...saved.slice(1)].slice(0, limit);
+    const again = [1, 7, 8, 9, 10, 11];
+    // One of the C1 English set, one of the A1 Czech one.
+    const againStarters = ["ruthless", "dog"];
+    const game = await startWordSnake(deps, 7, NOW, { language, seen: [1, 7], again, againStarters });
+    const dealt = game?.items ?? [];
+    expect(dealt.flatMap((item) => (again.includes(item.entryId ?? 0) ? [item.entryId] : [])).sort()).toEqual(
+      [...again].sort(),
+    );
+    expect(dealt.some((item) => againStarters.includes(item.starterId ?? ""))).toBe(true);
+    expect(dealt.filter((item) => item.due).map((item) => item.entryId)).toEqual([1]);
   });
 
   it("plays the only studied language when a mix is asked for", async () => {
