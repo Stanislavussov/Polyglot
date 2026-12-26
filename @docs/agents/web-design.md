@@ -672,6 +672,9 @@ question or the day, then one floating button.
   The sky and the slopes are the learner's own (owner, 2026-12-26; `lib/sky.ts`): the sun by day, low at dawn and dusk, the
   moon at night; snow in winter, green in spring and summer, ochre in autumn, turned round south of the equator. The slope
   under the names of the levels stays dark in all of them. The hill of a short route has the same sky (`ClimbSky`). See each with `NOW=` in the audit.
+- **One language from task to task** (owner, 2026-12-26): what a plan opens is in its language, the activity after a finished day
+  included (`?lang=`, `inPlanLang` in `learn-modes.ts`). A new mode with a language to choose sets `takesLang` and reads `planLangIn`; one
+  written in some languages only names them in `langs`. On a card of the day the other languages stand below the grades.
 - **One set of words:** the Ascent is the whole, the *level* where the learner is, the *goal* the level they choose, a
   *step* one "I can", the *plan* what to do today. No "programme", "training" or "path" on the screen.
 - **The page is very simple** (owner, 2026-12-26: "clear, with no needless texts and elements"): the day with its one button,

@@ -84,7 +84,7 @@ describe("the call to study (integration)", () => {
     const text = String(call?.payload.text);
     expect(text).toContain(t("studyCallTitle", "en"));
     expect(text).toContain(t("web.path.task.learn", "en", { count: 0, target: 5 }));
-    expect(JSON.stringify(call?.payload.reply_markup)).toContain(`${SITE}/path/`);
+    expect(JSON.stringify(call?.payload.reply_markup)).toContain(`${SITE}/path/?lang=cs`);
     expect(await journal()).toEqual(["study_call"]);
 
     const [word] = await slot();
@@ -99,7 +99,7 @@ describe("the call to study (integration)", () => {
     await notificationRepository.updatePrefs(userId, { notificationChannel: "web" });
 
     expect(await slot()).toEqual([]);
-    expect(pushed).toEqual([expect.objectContaining({ title: t("studyCallTitle", "en"), url: "/path/" })]);
+    expect(pushed).toEqual([expect.objectContaining({ title: t("studyCallTitle", "en"), url: "/path/?lang=cs" })]);
     expect(await journal()).toEqual(["study_call"]);
   });
 

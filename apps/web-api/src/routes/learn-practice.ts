@@ -27,7 +27,11 @@ import { audioAccess, speak } from "./card-audio.js";
 import { learnerSettings, meterCredits } from "./learn-shared.js";
 
 const grammarBody = z.object({ text: z.string().trim().min(1) });
-const expressionBody = z.object({ avoid: z.array(z.string().max(300)).max(10).optional() });
+const expressionBody = z.object({
+  avoid: z.array(z.string().max(300)).max(10).optional(),
+  /** Only in this studied language. */
+  lang: z.string().min(2).max(8).optional(),
+});
 const speechBody = z.object({ token: z.string().min(1).max(2_000) });
 
 /** The bot's two text practices on the web: grammar check and the expressions feed. */
@@ -117,10 +121,12 @@ export function learnPracticeRoutes(app: FastifyInstance, services: WebServices,
     const parsed = expressionBody.safeParse(request.body ?? {});
     if (!parsed.success) return reply.status(400).send({ code: "invalid_request" });
     const user = request.learner;
+    const { lang: only } = parsed.data;
+    const { settings } = await learnerSettings(services, user);
+    if (only && !settings?.learningLangs?.includes(only)) return reply.status(400).send({ code: "invalid_request" });
     const creditCost = await meterCredits(services, user, reply, "expression");
     if (creditCost === null) return reply;
 
-    const { settings } = await learnerSettings(services, user);
     const nativeLang = settings?.nativeLang ?? "en";
     try {
       const model = await resolveDefaultAIModel(services.settings, user.subscriptionPlan);
@@ -129,6 +135,7 @@ export function learnPracticeRoutes(app: FastifyInstance, services: WebServices,
           userId: user.id,
           nativeLang,
           learningLangs: settings?.learningLangs ?? [],
+          only,
           // On demand there is no slot to stay stable for, so every request rolls a new angle.
           seed: Math.floor(Math.random() * 2 ** 31),
           avoid: parsed.data.avoid ?? [],

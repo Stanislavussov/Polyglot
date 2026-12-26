@@ -29,7 +29,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope, nextTick } from "vue";
 import { ApiError } from "./api";
 import { handOver } from "./missed-words";
-import type { DayStage } from "./path-stage";
+import type { PlanDeal } from "./path-stage";
 import { settings } from "./settings-store";
 import type { Settings } from "./types";
 
@@ -58,7 +58,7 @@ const deal = (): SnakeSession =>
 type Visit = ReturnType<typeof useSnakeGame>;
 const scopes: ReturnType<typeof effectScope>[] = [];
 
-function visit(stage?: DayStage): Visit {
+function visit(stage?: PlanDeal): Visit {
   const scope = effectScope();
   scopes.push(scope);
   return scope.run(() => useSnakeGame(stage)) as Visit;
@@ -126,6 +126,11 @@ describe("useSnakeGame", () => {
     server.snakeGame.mockClear();
     await visit({ lang: "en", task: "review" }).open();
     expect(server.snakeGame).not.toHaveBeenCalled();
+
+    // After a finished day there is a language, but nothing to repeat for the plan.
+    await visit({ lang: "de" }).open();
+    expect(asked()).toBe("de");
+    expect(server.snakeGame.mock.calls.at(-1)?.[0].learnt).toBeUndefined();
   });
 
   it("deals the words missed in another game, then plays on without them", async () => {

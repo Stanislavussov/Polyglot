@@ -17,7 +17,7 @@ import type { GamePage } from "../lib/learn-modes";
 import { me } from "../lib/me-store";
 import { handOver } from "../lib/missed-words";
 import { followsPath } from "../lib/path-choice";
-import { pathStageIn } from "../lib/path-stage";
+import { pathStageIn, planLangIn } from "../lib/path-stage";
 import type { GameWordRef } from "../lib/use-game-words";
 import { useLearnFeatures } from "../lib/use-learn-features";
 
@@ -40,6 +40,7 @@ const next = gameNext({
   language: props.language,
   // As the shell reads it: the plan is not offered to who studies without it, whatever stands in the address.
   fromPlan: (!me.value || followsPath.value) && pathStageIn(window.location.search) !== null,
+  planLang: planLangIn(window.location.search),
   missed: props.missed.length > 0,
   features: features.value,
   finished: noteFinished(props.game),

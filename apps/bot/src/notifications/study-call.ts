@@ -25,7 +25,8 @@ import { esc } from "../renderers/card-sections.js";
 import { appendSettingsRow } from "./notification.formatter.js";
 import type { WebPushMessage } from "./web-push.formatter.js";
 
-const PLAN_PAGE = "/path/";
+/** With the language called to: the page would open on the one last looked at there. */
+const planPage = ({ lang }: StudyCall) => `/path/?lang=${lang}`;
 
 /** What the call needs from the outside; without a site to open there is nothing to call to. */
 export interface StudyCallOptions {
@@ -50,13 +51,16 @@ export function formatStudyCallPush(call: StudyCall, lang: SupportedLang): WebPu
   return {
     title: t("studyCallTitle", lang),
     body: taskLines(call, lang).join("\n"),
-    url: PLAN_PAGE,
+    url: planPage(call),
     tag: "polyglot-study",
   };
 }
 
-export function buildStudyCallKeyboard(lang: SupportedLang, webAppOrigin: string): InlineKeyboard {
-  return appendSettingsRow(new InlineKeyboard().url(t("web.path.open", lang), `${webAppOrigin}${PLAN_PAGE}`), lang);
+export function buildStudyCallKeyboard(call: StudyCall, lang: SupportedLang, webAppOrigin: string): InlineKeyboard {
+  return appendSettingsRow(
+    new InlineKeyboard().url(t("web.path.open", lang), `${webAppOrigin}${planPage(call)}`),
+    lang,
+  );
 }
 
 /** Today's call for this learner; null when they are neither on the Ascent nor on a short route, are done for today or were called already. */

@@ -140,7 +140,7 @@ import { t } from "../lib/i18n";
 import { feedWordKey } from "../lib/feed-store";
 import { clueSize, feedMessage } from "../lib/feed-text";
 import { showPlansFor } from "../lib/paid-features";
-import { pathStageIn } from "../lib/path-stage";
+import { planDealIn } from "../lib/path-stage";
 import { sceneTime } from "../lib/scene-time";
 import { languageName } from "../lib/settings-store";
 import { useFeedGame } from "../lib/use-feed-game";
@@ -190,7 +190,7 @@ const {
   unsaved,
   view,
   written,
-} = useFeedGame(pathStageIn(window.location.search));
+} = useFeedGame(planDealIn(window.location.search));
 
 const table = ref<HTMLElement | null>(null);
 const clue = ref<HTMLElement | null>(null);

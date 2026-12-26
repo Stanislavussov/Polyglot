@@ -10,6 +10,7 @@
  * 5. After a scene comes what the advice puts first, then the next open skill, then those passed over; the one just played is never offered as the next.
  * 6. Picking words from the menu is its stage too; Review from the menu is not, for its cards are others than the plan counts. The plan followed is of the language last looked at.
  *    The learner sees at most three parts of a day: saving new words and learning them are one, done when both are.
+ *    Not looked at here yet, it is the one set out on today. Opened from the plan after its day is done, a page has its language and no stage.
  * 7. Nothing leads over the Path itself, the account, paying or a game.
  */
 import { describe, expect, it } from "vitest";
@@ -18,7 +19,9 @@ import {
   isGuided,
   nextStage,
   pathStageIn,
+  planDealIn,
   planInUse,
+  planLangIn,
   skillAfter,
   skillOfDay,
   stageDue,
@@ -200,6 +203,29 @@ describe("which stage a page is", () => {
     expect(planInUse(languages, "cs")?.lang).toBe("cs");
     expect(planInUse(languages, "de")?.lang).toBe("en");
     expect(planInUse([item("de", false)], null)).toBeNull();
+  });
+
+  it("follows the plan set out on elsewhere when none was looked at here", () => {
+    const item = (lang: string, started: boolean): PathLanguage => ({
+      lang,
+      level: null,
+      tested: false,
+      opensAt: null,
+      plan: { ...plan(), started },
+    });
+    const languages = [item("en", false), item("cs", true)];
+    expect(planInUse(languages, null)?.lang).toBe("cs");
+    expect(planInUse(languages, "en")?.lang).toBe("en");
+  });
+
+  it("knows the language of the plan a page was opened from", () => {
+    expect(planDealIn("?path=cs.learn")).toEqual({ lang: "cs", task: "learn" });
+    expect(planDealIn("?lang=cs")).toEqual({ lang: "cs" });
+    expect(pathStageIn("?lang=cs")).toBeNull();
+    for (const search of ["", "?lang=", "?lang=all%20of", "?q=lang"]) {
+      expect(planLangIn(search)).toBeUndefined();
+      expect(planDealIn(search)).toBeNull();
+    }
   });
 
   it("leaves the Path, the account and the games alone", () => {

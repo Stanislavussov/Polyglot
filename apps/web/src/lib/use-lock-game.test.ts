@@ -14,6 +14,8 @@
  * 10. After the game the words of every story are offered once, those of the locks that needed help first. Digits have no words.
  * 11. The device remembers which riddles the learner reached, in any language: none of them comes again while others are left, then those
  *     told longest ago do. A riddle of a game left before it is still new.
+ * 12. Opened from the plan it is in the language of the plan, until the learner picks another; a game kept in another one gives way,
+ *     and their own choice stays as it was. A language it cannot speak changes nothing.
  */
 import { STORIES } from "@polyglot/core/lock-books";
 import { ALL_LANGUAGES } from "@polyglot/core/word-snake";
@@ -29,10 +31,11 @@ vi.mock("./haptics", () => ({ haptic: () => undefined }));
 const { useLockGame, WORDS } = await import("./use-lock-game");
 type Game = ReturnType<typeof useLockGame>;
 
-const visit = (studied: string[] = ["de"]): Game =>
+const visit = (studied: string[] = ["de"], planLang?: string): Game =>
   useLockGame(
     () => studied,
     () => "ru",
+    planLang,
   );
 async function started(studied?: string[]): Promise<Game> {
   const game = visit(studied);
@@ -104,6 +107,26 @@ describe("useLockGame", () => {
     expect(visit(["de"]).language.value).toBe("de");
     expect(visit(["sk", "de"]).language.value).toBe("de");
     expect(visit(["sk"]).language.value).toBe("en");
+  });
+
+  it("is in the language of the plan it was opened from, and keeps the learner's own choice", async () => {
+    const both = ["de", "cs"];
+    const own = await started(both);
+    expect(own.lock.value?.lang).toBe("de");
+    const planned = visit(both, "cs");
+    await planned.resume();
+    expect([planned.phase.value, planned.language.value]).toEqual(["intro", "cs"]);
+    await planned.start();
+    expect(planned.lock.value?.lang).toBe("cs");
+    const code = planned.lock.value?.code;
+
+    const again = visit(both, "cs");
+    await again.resume();
+    expect([again.phase.value, again.lock.value?.code]).toEqual(["playing", code]);
+    expect(visit(both).language.value).toBe("de");
+    expect(visit(both, "sk").language.value).toBe("de");
+    await again.playIn("de");
+    expect(again.lock.value?.lang).toBe("de");
   });
 
   it("points at a clue the wrong code goes against, until a dial turns", async () => {

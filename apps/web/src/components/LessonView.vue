@@ -84,6 +84,7 @@ import { AppWindow, ChevronRight, CircleDot, Headphones, Info, Mic, PanelTop } f
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ApiError } from "../lib/api";
 import { lang, t } from "../lib/i18n";
+import { planLangIn } from "../lib/path-stage";
 import { practiceStep } from "../lib/practice-log";
 import { type LessonHistory, lessonApi } from "../lib/lesson-api";
 import { canShareAudio, type LessonSource } from "../lib/lesson-capture";
@@ -146,7 +147,7 @@ const learningLangs = computed(() => settings.value?.learningLangs ?? []);
 const langOptions = computed(() =>
   learningLangs.value.map((code) => ({ value: code, label: languageName(code), lang: code })),
 );
-const chosenLang = ref<string | undefined>(undefined);
+const chosenLang = ref(planLangIn(window.location.search));
 const lessonLang = computed<string | undefined>({
   get: () => {
     const candidates = [chosenLang.value, history.value?.items[0]?.lang, learningLangs.value[0]];

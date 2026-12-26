@@ -15,6 +15,8 @@
  *    failed request stay silent. Going on stops the voice, so it never talks into the next recording.
  * 9. The words nobody guessed, missed or skipped, come first in the list after the game.
  * 10. Closing the page loses no text: what was typed, or sent and not answered yet, is in the box again.
+ * 11. Opened from the plan it is in the language of the plan, until the learner picks another; a game kept in another one gives way,
+ *     and their own choice stays as it was.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
@@ -41,8 +43,8 @@ const GUESSED = {
 };
 const MISSED = { ...GUESSED, status: "missed", guesses: ["house"] };
 
-async function visit() {
-  const game = useExplainGame();
+async function visit(planLang?: string) {
+  const game = useExplainGame(planLang);
   await game.open();
   return game;
 }
@@ -85,6 +87,25 @@ describe("useExplainGame", () => {
     game.skip();
     expect(game.finished.value).toBe(true);
     expect(game.played.value.map((w) => w.result)).toEqual(["skipped", "solved"]);
+  });
+
+  it("is in the language of the plan it was opened from, and keeps the learner's own choice", async () => {
+    const asked = () => server.explainGame.mock.calls.at(-1)?.[0].language;
+    const own = await visit();
+    await own.playIn("en");
+    await tell(own);
+    server.explainGame.mockClear();
+    expect((await visit("en")).played.value).toHaveLength(1);
+    expect(server.explainGame).not.toHaveBeenCalled();
+
+    const planned = await visit("cs");
+    expect([asked(), planned.language.value]).toEqual(["cs", "cs"]);
+    await planned.deal();
+    expect(asked()).toBe("cs");
+    await visit();
+    expect(asked()).toBe("en");
+    await planned.playIn("de");
+    expect([asked(), planned.language.value]).toEqual(["de", "de"]);
   });
 
   it("takes one description a word: a missed one is checked and the game goes on", async () => {

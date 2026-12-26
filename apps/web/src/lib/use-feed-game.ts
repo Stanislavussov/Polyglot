@@ -17,7 +17,7 @@ import { learnApi } from "./learn-api";
 import { takeMissed } from "./missed-words";
 import { answersStuck, flushOutbox } from "./outbox";
 import { currentState } from "./paid-features";
-import type { DayStage } from "./path-stage";
+import type { PlanDeal } from "./path-stage";
 import { adoptUnsent, practiceAnswer, practiceStep } from "./practice-log";
 import { settings } from "./settings-store";
 import { today } from "./snake-store";
@@ -55,7 +55,7 @@ const append = <T>(list: readonly T[], value: T) =>
  * One visit to "Feed the monster": the rules run here through the core engine, the server deals and takes results.
  * `stage`: opened from the day's plan, in its language, until the learner picks another; their own choice stays as it was.
  */
-export function useFeedGame(stage: DayStage | null = null) {
+export function useFeedGame(stage: PlanDeal | null = null) {
   const saved = loadFeed();
   const missedElsewhere = takeMissed("feed");
   const phase = ref<"loading" | "failed" | "empty" | "intro" | "playing" | "done">("loading");

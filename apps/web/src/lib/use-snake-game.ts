@@ -10,7 +10,7 @@ import { useGameVoice } from "./game-voice";
 import { learnApi } from "./learn-api";
 import { type MissedWords, takeMissed } from "./missed-words";
 import { answersStuck, flushOutbox } from "./outbox";
-import type { DayStage } from "./path-stage";
+import type { PlanDeal } from "./path-stage";
 import { adoptUnsent, practiceAnswer, practiceStep } from "./practice-log";
 import { settings } from "./settings-store";
 import { type HistoryWord, historyOf, loadSnake, saveSnake, today } from "./snake-store";
@@ -42,7 +42,7 @@ function stillFits(game: SnakeSession): boolean {
  * server deals the words and takes each result as a review. `stage`: opened from the day's plan, in its language, until
  * the learner picks another; their own choice stays as it was.
  */
-export function useSnakeGame(stage: DayStage | null = null) {
+export function useSnakeGame(stage: PlanDeal | null = null) {
   let ofPlan = stage?.lang;
   const game = shallowRef<SnakeSession | null>(null);
   const phase = ref<"loading" | "failed" | "empty" | "ready">("loading");

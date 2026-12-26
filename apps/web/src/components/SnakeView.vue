@@ -86,7 +86,7 @@ import { ALL_LANGUAGES, type SnakeItem, snakeItemLang } from "@polyglot/core/wor
 import { Lightbulb, RotateCcw, SkipForward } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { t } from "../lib/i18n";
-import { pathStageIn } from "../lib/path-stage";
+import { planDealIn } from "../lib/path-stage";
 import { settings } from "../lib/settings-store";
 import { builtWord, snakeMessage, WORD_TONE } from "../lib/snake-text";
 import { useSnakeGame } from "../lib/use-snake-game";
@@ -133,7 +133,7 @@ const {
   summary,
   view,
   wakeVoice,
-} = useSnakeGame(pathStageIn(window.location.search));
+} = useSnakeGame(planDealIn(window.location.search));
 const wordFailed = ref<string | null>(null);
 const keyOf = ({ item: { answer }, language: code }: GameWordRef) => `${code}:${answer}`;
 const table = ref<HTMLElement | null>(null);

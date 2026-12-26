@@ -94,7 +94,7 @@ import { isPlainClick } from "../lib/navigation";
 import { refreshAfterWrites } from "../lib/server-writes";
 import { choosePath, hasAscent, hasPlan as open, pathTitle, shortKept, type StudyWay } from "../lib/path-choice";
 import { rememberPlace } from "../lib/path-place";
-import { nextStage, PATH_LANG_KEY, pathSkills, skillAfter, skillHref, stageHref } from "../lib/path-stage";
+import { nextStage, PATH_LANG_KEY, pathSkills, planInUse, skillAfter, skillHref, stageHref } from "../lib/path-stage";
 import { myTopics } from "../lib/path-topics";
 import { languageName } from "../lib/settings-store";
 import type { PathLanguage, ScenePlayed } from "../lib/types";
@@ -141,7 +141,11 @@ const changing = ref(false);
 const shortOpen = ref(shortKept.read() === true);
 const saving = ref(false);
 const chosen = ref(localStorage.getItem(PATH_LANG_KEY));
-const current = computed(() => languages.value?.find(({ lang }) => lang === chosen.value) ?? languages.value?.[0] ?? null);
+const current = computed(() => {
+  const all = languages.value ?? [];
+  const lang = all.some((item) => item.lang === chosen.value) ? chosen.value : planInUse(all, null)?.lang;
+  return all.find((item) => item.lang === lang) ?? all[0] ?? null;
+});
 /** Without the Ascent there is no plan but a route, so a language that has none is asked for its length. */
 const pickingShort = computed(() => shortOpen.value || (!hasAscent.value && current.value?.plan?.short === null));
 
@@ -149,6 +153,12 @@ function choose(lang: string): void {
   chosen.value = lang;
   localStorage.setItem(PATH_LANG_KEY, lang);
 }
+
+// The plan shown is the one the rest of the site follows, chosen by a tap or not.
+watch(
+  () => current.value?.plan && current.value.lang,
+  (lang) => lang && localStorage.setItem(PATH_LANG_KEY, lang),
+);
 
 /** The skill whose scene is open: `/path/?lang=en&skill=B2.2.1`. An address with no such skill in it is the Path itself. */
 const opened = ref<{ lang: string; id: string } | null>(null);
@@ -167,7 +177,10 @@ function readPlace(): void {
   const query = new URLSearchParams(window.location.search);
   const [lang, id] = [query.get("lang"), query.get("skill")];
   opened.value = lang && id ? { lang, id } : null;
-  if (opened.value) choose(opened.value.lang);
+  if (!lang) return;
+  choose(lang);
+  // From a reminder, which names only the language. Left in the address, it would undo another choice at a reload.
+  if (!id) window.history.replaceState(window.history.state, "", "/path/");
 }
 
 /** From the sheet over another page the link simply leads to the Path. */

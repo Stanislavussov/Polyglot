@@ -224,7 +224,8 @@ const deck: ReviewDeck = { dictionary: dictionaryId, unlearnt: learning ? true :
 const state = ref<ReviewState | null>(null);
 const card = computed(() => state.value?.card ?? null);
 const split = computed(() =>
-  splitAnswer(card.value?.detail.details ?? [], settings.value?.nativeLang, settings.value?.learningLangs),
+  // A day of the plan asks for its own language: the others the word was saved in stand below, as something extra.
+  splitAnswer(card.value?.detail.details ?? [], settings.value?.nativeLang, deck.lang ? [deck.lang] : settings.value?.learningLangs),
 );
 // Bumped per card so the next card opens folded, with fresh speaker buttons.
 const cardSeq = ref(0);

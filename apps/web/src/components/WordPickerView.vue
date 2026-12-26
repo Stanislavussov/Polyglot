@@ -103,14 +103,14 @@ import { markStep } from "../lib/first-steps";
 import { loadMe } from "../lib/me-store";
 import { keptToday } from "../lib/kept-today";
 import { nextOnPage, pathNext, placeIn } from "../lib/path-place";
-import { pathStageIn, skillOfDay } from "../lib/path-stage";
+import { PATH_LANG_KEY, pathStageIn, planLangIn, skillOfDay } from "../lib/path-stage";
 import { topicName, topicsFrom } from "../lib/path-topics";
 import { practiceStep } from "../lib/practice-log";
 import { type LangOption, learnApi, type PickedSet, type PickItem, type PickPreset, type PickSource } from "../lib/learn-api";
 import type { SaveState } from "../lib/save-button";
 import { settings } from "../lib/settings-store";
 import type { PathSkill } from "../lib/types";
-import { pathTitle } from "../lib/path-choice";
+import { followsPath, pathTitle } from "../lib/path-choice";
 import { toast } from "../lib/toast";
 import { pathSaved } from "../lib/use-path";
 import { dealt, TOPICS_AT_ONCE } from "../lib/topic-deal";
@@ -129,7 +129,9 @@ const stage = props.inSheet ? null : pathStageIn(window.location.search);
 const loading = ref(true);
 const noLanguage = ref(false);
 const presets = ref<PickPreset[]>([]);
-const lang = ref<string | undefined>(stage?.lang);
+/** Set by the plan this was opened from, which has one language. */
+const planLang = stage?.lang ?? (props.inSheet ? undefined : planLangIn(window.location.search));
+const lang = ref(planLang);
 const set = ref<PickedSet | null>(null);
 const busy = ref(false);
 const empty = ref(false);
@@ -182,7 +184,7 @@ function leaveSet(): void {
 
 function keepLangValid(): void {
   // Another language than the plan's would be worse than no ready-made topics in this one.
-  if (stage && settings.value?.learningLangs.includes(stage.lang)) return;
+  if (planLang && lang.value === planLang && settings.value?.learningLangs.includes(planLang)) return;
   if (!langs.value.some((option) => option.code === lang.value)) lang.value = langs.value[0]?.code;
 }
 
@@ -348,6 +350,8 @@ onMounted(async () => {
     daySkill.value = step;
     presets.value = listing.presets;
     noLanguage.value = listing.noLanguage;
+    // Opened past the plan, its new words still count there: those of another language would not.
+    if (!planLang && followsPath.value) lang.value = localStorage.getItem(PATH_LANG_KEY) ?? undefined;
     keepLangValid();
   } catch {
     errorKey.value = "web.common.error";
