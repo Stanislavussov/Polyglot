@@ -12,6 +12,7 @@ import { noteServerPlan } from "./server-plan";
 import { noteWrite } from "./server-writes";
 import type {
   AskFriendOutcome,
+  AudioAccess,
   CardDetailsPart,
   CardFrontFields,
   ClarificationOption,
@@ -24,6 +25,7 @@ import type {
   EntryDetail,
   ExtensionConnection,
   ExtensionHistoryPage,
+  FirstWords,
   FriendCard,
   FriendInList,
   FriendInviteAnswer,
@@ -59,6 +61,7 @@ import type {
   TestAccount,
   TranslateAnswer,
   TranslateResult,
+  WelcomeEnding,
   WordHistory,
   WordOfDay,
 } from "./types";
@@ -341,7 +344,8 @@ export const api = {
   resetTemplate: () => request<TemplateState>("DELETE", "/template"),
   previewTemplate: (fields: TemplateFields) => request<TranslateResult>("POST", "/template/preview", { fields }),
   plan: () => request<PlanInfo>("GET", "/plan"),
-  checkout: (plan: string) => request<{ url: string }>("POST", "/plan/checkout", { plan }),
+  /** `offer`: for the lower price that was shown; refused once it is over. */
+  checkout: (plan: string, offer = false) => request<{ url: string }>("POST", "/plan/checkout", { plan, offer }),
   setRenewal: (on: boolean) => request<{ renews: boolean }>("POST", "/plan/renewal", { on }),
   settlePayment: (chargeId: string) => request<{ outcome: SettleOutcome }>("POST", "/plan/settle", { chargeId }),
   checkPromo: (code: string) => request<PromoAnswer>("POST", "/promo/check", { code }),
@@ -446,16 +450,12 @@ export const api = {
   translateAudio: (token: string, lang: string): Promise<Blob> => fetchAudio("/api/translate/audio", { token, lang }),
   /** An expression from the feed, which is stored nowhere; the signed token names its text. */
   expressionAudio: (token: string): Promise<Blob> => fetchAudio("/api/expressions/audio", { token }),
-  onboarding: () =>
-    request<{ onboarded: boolean; step: number; hookWords: Record<string, string[]>; demoCards: TranslateResult[] }>(
-      "GET",
-      "/onboarding",
-    ),
+  onboarding: () => request<{ onboarded: boolean; step: number }>("GET", "/onboarding"),
+  firstWords: () => request<{ words: FirstWords | null; audio: AudioAccess }>("GET", "/onboarding/words"),
+  saveFirstWord: (id: string, language: string) =>
+    request<{ entryId: number }>("POST", "/onboarding/words", { id, language }),
   onboardingStep: (step: "native" | "languages" | "demo") => request<void>("POST", "/onboarding/step", { step }),
-  completeOnboarding: (quick = false) =>
-    request<{ trial: { days: number; words: number; extraDays: number } | null }>("POST", "/onboarding/complete", {
-      quick,
-    }),
+  completeOnboarding: (quick = false) => request<WelcomeEnding>("POST", "/onboarding/complete", { quick }),
   /** The bot's voice message: the server transcribes a WAV recording with the same model and gate. */
   transcribe: async (audio: Blob): Promise<{ text: string }> => {
     const response = await fetch("/api/voice/transcribe", {

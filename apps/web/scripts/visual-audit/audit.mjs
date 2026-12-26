@@ -17,6 +17,7 @@
  *
  * PATH_STARTED=1 has the day's plan under way, so its bar leads over every page.
  * TOPICS=1 has the learner's topics chosen.
+ * NOW=2026-07-15T21:00 stops the clock of the page at that time (menus that wait for a moment do not open then): the sky of the Ascent follows the hour and the season.
  * PATH_DONE=1 has everything of the day's plan done. PATH_NEXT=review (or words, learn) has everything before it done.
  * Narrow it with env: PAGES=translate,review VIEWS=390x844 THEMES=dark LENS=phrasal UI=ru WORKERS=4 OUT=dir PORT=4399.
  * ACCESS='{"snake":"locked","feed":"off"}' shows features moved to a dearer plan or kept to testers.
@@ -229,8 +230,16 @@ function pageChecks() {
       return box.width > 0 && (box.left < row.left - 1 || box.right > row.right + 1);
     })
     .map((button) => button.textContent.trim());
+  // One explicit action on a screen: the filled buttons seen at once. A sheet is a screen of its own.
+  const actions = [...document.querySelectorAll("main .btn-primary")]
+    .filter((button) => {
+      const box = button.getBoundingClientRect();
+      return !button.closest("[role=dialog]") && button.checkVisibility() && box.bottom > 0 && box.top < floor;
+    })
+    .map((button) => button.textContent.trim() || button.getAttribute("aria-label"));
   const result = {
     bars,
+    actions,
     spilled: [...new Set(spilled)],
     overflowX: root.scrollWidth > root.clientWidth + 1 ? root.scrollWidth - root.clientWidth : 0,
     sizes: [...sizes].sort(),
@@ -973,28 +982,30 @@ async function openPlanRow(page, id) {
 
 /** The page of the Ascent says what to do today and no more (owner, 2026-12-26: "very simple"): the day, then one card of short rows. */
 async function staysSimple(page) {
-  const wrong = await page.evaluate(() => {
+  // A finished day has no main button: more is offered, not asked.
+  const wrong = await page.evaluate((buttons) => {
     const cards = document.querySelectorAll("main .card");
     const rows = cards[1]?.children.length ?? 0;
     const open = document.querySelectorAll("main details[open]:not(#plan-together)").length;
-    const main = document.querySelectorAll("main .btn-primary").length - document.querySelectorAll("#plan-together .btn-primary").length;
-    return [cards.length !== 2 && `${cards.length} cards`, rows > 5 && `${rows} rows`, open > 0 && `${open} rows open`, main !== 1 && `${main} main buttons`].filter(Boolean);
-  });
+    const main = document.querySelectorAll("main .btn-primary").length;
+    return [cards.length !== 2 && `${cards.length} cards`, rows > 5 && `${rows} rows`, open > 0 && `${open} rows open`, main !== buttons && `${main} main buttons`].filter(Boolean);
+  }, process.env.PATH_DONE === "1" ? 0 : 1);
   if (wrong.length) throw new Error(`the page of the Ascent is not simple: ${wrong.join(", ")}`);
 }
 
-/** The words of the day in a game: the link sets the day going, the game is in the plan's language, its way back leads to the day. */
-async function playForTheDay(page) {
-  const { PATH_NEXT: task } = process.env;
-  const game = task === "learn" ? "feed" : "snake";
-  const asked = (method, path) => page.waitForRequest((request) => request.method() === method && new URL(request.url()).pathname === path, { timeout: 5000 });
-  const [started, dealt] = await Promise.all([
-    asked("PUT", "/api/path"),
-    asked("POST", `/api/games/${game}`),
-    page.locator(`.climb-body > a[href="/learn/${game}/?path=en.${task}"]`).click(),
-  ]);
-  if (started.postDataJSON().started !== true) throw new Error("the link into a game did not set the day going");
-  if (game === "snake" && dealt.postDataJSON().language !== "en") throw new Error("the game is not in the language of the plan");
+/** Any part of the day still to do is begun from its own line, whose turn it is or not; the current one leads where the button does. */
+async function partsLeadOn(page) {
+  const rows = page.locator(".climb-body ol > li");
+  const wrong = await rows.evaluateAll((items) => items.filter((item) => item.hasAttribute("data-done") === Boolean(item.querySelector("a"))).length);
+  if (wrong) throw new Error(`${wrong} parts of the day cannot be begun from their line, or are done and still lead on`);
+  const beside = await page.locator(".climb-body :is(a, button)").evaluateAll((all) => all.filter((one) => !one.closest("ol, .page-action")).length);
+  if (beside && !process.env.PATH_DONE) throw new Error("something else to press stands beside the day's one button");
+  const now = page.locator(".climb-body ol > li[aria-current=step] a");
+  if ((await now.count()) && (await now.getAttribute("href")) !== (await page.locator(".climb-body .page-action a").getAttribute("href"))) throw new Error("the current line and the button lead to different places");
+  const scene = rows.locator("a[href*='skill=']");
+  if (!(await scene.count())) return;
+  await scene.click();
+  await page.waitForURL(/skill=/);
   await backLink(page, "/path/").click();
   await page.locator("#path-today").waitFor();
 }
@@ -1027,6 +1038,7 @@ async function pathWalk(page, shot) {
   };
   await staysSimple(page);
   await check("today");
+  await partsLeadOn(page);
   // The learner's own words are behind the picture, and nowhere else.
   const picture = page.locator(".climb-view > button");
   await picture.click();
@@ -1042,10 +1054,24 @@ async function pathWalk(page, shot) {
   await check("note_kept");
   await page.keyboard.press("Escape");
   await page.locator("[role=dialog]").waitFor({ state: "detached" });
-  if (["review", "learn"].includes(process.env.PATH_NEXT)) await playForTheDay(page);
   await climbTogetherWalk(page, check);
-  await openPlanRow(page, "steps");
-  await openPlanRow(page, "pace");
+  // The way from the steps to the level and the goal: two folds open and the choice is on the screen, with the focus.
+  await (await openPlanRow(page, "steps")).locator("> div > button").click();
+  const level = page.locator("#path-own-level");
+  await level.waitFor();
+  if (!(await level.evaluate((field) => field === document.activeElement))) throw new Error("the choice of the level did not take the focus");
+  const main = page.locator(".page-action .btn-primary");
+  const [box, bar] = [await level.boundingBox(), (await main.count()) > 0 && (await main.first().boundingBox())];
+  if (box.y < 0 || box.y + box.height > page.viewportSize().height || (bar && box.y < bar.y + bar.height && bar.y < box.y + box.height)) throw new Error("the choice of the level is off the screen or under the button");
+  await check("level");
+  const [named] = await Promise.all([
+    page.waitForRequest((request) => request.method() === "PUT" && new URL(request.url()).pathname === "/api/path", { timeout: 5000 }),
+    (async () => {
+      await level.click();
+      await page.locator("[role=option]").first().click();
+    })(),
+  ]);
+  if (named.postDataJSON().level !== null) throw new Error("the level chosen was not sent");
   // Another time a day plans the day anew, at the tap and right under it.
   const pace = page.locator("[aria-labelledby=path-minutes]");
   const planned = pace.locator("xpath=following-sibling::div").locator("li").first();
@@ -1288,10 +1314,10 @@ async function pathShortWalk(page, shot) {
   await staysSimple(page);
   await check("day");
   await openPlanRow(page, "pace");
-  if (await page.locator("#plan-pace").getByRole("combobox").count()) throw new Error("a short route asks for a goal");
+  if (await page.locator("#plan-pace [role=combobox]:not(#path-own-level)").count()) throw new Error("a short route asks for a goal");
   await check("pace");
   // To think again and stay is no change.
-  await page.locator("#plan-pace button.btn-secondary").click();
+  await page.locator("#plan-pace button.btn-secondary").last().click();
   await focused("path-choice");
   await check("change");
   await page.locator("main section > a[href='/path/']").click();
@@ -1998,17 +2024,47 @@ async function stepsWalk(page, shot) {
   }
   await check("ticked");
   await sheet.locator("li").first().locator("button").click();
-  await sheet.locator(".choice").nth(1).click();
+  await sheet.locator("#welcome-native").waitFor();
   await check("setup");
   await sheet.locator(".page-action .btn-primary").click();
-  await sheet.locator("#goal-level-de").waitFor();
-  await sheet.locator(".page-action .btn-primary").click();
-  await sheet.locator("article.card[aria-busy=false]").waitFor();
-  await check("setup_demo");
-  await sheet.locator(".page-action .btn-primary").click();
-  await sheet.locator("p[tabindex]").waitFor();
+  // One question for each language being learned.
+  const sweets = sheet.locator(".stage .sweet").first();
+  const answers = sheet.locator("button.choice[aria-pressed].w-full");
+  for (let asked = 0; asked < 4 && !(await sweets.isVisible()); asked += 1) {
+    await answers.first().or(sweets).first().waitFor();
+    if (await answers.count()) await answers.first().click();
+    await page.waitForTimeout(500);
+  }
+  await sweets.waitFor();
+  await page.waitForTimeout(400);
+  await shot("setup_feed", false);
+  // A sweet is carried down to the monster: the same finger must not pull the sheet shut.
+  const pulled = await sheet.locator(".stage").evaluate(async (stage) => {
+    if (typeof Touch !== "function") return false;
+    const touch = (type, clientY) => {
+      const at = new Touch({ identifier: 1, target: stage, clientX: 150, clientY });
+      stage.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === "touchend" ? [] : [at], changedTouches: [at] }));
+    };
+    touch("touchstart", 300);
+    touch("touchmove", 320);
+    touch("touchmove", 380);
+    await new Promise(requestAnimationFrame);
+    const moved = stage.closest(".sheet").style.transform !== "";
+    touch("touchend", 380);
+    return moved;
+  });
+  if (pulled) throw new Error("carrying a sweet pulls the sheet shut");
+  // The bar of a sheet has the same two ways on as the page.
+  for (const step of ["feed", "snake"]) {
+    await sheet.locator("button.underline").click();
+    if (step === "feed") {
+      await sheet.locator(".board").waitFor();
+      await check("setup_snake");
+    }
+  }
+  await sheet.locator("#welcome-offer").waitFor();
   await check("setup_done");
-  await back(sheet.locator(".page-action .btn-primary"), "the setup");
+  await back(sheet.locator(".page-action .btn-secondary"), "the setup");
   // The setup is listed only while it is still ahead.
   await steps.click();
   await sheet.locator("li").first().waitFor();
@@ -2380,45 +2436,101 @@ async function levelsWalk(page, shot) {
   return check.stages;
 }
 
-/** The first visit up to the demo: native language, languages, levels, the prepared cards and a word asked live. */
+/** The whole first visit: languages, level, a miss and a hint in the two games, the words kept, the offer, and the same offer among the plans. */
 async function welcomeWalk(page, shot) {
   const check = stageChecker(page, shot);
-  await page.locator(".card .choice").nth(1).click();
-  await page.locator(".card .btn-primary").click();
-  await page.locator("#goal-level-de").waitFor();
-  await check("levels");
-  await page.locator(".card .btn-primary").click();
-  // A prepared word must open without asking the translator.
-  let asked = 0;
-  page.on("request", (request) => {
-    if (request.url().endsWith("/api/translate")) asked += 1;
+  const onHeading = async (state) => {
+    await page.waitForFunction(() => document.activeElement?.matches("[data-heading]"), null, { timeout: 3000 }).catch(() => {
+      throw new Error(`welcome: no focus on the heading of "${state}"`);
+    });
+  };
+  // The sweets are painted by a gradient, which the check of contrast cannot read.
+  const look = async (state) => {
+    await check(state);
+    check.stages[state].contrast = [];
+  };
+  if ((await page.locator("[data-heading]").count()) !== 1) throw new Error("welcome: the first step has no heading");
+  const next = page.locator(".page-action .btn-primary");
+  const picked = page.locator(".choice[aria-pressed=true]");
+  for (let left = await picked.count(); left > 0; left--) await picked.first().click();
+  if (!(await next.isDisabled())) throw new Error("welcome: goes on with no language picked");
+  await page.locator(".choice", { hasText: "Deutsch" }).or(page.locator(".choice").nth(1)).first().click();
+  await next.click();
+  await onHeading("level");
+  await check("level");
+  await page.locator(".choice").first().click();
+  await page.locator(".stage .sweet").first().waitFor();
+  await onHeading("feed");
+  await page.waitForTimeout(500);
+  await look("feed");
+  // All of the game fits: a finger on the stage never scrolls the page.
+  const hidden = await page.evaluate(() => {
+    const card = document.querySelector(".stage").closest(".card").getBoundingClientRect();
+    return Math.round(card.bottom - innerHeight);
   });
-  const chips = page.locator(".card ul button[aria-pressed]");
-  const settled = page.locator("article.card[aria-busy=false]");
-  await settled.waitFor();
-  await check("demo");
-  await openFolds(page);
-  await check("demo_open");
-  await chips.nth(1).click();
-  await settled.getByText("der Feierabend", { exact: true }).waitFor({ timeout: 1000 });
-  if ((await chips.nth(1).getAttribute("aria-pressed")) !== "true") throw new Error("welcome: the opened word's chip is not marked");
-  if (asked > 0) throw new Error("welcome: a prepared demo word asked the translator");
-  // Save shows as done at once, and stays so when the learner comes back to the word.
-  await settled.locator("header .btn-card").click();
-  if (await page.locator("[role=menuitem]").first().isVisible()) await page.locator("[role=menuitem]").first().click();
-  await settled.locator("header .btn-icon-danger").waitFor({ timeout: 1000 });
-  await chips.nth(0).click();
-  await settled.locator("header .btn-card").waitFor({ timeout: 1000 });
-  await chips.nth(1).click();
-  await settled.locator("header .btn-icon-danger").waitFor({ timeout: 1000 });
-  await check("demo_saved");
-  // A synonym opens its own card in the same place, from the live translator.
-  await settled.locator("header .word-chip-link").first().click();
-  await page.waitForFunction(() => !document.querySelector("article.card")?.textContent?.includes("der Feierabend"));
-  await settled.waitFor();
-  if (asked !== 1) throw new Error(`welcome: a synonym asked the translator ${asked} times`);
-  await check("demo_synonym");
+  if (hidden > 0 && !(await page.evaluate(() => innerHeight <= 480))) throw new Error(`welcome: ${hidden}px of the first game are under the edge of the screen`);
+  // The right one is the first option of the first word, the second of the second (fixtures.mjs).
+  await page.keyboard.press("Digit2");
+  await page.locator(".answer .btn-primary").waitFor();
+  await page.waitForTimeout(400);
+  await look("feed_missed");
+  await page.locator(".answer .btn-primary").click();
+  // The missed one comes back last.
+  for (const digit of [2, 3, 1]) {
+    await page.waitForTimeout(400);
+    await page.keyboard.press(`Digit${digit}`);
+    await page.waitForTimeout(1000);
+  }
+  await page.locator(".board").waitFor();
+  await onHeading("snake");
+  await check("snake");
+  const hinted = page.locator(".board .ring-4");
+  for (let word = 0; word < 2; word++) {
+    for (let letter = 0; letter < 4; letter++) {
+      await page.locator(".hint button").click();
+      await hinted.click();
+    }
+    if (word === 0) await check("snake_solved");
+    await page.waitForTimeout(1300);
+  }
+  await page.locator("#welcome-offer").waitFor();
+  await onHeading("end");
+  await check("end");
+  if ((await page.locator("section ul.divide-y > li").count()) !== 3) throw new Error("welcome: not every word met is listed at the end");
+  // Both ways on are in sight and of one size of target.
+  const ways = await page.locator(".page-action > *").evaluateAll((all) => all.map((way) => way.getBoundingClientRect().height));
+  if (ways.length !== 2 || ways.some((height) => height < 44)) throw new Error("welcome: going on without paying is not a button beside the other");
+  await page.locator("section ul.divide-y button").first().click();
+  await page.locator(".menu .btn-icon-danger").click();
+  await check("word_open");
+  await page.keyboard.press("Escape");
+  await page.locator("section ul.divide-y .btn-card").waitFor();
+  await check("word_removed");
+  await offerOnPlans(page, check);
   return check.stages;
+}
+
+/** The first day's price among the plans, during the trial week: the plan the learner is trying can be bought. */
+async function offerOnPlans(page, check) {
+  const { offer } = await page.evaluate(() => fetch("/api/onboarding/complete", { method: "POST" }).then((answer) => answer.json()));
+  await page.route("**/api/plan", async (route) => {
+    const info = await (await route.fetch()).json();
+    const plans = info.plans.map((plan) => ({ ...plan, current: plan.name === "pro", buyable: plan.name === "pro" }));
+    await route.fulfill({ json: { ...info, plans, offer, current: { ...info.current, name: "pro", label: offer.label, trial: true, renews: null } } });
+  });
+  let paid = null;
+  await page.route("**/api/plan/checkout", (route) => {
+    paid = route.request().postDataJSON();
+    return route.fulfill({ status: 409, json: { code: "offer_ended" } });
+  });
+  await page.goto(`http://localhost:${PORT}${PAGES.plan}`);
+  await page.locator("article s").waitFor();
+  await check("plans");
+  await page.locator("article:has(s) .btn-primary").click();
+  await page.locator("section [role=status]").first().waitFor();
+  if (paid?.plan !== "pro" || paid.offer !== true) throw new Error("plans: the price that was shown is not the one asked for");
+  // The page asks for the plans once more: that answer may come after it is closed.
+  await page.unrouteAll({ behavior: "ignoreErrors" });
 }
 
 /** Collects the checks of each state a walk stops at. */
@@ -2477,6 +2589,7 @@ async function audit() {
       if (name === "steps") await asNewcomer(context);
       if (name === "words") await withOwnMonster(context);
       const page = await context.newPage();
+      if (process.env.NOW) await page.clock.setFixedTime(new Date(process.env.NOW));
       // Everything is served from this machine: what takes longer is not coming.
       page.setDefaultTimeout(15000);
       page.on("pageerror", (error) => process.stdout.write(`PAGE ERROR ${tag}: ${error.message}\n`));
@@ -2614,6 +2727,8 @@ function summarize(report, failures) {
       const otherFonts = check.fonts.filter((font) => !FONT_FAMILIES.has(font));
       if (otherFonts.length) problems.push(`${entry.tag}: other fonts ${otherFonts.join(", ")}`);
     }
+    // As the page opens; what a learner then opens or answers may bring a button of its own.
+    if (entry.actions.length > 1) problems.push(`${entry.tag}: more than one main action on the first screen: ${entry.actions.join(" | ")}`);
     // Google's "good" CLS is 0.1; a warm repeat visit should be far below it.
     if (entry.card?.jumps.length) problems.push(`${entry.tag}: text on the translate card jumps while it streams in ${JSON.stringify(entry.card.jumps)}`);
     if (entry.cls > 0.02) problems.push(`${entry.tag}: layout shift on a repeat visit ${entry.cls} ${JSON.stringify(entry.shifts)}`);

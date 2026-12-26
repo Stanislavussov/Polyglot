@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEMO_WORD_LIMIT,
-  demoWords,
-  findDemoCard,
+  guessNative,
+  LEVEL_ANSWERS,
   languageOfWord,
   resumeStep,
   stepNumber,
@@ -10,53 +9,35 @@ import {
 } from "./welcome-steps";
 
 describe("resumeStep", () => {
-  it("starts a learner who never opened onboarding at the native language", () => {
-    expect(resumeStep(0, [])).toBe("native");
-    expect(resumeStep(1, ["en"])).toBe("native");
-  });
-
-  it("returns a learner to the step the server saved, so a reload loses nothing", () => {
+  it("starts with the languages until the level is known", () => {
+    expect(resumeStep(0, [])).toBe("languages");
     expect(resumeStep(2, ["en"])).toBe("languages");
-    expect(resumeStep(3, ["en"])).toBe("demo");
   });
 
-  it("sends a learner back to the languages when the demo has nothing to translate into", () => {
+  it("returns a learner who reached the games to them, so a reload loses nothing", () => {
+    expect(resumeStep(3, ["en"])).toBe("feed");
+  });
+
+  it("asks for the languages again when there are none to deal words in", () => {
     expect(resumeStep(3, [])).toBe("languages");
   });
 });
 
 describe("stepNumber", () => {
-  it("counts four visible steps and keeps the last one on the closing screen", () => {
-    expect(WELCOME_STEP_COUNT).toBe(4);
-    expect(stepNumber("native")).toBe(1);
-    expect(stepNumber("languages")).toBe(2);
-    expect(stepNumber("levels")).toBe(3);
-    expect(stepNumber("demo")).toBe(4);
-    expect(stepNumber("done")).toBe(4);
+  it("counts the four steps the learner walks", () => {
+    expect((["languages", "level", "feed", "snake"] as const).map(stepNumber)).toEqual([1, 2, 3, WELCOME_STEP_COUNT]);
   });
 });
 
-describe("demoWords", () => {
-  it("takes turns between languages, so every language the learner picked shows up", () => {
-    const words = demoWords({ en: ["cozy", "tea", "rain"], de: ["Haus", "Baum", "Brot"] });
-    expect(words.slice(0, 2)).toEqual([
-      { lang: "en", word: "cozy" },
-      { lang: "de", word: "Haus" },
-    ]);
+describe("guessNative", () => {
+  it("takes the first language of the device that we know, whatever its region", () => {
+    expect(guessNative(["pt-BR", "en-US"], ["en", "pt"])).toBe("pt");
+    expect(guessNative(["ja-JP", "en-US"], ["en", "pt"])).toBe("en");
   });
 
-  it("drops a word repeated across languages and caps the list", () => {
-    const words = demoWords({
-      en: ["taxi", "a", "b", "c"],
-      de: ["taxi", "d", "e", "f"],
-      fr: ["g", "h", "i", "j"],
-    });
-    expect(words.filter((w) => w.word === "taxi")).toHaveLength(1);
-    expect(words).toHaveLength(DEMO_WORD_LIMIT);
-  });
-
-  it("returns nothing when there are no hook words", () => {
-    expect(demoWords({})).toEqual([]);
+  it("guesses nothing when it knows none of them", () => {
+    expect(guessNative(["ja-JP"], ["en", "pt"])).toBeUndefined();
+    expect(guessNative([], ["en"])).toBeUndefined();
   });
 });
 
@@ -69,16 +50,9 @@ describe("languageOfWord", () => {
   });
 });
 
-describe("findDemoCard", () => {
-  const card = (sourceLang: string) => ({ sourceLang, original: "no", emoji: null, translations: [] });
-
-  it("tells apart the same word in two languages", () => {
-    const cards = [card("en"), card("pl")];
-    expect(findDemoCard(cards, { lang: "pl", word: "no" })).toBe(cards[1]);
-  });
-
-  it("finds nothing for a word that was not prepared, or before one is tapped", () => {
-    expect(findDemoCard([card("pl")], { lang: "es", word: "no" })).toBeNull();
-    expect(findDemoCard([card("pl")], null)).toBeNull();
+describe("LEVEL_ANSWERS", () => {
+  it("goes from the lowest level up, each once", () => {
+    const levels = LEVEL_ANSWERS.map(({ level }) => level);
+    expect(levels).toEqual([...new Set(levels)].sort());
   });
 });

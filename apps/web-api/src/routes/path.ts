@@ -19,13 +19,16 @@ import {
   MAX_QUICK_LOOKUP_LENGTH,
   MAX_SCENE_LINES,
   MENTOR_MAX_INPUT_LENGTH,
+  nameOwnLevel,
   PATH_MINUTES,
   PATH_NOTE_LENGTH,
   PATH_SKILL_IDS,
   type PathDeed,
   type PathPlan,
+  PLACEMENT_LEVELS,
   type PlacementStep,
   pathHistory,
+  placementOf,
   placementOpensAt,
   placementOptions,
   placementSummary,
@@ -66,6 +69,8 @@ const heard = z.string().transform((text) => text.trim().slice(0, 500));
 
 const planBody = z.object({
   lang: z.string().max(8),
+  /** The level the learner says they have; null: only starting. */
+  level: z.enum(PLACEMENT_LEVELS).nullable().optional(),
   minutes: z
     .number()
     .refine((value) => (PATH_MINUTES as readonly number[]).includes(value))
@@ -143,18 +148,19 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
     const { settings, lang } = await learnerSettings(services, user);
     const zone = learnerZone(settings?.timezone, query);
     const [results, scenes, ascent] = await Promise.all([
-      services.placementRepository.latest(user.id),
+      services.placementRepository.all(user.id),
       hasFeature(services, user, FEATURE_KEYS.mentor),
       hasFeature(services, user, FEATURE_KEYS.path),
     ]);
     const plans = await learningPlans(services, user.id, { timezone: zone, interfaceLang: lang, scenes, now: at });
     const languages = (settings?.learningLangs ?? []).filter(hasPlacementTest).map((code) => {
-      const last = results.find((result) => result.lang === code);
+      const { last, test } = placementOf(results, code);
       const plan = plans.get(code) ?? null;
       return {
         lang: code,
-        level: last ? placementSummary(last, lang) : null,
-        opensAt: placementOpensAt(last, user, at)?.toISOString() ?? null,
+        level: last ? { ...placementSummary(last, lang), from: last.from } : null,
+        tested: test !== undefined,
+        opensAt: placementOpensAt(test, user, at)?.toISOString() ?? null,
         // The summaries are a part of the Ascent, written by the model: a short route alone asks for none.
         plan: plan && (ascent ? plan : { ...plan, summariesDue: [] }),
       };
@@ -176,12 +182,17 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
     const body = planBody.safeParse(request.body);
     if (!body.success) return reply.status(400).send({ code: "invalid_request" });
     const user = request.learner;
-    const { lang, practicedToday, started, minutes, skill, note, scene, short } = body.data;
+    const { lang, practicedToday, started, minutes, skill, note, scene, level, short } = body.data;
     const { settings } = await learnerSettings(services, user);
     if (!settings?.learningLangs?.includes(lang)) return reply.status(400).send({ code: "invalid_request" });
     if (short !== undefined) {
       const needed = short === null ? FEATURE_KEYS.path : FEATURE_KEYS.shortRoute;
       if (!(await hasFeature(services, user, needed))) return featureLocked(reply, needed);
+    }
+    if (level !== undefined) {
+      const named = await nameOwnLevel(services.placementRepository, { userId: user.id, lang, from: level });
+      if (!named) return reply.status(400).send({ code: "invalid_request" });
+      logEvent("path.level_named", { userId: user.id, lang, from: level });
     }
     const day = localDayKey(learnerZone(settings.timezone, request.query), now());
     // Another length half-way keeps the days walked; after the end a new route begins today.

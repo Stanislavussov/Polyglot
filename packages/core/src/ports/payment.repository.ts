@@ -10,6 +10,8 @@ export interface Payment {
   chargeId: string;
   amountMinor: number;
   currency: string;
+  /** What the next month costs when this one was sold for less; null = the same again. */
+  renewalAmountMinor: number | null;
   status: ChargeStatus;
   /** The period this charge paid for; null until it is granted. */
   subscriptionId: number | null;
@@ -24,6 +26,7 @@ export interface CreatePaymentInput {
   chargeId: string;
   amountMinor: number;
   currency: string;
+  renewalAmountMinor?: number | null;
   status: ChargeStatus;
   subscriptionId?: number | null;
 }
@@ -41,6 +44,6 @@ export interface PaymentRepository {
   releaseClaim(id: number): Promise<void>;
   markFailed(id: number): Promise<void>;
   attachSubscription(id: number, subscriptionId: number): Promise<void>;
-  /** The newest paid charge for a subscription — the price a renewal repeats. */
+  /** The newest paid charge for a subscription — it says what a renewal costs. */
   findLastPaidForSubscription(subscriptionId: number): Promise<Payment | null>;
 }

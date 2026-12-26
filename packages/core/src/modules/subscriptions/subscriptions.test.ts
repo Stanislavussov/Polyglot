@@ -113,6 +113,31 @@ describe("subscription service — activate", () => {
     );
   });
 
+  it.each([
+    ["starts the bought month after the trial week of the same plan", "pro", "2026-08-10T00:00:00.000Z"],
+    ["starts another plan at once, trial or not", "plus", "2026-08-04T00:00:00.000Z"],
+  ])("%s", async (_name, plan, end) => {
+    const users = { updateSubscriptionPlan: vi.fn(async () => null) };
+    const trial: Subscription = {
+      id: 5,
+      userId: 42,
+      plan: "pro",
+      status: "active",
+      provider: TRIAL_PROVIDER,
+      externalId: null,
+      currentPeriodEnd: new Date("2026-07-10T00:00:00Z"),
+      renewalCanceledAt: null,
+      createdAt: new Date("2026-07-03T00:00:00Z"),
+      updatedAt: new Date("2026-07-03T00:00:00Z"),
+    };
+    const subscriptions = makeSubscriptionRepo({ findActiveByUser: vi.fn(async () => trial) });
+    const service = createSubscriptionService({ payment: paidProvider, subscriptions, users });
+
+    const result = await service.activate(42, plan, new Date("2026-07-04T00:00:00Z"));
+
+    expect(result.currentPeriodEnd?.toISOString()).toBe(end);
+  });
+
   it("does not upgrade when checkout fails", async () => {
     const users = { updateSubscriptionPlan: vi.fn(async () => null) };
     const subscriptions = makeSubscriptionRepo();

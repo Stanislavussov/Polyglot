@@ -161,7 +161,12 @@ Behavioral invariants, not API surface — read source for signatures.
 - **Only a re-fetched charge grants.** A provider notification is a hint (Comgate pushes
   are unsigned): `settle` re-reads the charge, compares the amount to the pending row, and
   claims `pending → paid` once. A grant that throws releases the claim.
-- **Renewals repeat the price last paid** and run in the bot's renewal sweep for every
+- **A discount is one month long.** `welcomeOffer` (half of Pro's first month until the day onboarding was finished is
+  over) is the only judge of who gets it, on the last welcome screen, on `/plan` and in the checkout alike; the client
+  only says that it showed the price (`offer: true`) and gets `offer_ended` when that is no longer so. The full price
+  goes into `payments.renewal_amount_minor`, so no renewal can repeat the discount.
+- **A trial bought out keeps its days**: `grantPaidPeriod` starts the month of the same plan where the trial ends.
+- **Renewals repeat the price last paid**, or `renewal_amount_minor` where that is set, and run in the bot's renewal sweep for every
   channel, routed by `subscriptions.provider` (`routeRenewalsByProvider`). The mock renews
   only `provider = "mock"` rows. A network error rethrows — an outage never expires a payer.
 - **The customer owns the renewal.** `subscriptions.renewal_canceled_at` set = the sweep never asks the provider;
@@ -515,10 +520,13 @@ Two friends see each other's place on the Ascent once both have said yes (`climb
   with its CEFR level.
 - Callback data uses the `onb:` prefix as one handler group; anything an onboarded user can
   tap uses a different prefix.
-- The web's demo words come ready from `onboarding_demo_words`: one row a word with its whole card in every language,
-  filled by a migration, apart from the bot's `hook-words.ts`. `demoWordCard` turns a row into the `TranslateOutput` the
-  translator would give, and the learner gets the same signed card with the same actions. No row, and the word waits for
-  the AI.
+- **The web walks languages → level → two short games → the end** (`use-welcome.ts`, `use-first-words.ts`) over the same
+  saved steps; its "demo" is the games. `dealFirstWords` picks the words from the ready-made ones by level, the same for
+  a learner after a reload, and never asks the AI. The games are the real engines and boards, but nothing goes to the
+  review schedule: a word seen seconds ago says nothing about knowing it.
+- `/api/onboarding/words` deals and saves for whoever is in onboarding, whichever games the admin panel left open.
+- `onboarding_demo_words` and `onboarding_demo_translations` are read by nothing since 2026-12-26; drop both in a later
+  release.
 - Generating demo cards never publishes — only the explicit `setActive` review does;
   unreviewed rows are invisible to reads. The demo tap never calls an AI adapter; a cache
   miss falls back to the production translate flow.

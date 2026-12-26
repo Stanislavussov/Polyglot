@@ -6,9 +6,12 @@
  * - a description not understood repeats nothing either: the word is still due, and must not be counted twice;
  * - several answers, or several languages of one word, count once;
  * - only a word learnt before is due to be repeated; somebody else's words are not counted;
+ * - a word that comes due after the first answer of the day waits for tomorrow: counted at once, it opened a finished
+ *   part of the day again. Before any answer the day counts what is due by now;
  * - the cards dealt for repeating are the words counted as due, not the unlearnt ones that are due as well;
  * - a day is of one language: its words are those saved in it, or in the learner's own language with a translation into it.
  *   A word saved in another studied language is none, though its card has a translation as well.
+ *   An answer in one language does not begin the day of another.
  */
 import { expect, it } from "vitest";
 import { getDb } from "../connection.js";
@@ -60,23 +63,23 @@ it("tells the words to learn, learnt, repeated and due apart", async () => {
     return entry.id;
   };
 
-  const later = new Date(NOW.getTime() + DAY);
+  const nextDay = new Date(NOW.getTime() + DAY);
   const untouched = await seed(userId, "unberührt", YESTERDAY, []);
   const forgotten = await seed(userId, "vergessen", YESTERDAY, [
     [THIS_MORNING, "again"],
     [THIS_MORNING, null, "explain"],
   ]);
-  await seed(userId, "gelernt", later, [
+  await seed(userId, "gelernt", nextDay, [
     [YESTERDAY, "again"],
     [THIS_MORNING, "good"],
     [THIS_MORNING, "good"],
   ]);
-  await seed(userId, "wiederholt", later, [
+  await seed(userId, "wiederholt", nextDay, [
     [YESTERDAY, "good"],
     [THIS_MORNING, "again"],
     [THIS_MORNING, "good"],
   ]);
-  await seed(userId, "alt", later, [
+  await seed(userId, "alt", nextDay, [
     [YESTERDAY, null],
     [THIS_MORNING, "good"],
   ]);
@@ -84,6 +87,7 @@ it("tells the words to learn, learnt, repeated and due apart", async () => {
     [YESTERDAY, "good"],
     [THIS_MORNING, null, "explain"],
   ]);
+  const later = await seed(userId, "später", new Date(THIS_MORNING.getTime() + 1), [[YESTERDAY, "good"]]);
   await seed(stranger, "fremd", YESTERDAY, [[THIS_MORNING, "good"]]);
 
   expect(await vocabularyRepository.countForDay(userId, NOW, TODAY, "de")).toEqual({
@@ -92,10 +96,12 @@ it("tells the words to learn, learnt, repeated and due apart", async () => {
     unlearnt: 2,
     learnt: 1,
   });
+  const tomorrow = { start: TODAY.end, end: new Date(TODAY.end.getTime() + DAY) };
+  expect(await vocabularyRepository.countForDay(userId, TODAY.end, tomorrow)).toMatchObject({ due: 2, repeated: 0 });
   const cards = await vocabularyRepository.findUnlearnt(userId, 10);
   expect([...new Set(cards.map(({ entryId }) => entryId))]).toEqual([forgotten, untouched]);
   const toRepeat = await vocabularyRepository.findDueLearnt(userId, NOW, 10);
-  expect([...new Set(toRepeat.map(({ entryId }) => entryId))]).toEqual([due]);
+  expect([...new Set(toRepeat.map(({ entryId }) => entryId))]).toEqual([due, later]);
 });
 
 it("keeps the words of one language apart from those of another", async () => {
@@ -109,7 +115,7 @@ it("keeps the words of one language apart from those of another", async () => {
   const { id: userId } = await userRepository.create({ telegramId: uniqueTelegramId(), username: "two" });
   await userRepository.updateSettings(userId, { interfaceLang: "ru", nativeLang: "ru", learningLangs: ["en", "cs"] });
 
-  const seed = async (original: string, from: string, to: string[], learntAt?: Date) => {
+  const seed = async (original: string, from: string, to: string[], learntAt?: Date, dueDate = YESTERDAY) => {
     const entry = await vocabularyRepository.create(userId, {
       original,
       sourceLangId: idOf(from),
@@ -125,7 +131,7 @@ it("keeps the words of one language apart from those of another", async () => {
         easeFactor: 2.5,
         interval: 1,
         reviewCount: 1,
-        dueDate: YESTERDAY,
+        dueDate,
       });
     if (learntAt)
       await getDb()
@@ -137,7 +143,8 @@ it("keeps the words of one language apart from those of another", async () => {
   const english = await seed("house", "en", ["ru", "cs"]);
   const czech = await seed("dům", "cs", ["ru", "en"]);
   const own = await seed("дом", "ru", ["en"]);
-  const oldEnglish = await seed("tree", "en", ["ru", "cs"], YESTERDAY);
+  const dueLater = new Date(THIS_MORNING.getTime() + 1);
+  const oldEnglish = await seed("tree", "en", ["ru", "cs"], YESTERDAY, dueLater);
   const oldCzech = await seed("strom", "cs", ["ru", "en"], YESTERDAY);
   const newCzech = await seed("les", "cs", ["ru", "en"], THIS_MORNING);
   const removed = await seed("pes", "cs", ["ru", "en"], THIS_MORNING);

@@ -792,8 +792,25 @@ export const vocabularyRepository = {
             inLanguage,
           ),
         );
+    // Words come due by the clock: those of yesterday evening would open a part of the day already done once more.
+    const dueAtFirstAnswer = async () => {
+      const [first] = await getDb()
+        .select({ at: min(wordReviewLog.reviewedAt) })
+        .from(wordReviewLog)
+        .innerJoin(vocabularyEntries, eq(wordReviewLog.entryId, vocabularyEntries.id))
+        .where(
+          and(
+            eq(wordReviewLog.userId, userId),
+            gte(wordReviewLog.reviewedAt, start),
+            lt(wordReviewLog.reviewedAt, end),
+            isAnswer,
+            inLanguage,
+          ),
+        );
+      return words(and(dueForSrsFilter(userId, first?.at ?? now), not(neverRecalled())));
+    };
     const [due, repeated, unlearnt, learnt] = await Promise.all([
-      words(and(dueForSrsFilter(userId, now), not(neverRecalled()))),
+      dueAtFirstAnswer(),
       answered(and(isAnswer, not(neverRecalled(start)))),
       words(and(reviewableTranslationsOf(userId), neverRecalled())),
       answered(and(isRecall, neverRecalled(start))),

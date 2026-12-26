@@ -1,6 +1,6 @@
 const LOGIN_PATH = "/login/";
 const WELCOME_PATH = "/welcome/";
-const HOME = "/translate/";
+export const HOME = "/translate/";
 
 export function loginUrl(pathname: string, search: string): string {
   return `${LOGIN_PATH}?next=${encodeURIComponent(pathname + search)}`;

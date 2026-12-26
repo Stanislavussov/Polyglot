@@ -187,7 +187,8 @@ export function fixtures(long, ui = "en") {
     languages: [
       {
         lang: "en",
-        level: { title: long ? W.sentence : "You are between A2 and B1", text: long ? W.sentence : "Simple conversations are yours. Next: telling and explaining." },
+        level: { title: long ? W.sentence : "You are between A2 and B1", text: long ? W.sentence : "Simple conversations are yours. Next: telling and explaining.", from: long ? "B2" : "B1" },
+        tested: true,
         opensAt: null,
         plan: {
           goal: "B2",
@@ -219,7 +220,7 @@ export function fixtures(long, ui = "en") {
           })),
         },
       },
-      { lang: "de", level: null, opensAt: null, plan: null },
+      { lang: "de", level: null, tested: false, opensAt: null, plan: null },
     ],
   };
   const video = { id: 1, videoId: "dQw4w9WgXcQ", channel: long ? "Easy Languages Channel Official" : "Easy German", title: long ? W.sentence : "Morning routine", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", durationSeconds: 754, language: "de", status: "completed", createdAt: "2026-12-01T10:00:00Z" };
@@ -415,12 +416,13 @@ export function fixtures(long, ui = "en") {
     "POST /translate/etymology": { etymology: W.sentence },
     ...grammarFixtures(long, ui),
     "GET /path": path,
-    "PUT /path": ({ skill, minutes, practicedToday, note, short }) => ({
+    "PUT /path": ({ skill, minutes, practicedToday, note, short, level: from }) => ({
       languages: path.languages.map((item) => {
         if (!item.plan) return item;
         const tasks = (minutes ? dayAt(minutes) : item.plan.tasks).map((task) => (task.id === "practice" && practicedToday ? { ...task, done: true, count: 1 } : task));
         const stages = item.plan.stages.map((stage) => ({ ...stage, skills: stage.skills.map((one) => (one.id === skill?.id ? { ...one, done: skill.done } : one)) }));
-        return { ...item, plan: { ...item.plan, minutes: minutes ?? item.plan.minutes, note: note ?? item.plan.note, short: short ? { days: short, day: 1, over: false, practised: [] } : null, tasks, stages } };
+        const named = from === undefined ? item.level : { ...item.level, from };
+        return { ...item, level: named, plan: { ...item.plan, minutes: minutes ?? item.plan.minutes, note: note ?? item.plan.note, short: short ? { days: short, day: 1, over: false, practised: [] } : null, tasks, stages } };
       }),
     }),
     // Every line of the learner gets one more aim done.
@@ -572,23 +574,39 @@ export function fixtures(long, ui = "en") {
       definition: long ? W.sentence : "ein Gebäude, in dem Menschen wohnen",
       example: long ? W.sentence : "Das Haus hat einen kleinen Garten.",
     }),
-    // The first two words have their whole card ready, "Katze" goes to the live translator.
-    "GET /onboarding": {
-      onboarded: false,
-      step: 0,
-      hookWords: { de: [W.word, "Feierabend", "Katze"] },
-      demoCards: [
-        { ...card, audio: { langs: ["de", "en"], access: "ok" } },
-        {
-          ...card,
-          original: "Feierabend",
-          emoji: "🍻",
-          sourceUsage: { ...card.sourceUsage, headword: "der Feierabend", synonyms: ["Dienstschluss"] },
-          senses: null,
-        },
-      ],
+    "GET /onboarding": { onboarded: false, step: 0 },
+    "GET /onboarding/words": {
+      audio: "ok",
+      words: (() => {
+        const met = [
+          { starterId: "bottle", answer: "Flasche", clue: long ? W.tr2 : "бутылка" },
+          { starterId: "tree", answer: "Baum", clue: long ? W.tr2 : "дерево" },
+          { starterId: "house", answer: "Haus", clue: "дом" },
+        ].map((item) => ({ entryId: null, ...item, lang: "de", due: false }));
+        const feed = createFeedSession(
+          met.map((item, i) => {
+            const options = [{ text: long ? "das Schwimmbad" : "Hund", lang: "de", meaning: "собака" }, { text: "Katze", lang: "de", meaning: "кошка" }];
+            options.splice(i, 0, { text: item.answer, lang: "de", meaning: item.clue });
+            return { ...item, options, right: i };
+          }),
+        );
+        const items = met.slice(1).map((item) => ({ ...item, kind: "word", level: "A1" }));
+        return { feed: { ...feed, goal: met.length }, snake: createSnakeSession({ seed: "audit", languageCode: "de", level: "A1", items }) };
+      })(),
     },
-    "POST /onboarding/complete": { trial: { days: 7, words: 100, extraDays: 7 } },
+    "POST /onboarding/words": ({ id }) => ({ entryId: { bottle: 910, tree: 911, house: 912 }[id] }),
+    "POST /onboarding/complete": {
+      trial: { days: 7, words: 100, extraDays: 7 },
+      offer: {
+        plan: "pro",
+        label: long ? "Professional" : "Pro",
+        firstMonthCents: long ? 525 : 500,
+        fullPriceCents: long ? 1050 : 1000,
+        endsAt: new Date(Math.ceil(Date.now() / 86400000) * 86400000).toISOString(),
+        features: ["clarification", "pronunciation", "voiceInput", "photoTranslate", "mentor", "etymology"],
+        renews: true,
+      },
+    },
     "POST /translate/save": { entryId: 1 },
     "GET /word-picker/presets": {
       presets: ["dark-past", "self-contradicting", "said-vs-meant", "hidden-sting", "beyond-very", "born-online", "false-friends", "added-in-admin"].map((slug, i) => ({

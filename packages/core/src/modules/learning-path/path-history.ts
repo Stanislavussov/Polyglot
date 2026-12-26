@@ -4,7 +4,7 @@ import type { PlacementRepository, PlacementResult } from "../../ports/placement
 import type { StudiedWords, VocabularyRepository } from "../../ports/vocabulary.repository.js";
 import type { SupportedLang } from "../i18n/types.js";
 import { localDayBounds, localDayKey, localMidnight } from "../momentum/momentum.math.js";
-import { placementSummary } from "../placement/placement.service.js";
+import { PLACEMENT_OWN, placementSummary } from "../placement/placement.service.js";
 import { doneSkills, findSkill, skillTextLang } from "./map/map.js";
 
 export interface PathHistoryDeps {
@@ -88,7 +88,8 @@ export async function pathHistory(
     deps.learningPathRepository.list(userId),
   ]);
   const dayOf = (at: Date) => localDayKey(timezone, at);
-  const taken = levels.filter(({ takenAt }) => takenAt >= start && takenAt < end);
+  // A level named in the settings is a choice, not something done that day.
+  const taken = levels.filter(({ takenAt, answers }) => answers !== PLACEMENT_OWN && takenAt >= start && takenAt < end);
   const kept = new Map(states.map(({ lang, steps }) => [lang, doneSkills(steps)]));
 
   const days = new Map<string, PathHistoryItem[]>();
