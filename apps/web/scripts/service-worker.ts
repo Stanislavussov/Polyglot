@@ -22,9 +22,9 @@ interface Build {
 
 /**
  * Kept by the worker once first used, not on install: the phrase run with three.js in it (half a megabyte for one
- * game) and the emoji picker's search words (1.8 MB for eleven languages, of which a learner needs two).
+ * game), the emoji picker's search words (1.8 MB for eleven languages, of which a learner needs two) and what the memes mean.
  */
-const ON_USE = /^_astro\/(engine|emoji-words)\./;
+const ON_USE = /^_astro\/(engine|emoji-words|meme-meanings)\./;
 
 /** URLs the worker saves on install, from paths relative to the build output. */
 export function precacheEntries(files: string[]): string[] {

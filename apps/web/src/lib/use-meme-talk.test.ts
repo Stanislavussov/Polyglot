@@ -5,7 +5,9 @@
  * 2. A text in another language, or one that could not be judged, stays in the box to be mended or sent again.
  * 3. The allowance used up is told with the time it comes back.
  * 4. An answer about a meme already left does not land on the next one.
- * 5. The words of every review are kept for the end of the round, each once. Skipped memes count as seen.
+ * 5. The words of every review are kept for the end of the round, each once.
+ * 6. Instead of describing a meme the learner may ask what it means: nothing is typed or sent, it is told at once in their
+ *    language, also with the day's allowance used up, and the meme counts as seen.
  */
 import { MEMES } from "@polyglot/core/memes";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -16,6 +18,7 @@ vi.mock("./learn-api", () => ({ learnApi: server }));
 vi.mock("./practice-log", () => ({ practiceStep: vi.fn() }));
 
 const { useMemeTalk } = await import("./use-meme-talk");
+const { settings } = await import("./settings-store");
 const { loadSeenMemes } = await import("./memes");
 
 const review = (...words: string[]) => ({
@@ -59,6 +62,7 @@ describe("a round of memes to describe", () => {
 
     talk.next();
     expect([talk.meme.value?.id, talk.review.value, talk.text.value]).toEqual([second, null, ""]);
+    talk.explain();
     talk.next();
     server.describeMeme.mockResolvedValue(review("beg", "fed up"));
     talk.text.value = "A dog";
@@ -68,6 +72,34 @@ describe("a round of memes to describe", () => {
     expect(talk.words.value.map(({ text }) => text)).toEqual(["beg", "fed up"]);
     expect(loadSeenMemes()).toEqual([first, second, third]);
     expect(MEMES.length).toBeGreaterThan(3);
+  });
+
+  it("tells what a meme means without a word typed", async () => {
+    settings.value = { interfaceLang: "ru" } as typeof settings.value;
+    const talk = await visit();
+    server.describeMeme.mockRejectedValueOnce(new ApiError(429, { code: "limit" }));
+    talk.text.value = "A cat";
+    await talk.tell();
+    server.describeMeme.mockClear();
+
+    talk.explain();
+    expect(talk.meaning.value?.joke).toMatch(/[а-я]/);
+    expect(server.describeMeme).not.toHaveBeenCalled();
+    expect(loadSeenMemes()).toEqual([talk.meme.value?.id]);
+    talk.next();
+    expect([talk.index.value, talk.meaning.value, talk.review.value]).toEqual([1, null, null]);
+    settings.value = null;
+  });
+
+  it("does not tell the meaning over a review, or while one is on its way", async () => {
+    const talk = await visit();
+    talk.text.value = "A cat";
+    const sent = talk.tell();
+    talk.explain();
+    expect(talk.meaning.value).toBeNull();
+    await sent;
+    talk.explain();
+    expect(talk.meaning.value).toBeNull();
   });
 
   it("leaves in the box what was not judged", async () => {

@@ -1,0 +1,347 @@
+{
+  "honest-work": {
+    "says": "Ce n’est pas grand-chose, mais c’est du travail honnête",
+    "joke": "On le publie quand on est discrètement fier d’une toute petite chose qu’on a faite."
+  },
+  "grumpy-cat": {
+    "says": "Je me suis amusée une fois. C’était horrible.",
+    "joke": "La célèbre Grumpy Cat a toujours l’air fâchée : on la montre donc comme quelqu’un qui déteste même s’amuser."
+  },
+  "doge": {
+    "says": "Waouh. Beaucoup lecteurs. Tellement savoir.",
+    "joke": "C’est le style du mème Doge : un chien heureux pense en expressions de deux mots, à la grammaire volontairement fausse."
+  },
+  "cheezburger": {
+    "says": "Je peux avoir un cheeseburger ?",
+    "joke": "L’un des premiers et des plus célèbres mèmes de chats. Le chat demande un fast-food très poliment, dans un très mauvais anglais."
+  },
+  "o-rly": {
+    "says": "Ah oui, vraiment ?",
+    "joke": "L’un des plus vieux mèmes d’Internet : une réponse sarcastique à quelqu’un qui dit une évidence ou une chose difficile à croire."
+  },
+  "not-impressed": {
+    "joke": "Aux Jeux olympiques de 2012, la gymnaste McKayla Maroney a eu l’argent au lieu de l’or et a pincé les lèvres, l’air de dire « pas impressionnée ». La grimace est devenue un mème ; ici, le président Obama l’imite avec elle."
+  },
+  "rickroll": {
+    "joke": "C’est Rick Astley, la star du « rickroll » : on vous envoie un lien intéressant, vous cliquez, et vous tombez sur sa chanson de 1987, « Never Gonna Give You Up »."
+  },
+  "soviet-goat": {
+    "says": "En Russie soviétique, la chèvre conduit la voiture",
+    "joke": "Un vieux type de blague où tout est à l’envers en Russie soviétique : normalement, c’est la voiture qui transporte la chèvre."
+  },
+  "ducreux": {
+    "says": "Messieurs, je requiers votre mot de passe Wi-Fi",
+    "joke": "Ce portrait du XVIIIe siècle est devenu un mème parce que l’homme pose comme un rappeur. La blague : dire des choses modernes dans une langue très ancienne et très polie."
+  },
+  "internet-dog": {
+    "says": "Sur Internet, personne ne sait que tu es un chien",
+    "joke": "En ligne, on peut se faire passer pour n’importe qui : personne ne voit qui tape vraiment."
+  },
+  "ceiling-cat": {
+    "joke": "Ceiling Cat, le « chat du plafond », est un vieux mème sur un chat qui surveille d’en haut tout ce que vous faites chez vous. Ici, des artistes l’ont rendu réel."
+  },
+  "monkey-selfie": {
+    "joke": "C’est un vrai selfie : le singe a appuyé lui-même sur le bouton de l’appareil d’un photographe. Et il sourit mieux que la plupart des gens."
+  },
+  "shark-roof": {
+    "says": "Il y a un requin dans mon toit. Votre argument n’est pas valable.",
+    "joke": "Contre quelqu’un qui a un requin dans son toit, aucune logique ne tient. La maison existe vraiment : elle est à Oxford, en Angleterre."
+  },
+  "serious-cat": {
+    "says": "Je suis un chat sérieux. Veuillez entrer dans mon bureau.",
+    "joke": "Le chat ressemble à un patron en colère et, comme tous les chats des mèmes, il parle un drôle d’anglais plein de fautes."
+  },
+  "touch-grass": {
+    "joke": "« Va toucher de l’herbe », dit-on à quelqu’un qui passe trop de temps en ligne. Ici, quelqu’un a fait exactement cela."
+  },
+  "poker-dogs": {
+    "joke": "Les chiens se conduisent exactement comme des hommes dans un club : ils boivent, fument, prennent l’air sérieux et trichent."
+  },
+  "real-doge": {
+    "joke": "C’est Kabosu, le vrai chien du mème Doge, avec sa maîtresse. La plus grande star d’Internet se laisse porter comme un animal ordinaire à moitié endormi."
+  },
+  "sea-lion": {
+    "says": "– J’aimerais débattre poliment de vos opinions politiques. Avez-vous des preuves ? – Mec, laisse-moi tranquille.",
+    "joke": "Il s’agit de ces gens en ligne qui posent des questions polies jusqu’à vous rendre fou. Ici, l’un d’eux est un véritable lion de mer."
+  },
+  "sorry-for-not-responding": {
+    "says": "Pardon de ne pas te répondre. Je sais que c’est pénible. J’ai vu ton message et je ne cherche pas à t’ignorer : la vie est dure en ce moment et je n’ai pas l’énergie de répondre. Ne m’en veux pas, notre amitié compte beaucoup pour moi.",
+    "joke": "On l’envoie quand on n’a pas répondu depuis des semaines : un chat triste, c’est plus simple qu’une explication. « To ghost » veut dire cesser de répondre à quelqu’un."
+  },
+  "serious-business": {
+    "says": "Internet, une affaire sérieuse",
+    "joke": "L’image imite les affiches de motivation des bureaux et se moque de ceux qui prennent chaque dispute en ligne pour une mission spatiale."
+  },
+  "scared-kitty": {
+    "says": "Vous avez fait peur au chat !",
+    "joke": "Le chat bâillait ou miaulait sans doute, mais on dirait quelqu’un qui vient d’apprendre une nouvelle terrible."
+  },
+  "wut-chicken": {
+    "says": "Quoi ?",
+    "joke": "La poule a l’air d’avoir entendu une bêtise et de ne pas y croire."
+  },
+  "revenge-cat": {
+    "says": "Tu vas me le payer !",
+    "joke": "On dirait un méchant de film qui prépare sa vengeance, sans doute pour une broutille comme un bain."
+  },
+  "gimme-that": {
+    "says": "Donne-moi ce truc. Tout de suite.",
+    "joke": "Le chat revient du vétérinaire et a l’air ridicule avec sa collerette, mais il donne quand même des ordres aux humains."
+  },
+  "bad-idea-machine": {
+    "says": "Ma machine à mauvaises idées, laisse-moi te la montrer",
+    "joke": "Le chat est fier de son invention, mais s’asseoir dans un sèche-linge est déjà une très mauvaise idée."
+  },
+  "gravity-cat": {
+    "says": "La gravité attire davantage les chats",
+    "joke": "Les chats sont si paresseux qu’il faut une raison scientifique pour expliquer qu’ils ne se lèvent jamais."
+  },
+  "halp-kitten": {
+    "says": "À l’aide !!!1",
+    "joke": "On dirait une personne paniquée qui tape si vite qu’elle fait une faute et touche le 1 au lieu du point d’exclamation."
+  },
+  "join-you": {
+    "says": "Je peux venir avec vous, s’il vous plaît ?",
+    "joke": "On dirait une personne timide qui demande à entrer dans le groupe."
+  },
+  "in-your-bed": {
+    "says": "Je suis dans ton lit, je dors",
+    "joke": "Le chat a pris le lit de quelqu’un et l’annonce fièrement, comme s’il avait conquis un château."
+  },
+  "angry-frog": {
+    "says": "Je suis très en colère",
+    "joke": "Elle est minuscule et essaie d’avoir l’air redoutable, comme un parent sur le point de crier."
+  },
+  "sad-cat": {
+    "says": "Je suis triste",
+    "joke": "Le chat a la tête de quelqu’un après une très longue journée. Il a probablement juste sommeil."
+  },
+  "now-what": {
+    "says": "Et maintenant ?",
+    "joke": "Le chaton a grimpé sans plan et ne se demande que maintenant comment descendre. Les gens font souvent pareil."
+  },
+  "laughing-cat": {
+    "says": "Je me moque de toi",
+    "joke": "On dirait un ami pas très gentil qui vient de vous voir tomber."
+  },
+  "quantum-cat": {
+    "says": "Je suis dans ton continuum espace-temps, je dérègle ta gravité, tes quanta et tout le reste",
+    "joke": "Un tout petit chaton parle comme un physicien : il prétend violer les lois de l’univers, mais il est juste assis dans un lit."
+  },
+  "love-now": {
+    "says": "Je veux ton amour, maintenant !!!",
+    "joke": "Les chats vous ignorent toute la journée, puis exigent de l’attention sur-le-champ."
+  },
+  "failure-levels": {
+    "says": "Ton niveau d’échec me fait peur",
+    "joke": "Le chat a l’air choqué de voir à quel point vous avez raté quelque chose."
+  },
+  "stay-on-topic": {
+    "says": "Restez dans le sujet",
+    "joke": "On le publie dans les discussions où l’on parle de tout, sauf de ce dont il faudrait parler."
+  },
+  "bearcat": {
+    "says": "Je peux avoir un binturong ?",
+    "joke": "En anglais, cet animal s’appelle vraiment « bearcat », « ours-chat ». La légende reprend le célèbre mème du chat qui demande un cheeseburger."
+  },
+  "longcat-sign": {
+    "joke": "Il s’agit de Longcat, un célèbre chat blanc qui semblait sans fin quand on le soulevait. Ici, on signale sa présence comme celle d’animaux sur la route."
+  },
+  "winrar-gentlemen": {
+    "says": "Quand ceux qui achètent WinRAR rencontrent ceux qui donnent 3 dollars à Wikipédia",
+    "joke": "Presque personne ne paie pour cela, alors les rares qui le font se sentent comme les plus distingués des gentlemen."
+  },
+  "apollo": {
+    "joke": "Une paisible statue antique ressemble soudain au joueur le plus dangereux d’une partie de balle au prisonnier."
+  },
+  "bye-buddy": {
+    "says": "Salut, mon pote",
+    "joke": "La NASA a fait cette image quand son hélicoptère martien a cessé de fonctionner. Les machines y sont deux amis qui se disent adieu."
+  },
+  "robot-bestie": {
+    "says": "Quand ton meilleur ami est aussi un robot",
+    "joke": "Le rover pose avec son meilleur ami comme on le fait en vacances, sauf que ce sont deux robots sur une autre planète."
+  },
+  "exceeding-expectations": {
+    "says": "Dépasse les attentes depuis 2021",
+    "joke": "Il était conçu pour cinq vols et en a fait soixante-douze. Il a l’air petit et seul, mais c’est le meilleur employé du bureau."
+  },
+  "still-waiting": {
+    "says": "Moi, en attendant qu’on réponde à mon message",
+    "joke": "La personne attend un message depuis si longtemps qu’il n’en reste que les os."
+  },
+  "desperate-man": {
+    "says": "Quand tu appuies sur « Envoyer » et que tu vois la faute",
+    "joke": "Une petite faute dans un message semble être la fin du monde, et ce visage tiré d’un vieux tableau dramatique convient parfaitement."
+  },
+  "group-reply": {
+    "says": "Quand tout le groupe t’aide à écrire une seule réponse",
+    "joke": "Les cosaques du tableau écrivent une lettre insolente à un sultan, comme des amis qui rédigent ensemble la réponse à un ex ou à un patron."
+  },
+  "escaping": {
+    "says": "Quand le prof demande un volontaire",
+    "joke": "Il préfère s’enfuir de son propre tableau plutôt que de répondre en classe."
+  },
+  "napoleon-fridge": {
+    "says": "Moi, en route vers le frigo à 2 heures du matin",
+    "joke": "Un grand héros franchit les Alpes, et nous nous sentons aussi courageux en allant à la cuisine la nuit."
+  },
+  "wanderer": {
+    "says": "Moi, après avoir répondu à un seul e-mail",
+    "joke": "On dirait qu’il a conquis le monde, alors qu’il n’a accompli qu’une minuscule tâche."
+  },
+  "hungry-at-five": {
+    "says": "Quand ton chat veut son petit déjeuner à 5 heures du matin",
+    "joke": "Tous ceux qui ont un chat connaissent cela : on veut dormir, mais quelqu’un de lourd est assis sur nous et attend."
+  },
+  "reply-all": {
+    "says": "Quand tu cliques sur « Répondre à tous » par erreur",
+    "joke": "Toute l’entreprise lit votre message privé, et c’est comme la fin du monde."
+  },
+  "remote-control": {
+    "says": "Quand la télécommande est trop loin",
+    "joke": "Adam semble trop paresseux pour lever le bras, comme quelqu’un sur un canapé qui espère que la télécommande viendra toute seule."
+  },
+  "cat-party": {
+    "says": "Quand le serveur annonce que la cuisine est fermée",
+    "joke": "Chaque chat a son expression humaine : l’un est choqué, l’autre agacé, un autre sourit encore."
+  },
+  "terms-and-conditions": {
+    "says": "Quand tu lis enfin les conditions d’utilisation",
+    "joke": "Tout le monde clique sur « J’accepte » sans lire. Cet homme a commencé à lire, et ce qu’il voit ne lui plaît pas."
+  },
+  "never-seen-rhino": {
+    "says": "Quand tu n’as lu que la description",
+    "joke": "L’artiste n’avait jamais vu de rhinocéros. Il l’a dessiné d’après une lettre, et c’est presque ça, comme un achat sur Internet."
+  },
+  "one-more-page": {
+    "says": "Je lis juste une page",
+    "joke": "Il est venu pour une minute et restera toute la journée, comme nous avec un livre ou un téléphone."
+  },
+  "friday-cow": {
+    "says": "Vendredi, 18 h 01",
+    "joke": "La semaine de travail est finie depuis une minute, et la vache est aussi heureuse que tous ceux qui quittent le bureau."
+  },
+  "made-of-books": {
+    "says": "Tu es ce que tu lis",
+    "joke": "On dit plutôt « tu es ce que tu manges ». Cet homme a tellement lu qu’il s’est changé en livres."
+  },
+  "not-broken": {
+    "says": "Si ce n’est pas cassé, pourquoi tu le répares ?",
+    "joke": "Le chaton donne un conseil sérieux, assis dans une corbeille à papier."
+  },
+  "out-of-focus": {
+    "says": "Je pleure parce que je suis flou",
+    "joke": "Le chaton pleure parce que sa photo est ratée, comme les gens qui se voient en photo."
+  },
+  "hiding-kitten": {
+    "says": "Tu ne m’aimes pas ? Alors je me cache :(",
+    "joke": "Il se conduit comme une personne vexée qui se cache, mais veut quand même que tout le monde le remarque."
+  },
+  "evil-cat": {
+    "says": "Le méchant chat est méchant",
+    "joke": "Ce n’est qu’un chat derrière des cartons, mais on dirait un méchant qui veut dominer le monde."
+  },
+  "microbiologist": {
+    "says": "Biologiste. Microbiologiste.",
+    "joke": "Un jeu de mots : « micro » veut dire très petit. Le microbiologiste est donc un minuscule biologiste, et non quelqu’un qui étudie les microbes."
+  },
+  "server-kitten": {
+    "says": "Les chatons du serveur ont faim et besoin de votre aide. On peut avoir des dons ?",
+    "joke": "C’est comme si les ordinateurs marchaient grâce à des chatons à l’intérieur, et que ceux-ci demandaient maintenant de l’argent."
+  },
+  "calm-down": {
+    "says": "Certains devraient se calmer, inspirer à fond et retenir leur souffle pendant vingt minutes",
+    "joke": "Cela commence comme un conseil bienveillant, mais personne ne peut retenir son souffle vingt minutes. Le chat veut juste du silence."
+  },
+  "shopping-help": {
+    "says": "Oh, salut, je t’aide avec tes courses",
+    "joke": "Le chat croit aider, mais il est couché sur tout et personne ne peut travailler."
+  },
+  "wake-me": {
+    "says": "Tu me réveilles ? Tu vas mourir.",
+    "joke": "C’est ce que ressentent bien des gens qu’on réveille trop tôt, sauf que le chat le dit tout haut."
+  },
+  "wut-up": {
+    "says": "Quoi de neuf ?",
+    "joke": "Il est affalé comme un type cool sur un canapé, qui ne se lève même pas pour dire bonjour."
+  },
+  "dont-care-monkey": {
+    "says": "Je m’en fiche",
+    "joke": "Il a la tête de quelqu’un qui dit s’en moquer et qui, visiblement, ne s’en moque pas du tout."
+  },
+  "pizza-cat": {
+    "says": "Certificat de promotion « ronronnante »",
+    "joke": "Le chat a vraiment reçu ce papier de militaires de l’armée de l’air américaine. « Purrmotion » mêle « promotion » et « purr » (ronronner), et le nouveau sergent a la flemme de s’asseoir."
+  },
+  "cat-pram": {
+    "says": "En attendant sa maîtresse",
+    "joke": "On faisait déjà des images drôles de chats il y a plus de cent ans. Le chat attend comme un bébé patient et agacé."
+  },
+  "acrobat-kittens": {
+    "joke": "Les chatons font un vrai numéro de cirque, mais on dirait que personne ne leur a demandé leur avis. C’est un mème de chats vieux de cent ans."
+  },
+  "scream": {
+    "says": "Téléphone : 1 % de batterie. Moi :",
+    "joke": "La plus grande terreur de l’histoire de l’art sert ici à un tout petit problème du quotidien."
+  },
+  "comment-section": {
+    "says": "L’espace commentaires",
+    "joke": "Les singes jugent une œuvre qu’ils ne comprennent pas, comme ceux qui commentent absolument tout."
+  },
+  "own-place": {
+    "says": "Quand tu quittes enfin la maison de tes parents",
+    "joke": "C’est le philosophe Diogène, qui vivait dans une jarre. Le premier logement est souvent petit et sans meubles, mais on y est chez soi."
+  },
+  "light-lunch": {
+    "says": "Après un déjeuner « léger » chez mamie",
+    "joke": "Chez mamie, le déjeuner léger n’existe pas : on mange jusqu’à ne plus pouvoir que s’allonger."
+  },
+  "monday-inbox": {
+    "says": "Moi et ma boîte mail le lundi matin",
+    "joke": "La vague, ce sont les e-mails, et vous êtes dans le petit bateau."
+  },
+  "sugar-free": {
+    "says": "Ça a exactement le même goût que le vrai",
+    "joke": "C’est ce que disent les amis à propos des plats sains ou sans sucre, et son visage montre la vérité."
+  },
+  "slept-ten-hours": {
+    "says": "10 heures de sommeil. Toujours fatigué.",
+    "joke": "Le peintre a fait cet autoportrait il y a plus de deux cents ans, mais il nous ressemble trait pour trait le matin."
+  },
+  "five-more-minutes": {
+    "says": "Nous fermons dans cinq minutes",
+    "joke": "Le serveur veut rentrer chez lui, mais les clients ne bougent même pas."
+  },
+  "no-filter": {
+    "says": "Je prends un selfie : la caméra avant s’ouvre",
+    "joke": "Personne n’est prêt quand le téléphone montre soudain son propre visage sous un mauvais angle."
+  },
+  "realise-monday": {
+    "says": "Quand tu réalises que c’est lundi",
+    "joke": "Le chat ne va pas au travail, mais il a exactement la tête de tous ceux qui y vont."
+  },
+  "winter-mood": {
+    "says": "L’humeur en hiver, c’est ça",
+    "joke": "En hiver, on n’a plus aucune énergie et on voudrait rester couché comme cette vache jusqu’au printemps."
+  },
+  "bag-cat": {
+    "says": "J’ai été méchant, maintenant je me cache",
+    "joke": "Le chat croit que personne ne le voit, mais sa queue dépasse."
+  },
+  "five-minutes-late": {
+    "says": "Toi : « Désolé, j’ai cinq minutes de retard. » Eux :",
+    "joke": "Ils ne disent pas un mot, mais leurs visages et la fourche disent que cinq minutes, c’est beaucoup trop."
+  },
+  "phone-died": {
+    "says": "La fête quand tous les téléphones sont déchargés",
+    "joke": "Sans leur téléphone, les gens ne savent plus quoi faire ni quoi se dire."
+  },
+  "knows-it-all": {
+    "says": "Quand tu avais raison mais que tu ne dis rien",
+    "joke": "Il ne dit pas « je te l’avais bien dit », mais son sourire le dit pour lui."
+  },
+  "doge-monument": {
+    "joke": "C’est un vrai monument, au Japon, à Kabosu, le chien du mème Doge. D’habitude, les statues sont pour les rois et les poètes ; ici, c’est une blague d’Internet qui en a une."
+  }
+}

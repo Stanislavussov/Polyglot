@@ -8,7 +8,7 @@ export interface Meme {
   height: number;
   /** What is seen, with the caption word for word. The judge compares with it, and a learner who does not see the picture hears it. */
   shows: string;
-  /** Why people laugh. Only the judge reads it. */
+  /** Why people laugh. The judge reads it, and so does a learner who asks what the meme means (translated in `apps/web/src/memes`). */
   joke: string;
   /** Most of these licences are kept only while the author and the licence stand by the picture. */
   author: string;

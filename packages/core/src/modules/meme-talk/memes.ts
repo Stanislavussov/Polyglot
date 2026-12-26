@@ -3,6 +3,7 @@ import type { Meme } from "./types.js";
 // Only freely licensed pictures get in, checked one by one on Wikimedia Commons: most famous templates are somebody's
 // photo or film still, which a paid site may not show without a licence. The words over old paintings are ours.
 // Every picture was looked at before "shows" was written: the judge takes it for the truth.
+// A new meme, or a changed caption or joke, is changed in all ten `apps/web/src/memes/meme-meanings.<lang>.json` too.
 export const MEMES: readonly Meme[] = [
   {
     id: "honest-work",

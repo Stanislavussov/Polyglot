@@ -1,0 +1,347 @@
+{
+  "honest-work": {
+    "says": "To niewiele, ale to uczciwa praca",
+    "joke": "Tak podpisuje się coś zupełnie małego, z czego ktoś jest jednak po cichu dumny."
+  },
+  "grumpy-cat": {
+    "says": "Raz dobrze się bawiłam. To było okropne.",
+    "joke": "Słynna Grumpy Cat zawsze wygląda na złą, więc pokazuje się ją jako kogoś, kto nie znosi nawet zabawy."
+  },
+  "doge": {
+    "says": "Wow. Dużo czytelników. Taka wiedza.",
+    "joke": "To styl mema Doge: szczęśliwy pies myśli dwuwyrazowymi zdaniami z celowo błędną gramatyką."
+  },
+  "cheezburger": {
+    "says": "Mogę dostać cheeseburgera?",
+    "joke": "Jeden z pierwszych i najsłynniejszych memów z kotami. Kot bardzo uprzejmie i bardzo złą angielszczyzną prosi o fast food."
+  },
+  "o-rly": {
+    "says": "Ach tak, naprawdę?",
+    "joke": "Jeden z najstarszych memów w internecie: sarkastyczna odpowiedź komuś, kto mówi coś oczywistego albo trudnego do uwierzenia."
+  },
+  "not-impressed": {
+    "joke": "Na igrzyskach w 2012 roku gimnastyczka McKayla Maroney dostała srebro zamiast złota i skrzywiła usta: „nie robi wrażenia”. Ta mina stała się memem, a tutaj prezydent Obama robi ją razem z nią."
+  },
+  "rickroll": {
+    "joke": "To Rick Astley, gwiazda „rickrolla”: ktoś przysyła ciekawy link, klikasz, a tam jego piosenka z 1987 roku „Never Gonna Give You Up”."
+  },
+  "soviet-goat": {
+    "says": "W Rosji sowieckiej koza wozi samochód",
+    "joke": "Stary typ żartu, w którym w Rosji sowieckiej wszystko jest na odwrót: zwykle to samochód wozi kozę."
+  },
+  "ducreux": {
+    "says": "Panowie, wymagam waszego hasła do Wi-Fi",
+    "joke": "Ten portret z XVIII wieku stał się memem, bo mężczyzna pozuje jak raper. Żart polega na tym, by o nowoczesnych rzeczach mówić bardzo dawnym i uprzejmym językiem."
+  },
+  "internet-dog": {
+    "says": "W internecie nikt nie wie, że jesteś psem",
+    "joke": "W sieci można udawać kogokolwiek, bo nikt nie widzi, kto naprawdę pisze."
+  },
+  "ceiling-cat": {
+    "joke": "Ceiling Cat, „kot z sufitu”, to stary mem o kocie, który z góry obserwuje wszystko, co robisz w domu. Tutaj artyści zrobili go naprawdę."
+  },
+  "monkey-selfie": {
+    "joke": "To prawdziwe selfie: małpa sama nacisnęła przycisk aparatu fotografa. I uśmiecha się lepiej niż większość ludzi."
+  },
+  "shark-roof": {
+    "says": "W moim dachu tkwi rekin. Twój argument jest nieważny.",
+    "joke": "Z kimś, kto ma rekina w dachu, nie wygra żadna logika. Ten dom istnieje: stoi w Oksfordzie w Anglii."
+  },
+  "serious-cat": {
+    "says": "Jestem poważnym kotem. Zapraszam do mojego gabinetu.",
+    "joke": "Kot wygląda jak zły szef, a mówi, jak wszystkie koty w memach, zabawną, łamaną angielszczyzną."
+  },
+  "touch-grass": {
+    "joke": "„Idź dotknąć trawy” mówi się komuś, kto za dużo siedzi w internecie. Tutaj ktoś zrobił dokładnie to."
+  },
+  "poker-dogs": {
+    "joke": "Psy zachowują się dokładnie jak mężczyźni w klubie: piją, palą, robią poważne miny i oszukują."
+  },
+  "real-doge": {
+    "joke": "To Kabosu, prawdziwy pies z mema Doge, ze swoją właścicielką. Największa gwiazda internetu wisi w jej ramionach jak zwykły, śpiący pupil."
+  },
+  "sea-lion": {
+    "says": "– Chciałbym kulturalnie podyskutować o pana poglądach politycznych. Czy ma pan dowody? – Człowieku, daj mi spokój.",
+    "joke": "Chodzi o ludzi, którzy w internecie zadają uprzejme pytania, aż można oszaleć. Tutaj taki ktoś jest prawdziwym lwem morskim."
+  },
+  "sorry-for-not-responding": {
+    "says": "Przepraszam, że nie odpisuję. Wiem, jakie to przykre. Widzę twoją wiadomość i nie chcę cię ignorować, po prostu jest mi teraz ciężko i brak mi sił, żeby odpisać. Nie gniewaj się, bardzo cenię naszą przyjaźń.",
+    "joke": "Wysyła się to, gdy ktoś nie odpisywał od tygodni: łatwiej wysłać smutnego kota niż się tłumaczyć. „To ghost” znaczy zniknąć i przestać odpisywać."
+  },
+  "serious-business": {
+    "says": "Internet: poważna sprawa",
+    "joke": "Obrazek naśladuje plakaty motywacyjne z biur i śmieje się z tych, dla których każda kłótnia w sieci jest jak misja kosmiczna."
+  },
+  "scared-kitty": {
+    "says": "Kot się przez ciebie przestraszył!",
+    "joke": "Kot pewnie tylko ziewał albo miauczał, ale wygląda jak ktoś, kto właśnie usłyszał straszną wiadomość."
+  },
+  "wut-chicken": {
+    "says": "Co?",
+    "joke": "Kura wygląda, jakby właśnie usłyszała coś głupiego i nie mogła w to uwierzyć."
+  },
+  "revenge-cat": {
+    "says": "Jeszcze mi za to zapłacisz!",
+    "joke": "Kot wygląda jak czarny charakter z filmu, który planuje zemstę, pewnie za drobiazg w rodzaju kąpieli."
+  },
+  "gimme-that": {
+    "says": "Dawaj to coś. Już.",
+    "joke": "Kot był u weterynarza i głupio wygląda w kołnierzu, ale i tak wydaje ludziom rozkazy."
+  },
+  "bad-idea-machine": {
+    "says": "Moja maszyna złych pomysłów, zaraz ci pokażę",
+    "joke": "Kot jest dumny ze swojego wynalazku, ale siedzenie w suszarce samo jest bardzo złym pomysłem."
+  },
+  "gravity-cat": {
+    "says": "Grawitacja mocniej działa na koty",
+    "joke": "Koty są tak leniwe, że potrzeba naukowego wyjaśnienia, dlaczego nigdy nie wstają."
+  },
+  "halp-kitten": {
+    "says": "Ratunku!!!1",
+    "joke": "Kociak wygląda jak ktoś w panice, kto pisze tak szybko, że robi błąd i zamiast wykrzyknika trafia w jedynkę."
+  },
+  "join-you": {
+    "says": "Czy mogę też do was dołączyć, proszę?",
+    "joke": "Kociak wygląda jak nieśmiała osoba, która prosi, żeby przyjąć ją do grupy."
+  },
+  "in-your-bed": {
+    "says": "Jestem w twoim łóżku, śpię",
+    "joke": "Kot zajął czyjeś łóżko i dumnie o tym oznajmia, jakby zdobył zamek."
+  },
+  "angry-frog": {
+    "says": "Jestem bardzo zła",
+    "joke": "Żaba jest maleńka, a próbuje wyglądać groźnie, jak rodzic, który zaraz zacznie krzyczeć."
+  },
+  "sad-cat": {
+    "says": "Smutno mi",
+    "joke": "Kot ma minę kogoś po bardzo długim dniu. Pewnie po prostu chce mu się spać."
+  },
+  "now-what": {
+    "says": "I co teraz?",
+    "joke": "Kociak wspiął się bez planu i dopiero teraz myśli, jak zejść. Ludziom też się to zdarza."
+  },
+  "laughing-cat": {
+    "says": "Śmieję się z ciebie",
+    "joke": "Kot wygląda jak złośliwy kolega, który właśnie widział czyjś upadek."
+  },
+  "quantum-cat": {
+    "says": "Jestem w twoim kontinuum czasoprzestrzennym i psuję ci całą grawitację, kwanty i te sprawy",
+    "joke": "Maleńki kociak mówi jak fizyk: niby łamie prawa wszechświata, a tylko siedzi w łóżku."
+  },
+  "love-now": {
+    "says": "Chcę twojej miłości, natychmiast!!!",
+    "joke": "Koty cały dzień cię ignorują, a potem żądają uwagi w tej samej chwili."
+  },
+  "failure-levels": {
+    "says": "Poziom twojej porażki mnie przeraża",
+    "joke": "Kot wygląda na wstrząśniętego tym, jak źle ci coś wyszło."
+  },
+  "stay-on-topic": {
+    "says": "Trzymajcie się tematu",
+    "joke": "Wrzuca się to na czaty, gdzie mówi się o wszystkim oprócz tego, o czym trzeba."
+  },
+  "bearcat": {
+    "says": "Mogę dostać binturonga?",
+    "joke": "Po angielsku to zwierzę naprawdę nazywa się „bearcat”, czyli „niedźwiedziokot”. Podpis nawiązuje do słynnego mema z kotem, który prosi o cheeseburgera."
+  },
+  "longcat-sign": {
+    "joke": "Chodzi o Longcata, słynnego białego kota, który po podniesieniu wydawał się nie mieć końca. Tutaj ostrzega się przed nim jak przed zwierzętami na drodze."
+  },
+  "winrar-gentlemen": {
+    "says": "Gdy ludzie, którzy kupują WinRAR-a, spotykają ludzi, którzy wpłacają 3 dolary na Wikipedię",
+    "joke": "Prawie nikt za to nie płaci, więc ci nieliczni czują się jak najszlachetniejsi dżentelmeni."
+  },
+  "apollo": {
+    "joke": "Spokojny antyczny posąg nagle wygląda jak najgroźniejszy gracz w szkolnym zbijaku."
+  },
+  "bye-buddy": {
+    "says": "Żegnaj, stary",
+    "joke": "NASA zrobiła ten obrazek, gdy jej marsjański helikopter przestał działać. Maszyny są tu dwoma przyjaciółmi, którzy się żegnają."
+  },
+  "robot-bestie": {
+    "says": "Gdy twój najlepszy przyjaciel też jest robotem",
+    "joke": "Łazik pozuje z najlepszym przyjacielem jak ludzie na wakacjach, tylko że to dwa roboty na innej planecie."
+  },
+  "exceeding-expectations": {
+    "says": "Przekracza oczekiwania od 2021 roku",
+    "joke": "Zbudowano go na pięć lotów, a wykonał siedemdziesiąt dwa. Wygląda na małego i samotnego, a jest najlepszym pracownikiem w biurze."
+  },
+  "still-waiting": {
+    "says": "Ja, gdy czekam, aż mi odpiszą",
+    "joke": "Ten ktoś czeka na wiadomość tak długo, że zostały z niego same kości."
+  },
+  "desperate-man": {
+    "says": "Gdy klikasz „Wyślij”, a potem widzisz błąd",
+    "joke": "Mały błąd w wiadomości wydaje się końcem świata, więc twarz ze starego, dramatycznego obrazu pasuje idealnie."
+  },
+  "group-reply": {
+    "says": "Gdy cała grupa pomaga ci napisać jedną odpowiedź",
+    "joke": "Kozacy na obrazie piszą zuchwały list do sułtana, tak jak przyjaciele razem układają odpowiedź czyjemuś byłemu albo szefowi."
+  },
+  "escaping": {
+    "says": "Gdy nauczyciel szuka ochotnika",
+    "joke": "Chłopiec woli uciec z własnego obrazu, niż odpowiadać na lekcji."
+  },
+  "napoleon-fridge": {
+    "says": "Ja w drodze do lodówki o 2 w nocy",
+    "joke": "Wielki bohater przekracza Alpy, a my czujemy się równie odważni, gdy nocą idziemy do kuchni."
+  },
+  "wanderer": {
+    "says": "Ja po odpisaniu na jednego maila",
+    "joke": "Wygląda, jakby podbił świat, a zrobił tylko jedną maleńką rzecz."
+  },
+  "hungry-at-five": {
+    "says": "Gdy twój kot chce śniadanie o 5 rano",
+    "joke": "Zna to każdy, kto ma kota: chce się spać, a ktoś ciężki siedzi na tobie i czeka."
+  },
+  "reply-all": {
+    "says": "Gdy przez pomyłkę klikasz „Odpowiedz wszystkim”",
+    "joke": "Cała firma czyta twoją prywatną wiadomość i wydaje się to końcem świata."
+  },
+  "remote-control": {
+    "says": "Gdy pilot leży za daleko",
+    "joke": "Adam wygląda, jakby nie chciało mu się podnieść ręki, jak ktoś na kanapie, kto liczy, że pilot przyjdzie sam."
+  },
+  "cat-party": {
+    "says": "Gdy kelner mówi, że kuchnia jest już zamknięta",
+    "joke": "Każdy kot ma własną ludzką minę: jeden jest wstrząśnięty, drugi poirytowany, trzeci jeszcze się uśmiecha."
+  },
+  "terms-and-conditions": {
+    "says": "Gdy wreszcie czytasz regulamin",
+    "joke": "Wszyscy klikają „Zgadzam się” bez czytania. Ten człowiek zaczął czytać i nie podoba mu się to, co widzi."
+  },
+  "never-seen-rhino": {
+    "says": "Gdy czytasz tylko opis",
+    "joke": "Artysta nigdy nie widział nosorożca. Narysował go na podstawie listu, więc wyszedł prawie dobrze, jak zakup z internetu."
+  },
+  "one-more-page": {
+    "says": "Przeczytam tylko jedną stronę",
+    "joke": "Przyszedł na minutę, a zostanie na cały dzień, jak my z książką albo telefonem."
+  },
+  "friday-cow": {
+    "says": "Piątek, 18:01",
+    "joke": "Tydzień pracy skończył się minutę temu, a krowa cieszy się jak każdy, kto wychodzi z biura."
+  },
+  "made-of-books": {
+    "says": "Jesteś tym, co czytasz",
+    "joke": "Zwykle mówi się „jesteś tym, co jesz”. Ten człowiek przeczytał tyle, że sam zmienił się w książki."
+  },
+  "not-broken": {
+    "says": "Jeśli nie jest zepsute, to po co naprawiasz?",
+    "joke": "Kociak daje poważną radę, a sam siedzi w koszu na śmieci."
+  },
+  "out-of-focus": {
+    "says": "Płaczę, bo jestem nieostry",
+    "joke": "Kociak płacze, bo źle wyszedł na zdjęciu, jak ludzie, gdy widzą siebie na fotografiach."
+  },
+  "hiding-kitten": {
+    "says": "Nie kochasz mnie? To się chowam :(",
+    "joke": "Zachowuje się jak urażona osoba, która się chowa, ale chce, żeby wszyscy to zauważyli."
+  },
+  "evil-cat": {
+    "says": "Zły kot jest zły",
+    "joke": "To tylko kot za pudełkami, ale wygląda jak czarny charakter z planem przejęcia władzy nad światem."
+  },
+  "microbiologist": {
+    "says": "Biolog. Mikrobiolog.",
+    "joke": "Gra słów: „mikro” znaczy bardzo mały, więc mikrobiolog to tutaj maleńki biolog, a nie ktoś, kto bada mikroby."
+  },
+  "server-kitten": {
+    "says": "Głodne kociaki z serwera potrzebują twojej pomocy. Możemy dostać datki?",
+    "joke": "Wygląda to tak, jakby komputery działały dzięki kociakom w środku, a teraz kociaki prosiły o pieniądze."
+  },
+  "calm-down": {
+    "says": "Niektórzy powinni się uspokoić, wziąć głęboki oddech i wstrzymać go na dwadzieścia minut",
+    "joke": "Zaczyna się jak dobra rada, ale nikt nie wstrzyma oddechu na dwadzieścia minut. Kot chce po prostu ciszy."
+  },
+  "shopping-help": {
+    "says": "O, cześć, pomagam ci z zakupami",
+    "joke": "Kot myśli, że pomaga, a leży na wszystkim i nikt nie może pracować."
+  },
+  "wake-me": {
+    "says": "Budzisz mnie? Już po tobie.",
+    "joke": "Tak czuje się wielu ludzi budzonych za wcześnie, tylko że kot mówi to na głos."
+  },
+  "wut-up": {
+    "says": "Co słychać?",
+    "joke": "Leży jak luzak na kanapie, który nawet nie wstanie, żeby się przywitać."
+  },
+  "dont-care-monkey": {
+    "says": "Nie obchodzi mnie to",
+    "joke": "Małpa ma minę kogoś, kto mówi, że go to nie obchodzi, a wyraźnie obchodzi."
+  },
+  "pizza-cat": {
+    "says": "Świadectwo „mrumocji”",
+    "joke": "Kot naprawdę dostał ten dokument od żołnierzy sił powietrznych USA. „Purrmotion” łączy „promotion” (awans) i „purr” (mruczeć), a nowemu sierżantowi nie chce się nawet usiąść."
+  },
+  "cat-pram": {
+    "says": "Czekając na panią",
+    "joke": "Zabawne obrazki z kotami robiono już ponad sto lat temu. Kot czeka jak cierpliwe i niezadowolone niemowlę."
+  },
+  "acrobat-kittens": {
+    "joke": "Kociaki wykonują poważny numer cyrkowy, ale wyglądają, jakby nikt nie zapytał ich o zgodę. To mem z kotami sprzed stu lat."
+  },
+  "scream": {
+    "says": "Telefon: 1% baterii. Ja:",
+    "joke": "Największe przerażenie w historii sztuki służy tu maleńkiemu, codziennemu problemowi."
+  },
+  "comment-section": {
+    "says": "Sekcja komentarzy",
+    "joke": "Małpy oceniają dzieło sztuki, którego nie rozumieją, dokładnie jak ludzie komentujący wszystko po kolei."
+  },
+  "own-place": {
+    "says": "Gdy wreszcie wyprowadzasz się od rodziców",
+    "joke": "To filozof Diogenes, który mieszkał w wielkim glinianym naczyniu. Pierwsze mieszkanie bywa małe i bez mebli, ale jest twoje."
+  },
+  "light-lunch": {
+    "says": "Po „lekkim” obiedzie u babci",
+    "joke": "U babci nie ma lekkich obiadów: jesz, aż możesz już tylko leżeć."
+  },
+  "monday-inbox": {
+    "says": "Ja i moja poczta w poniedziałek rano",
+    "joke": "Maile to fala, a ty siedzisz w małej łódce."
+  },
+  "sugar-free": {
+    "says": "Smakuje zupełnie jak prawdziwe",
+    "joke": "Tak przyjaciele mówią o zdrowym jedzeniu albo o jedzeniu bez cukru, a jego twarz pokazuje prawdę."
+  },
+  "slept-ten-hours": {
+    "says": "10 godzin snu. Dalej bez sił.",
+    "joke": "Malarz namalował ten autoportret ponad dwieście lat temu, a wygląda dokładnie jak my rano."
+  },
+  "five-more-minutes": {
+    "says": "Zamykamy za pięć minut",
+    "joke": "Kelner chce iść do domu, a goście nawet się nie ruszają."
+  },
+  "no-filter": {
+    "says": "Robię selfie: włącza się przednia kamera",
+    "joke": "Nikt nie jest gotowy, gdy telefon nagle pokazuje jego własną twarz pod złym kątem."
+  },
+  "realise-monday": {
+    "says": "Gdy dociera do ciebie, że jest poniedziałek",
+    "joke": "Kot nie chodzi do pracy, ale ma dokładnie taką minę jak wszyscy, którzy chodzą."
+  },
+  "winter-mood": {
+    "says": "Zimowy nastrój wygląda tak",
+    "joke": "Zimą nie ma się na nic siły i chce się leżeć jak ta krowa aż do wiosny."
+  },
+  "bag-cat": {
+    "says": "Byłem niegrzeczny, teraz się chowam",
+    "joke": "Kot myśli, że nikt go nie widzi, ale wystaje mu ogon."
+  },
+  "five-minutes-late": {
+    "says": "Ty: „Przepraszam, spóźnię się pięć minut”. Oni:",
+    "joke": "Nie mówią ani słowa, ale ich twarze i widły mówią, że pięć minut to stanowczo za dużo."
+  },
+  "phone-died": {
+    "says": "Impreza, gdy wszystkim padły telefony",
+    "joke": "Bez telefonów ludzie nie wiedzą, co robić ani co sobie powiedzieć."
+  },
+  "knows-it-all": {
+    "says": "Gdy racja jest po twojej stronie, ale nic nie mówisz",
+    "joke": "Nie mówi „a nie mówiłem”, ale jego uśmiech mówi to za niego."
+  },
+  "doge-monument": {
+    "joke": "To prawdziwy pomnik w Japonii: przedstawia Kabosu, psa z mema Doge. Zwykle pomniki mają królowie i poeci, a tutaj dostał go żart z internetu."
+  }
+}

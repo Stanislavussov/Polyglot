@@ -1377,7 +1377,7 @@ async function rulesWalk(page, shot) {
   return states;
 }
 
-/** A round of memes: one in the wrong language, then described and a word saved, one skipped, one described, the end. */
+/** A round of memes: one in the wrong language, then described and a word saved, one explained instead, one described, the end. */
 async function memesWalk(page, shot) {
   const check = stageChecker(page, shot);
   const box = page.locator("#meme-input");
@@ -1397,7 +1397,12 @@ async function memesWalk(page, shot) {
   await page.locator("[role=status] li button").first().click();
   await check("answered");
   await next.click();
-  await page.locator("article.card .btn-secondary:has(.lucide-skip-forward)").click();
+  await page.locator("article.card .btn-secondary:has(.lucide-lightbulb)").click();
+  await next.waitFor();
+  if (!(await next.evaluate((button) => button === document.activeElement))) throw new Error("focus did not move to Next");
+  if (await box.count()) throw new Error("the box stayed beside the meaning");
+  await check("meaning");
+  await next.click();
   await check("third");
   await tell("It is a funny picture.");
   await next.click();
