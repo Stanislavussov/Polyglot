@@ -1,13 +1,11 @@
 ---
-import Sidebar from "../components/Sidebar.vue";
+import PanelShell from "../components/PanelShell.vue";
+import { placeOf } from "../lib/navigation";
 import "../styles/tailwind.css";
 
-interface Props {
-  title: string;
-}
-
-const { title } = Astro.props;
-const currentPath = Astro.url.pathname;
+// The heading comes from the panel's map, so a page is called the same in the menu, here and in the search.
+const place = placeOf(Astro.url.pathname);
+const title = place?.page.name ?? "Polyglot";
 ---
 
 <!doctype html>
@@ -22,9 +20,14 @@ const currentPath = Astro.url.pathname;
   </head>
   <body class="min-h-screen bg-gray-50 text-gray-900 antialiased">
     <div class="flex min-h-screen flex-col md:flex-row">
-      <Sidebar client:idle currentPath={currentPath} />
+      <PanelShell client:load path={Astro.url.pathname} />
       <main class="min-w-0 flex-1">
         <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 md:px-8 md:py-8">
+          <header>
+            {place?.section && <p class="text-sm text-gray-600">{place.section.name}</p>}
+            <h1 class="text-2xl font-semibold text-gray-900">{title}</h1>
+            {place && <p class="mt-1 max-w-3xl text-sm text-gray-600">{place.page.about}.</p>}
+          </header>
           <slot />
         </div>
       </main>

@@ -1,17 +1,8 @@
 ---
-import AdminLayout from "../layouts/AdminLayout.astro";
 import FeatureList from "../components/FeatureList.vue";
+import AdminLayout from "../layouts/AdminLayout.astro";
 ---
 
-<AdminLayout title="All Features">
-  <div>
-    <h1 class="text-2xl font-bold text-gray-900">All Features</h1>
-    <p class="mt-1 max-w-3xl text-sm text-gray-500">
-      Everything a person can do, whether it is on, and which plan it starts with. "Change" moves a feature to another plan or role and sets its numbers. Prices
-      are on <a href="/rate-limits" class="font-medium text-indigo-600 hover:text-indigo-700">Rate Limits</a>. What is
-      "Always on" is the base everybody has.
-    </p>
-  </div>
-
+<AdminLayout>
   <FeatureList client:load />
 </AdminLayout>

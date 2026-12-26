@@ -1,10 +1,6 @@
 <template>
   <div>
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <h1 class="text-2xl font-bold text-gray-900">Translation Presets</h1>
-        <p class="mt-1 text-sm text-gray-500">Manage translation configuration presets</p>
-      </div>
+    <div class="mt-6 flex sm:justify-end">
       <button
         class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-indigo-700"
         @click="openAdd"

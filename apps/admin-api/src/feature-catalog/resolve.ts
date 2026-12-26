@@ -39,7 +39,8 @@ export interface ResolvedItem {
   /** What a change is addressed to; null when nothing here can be changed. */
   id: string | null;
   name: string;
-  about: string | null;
+  about: string;
+  keywords: string;
   modes: readonly string[];
   /** Who it starts with: the cheapest plan that has it, or the role when no plan does. */
   group: { id: string; label: string };
@@ -155,7 +156,8 @@ function resolveItem(item: CatalogItem, shown: CatalogPlan[], state: CatalogStat
   return {
     id: item.signIn ?? (item.feature && (movable || limit) ? item.feature : null),
     name: item.name,
-    about: item.about ?? null,
+    about: item.about,
+    keywords: item.keywords,
     modes: item.modes ?? [],
     group: first ? { id: first.name, label: first.label } : roleOf(item, state.groups),
     movable,

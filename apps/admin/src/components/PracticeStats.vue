@@ -1,19 +1,6 @@
 <template>
   <div class="mt-6 space-y-8">
-    <div class="flex gap-2">
-      <button
-        v-for="option in DAYS"
-        :key="option"
-        :class="[
-          'rounded-md px-3 py-1 text-sm font-medium transition-colors',
-          days === option ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:bg-gray-100 hover:text-gray-700',
-        ]"
-        :aria-pressed="days === option"
-        @click="load(option)"
-      >
-        {{ option }}d
-      </button>
-    </div>
+    <SegmentedControl label="Period" :model-value="String(days)" :options="PERIODS" @update:model-value="load(Number($event))" />
 
     <p v-if="loading" class="rounded-xl border border-gray-200 bg-white px-6 py-10 text-center text-sm text-gray-500">
       Loading...
@@ -63,8 +50,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { type PracticeStatsResponse, practiceStats } from "../lib/api";
+import SegmentedControl from "./ui/SegmentedControl.vue";
 
-const DAYS = [7, 30, 90, 365];
+const PERIODS = [7, 30, 90, 365].map((value) => ({ value: String(value), label: `${value} days` }));
 const STEPS = ["opened", "started", "finished", "saved"] as const;
 // `word_review_log.session_type`: cards kept the names they had before there were games.
 const WHERE: Record<string, string> = { web: "cards", flashcard: "bot.cards" };

@@ -116,7 +116,7 @@ export const DEFAULT_PLAN_CATALOG: PlanCatalogEntry[] = [
  *
  * Consequence for rollouts: editing DEFAULT_PLAN_CATALOG affects FRESH
  * databases only. Shipping a new feature key to existing environments (prod,
- * dev) means granting it on the Rate Limits page — adding it to a plan's
+ * dev) means granting it on the Plans and limits page — adding it to a plan's
  * `features` here alone leaves it gated off for every current user.
  */
 export async function bootstrapPlanCatalog(catalog: PlanCatalogEntry[] = DEFAULT_PLAN_CATALOG): Promise<string[]> {

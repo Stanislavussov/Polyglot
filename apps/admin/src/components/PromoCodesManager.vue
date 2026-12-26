@@ -1,12 +1,6 @@
 <template>
   <div>
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <h1 class="text-2xl font-bold text-gray-900">Promo codes</h1>
-        <p class="mt-1 text-sm text-gray-500">
-          Links that open paid features, or a whole plan, for a while. The days count for each person from their own activation.
-        </p>
-      </div>
+    <div class="mt-6 flex sm:justify-end">
       <AppButton @click="openForm">New code</AppButton>
     </div>
 

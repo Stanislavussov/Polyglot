@@ -95,7 +95,7 @@ const PAGE = 50;
 
 const days = ref<(typeof PERIODS)[number]["value"]>("7");
 const order = ref<PeopleOrder>("cost");
-// On by default, unlike on Feature Use: the team's calls are paid for like anyone's.
+// On by default, unlike on Feature use: the team's calls are paid for like anyone's.
 const team = ref(true);
 const people = ref<PersonSpending[] | null>(null);
 const opened = ref<string | null>(null);

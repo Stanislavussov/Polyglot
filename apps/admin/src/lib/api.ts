@@ -487,7 +487,7 @@ export const dictionaryLookupLogs = {
   },
 };
 
-// Rate Limits
+// Plans and limits
 export interface PlanLimitConfig {
   name: string;
   label: string;
@@ -526,7 +526,9 @@ export interface FeatureListItem {
   /** null: nothing here can be changed. */
   id: string | null;
   name: string;
-  about: string | null;
+  about: string;
+  /** Its Russian names: the search looks in them, no page shows them. */
+  keywords: string;
   modes: string[];
   /** The cheapest plan that has it, or the role when no plan does. */
   group: { id: string; label: string };
@@ -617,6 +619,7 @@ export interface NotificationSettings {
   defaultTime: string;
   defaultType: string;
   inactivityDays: number;
+  notificationTimesLimit?: number;
 }
 
 export interface SRSSettings {

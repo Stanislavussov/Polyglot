@@ -1,41 +1,39 @@
 <template>
-  <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-    <StatCard label="Total Users" :value="statsData.totalUsers" icon="👥" icon-bg-class="bg-blue-50 text-blue-600" />
-    <StatCard label="Active Today" :value="statsData.activeToday" icon="✅" icon-bg-class="bg-emerald-50 text-emerald-600" />
-    <StatCard
-      label="Translations Today"
-      :value="statsData.translationsToday"
-      icon="🌐"
-      icon-bg-class="bg-violet-50 text-violet-600"
-    />
-    <StatCard
-      label="Total Translations"
-      :value="statsData.totalTranslations"
-      icon="📊"
-      icon-bg-class="bg-amber-50 text-amber-600"
-    />
-  </div>
-  <p v-if="error" class="mt-4 text-sm text-red-600">{{ error }}</p>
+  <dl class="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-gray-200 bg-gray-200 lg:grid-cols-4">
+    <div v-for="stat in shown" :key="stat.label" class="bg-white p-4 sm:p-5">
+      <dt class="text-sm text-gray-600">{{ stat.label }}</dt>
+      <dd class="mt-1 text-2xl font-semibold tabular-nums text-gray-900">{{ stat.text }}</dd>
+    </div>
+  </dl>
+  <AlertMessage v-if="error" role="alert" class="mt-4">{{ error }}</AlertMessage>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
-import { stats, type Stats } from "../lib/api";
-import StatCard from "./StatCard.vue";
+import { computed, onMounted, ref } from "vue";
+import { type Stats, stats } from "../lib/api";
+import { whole } from "../lib/feature-table";
+import AlertMessage from "./ui/AlertMessage.vue";
 
-const statsData = ref<Stats>({
-  totalUsers: 0,
-  activeToday: 0,
-  translationsToday: 0,
-  totalTranslations: 0,
-});
+const LABELS: readonly [keyof Stats, string][] = [
+  ["totalUsers", "People, all time"],
+  // Only the bot writes down when a person was last there; the website is not in this number (task 99).
+  ["activeToday", "In the bot, last 24 hours"],
+  ["translationsToday", "Translations today"],
+  ["totalTranslations", "Translations, all time"],
+];
+
+const data = ref<Stats | null>(null);
 const error = ref("");
+// A zero before the answer would read as a number.
+const shown = computed(() =>
+  LABELS.map(([key, label]) => ({ label, text: data.value ? whole(Number(data.value[key])) : "—" })),
+);
 
 onMounted(async () => {
   try {
-    statsData.value = await stats.get();
+    data.value = await stats.get();
   } catch {
-    error.value = "Failed to load dashboard stats";
+    error.value = "The numbers did not load";
   }
 });
 </script>

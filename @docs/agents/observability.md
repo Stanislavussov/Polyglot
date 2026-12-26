@@ -70,7 +70,7 @@ retention is the control bounding it — check it before widening what is logged
 
 ## Product events
 
-A separate Postgres stream (`product_events`, shown on the admin Product Metrics page) for
+A separate Postgres stream (`product_events`, shown on the admin Sales funnel page) for
 aggregate product questions: `trackProductEvent(ctx, event, context)`.
 
 - Closed vocabulary: `PRODUCT_EVENTS` in `packages/core/src/ports/product-event.repository.ts`.
@@ -83,7 +83,7 @@ aggregate product questions: `trackProductEvent(ctx, event, context)`.
 
 ## Features: uses and AI spending
 
-The admin Features page answers what each feature is worth: who uses it, how often, and what its AI
+The admin Feature use page answers what each feature is worth: who uses it, how often, and what its AI
 calls cost. Both sides are joined by a `ProductFeature` name
 (`packages/core/src/modules/product-features/features.ts`).
 
@@ -94,14 +94,15 @@ calls cost. Both sides are joined by a `ProductFeature` name
   feature lands under "Not attributed". Every app that calls AI wires `setAIRequestMetricSink`.
 - Both are kept for 90 days. The provider names no price for spoken words; the page says so.
 
-The admin's **Who Spends What** page (`/request-stats`) turns the same rows to people: who cost how much, and on what.
+The admin's **Who spends what** page (`/request-stats`) turns the same rows to people: who cost how much, and on what.
 A person opened there shows their limits as they stand now, read by `readLimitUse`
 (`packages/core/src/modules/limit-use`). It takes numbers and windows from the functions the product refuses by; a new
 limit gets its line there, never a second count of its own.
 
 A new feature is not done until it is counted:
 
-1. Add it to `PRODUCT_FEATURES` and name it in `apps/admin/src/lib/feature-table.ts`.
+1. Add it to `PRODUCT_FEATURES`, name it in `apps/admin/src/lib/feature-table.ts`, and describe it in
+   `apps/admin-api/src/feature-catalog/catalog.ts`: what it is, and its Russian words for the panel's search.
 2. Website and extension: give each route its line in `apps/web-api/src/route-features.ts` — `action`
    (each success is a use), `visit` (one per half an hour), `within` (AI calls only) or `null`. A test
    fails on a route without one.
@@ -111,7 +112,7 @@ A new feature is not done until it is counted:
 ## Games and learning modes: one journal
 
 Every game and mode reports through the same two calls, so nothing has to be added per mode in the
-database or the admin panel (Games and Modes page). A new mode is not done until it makes them.
+database or the admin panel (Games and modes page). A new mode is not done until it makes them.
 
 - **Funnel** — `practice.opened` / `.started` / `.finished` / `.saved`, `context` = a `PracticeMode`
   (`packages/core/src/modules/practice/modes.ts`), `bot.<mode>` in the bot. Web: `practiceStep(mode, step)`;

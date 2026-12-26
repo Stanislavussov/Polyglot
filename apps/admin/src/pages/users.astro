@@ -1,17 +1,10 @@
 ---
-import AdminLayout from "../layouts/AdminLayout.astro";
 import TestAccountsPanel from "../components/TestAccountsPanel.vue";
 import UsersManager from "../components/UsersManager.vue";
+import AdminLayout from "../layouts/AdminLayout.astro";
 ---
 
-<AdminLayout title="Users">
-  <div class="flex items-center justify-between">
-    <div>
-      <h1 class="text-2xl font-bold text-gray-900">Users</h1>
-      <p class="mt-1 text-sm text-gray-500">Roles, plans and personal access</p>
-    </div>
-  </div>
-
+<AdminLayout>
   <TestAccountsPanel client:idle />
   <UsersManager client:idle />
 </AdminLayout>

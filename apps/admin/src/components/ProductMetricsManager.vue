@@ -5,19 +5,7 @@
         Last {{ data?.days ?? days }} days.
         <span v-if="data">Rows are deleted after {{ data.retentionDays }} days.</span>
       </p>
-      <div class="flex gap-2">
-        <button
-          v-for="option in dayOptions"
-          :key="option"
-          :class="[
-            'rounded-md px-3 py-1 text-sm font-medium transition-colors',
-            days === option ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:bg-gray-100 hover:text-gray-700',
-          ]"
-          @click="load(option)"
-        >
-          {{ option }}d
-        </button>
-      </div>
+      <SegmentedControl label="Period" :model-value="String(days)" :options="PERIODS" @update:model-value="load(Number($event))" />
     </div>
 
     <p v-if="loading" class="rounded-xl border border-gray-200 bg-white px-6 py-10 text-center text-sm text-gray-500">
@@ -111,10 +99,11 @@ import {
 import { computed, onMounted, ref } from "vue";
 import { Bar } from "vue-chartjs";
 import { productMetrics, type ProductMetricsResponse } from "../lib/api";
+import SegmentedControl from "./ui/SegmentedControl.vue";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
 
-const dayOptions = [7, 14, 30];
+const PERIODS = [7, 14, 30].map((value) => ({ value: String(value), label: `${value} days` }));
 const days = ref(30);
 const data = ref<ProductMetricsResponse | null>(null);
 const loading = ref(true);

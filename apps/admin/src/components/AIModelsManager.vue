@@ -1,10 +1,6 @@
 <template>
   <div>
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <h1 class="text-2xl font-bold text-gray-900">AI Models</h1>
-        <p class="mt-1 text-sm text-gray-500">Choose which model serves each plan, then manage the model catalog.</p>
-      </div>
+    <div class="mt-6 flex sm:justify-end">
       <AppButton @click="openAdd">Add Model</AppButton>
     </div>
 
@@ -186,7 +182,7 @@
         <p class="text-sm text-gray-500">
           A new model is added to the catalog only. Assign it to a plan in Model routing above. Voices are not in this
           list: choose one in
-          <a href="/settings#tts" class="font-medium text-indigo-600 hover:text-indigo-800">Settings → Pronunciation</a>.
+          <a href="/settings#tts" class="font-medium text-indigo-600 hover:text-indigo-800">Settings → Word audio</a>.
         </p>
 
         <div class="flex justify-end gap-3 pt-2">
@@ -367,7 +363,7 @@ async function save(): Promise<void> {
 function setPlanModel(plan: PlanLimitConfig, modelId: string): Promise<void> {
   // Strip `features` before the PUT: an omitted field leaves the junction
   // untouched, while sending this page-load snapshot would silently revert a
-  // grant made on the Rate Limits page since the last reload.
+  // grant made on the Plans and limits page since the last reload.
   const { features: _features, ...planColumns } = plan;
   return applyRoutingChange(
     () => rateLimits.update({ ...planColumns, aiModelId: modelId === "" ? null : modelId }),

@@ -14,13 +14,8 @@ const requestedReport = Astro.url.searchParams.get("report");
 const selectedReport = reports.find((report) => report.slug === requestedReport) ?? reports[0];
 ---
 
-<AdminLayout title="Architecture">
-  <div class="space-y-6">
-    <div>
-      <h1 class="text-2xl font-bold text-gray-900">Architecture</h1>
-      <p class="mt-1 text-sm text-gray-500">Browse generated architecture, database, observability, and quality reports.</p>
-    </div>
-
+<AdminLayout>
+  <div class="mt-6 space-y-6">
     <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {
         reports.map((report) => {

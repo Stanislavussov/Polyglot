@@ -1,9 +1,5 @@
 <template>
   <div>
-    <h1 class="text-2xl font-bold text-gray-900">Grammar lessons</h1>
-    <p class="mt-1 text-sm text-gray-500">
-      Hide takes a topic or one question from learners at once. A hidden question gives its place to a spare one. A new version of the text shows again.
-    </p>
     <AlertMessage v-if="error" class="mt-4">{{ error }}</AlertMessage>
     <p v-if="loading" class="mt-6 text-sm text-gray-400">Loading...</p>
     <p v-else-if="topics.length === 0" class="mt-6 text-sm text-gray-400">No lessons in the database yet</p>

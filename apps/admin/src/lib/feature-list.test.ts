@@ -5,7 +5,8 @@ import { answerText, changeOf, EVERYTHING, groupsOf, losers, SWITCHED_OFF, secti
 const item = (name: string, group: string, parts: FeatureListItem[] = []): FeatureListItem => ({
   id: name,
   name,
-  about: null,
+  about: `What ${name} is`,
+  keywords: "",
   modes: [],
   group: { id: group.toLowerCase(), label: group },
   movable: true,
@@ -55,6 +56,16 @@ describe("the list of all features", () => {
     expect(pro).toMatchObject([
       { name: "Games", sections: [{ name: "Word games", rows: [{ part: true, item: { name: "By voice" } }] }] },
     ]);
+  });
+
+  it("keeps only what the typed words find, within the chosen plan", () => {
+    const names = (group: string, query: string) =>
+      sectionsOf(list, group, query).flatMap(({ sections }) =>
+        sections.flatMap(({ rows }) => rows.map(({ item }) => item.name)),
+      );
+    expect(names(EVERYTHING, "voice")).toEqual(["By voice"]);
+    expect(names("Free", "voice")).toEqual([]);
+    expect(names(EVERYTHING, " ")).toHaveLength(4);
   });
 
   it("gathers what is off in one place, whatever plan it starts with", () => {
