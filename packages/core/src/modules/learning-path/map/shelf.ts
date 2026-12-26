@@ -1,93 +1,92 @@
 import type { SkillTextLang } from "./types.js";
 
-export const SHELF_TRAITS = ["color", "size", "inside"] as const;
+export const SHELF_TRAITS = ["color", "size", "detail", "inside"] as const;
 export type ShelfTrait = (typeof SHELF_TRAITS)[number];
 export type ShelfThing = Readonly<Record<ShelfTrait, string>>;
 
 /**
- * Things alike on a shelf in front of the learner, one of them theirs: described in the talk, those that do not fit drop
- * out until one is left. The words of `things` are what the model answers with; `text.names` says them to the learner.
+ * Things in front of the learner, one of them the other person's, who alone knows which: the learner asks, puts aside
+ * those that do not fit and hands over the one left. That last act is the scene's last aim.
  */
 export interface Shelf {
-  /** Each has a twin that only what is inside tells apart, so no description can stop half-way. */
+  /** No single answer leaves only one of them, or there would be nothing to ask. */
   things: readonly ShelfThing[];
-  /** What an aim has the learner say, by its number: it is done when that is true of their own thing. */
-  traitsOfAim: Readonly<Record<number, readonly ShelfTrait[]>>;
   text: Readonly<Record<SkillTextLang, ShelfText>>;
 }
 
 interface ShelfText {
-  yours: string;
+  how: string;
+  give: string;
   inside: string;
-  gone: string;
   names: Readonly<Record<string, string>>;
 }
 
-/** The shelf as the learner sees it. */
+/** The shelf as the learner sees it: `label` says in words what is drawn. */
 export interface ShelfView {
-  yours: string;
-  gone: string;
-  things: { color: string; size: string; label: string; inside: string }[];
+  how: string;
+  give: string;
+  things: (ShelfThing & { label: string })[];
 }
 
 export function shelfView({ things, text }: Shelf, lang: SkillTextLang): ShelfView {
-  const { yours, gone, inside, names } = text[lang];
+  const { how, give, inside, names } = text[lang];
   const name = (word: string) => names[word] ?? word;
   return {
-    yours,
-    gone,
+    how,
+    give,
     things: things.map((thing) => ({
-      color: thing.color,
-      size: thing.size,
-      label: `${name(thing.color)}, ${name(thing.size)}`,
-      inside: `${inside}: ${name(thing.inside)}`,
+      ...thing,
+      label: `${name(thing.color)}, ${name(thing.size)}, ${name(thing.detail)}. ${inside}: ${name(thing.inside)}`,
     })),
   };
 }
 
-export type Told = Partial<Record<ShelfTrait, { value: string; said: string }>>;
-
-/** By number, the things that everything told so far is true of. */
-export function stillFitting(things: readonly ShelfThing[], told: Told): number[] {
-  return things.flatMap((thing, index) =>
-    SHELF_TRAITS.every((trait) => !told[trait] || told[trait].value === thing[trait]) ? [index] : [],
-  );
-}
+export const describeThing = ({ color, size, detail, inside }: ShelfThing): string =>
+  `${color}, ${size}, ${detail === "plain" ? "plain, with no picture on it" : `with a white ${detail}`}, inside: ${inside}`;
 
 export const BACKPACKS: Shelf = {
   things: [
-    { color: "blue", size: "small", inside: "umbrella" },
-    { color: "red", size: "large", inside: "book" },
-    { color: "blue", size: "large", inside: "headphones" },
-    { color: "blue", size: "small", inside: "book" },
-    { color: "red", size: "large", inside: "headphones" },
-    { color: "blue", size: "large", inside: "umbrella" },
+    { color: "blue", size: "large", detail: "stripe", inside: "umbrella" },
+    { color: "red", size: "small", detail: "stripe", inside: "book" },
+    { color: "green", size: "small", detail: "plain", inside: "book" },
+    { color: "red", size: "large", detail: "star", inside: "headphones" },
+    { color: "blue", size: "small", detail: "star", inside: "book" },
+    { color: "green", size: "large", detail: "stripe", inside: "headphones" },
+    { color: "red", size: "large", detail: "plain", inside: "umbrella" },
+    { color: "blue", size: "small", detail: "plain", inside: "umbrella" },
   ],
-  traitsOfAim: { 1: ["color", "size"], 2: ["inside"] },
   text: {
     en: {
-      yours: "Your backpack",
+      how: "Ask what theirs is like and tap the ones that do not fit.",
+      give: "Hand over this one",
       inside: "Inside",
-      gone: "does not fit",
       names: {
         blue: "Blue",
         red: "Red",
+        green: "Green",
         small: "small",
         large: "large",
+        stripe: "with a stripe",
+        star: "with a star",
+        plain: "plain",
         umbrella: "an umbrella",
         book: "a book",
         headphones: "headphones",
       },
     },
     ru: {
-      yours: "Ваш рюкзак",
+      how: "Спрашивайте, какой он, и нажимайте на те, что не подходят.",
+      give: "Отдать этот",
       inside: "Внутри",
-      gone: "не подходит",
       names: {
         blue: "Синий",
         red: "Красный",
+        green: "Зелёный",
         small: "маленький",
         large: "большой",
+        stripe: "с полосой",
+        star: "со звездой",
+        plain: "без рисунка",
         umbrella: "зонт",
         book: "книга",
         headphones: "наушники",

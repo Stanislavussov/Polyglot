@@ -46,28 +46,46 @@ beforeEach(() => {
 });
 
 describe("a scene with a shelf", () => {
-  const thing = { color: "blue", size: "small", label: "", inside: "" };
-  const shelf = { yours: "", gone: "", things: [thing, thing, thing] };
-  const lost: PathSkill = { ...skill, id: "A1.2.2", shelf };
+  const thing = { color: "", size: "", detail: "", inside: "", label: "" };
+  const lost: PathSkill = { ...skill, id: "A1.2.2", shelf: { how: "", give: "", things: [thing, thing, thing] } };
 
-  it("sends which thing is the learner's, keeps what is left over a reload, and gives another one the next time", async () => {
+  it("keeps what was put aside, and gives the other person another thing the next time", async () => {
     const scene = play(lost);
-    const mine = scene.mine.value;
-    expect([0, 1, 2]).toContain(mine);
+    const theirs = scene.theirs.value;
     await scene.begin();
-    expect(api.pathScene).toHaveBeenLastCalledWith(expect.objectContaining({ mine }));
-    expect(scene.left.value).toEqual([0, 1, 2]);
-    api.pathScene.mockResolvedValue(turn({ left: [1] }));
-    await scene.say("It is blue");
+    expect(api.pathScene).toHaveBeenLastCalledWith(expect.objectContaining({ theirs }));
+    scene.toggle(1);
+    scene.toggle(2);
+    scene.toggle(1);
     const again = play(lost);
-    expect([again.mine.value, again.left.value]).toEqual([mine, [1]]);
+    expect([again.theirs.value, again.aside.value]).toEqual([theirs, [2]]);
     api.pathScene.mockRejectedValueOnce(new Error("offline"));
     await again.begin();
-    expect([again.mine.value, again.left.value]).toEqual([mine, [1]]);
-    api.pathScene.mockResolvedValue(turn({ left: [0, 1, 2] }));
+    expect([again.theirs.value, again.aside.value]).toEqual([theirs, [2]]);
     await again.begin();
-    expect(again.mine.value).not.toBe(mine);
-    expect(again.left.value).toEqual([0, 1, 2]);
+    expect(again.theirs.value).not.toBe(theirs);
+    expect(again.aside.value).toEqual([]);
+  });
+
+  it("puts a wrong thing aside and ends with the right one, whatever was left unasked", async () => {
+    const scene = play(lost);
+    await scene.begin();
+    const theirs = scene.theirs.value ?? 0;
+    const wrong = (theirs + 1) % 3;
+    await scene.give(wrong);
+    expect(api.pathScene).toHaveBeenLastCalledWith(
+      expect.objectContaining({ gave: wrong, lines: [{ role: "assistant", content: "Hi!" }] }),
+    );
+    expect([scene.aside.value, scene.done.value]).toEqual([[wrong], false]);
+    api.pathScene.mockRejectedValueOnce(new Error("offline"));
+    expect(await scene.give(theirs)).toBe(false);
+    expect(scene.lines.value.at(-1)?.role).toBe("assistant");
+    api.pathScene.mockResolvedValue(turn({ aims: [null, null, "Thanks!"] }));
+    expect(await scene.give(theirs)).toBe(true);
+    expect(scene.done.value).toBe(true);
+    const [played] = onDone.mock.calls[0] ?? [];
+    expect(played.said).toEqual(["", "", "Thanks!"]);
+    expect(played.lines.every(({ content }: { content: string }) => content !== "")).toBe(true);
   });
 });
 

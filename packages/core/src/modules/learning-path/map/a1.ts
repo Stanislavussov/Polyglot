@@ -89,16 +89,16 @@ export const A1_STAGES: readonly PathStage[] = [
       {
         ...skill(
           "A1.2.2",
-          "a clerk at a lost property office. Six backpacks much like each other were handed in today; asks for colour, size and what is inside, and never names them first.",
+          "a person who left a backpack on the train and has come to the lost property office. Says only that they lost a backpack; tells its colour, its size, what is on it and what is inside only when asked, one of them at a time.",
           [
-            "Describe a thing and say whose it is",
-            "You left your backpack on the train. The lost property office has six that look alike.",
-            ["Say what you are looking for", "Describe it: colour, size", "Say what is inside"],
+            "Ask about a thing and find whose it is",
+            "You work at a lost property office. Someone has left their backpack on the train, and there are eight on your shelf.",
+            ["Ask what the backpack looks like", "Ask what is inside", "Give them the right backpack"],
           ],
           [
-            "Описать вещь и сказать, чья она",
-            "Вы забыли рюкзак в поезде. В бюро находок лежат шесть похожих.",
-            ["Скажите, что вы ищете", "Опишите вещь: цвет, размер", "Скажите, что внутри"],
+            "Расспросить о вещи и понять, чья она",
+            "Вы работаете в бюро находок. Пришёл человек, который забыл рюкзак в поезде, а у вас на полке их восемь.",
+            ["Спросите, как выглядит рюкзак", "Спросите, что внутри", "Отдайте нужный рюкзак"],
           ],
         ),
         shelf: BACKPACKS,

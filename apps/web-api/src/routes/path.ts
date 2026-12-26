@@ -125,10 +125,10 @@ const sceneBody = z.object({
         z.object({ role: z.literal("assistant"), content: z.string().min(1).max(4_000) }),
       ]),
     )
-    .max(MAX_SCENE_LINES)
-    .refine((lines) => lines.at(-1)?.role !== "assistant"),
+    .max(MAX_SCENE_LINES),
   done: z.array(z.boolean()).length(SKILL_AIM_COUNT),
-  mine: z.number().int().min(0).optional(),
+  theirs: z.number().int().min(0).optional(),
+  gave: z.number().int().min(0).optional(),
 });
 
 function toStep(step: PlacementStep, lang: SupportedLang) {
@@ -223,10 +223,14 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
     async (request, reply) => {
       const body = sceneBody.safeParse(request.body);
       const found = body.success ? findSkill(body.data.skill) : null;
-      if (!body.success || !found || (body.data.mine ?? 0) >= (found.skill.shelf?.things.length ?? 1))
-        return reply.status(400).send({ code: "invalid_request" });
+      if (!body.success || !found) return reply.status(400).send({ code: "invalid_request" });
+      const { theirs: own = 0, gave: given = 0 } = body.data;
+      const onShelf = Math.max(own, given) < (found.skill.shelf?.things.length ?? 1);
+      // Only what was handed over is answered without the learner's own line.
+      const answerable = body.data.gave !== undefined || body.data.lines.at(-1)?.role !== "assistant";
+      if (!onShelf || !answerable) return reply.status(400).send({ code: "invalid_request" });
       const user = request.learner;
-      const { lang: learnt, lines, done, mine } = body.data;
+      const { lang: learnt, lines, done, theirs, gave } = body.data;
       const { settings, lang } = await learnerSettings(services, user);
       if (!settings?.learningLangs?.includes(learnt)) return reply.status(400).send({ code: "invalid_request" });
       const credits = await openMentorCall(services, user, reply);
@@ -241,7 +245,8 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
             interfaceLang: lang,
             lines,
             done,
-            mine,
+            theirs,
+            gave,
             topic: topicOfDay(topicsInUse(settings), day),
           },
           (prompt, schema, id, options) => services.ai.generateObject(prompt, schema, id, options),
@@ -253,7 +258,8 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
           },
         );
         await recordAiUsage(buildQuotaPorts(services), user.id, "mentor", credits);
-        const finished = turn.aims.every((aim, index) => aim !== null || done[index]);
+        const finished =
+          turn.aims.every((aim, index) => aim !== null || done[index]) || (gave !== undefined && gave === theirs);
         logEvent("path.scene", {
           userId: user.id,
           skill: found.skill.id,

@@ -4,7 +4,7 @@
  * Keys are "METHOD /path" without the /api prefix; a page that calls something missing gets a 404 and the
  * audit prints MISSING, so add the answer here when a page grows a new request.
  */
-import { findSkill, pathStages, shelfView, skillTextLang } from "@polyglot/core";
+import { pathStages, shelfView, skillTextLang } from "@polyglot/core";
 import { createFeedSession } from "@polyglot/core/word-feed";
 import { createSnakeSession } from "@polyglot/core/word-snake";
 import fs from "node:fs";
@@ -427,16 +427,13 @@ export function fixtures(long, ui = "en") {
       }),
     }),
     // Every line of the learner gets one more aim done.
-    // With a shelf, the first line tells nothing of the thing, the second its looks, the third what is inside.
-    "POST /path/scene": ({ lines, skill, mine }) => {
-      const things = findSkill(skill)?.skill.shelf?.things ?? [];
-      const like = [() => true, () => true, ({ color, size }) => color === things[mine].color && size === things[mine].size, (thing) => thing === things[mine]];
+    // With a shelf the last aim is the right thing handed over.
+    "POST /path/scene": ({ lines, theirs, gave }) => {
       const said = lines.filter(({ role }) => role === "user").map(({ content }) => content);
       return {
         reply: long ? W.sentence : "I'm sorry to hear that. What exactly is wrong with your room?",
         meaning: long ? W.sentence : "Мне очень жаль. Что именно не так с вашим номером?",
-        aims: [0, 1, 2].map((index) => said[index] ?? null),
-        ...(things.length > 0 && { left: things.flatMap((thing, index) => (like[Math.min(said.length, 3)](thing) ? [index] : [])) }),
+        aims: [0, 1, 2].map((index) => (theirs !== undefined && index === 2 ? (gave === theirs ? "Thank you!" : null) : (said[index] ?? null))),
         better: said.length === 1 ? { said: long ? W.sentence : "is not work", say: long ? W.sentence : "isn't working" } : null,
         hints: [
           { text: long ? W.sentence : "The heating isn't working.", meaning: long ? W.sentence : "Отопление не работает." },

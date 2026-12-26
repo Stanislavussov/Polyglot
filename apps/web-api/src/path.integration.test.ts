@@ -274,13 +274,12 @@ describe("web level test", () => {
     }
   });
 
-  it("tells which things on the shelf still fit what the learner said", async () => {
+  it("ends the lost property office when the right thing is handed over", async () => {
     const generateObject: AIPort["generateObject"] = async (_prompt, schema) =>
       schema.parse({
-        told: [{ trait: "color", value: "blue", said: "blue" }],
         inOwnWords: null,
-        reply: "There are four like that. Is it small?",
-        meaning: "Таких четыре. Он маленький?",
+        reply: "Thank you!",
+        meaning: "Спасибо!",
         aims: [null, null, null],
         better: null,
         hints: [],
@@ -288,10 +287,18 @@ describe("web level test", () => {
       });
     const { call } = await setUp("tester", { ai: { ...deterministicTranslateAi(), generateObject } });
     const play = (payload: object) =>
-      call("POST", "/api/path/scene", { lang: "en", skill: "A1.2.2", done: [false, false, false], ...payload });
-    const lines = [{ role: "user", content: "It is blue." }];
-    expect(await play({ lines, mine: 0 })).toMatchObject({ status: 200, body: { left: [0, 2, 3, 5] } });
-    expect((await play({ lines, mine: 6 })).status).toBe(400);
+      call("POST", "/api/path/scene", {
+        lang: "en",
+        skill: "A1.2.2",
+        done: [false, false, false],
+        theirs: 2,
+        ...payload,
+      });
+    const lines = [{ role: "assistant", content: "I lost my backpack." }];
+    expect(await play({ lines, gave: 1 })).toMatchObject({ status: 200, body: { aims: [null, null, null] } });
+    expect(await play({ lines, gave: 2 })).toMatchObject({ status: 200, body: { aims: [null, null, "Thank you!"] } });
+    for (const payload of [{ lines }, { lines, gave: 8 }, { lines: [], theirs: 8 }])
+      expect((await play(payload)).status).toBe(400);
   });
 
   it("plays a skill as a scene, and its words can be kept", async () => {

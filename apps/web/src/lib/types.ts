@@ -704,11 +704,11 @@ export interface PathSkill {
   shelf?: SceneShelf;
 }
 
-/** Things alike, one of them the learner's: what they tell of it leaves fewer and fewer. */
+/** One of the things is the other person's: the learner asks, and hands over the one that is left. */
 export interface SceneShelf {
-  yours: string;
-  gone: string;
-  things: { color: string; size: string; label: string; inside: string }[];
+  how: string;
+  give: string;
+  things: { color: string; size: string; detail: string; inside: string; label: string }[];
 }
 
 export interface Phrase {
@@ -725,8 +725,6 @@ export interface SceneTurn {
   better: { said: string; say: string } | null;
   hints: Phrase[];
   words: Phrase[];
-  /** Of a scene with a shelf: the numbers of the things that still fit. */
-  left?: number[];
 }
 
 export interface SceneLine {
@@ -737,6 +735,8 @@ export interface SceneLine {
   /** Of the learner's line: what to say better in it, and the aims it got done, by number. */
   better?: SceneTurn["better"];
   got?: number[];
+  /** Not said but done: the number of the thing handed over. */
+  gave?: number;
 }
 
 /** A scene at its end: the learner's words for each aim, and what is better said another way. */

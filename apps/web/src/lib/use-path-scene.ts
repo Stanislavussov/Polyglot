@@ -13,8 +13,8 @@ interface Kept {
   words: Phrase[];
   /** Done, and the page has not been told: the last answer came after the learner had left. */
   untold: boolean;
-  mine?: number;
-  left?: number[];
+  theirs?: number;
+  aside?: number[];
 }
 
 // One scene is kept, the last one played: enough for a reload or a look at another page.
@@ -53,17 +53,20 @@ export function usePathScene(
   const hints = ref<Phrase[]>(before?.hints ?? []);
   const words = ref<Phrase[]>(before?.words ?? []);
   const things = skill.shelf?.things.length ?? 0;
-  const all = (): number[] => Array.from({ length: things }, (_, index) => index);
-  /** The learner's own thing on the shelf, by number; null: there is no shelf, or the scene was begun before there was one. */
-  const mine = ref<number | null>(before ? (before.mine ?? null) : things > 0 ? pick(things, null) : null);
-  const left = ref<number[]>(before?.left ?? all());
+  /** The other person's thing on the shelf, by number; null: there is no shelf, or the scene was begun before there was one. */
+  const theirs = ref<number | null>(before ? (before.theirs ?? null) : things > 0 ? pick(things, null) : null);
+  /** What the learner has put aside. */
+  const aside = ref<number[]>(before?.aside ?? []);
   let untold = before?.untold ?? false;
   let gone = false;
   if (getCurrentScope()) onScopeDispose(() => (gone = true));
   const busy = ref(false);
   const limit = ref<MentorLimit | null>(null);
   const errorText = ref<string | null>(null);
-  const done = computed(() => aims.value.every((aim) => aim !== null));
+  /** With a shelf the last aim ends it: once the thing is back with its owner, there is nothing left to ask. */
+  const done = computed(() =>
+    theirs.value === null ? aims.value.every((aim) => aim !== null) : aims.value.at(-1) !== null,
+  );
 
   function keep(): void {
     try {
@@ -74,8 +77,8 @@ export function usePathScene(
         hints: hints.value,
         words: words.value,
         untold,
-        mine: mine.value ?? undefined,
-        left: left.value,
+        theirs: theirs.value ?? undefined,
+        aside: aside.value,
       };
       localStorage.setItem(KEY, JSON.stringify(now));
     } catch {
@@ -90,7 +93,7 @@ export function usePathScene(
     onDone({
       said: aims.value.map((aim) => aim ?? ""),
       better: lines.value.flatMap(({ better }) => better ?? []),
-      lines: lines.value.slice(-MAX_LINES),
+      lines: spoken(),
     });
   }
 
@@ -105,19 +108,20 @@ export function usePathScene(
       { role: "assistant", content: turn.reply, meaning: turn.meaning },
     ];
     hints.value = turn.hints;
-    left.value = turn.left ?? left.value;
     const known = new Set(words.value.map(({ text }) => text));
     words.value = [...words.value, ...turn.words.filter(({ text }) => !known.has(text))];
     keep();
   }
 
-  async function ask(failed: string): Promise<boolean> {
+  const spoken = (): SceneLine[] => lines.value.filter(({ gave }) => gave === undefined).slice(-MAX_LINES);
+
+  async function ask(failed: string, gave?: number): Promise<boolean> {
     busy.value = true;
     limit.value = null;
     errorText.value = null;
     const played = done.value;
     try {
-      const said = lines.value.slice(-MAX_LINES).map(({ role, content }) => ({ role, content }));
+      const said = spoken().map(({ role, content }) => ({ role, content }));
       const earlier = aims.value.map((aim) => aim !== null);
       take(
         await api.pathScene({
@@ -125,7 +129,7 @@ export function usePathScene(
           skill: skill.id,
           lines: said,
           done: earlier,
-          ...(mine.value !== null && { mine: mine.value }),
+          ...(theirs.value !== null && { theirs: theirs.value, gave }),
         }),
       );
       haptic("success");
@@ -149,15 +153,15 @@ export function usePathScene(
 
   /** The other person speaks first. What was played before stays if they do not. */
   async function begin(): Promise<boolean> {
-    const earlier = [lines.value, aims.value, hints.value, words.value, mine.value, left.value] as const;
-    if (things > 0 && (lines.value.length > 0 || mine.value === null)) mine.value = pick(things, mine.value);
-    left.value = all();
+    const earlier = [lines.value, aims.value, hints.value, words.value, theirs.value, aside.value] as const;
+    if (things > 0 && (lines.value.length > 0 || theirs.value === null)) theirs.value = pick(things, theirs.value);
+    aside.value = [];
     lines.value = [];
     aims.value = skill.aims.map(() => null);
     hints.value = [];
     words.value = [];
     if (await ask("web.common.error")) return true;
-    [lines.value, aims.value, hints.value, words.value, mine.value, left.value] = earlier;
+    [lines.value, aims.value, hints.value, words.value, theirs.value, aside.value] = earlier;
     return false;
   }
 
@@ -173,5 +177,25 @@ export function usePathScene(
     return false;
   }
 
-  return { lines, aims, hints, words, mine, left, busy, limit, errorText, done, begin, say, tell };
+  /** Puts a thing aside, or takes it back. */
+  function toggle(thing: number): void {
+    haptic("tap");
+    aside.value = aside.value.includes(thing) ? aside.value.filter((one) => one !== thing) : [...aside.value, thing];
+    keep();
+  }
+
+  /** A wrong one goes aside too: it is known by now not to be theirs. */
+  async function give(thing: number): Promise<boolean> {
+    if (busy.value) return false;
+    const earlier = lines.value;
+    lines.value = [...earlier, { role: "user", content: "", gave: thing }];
+    if (!(await ask("web.path.scene.error", thing))) {
+      lines.value = earlier;
+      return false;
+    }
+    if (thing !== theirs.value) toggle(thing);
+    return true;
+  }
+
+  return { lines, aims, hints, words, aside, theirs, toggle, give, busy, limit, errorText, done, begin, say, tell };
 }

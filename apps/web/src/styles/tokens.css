@@ -11,8 +11,8 @@
  * The hue-* colours are Google's brand blue/yellow/green/violet/red at M3 custom-colour tones
  * (text 40 light / 80 dark; soft 92 / 25 with chroma capped at 28 so tinted pills stay calm).
  * Each section of the app owns one hue. This is the only file that holds colour values, but for the 3D scenery of the phrase run (lib/phrase-run/scenery).
- * thing-* paint the things a learner describes in a scene, the same in both themes since the words name the colour; the two
- * differ in lightness too, for an eye that does not tell them apart.
+ * thing-* paint the things a learner describes in a scene, the same in both themes since the words name the colour; the red
+ * is lighter than the blue, and no thing is told by its colour alone.
  * candy-* and scene-* paint "Feed the monster": sweets are one bright thing in both themes, always under candy-ink
  * (7:1 or better); the scene is a day in light and a night in dark, both
  * greyed on purpose: what is played with stands out, never the hills behind it.
@@ -100,6 +100,7 @@
   --color-hue-fg: #ffffff;
   --color-thing-blue: #2f5f96;
   --color-thing-red: #d0675a;
+  --color-thing-green: #5f9e62;
   --color-candy-yellow: #ffc72e;
   --color-candy-green: #5fd07a;
   --color-candy-violet: #c69bff;
@@ -205,6 +206,7 @@
   --color-hue-fg: #171c1f;
   --color-thing-blue: #2f5f96;
   --color-thing-red: #d0675a;
+  --color-thing-green: #5f9e62;
   --color-candy-yellow: #ffc72e;
   --color-candy-green: #5fd07a;
   --color-candy-violet: #c69bff;
@@ -309,6 +311,7 @@
     --color-hue-fg: #171c1f;
   --color-thing-blue: #2f5f96;
   --color-thing-red: #d0675a;
+  --color-thing-green: #5f9e62;
   --color-candy-yellow: #ffc72e;
   --color-candy-green: #5fd07a;
   --color-candy-violet: #c69bff;

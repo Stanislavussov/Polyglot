@@ -10,9 +10,8 @@
  * 6. A line in another language is not corrected: how to say it comes back as the first phrase to say.
  * 7. The character leaves the aims to the learner: told "ask their name", they must not have heard it already.
  * 8. The character is the person the learner reads about, in the learner's language too.
- * 9. With a shelf of things alike, what the learner told leaves only those it is true of: a value counts when its words were
- *    really said and it is one the shelf knows, the latest word on a trait wins. The aims about the thing are done only by
- *    the truth about the learner's own, and the model is not told which that is.
+ * 9. With a shelf the character alone knows which thing is theirs and answers from it. The last aim is done by handing that
+ *    one over, whatever the model claims; a wrong one is refused with one difference named.
  */
 import { describe, expect, it } from "vitest";
 import type { GenerateObjectFn } from "../../ports/ai.port.js";
@@ -145,69 +144,27 @@ describe("a turn", () => {
   });
 });
 
-describe("a shelf of things alike", () => {
+describe("a shelf", () => {
   const lost = findSkill("A1.2.2");
   if (!lost?.skill.shelf) throw new Error("no shelf");
-  const { things } = lost.skill.shelf;
-  const mine = things.findIndex(({ color, size, inside }) => `${color} ${size} ${inside}` === "blue small umbrella");
-  const say = (...contents: string[]) => contents.map((content): SceneLine => ({ role: "user", content }));
-  const play = async (
-    lines: SceneLine[],
-    told: { trait: "color" | "size" | "inside"; value: string; said: string }[],
-    aims: (string | null)[] = [null, null, null],
-  ) => {
-    const model: GenerateObjectFn = async (_prompt, schema) => schema.parse({ ...turn, aims, told, inOwnWords: null });
-    const { left, aims: got } = await playScene(
-      { ...lost, lang: "cs", interfaceLang: "ru", lines, mine },
-      model,
-      "model",
-    );
-    return { left: left?.map((index) => Object.values(things[index] ?? {}).join(" ")), aims: got };
-  };
+  const asked: SceneLine[] = [{ role: "user", content: "Jakou má barvu?" }];
+  const at: SceneInput = { ...lost, lang: "cs", interfaceLang: "ru", lines: asked, theirs: 0 };
 
-  it("loses what the learner's words do not fit, until one is left", async () => {
-    const color = { trait: "color", value: "blue", said: "modrý" } as const;
-    const size = { trait: "size", value: "small", said: "malý" } as const;
-    const inside = { trait: "inside", value: "umbrella", said: "deštník" } as const;
-    expect((await play([], [])).left).toHaveLength(things.length);
-    const lines = say("Je modrý.", "Je malý.", "Uvnitř je deštník.");
-    expect(await play(lines.slice(0, 1), [color])).toMatchObject({ left: { length: 4 }, aims: [null, null, null] });
-    expect(await play(lines.slice(0, 2), [color, size])).toEqual({
-      left: ["blue small umbrella", "blue small book"],
-      aims: [null, "modrý, malý", null],
-    });
-    expect(await play(lines, [color, size, inside])).toEqual({
-      left: ["blue small umbrella"],
-      aims: [null, "modrý, malý", "deštník"],
-    });
+  it("tells the model its own thing and none of the others", () => {
+    const prompt = buildScenePrompt(at);
+    expect(prompt).toContain("blue, large, with a white stripe, inside: umbrella");
+    expect(prompt).not.toContain("headphones");
+    expect(prompt).toContain("Answer the learner's last message.");
+    expect(buildScenePrompt({ ...at, theirs: undefined })).not.toContain("umbrella");
   });
 
-  it("does not take an aim for done when the thing told of is another one, until it is put right", async () => {
-    const wrong = { trait: "color", value: "red", said: "červený" } as const;
-    const right = { trait: "color", value: "blue", said: "modrý" } as const;
-    const size = { trait: "size", value: "small", said: "malý" } as const;
-    const lines = say("Je malý a červený.", "Ne, je modrý!");
-    expect(await play(lines, [size, wrong], [null, "malý a červený", null])).toEqual({
-      left: [],
-      aims: [null, null, null],
-    });
-    expect((await play(lines, [size, wrong, right])).aims[1]).toBe("modrý, malý");
-  });
-
-  it("counts nothing the learner did not say and nothing the shelf does not know", async () => {
-    const lines = say("Je zelený.");
-    const told = [
-      { trait: "color", value: "green", said: "zelený" },
-      { trait: "size", value: "small", said: "malý" },
-    ] as const;
-    expect((await play(lines, [...told])).left).toHaveLength(things.length);
-  });
-
-  it("keeps from the model which one is the learner's, and plays without a shelf when the page has none", async () => {
-    const at = { ...lost, lang: "cs", interfaceLang: "ru", lines: [] };
-    expect(buildScenePrompt({ ...at, mine: 0 })).toBe(buildScenePrompt({ ...at, mine: 5 }));
-    expect(buildScenePrompt({ ...at, mine: 0 })).toContain("blue, small, inside: umbrella");
-    expect(buildScenePrompt(at)).not.toContain("umbrella");
-    expect(await playScene(at, answers(turn), "model")).not.toHaveProperty("left");
+  it("is ended by the right thing alone, not by what the model claims", async () => {
+    const model = answers({ ...turn, aims: ["Jakou má barvu", null, "Jakou má barvu"] });
+    const aims = async (gave?: number) => (await playScene({ ...at, gave }, model, "model")).aims;
+    expect(await aims()).toEqual(["Jakou má barvu", null, null]);
+    expect(await aims(3)).toEqual(["Jakou má barvu", null, null]);
+    expect(await aims(0)).toEqual(["Jakou má barvu", null, "Gern!"]);
+    expect(buildScenePrompt({ ...at, gave: 3 })).toMatch(/red, large, with a white star.* It is not yours/);
+    expect(buildScenePrompt({ ...at, gave: 0 })).toContain("It is yours");
   });
 });

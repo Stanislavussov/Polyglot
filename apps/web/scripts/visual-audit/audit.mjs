@@ -1245,33 +1245,36 @@ async function pathSceneWalk(page, shot) {
   return check.stages;
 }
 
-/** Described in the talk, the backpacks that are not the learner's fade out until one is left, in sight beside the answer box. */
+/** The learner puts backpacks aside until one is left and hands it over: a wrong one is refused, the right one ends the scene. */
 async function pathShelfWalk(page, shot) {
   const check = stageChecker(page, shot);
-  const shelf = page.locator("section ul.grid-cols-6 > li");
-  const left = () => shelf.locator("svg:not(.grayscale)").count();
+  const shelf = page.locator("section ul.grid-cols-4 button");
   await shelf.first().waitFor();
   await check("shelf");
   await page.locator(".page-action .btn-primary").click();
   const box = page.locator("#scene-answer");
   const lines = page.locator("ul[data-talk] > li");
   await lines.locator("[lang=en]").first().waitFor();
-  for (const [index, [line, expected]] of [["I lost my backpack", 6], ["It is blue and small", 2], ["There is an umbrella inside", 1]].entries()) {
-    await box.fill(line);
-    await box.press("Enter");
-    await lines.nth(index * 2 + 2).locator("[lang=en]").first().waitFor();
-    await page.waitForTimeout(900);
-    if ((await left()) !== expected) throw new Error(`${await left()} backpacks fit after "${line}", not ${expected}`);
-    if (index === 1) {
-      const seen = await shelf.first().evaluate((item) => item.getBoundingClientRect().top >= 0 && item.getBoundingClientRect().bottom <= innerHeight);
-      if (!seen) throw new Error("the shelf is out of sight after an answer");
-      await check("two-left");
-      await page.reload();
-      await shelf.first().waitFor();
-      if ((await left()) !== expected) throw new Error("a reload put the backpacks back");
-    }
-  }
+  await box.fill("What colour is it?");
+  await box.press("Enter");
+  await lines.nth(2).locator("[lang=en]").first().waitFor();
+  await page.waitForTimeout(700);
+  const seen = await shelf.first().evaluate((item) => item.getBoundingClientRect().top >= 0 && item.getBoundingClientRect().bottom <= innerHeight);
+  if (!seen) throw new Error("the shelf is out of sight after an answer");
+  const theirs = await page.evaluate(() => JSON.parse(localStorage.getItem("web.path.scene")).theirs);
+  const wrong = (theirs + 1) % 8;
+  for (let index = 0; index < 8; index++) if (index !== wrong) await shelf.nth(index).click();
   await check("one-left");
+  await page.reload();
+  const give = page.locator("section .card:has(ul.grid-cols-4) .btn-secondary");
+  await give.click();
+  await lines.nth(4).locator("[lang=en]").first().waitFor();
+  if (await give.isVisible()) throw new Error("the refused backpack can be handed over again");
+  await shelf.nth(theirs).click();
+  await give.click();
+  await page.locator("#scene-done").waitFor();
+  await page.waitForTimeout(700);
+  await check("found");
   return check.stages;
 }
 
