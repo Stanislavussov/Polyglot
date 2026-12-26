@@ -22,10 +22,8 @@ function portStub(overrides: Partial<SettingsPort> = {}): SettingsPort {
     getDefaultAIModelForPlan: vi.fn().mockResolvedValue(null),
     getFallbackAIModel: vi.fn().mockResolvedValue(null),
     getAIGenerationDefaults: vi.fn(),
-    getSrsConfig: vi.fn(),
     getNotificationDefaults: vi.fn(),
     getDictionaryConfig: vi.fn(),
-    getTranslationPresets: vi.fn().mockResolvedValue([]),
     getVideoVocabularyConfig: vi.fn(),
     ...overrides,
   } as SettingsPort;

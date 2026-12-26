@@ -17,8 +17,8 @@
  *   flagged default, `resolveDefaultAIModel` has nothing to resolve and every AI
  *   call throws `AIModelNotConfiguredError`.
  *
- * (`system_settings` and `translation_presets` are deliberately NOT asserted:
- * code falls back to hardcoded defaults when they are empty.)
+ * (`system_settings` is deliberately NOT asserted: code falls back to hardcoded
+ * defaults when it is empty.)
  */
 import { describe, expect, it } from "vitest";
 import { getDb } from "../connection.js";

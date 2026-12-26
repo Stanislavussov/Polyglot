@@ -1,7 +1,6 @@
 export type SettingsGroup =
   | "ai-defaults"
   | "notifications"
-  | "srs"
   | "dictionary"
   | "video-vocabulary"
   | "tts"
@@ -13,10 +12,6 @@ export interface SettingsField {
   key: string;
   label: string;
   about: string;
-  /** Nothing in the product reads it: the page says so instead of letting the owner wonder why nothing changed. */
-  unused?: true;
-  /** The only values the API takes. */
-  options?: readonly { value: string; label: string }[];
 }
 
 export interface SettingsTab {
@@ -77,50 +72,6 @@ export const SETTINGS_TABS: readonly SettingsTab[] = [
         about:
           "24-hour HH:MM, in the person's own time zone. Given once, when they first switch notifications on. Changing it moves nobody who already has a time.",
       },
-      {
-        key: "defaultType",
-        label: "Default kind",
-        about: "What would be sent until they choose for themselves.",
-        unused: true,
-        options: [
-          { value: "suggested", label: "Suggested words" },
-          { value: "srs", label: "Words to review" },
-          { value: "contextual", label: "Words in context" },
-          { value: "expressions", label: "Expressions" },
-        ],
-      },
-      {
-        key: "inactivityDays",
-        label: "Days until inactive",
-        about: "After how many quiet days a person would count as inactive.",
-        unused: true,
-      },
-      {
-        key: "notificationTimesLimit",
-        label: "Most times a day",
-        about: "How many notification times one person could set.",
-        unused: true,
-      },
-    ],
-  },
-  {
-    key: "srs",
-    label: "Review schedule",
-    about: "Spaced repetition (SRS). The schedule is worked out in the code today, so nothing here changes it.",
-    keywords: "повторение интервалы карточки",
-    fields: [
-      {
-        key: "minEaseFactor",
-        label: "Lowest ease factor",
-        about: "Where a hard card would stop coming back more often.",
-        unused: true,
-      },
-      {
-        key: "defaultEaseFactor",
-        label: "Starting ease factor",
-        about: "What a new card would start with.",
-        unused: true,
-      },
     ],
   },
   {
@@ -142,12 +93,6 @@ export const SETTINGS_TABS: readonly SettingsTab[] = [
     about: "How many phrases a video or an article gives, and which model finds them. A longer one gives more.",
     keywords: "слова из видео статей ютуб",
     fields: [
-      {
-        key: "monthlyLimit",
-        label: "Videos a month",
-        about: "How many videos a person can process is set for each plan, on All features.",
-        unused: true,
-      },
       { key: "minPhrases", label: "Fewest phrases", about: "Even a short one gives at least this many." },
       { key: "maxPhrases", label: "Most phrases", about: "Even a long one gives no more than this." },
       {

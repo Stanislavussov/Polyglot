@@ -714,9 +714,6 @@ describe("notification schedule seeding and the deselect guard (integration)", (
     try {
       await systemSettingsRepository.set("notifications", {
         defaultTime: "21:30",
-        defaultType: "srs",
-        inactivityDays: 14,
-        notificationTimesLimit: 12,
       });
       const harness = createBotHarness();
       const telegramId = uniqueTelegramId();

@@ -14,9 +14,7 @@ import type {
   PlanLimitConfig,
   QuickLookupConfig,
   SettingsPort,
-  SrsConfig,
   SttConfig,
-  TranslationPresetConfig,
   TtsConfig,
   VideoVocabularyConfig,
   WordExplainConfig,
@@ -37,7 +35,6 @@ import {
 import { aiModelRepository } from "./repositories/ai-model.repository.js";
 import { rateLimitPlanRepository } from "./repositories/rate-limit-plan.repository.js";
 import { systemSettingsRepository } from "./repositories/system-settings.repository.js";
-import { translationPresetRepository } from "./repositories/translation-preset.repository.js";
 
 /**
  * TTS is ON by default (the pronunciation button is offered out of the box).
@@ -50,7 +47,6 @@ import { translationPresetRepository } from "./repositories/translation-preset.r
  * redeploy. The model and why it was chosen: `FALLBACK_TTS` in core.
  */
 const DEFAULTS: {
-  srs: SrsConfig;
   notifications: NotificationDefaults;
   dictionary: DictionaryConfig;
   videoVocabulary: VideoVocabularyConfig;
@@ -58,11 +54,9 @@ const DEFAULTS: {
   stt: SttConfig;
   mentor: MentorConfig;
 } = {
-  srs: { minEaseFactor: 1.3, defaultEaseFactor: 2.5 },
-  notifications: { defaultTime: "19:00", defaultType: "srs", inactivityDays: 14, notificationTimesLimit: 12 },
+  notifications: { defaultTime: "19:00" },
   dictionary: { flashcardLimit: 10 },
   videoVocabulary: {
-    monthlyLimit: 3,
     minPhrases: 15,
     maxPhrases: 40,
     extractionModelId: "google/gemini-3.1-flash-lite",
@@ -186,26 +180,12 @@ export const settingsAdapter: SettingsPort = {
     return parseAIGenerationDefaults(await systemSettingsRepository.get("ai.defaults"));
   },
 
-  async getSrsConfig(): Promise<SrsConfig> {
-    return getWithFallback<SrsConfig>("srs", DEFAULTS.srs);
-  },
-
   async getNotificationDefaults(): Promise<NotificationDefaults> {
     return getWithFallback<NotificationDefaults>("notifications", DEFAULTS.notifications);
   },
 
   async getDictionaryConfig(): Promise<DictionaryConfig> {
     return getWithFallback<DictionaryConfig>("dictionary", DEFAULTS.dictionary);
-  },
-
-  async getTranslationPresets(): Promise<TranslationPresetConfig[]> {
-    const presets = await translationPresetRepository.findAll();
-    return presets.map((p) => ({
-      name: p.name,
-      label: p.label,
-      config: p.config,
-      isActive: p.isActive,
-    }));
   },
 
   async getVideoVocabularyConfig(): Promise<VideoVocabularyConfig> {

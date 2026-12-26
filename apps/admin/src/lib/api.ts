@@ -617,14 +617,6 @@ export interface AIDefaults {
 
 export interface NotificationSettings {
   defaultTime: string;
-  defaultType: string;
-  inactivityDays: number;
-  notificationTimesLimit?: number;
-}
-
-export interface SRSSettings {
-  minEaseFactor: number;
-  defaultEaseFactor: number;
 }
 
 export interface DictionarySettings {
@@ -632,7 +624,6 @@ export interface DictionarySettings {
 }
 
 export interface VideoVocabularySettings {
-  monthlyLimit: number;
   minPhrases: number;
   maxPhrases: number;
   extractionModelId: string;
@@ -712,10 +703,6 @@ export const settings = {
     get: () => get<NotificationSettings>("/api/settings/notifications"),
     update: (s: NotificationSettings) => put<NotificationSettings>("/api/settings/notifications", s),
   },
-  srs: {
-    get: () => get<SRSSettings>("/api/settings/srs"),
-    update: (s: SRSSettings) => put<SRSSettings>("/api/settings/srs", s),
-  },
   dictionary: {
     get: () => get<DictionarySettings>("/api/settings/dictionary"),
     update: (s: DictionarySettings) => put<DictionarySettings>("/api/settings/dictionary", s),
@@ -744,27 +731,6 @@ export const settings = {
     get: () => get<MotivationSettings>("/api/settings/motivation"),
     update: (s: MotivationSettings) => put<MotivationSettings>("/api/settings/motivation", s),
   },
-};
-
-// Presets
-export interface Preset {
-  name: string;
-  label: string;
-  config: {
-    synonyms: boolean;
-    examples: boolean;
-    alternatives: boolean;
-    equivalentNote: boolean;
-    connotationWarning: boolean;
-  };
-  isActive: boolean;
-}
-
-export const presets = {
-  list: () => get<Preset[]>("/api/settings/presets"),
-  create: (preset: Omit<Preset, "id">) => post<Preset>("/api/settings/presets", preset),
-  update: (id: string, preset: Partial<Preset>) => put<Preset>(`/api/settings/presets/${id}`, preset),
-  delete: (id: string) => del<void>(`/api/settings/presets/${id}`),
 };
 
 // Word-picker presets — curated angles offered in the bot's main menu

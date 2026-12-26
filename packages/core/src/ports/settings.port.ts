@@ -45,17 +45,8 @@ export interface AIGenerationDefaults {
   requestTimeoutMs: number;
 }
 
-export interface SrsConfig {
-  minEaseFactor: number;
-  defaultEaseFactor: number;
-}
-
 export interface NotificationDefaults {
   defaultTime: string;
-  defaultType: "suggested" | "srs" | "contextual" | "expressions";
-  inactivityDays: number;
-  /** Max number of daily notification times a user can configure. */
-  notificationTimesLimit: number;
 }
 
 export interface DictionaryConfig {
@@ -63,21 +54,7 @@ export interface DictionaryConfig {
   flashcardLimit: number;
 }
 
-export interface TranslationPresetConfig {
-  name: string;
-  label: string;
-  config: {
-    synonyms: boolean;
-    examples: boolean;
-    alternatives: boolean;
-    equivalentNote: boolean;
-    connotationWarning: boolean;
-  };
-  isActive: boolean;
-}
-
 export interface VideoVocabularyConfig {
-  monthlyLimit: number;
   /** Floor for the per-video phrase target (used for short videos). */
   minPhrases: number;
   /** Ceiling for the per-video phrase target (used for long videos). */
@@ -242,10 +219,8 @@ export interface SettingsPort {
    */
   getFallbackAIModel(): Promise<string | null>;
   getAIGenerationDefaults(): Promise<AIGenerationDefaults>;
-  getSrsConfig(): Promise<SrsConfig>;
   getNotificationDefaults(): Promise<NotificationDefaults>;
   getDictionaryConfig(): Promise<DictionaryConfig>;
-  getTranslationPresets(): Promise<TranslationPresetConfig[]>;
   getVideoVocabularyConfig(): Promise<VideoVocabularyConfig>;
   getTtsConfig(): Promise<TtsConfig>;
   getSttConfig(): Promise<SttConfig>;

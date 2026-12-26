@@ -36,25 +36,14 @@
               class="mt-0.5 size-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
             />
             <div>
-              <label :for="`s-${field.key}`" class="block text-sm font-medium text-gray-900">{{ field.label }}<span v-if="field.unused" class="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">Changes nothing today</span></label>
+              <label :for="`s-${field.key}`" class="block text-sm font-medium text-gray-900">{{ field.label }}</label>
               <p :id="`about-${field.key}`" class="text-sm text-gray-600">{{ field.about }}</p>
             </div>
           </div>
           <template v-else>
-            <label :for="`s-${field.key}`" class="block text-sm font-medium text-gray-900">{{ field.label }}<span v-if="field.unused" class="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">Changes nothing today</span></label>
+            <label :for="`s-${field.key}`" class="block text-sm font-medium text-gray-900">{{ field.label }}</label>
             <p :id="`about-${field.key}`" class="text-sm text-gray-600">{{ field.about }}</p>
-            <select
-              v-if="field.options"
-              :id="`s-${field.key}`"
-              v-model="form[field.key]"
-              :name="field.key"
-              :aria-describedby="`about-${field.key}`"
-              :class="INPUT"
-            >
-              <option v-for="option in field.options" :key="option.value" :value="option.value">{{ option.label }}</option>
-            </select>
             <input
-              v-else
               :id="`s-${field.key}`"
               v-model="form[field.key]"
               :name="field.key"
@@ -152,7 +141,6 @@ async function loadTab(group: SettingsGroup): Promise<void> {
     let data: SettingsRecord;
     if (group === "ai-defaults") data = toRecord(await settings.aiDefaults.get());
     else if (group === "notifications") data = toRecord(await settings.notifications.get());
-    else if (group === "srs") data = toRecord(await settings.srs.get());
     else if (group === "dictionary") data = toRecord(await settings.dictionary.get());
     else if (group === "motivation") data = toRecord(await settings.motivation.get());
     else data = toRecord(await settings.videoVocabulary.get());
@@ -205,18 +193,7 @@ async function save(): Promise<void> {
         requestTimeoutMs: Number(payload.requestTimeoutMs),
       });
     } else if (key === "notifications") {
-      await settings.notifications.update({
-        defaultTime: String(payload.defaultTime),
-        defaultType: String(payload.defaultType),
-        inactivityDays: Number(payload.inactivityDays),
-        // Left out, the API would put its own number back over the stored one.
-        ...("notificationTimesLimit" in payload && { notificationTimesLimit: Number(payload.notificationTimesLimit) }),
-      });
-    } else if (key === "srs") {
-      await settings.srs.update({
-        minEaseFactor: Number(payload.minEaseFactor),
-        defaultEaseFactor: Number(payload.defaultEaseFactor),
-      });
+      await settings.notifications.update({ defaultTime: String(payload.defaultTime) });
     } else if (key === "dictionary") {
       await settings.dictionary.update(payload);
     } else if (key === "motivation") {
@@ -231,7 +208,6 @@ async function save(): Promise<void> {
       });
     } else {
       await settings.videoVocabulary.update({
-        monthlyLimit: Number(payload.monthlyLimit),
         minPhrases: Number(payload.minPhrases),
         maxPhrases: Number(payload.maxPhrases),
         extractionModelId: String(payload.extractionModelId),

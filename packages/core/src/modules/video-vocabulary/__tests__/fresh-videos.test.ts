@@ -39,7 +39,6 @@ function setup(uploads: (nth: number) => ChannelVideo[], fit?: (prompt: string) 
     ai: { generateObject: choose as never },
     settings: {
       getVideoVocabularyConfig: async () => ({
-        monthlyLimit: 1,
         minPhrases: 1,
         maxPhrases: 1,
         extractionModelId: "light",
