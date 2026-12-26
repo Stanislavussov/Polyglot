@@ -52,7 +52,7 @@
 import { computed, ref } from "vue";
 import type { FeatureStatsRow } from "../lib/api";
 import { compareFeatures } from "../lib/feature-summary";
-import { COST_COLOR, featureName, money, percent, USE_COLOR, whole } from "../lib/feature-table";
+import { COST_COLOR, costText, featureName, money, percent, USE_COLOR, whole } from "../lib/feature-table";
 import SegmentedControl from "./ui/SegmentedControl.vue";
 
 const props = defineProps<{ features: FeatureStatsRow[]; total: FeatureStatsRow; selected: string | null }>();
@@ -65,9 +65,4 @@ const ORDERS = [
 const by = ref<(typeof ORDERS)[number]["value"]>("people");
 
 const compared = computed(() => compareFeatures(props.features, props.total, by.value));
-
-function costText(row: FeatureStatsRow): string {
-  if (row.unpricedCalls > 0) return row.costUsd > 0 ? `at least ${money(row.costUsd)}` : "Price not known";
-  return row.aiCalls === 0 ? "No AI" : money(row.costUsd);
-}
 </script>

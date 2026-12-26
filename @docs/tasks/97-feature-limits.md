@@ -7,6 +7,10 @@ its modes, the plan it starts with and today's numbers. Names and order are in `
 who has what is computed from the plans. A test fails when a new feature is missing from it. **Change** on a row moves the
 feature to another plan or role and sets its number per plan (`@docs/decisions/2026-12-25-features-move-in-the-admin-panel.md`).
 
+**Also built (2026-12-26):** **Who Spends What** (`/request-stats`): every person with what their AI calls cost and on what;
+opened, "12 of 30 today" for each of their limits. It is the usage half of "A person" below, and the real spending to
+size a budget per person by.
+
 ## Goal (owner)
 
 - Every feature has its own limit, because some cost many tokens and some almost none.

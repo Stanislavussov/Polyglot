@@ -72,6 +72,7 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from "vue";
 import { requestStats, type UserRequestCount, type UserRequestCountsResponse } from "../lib/api";
+import { personName } from "../lib/people-spending";
 import AlertMessage from "./ui/AlertMessage.vue";
 
 const dayOptions = [7, 14, 30, 60, 90] as const;
@@ -93,7 +94,7 @@ async function load(): Promise<void> {
 }
 
 function userLabel(user: UserRequestCount): string {
-  return user.username || `TG ${user.telegramId}`;
+  return personName({ ...user, id: user.userId });
 }
 
 function countFor(user: UserRequestCount, day: string): number {

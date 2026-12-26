@@ -172,7 +172,7 @@ module.exports = {
         path: "^packages/core/src/modules/([^/]+)/",
         // Modules with an explicit allow rule below are exempt from the default.
         pathNot:
-          "^packages/core/src/modules/(friends|climb-together|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|word-of-day|starter-words|game-phrases|promo|photo-words|photo-translate|word-explain|meme-talk|product-features|placement|learning-path|learning-topics|mentor|grammar-track)/",
+          "^packages/core/src/modules/(friends|climb-together|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|word-of-day|starter-words|game-phrases|promo|photo-words|photo-translate|word-explain|meme-talk|product-features|placement|learning-path|learning-topics|mentor|grammar-track|limit-use)/",
       },
       to: {
         path: "^packages/core/src/modules/",
@@ -492,6 +492,19 @@ module.exports = {
       to: {
         path: "^packages/core/src/modules/",
         pathNot: "^packages/core/src/modules/(meme-talk|entitlements|i18n)/",
+      },
+    },
+    {
+      name: "core-limit-use-allowlist",
+      comment:
+        "limit-use shows what a person has left of every limit, so it reads the numbers from each module that refuses by one. " +
+        "Nothing in core imports it back.",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/limit-use/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot:
+          "^packages/core/src/modules/(limit-use|entitlements|rate-limit|quick-lookup|photo-words|photo-translate|word-explain|meme-talk|video-vocabulary|conversation|lesson)/",
       },
     },
     {

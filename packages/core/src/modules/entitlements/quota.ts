@@ -49,6 +49,9 @@ export const AI_CALL_WEIGHTS = {
 
 export type AiCallType = keyof typeof AI_CALL_WEIGHTS;
 
+/** What a call is written under in the ledger, and what an allowance of its own is counted by. */
+export const ledgerTag = (callType: AiCallType): string => `[${callType}]`;
+
 export interface QuotaPorts {
   settings: SettingsPort;
   translationRequests: Pick<
@@ -176,6 +179,25 @@ export async function checkAiQuota(
   return ceilingDecision(usedCredits, requestedCredits, planLimit?.dailyCreditCeiling, day.end);
 }
 
+/** The month's translations: how many (null = no limit) and since when they are counted. */
+export async function translationMonth(
+  ports: Pick<QuotaPorts, "settings" | "subscriptions">,
+  user: QuotaSubject,
+): Promise<{ limit: number | null; start: Date; end: Date }> {
+  const { translationsPerMonth: limit } = resolveEntitlements({
+    audienceGroup: user.audienceGroup,
+    plan: user.subscriptionPlan,
+    planConfig: await ports.settings.getPlanLimit(user.subscriptionPlan),
+    planFeatures: [],
+  });
+  const unmeteredUntil = limit === null ? null : await ports.subscriptions?.findUnbilledEnd(user.id);
+  return {
+    limit,
+    start: resolveMeteredWindowStart(getMonthlyWindowStart(), unmeteredUntil),
+    end: getMonthlyWindowReset(),
+  };
+}
+
 /**
  * The translate gate: a monthly (calendar-UTC) allowance rebased on a trial that
  * ended this month, then the daily safety ceiling. Unlimited plans and internal
@@ -184,21 +206,10 @@ export async function checkAiQuota(
  */
 export async function checkTranslationQuota(ports: QuotaPorts, user: QuotaSubject): Promise<QuotaDecision> {
   const creditCost = 1;
-  const planConfig = await ports.settings.getPlanLimit(user.subscriptionPlan);
-  const entitlements = resolveEntitlements({
-    audienceGroup: user.audienceGroup,
-    plan: user.subscriptionPlan,
-    planConfig,
-    planFeatures: [],
-  });
-
-  if (entitlements.translationsPerMonth !== null) {
-    const unmeteredUntil = await ports.subscriptions?.findUnbilledEnd(user.id);
-    const windowStart = resolveMeteredWindowStart(getMonthlyWindowStart(), unmeteredUntil);
-    const usedCredits = await ports.translationRequests.getUserCreditsInWindow(user.id, windowStart);
-    if (usedCredits + creditCost > entitlements.translationsPerMonth) {
-      return { ok: false, reason: "plan", resetAt: getMonthlyWindowReset() };
-    }
+  const { limit, start, end } = await translationMonth(ports, user);
+  if (limit !== null) {
+    const usedCredits = await ports.translationRequests.getUserCreditsInWindow(user.id, start);
+    if (usedCredits + creditCost > limit) return { ok: false, reason: "plan", resetAt: end };
   }
 
   return checkDailyCeiling(ports, user, creditCost);
@@ -225,6 +236,17 @@ function smallestMentorAllowance(plans: readonly PlanLimitConfig[]): number {
   return sold.length > 0 ? Math.min(...sold) : 0;
 }
 
+/** Mentor turns a day; null = no cap. */
+export async function mentorDailyLimit(settings: SettingsPort, user: QuotaSubject): Promise<number | null> {
+  if (isUnlimitedRole(user.audienceGroup)) return null;
+  // `?? null`: a legacy fallback table predating the column reads as "no cap",
+  // never as "cap of undefined" (which would refuse every turn).
+  const own = (await resolvePlanLimit(settings, user.subscriptionPlan)).mentorDailyLimit ?? null;
+  // 0 means the plan is sold without the mentor. Every caller has checked the feature first, so whoever
+  // gets here had it opened personally: they get the allowance of the plans that do include it.
+  return own === 0 ? smallestMentorAllowance(await settings.getPlanLimits()) : own;
+}
+
 /**
  * Per-plan cap on mentor turns per day, on top of the credit meter: the mentor
  * model is priced above the translate default, so the unmetered Plus plan still
@@ -236,17 +258,21 @@ export async function checkMentorDailyQuota(
   ports: QuotaPorts,
   user: QuotaSubject,
 ): Promise<{ ok: true } | { ok: false; limit: number }> {
-  if (isUnlimitedRole(user.audienceGroup)) return { ok: true };
-  // `?? null`: a legacy fallback table predating the column reads as "no cap",
-  // never as "cap of undefined" (which would refuse every turn).
-  const own = (await resolvePlanLimit(ports.settings, user.subscriptionPlan)).mentorDailyLimit ?? null;
-  // 0 means the plan is sold without the mentor. Every caller has checked the feature first, so whoever
-  // gets here had it opened personally: they get the allowance of the plans that do include it.
-  const limit = own === 0 ? smallestMentorAllowance(await ports.settings.getPlanLimits()) : own;
+  const limit = await mentorDailyLimit(ports.settings, user);
   if (limit === null) return { ok: true };
   const { start } = await today(ports, user);
-  const used = await ports.translationRequests.countRequestsInWindow(user.id, "[mentor]", start);
+  const used = await ports.translationRequests.countRequestsInWindow(user.id, ledgerTag("mentor"), start);
   return used < limit ? { ok: true } : { ok: false, limit };
+}
+
+/** Grammar checks a day; null = no cap, 0 = the plan goes without. */
+export async function grammarCheckDailyLimit(settings: SettingsPort, user: QuotaSubject): Promise<number | null> {
+  if (isUnlimitedRole(user.audienceGroup)) return null;
+  const limit = (await resolvePlanLimit(settings, user.subscriptionPlan)).grammarCheckDailyLimit;
+  // A negative value is the column's "never configured" sentinel, which the deploy
+  // backfills before the bot starts; should one slip through, refusing is the cheap
+  // mistake — reading it as a number would never refuse anyone.
+  return limit === null ? null : Math.max(0, limit);
 }
 
 /**
@@ -259,15 +285,11 @@ export async function checkGrammarCheckDailyQuota(
   ports: QuotaPorts,
   user: QuotaSubject,
 ): Promise<{ ok: true } | { ok: false; limit: number }> {
-  if (isUnlimitedRole(user.audienceGroup)) return { ok: true };
-  const limit = (await resolvePlanLimit(ports.settings, user.subscriptionPlan)).grammarCheckDailyLimit;
+  const limit = await grammarCheckDailyLimit(ports.settings, user);
   if (limit === null) return { ok: true };
-  // A negative value is the column's "never configured" sentinel, which the deploy
-  // backfills before the bot starts; should one slip through, refusing is the cheap
-  // mistake — reading it as a number would never refuse anyone.
-  if (limit <= 0) return { ok: false, limit: 0 };
+  if (limit === 0) return { ok: false, limit };
   const { start } = await today(ports, user);
-  const used = await ports.translationRequests.countRequestsInWindow(user.id, "[grammarCheck]", start);
+  const used = await ports.translationRequests.countRequestsInWindow(user.id, ledgerTag("grammarCheck"), start);
   return used < limit ? { ok: true } : { ok: false, limit };
 }
 
@@ -282,7 +304,7 @@ export async function recordAiUsage(
 ): Promise<void> {
   await ports.translationRequests.logTranslationRequest(
     userId,
-    `[${callType}]`,
+    ledgerTag(callType),
     sourceLangCode,
     targetLangCodes,
     creditCost,

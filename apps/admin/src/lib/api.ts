@@ -371,6 +371,36 @@ export const featureStats = {
     get<FeatureStatsSlices>(`/api/stats/features/${feature}?${featureQuery(query)}`),
 };
 
+/** One person and what they spent, feature by feature. */
+export interface PersonSpending {
+  /** null: what is tied to no account. */
+  person: {
+    id: number;
+    username: string | null;
+    telegramId: number | null;
+    audienceGroup: AudienceGroup;
+    subscriptionPlan: string;
+  } | null;
+  features: FeatureStatsRow[];
+}
+
+/** One counter of a person, as the product itself counts it. */
+export interface LimitUse {
+  id: string;
+  used: number;
+  /** null = no limit. */
+  limit: number | null;
+  /** False: they have no access to it. */
+  included: boolean;
+  per: "day" | "month" | "lifetime";
+}
+
+export const peopleSpending = {
+  list: (days: string, team: boolean) =>
+    get<PersonSpending[]>(`/api/stats/people?${featureQuery({ days, channel: "", plan: "", team })}`),
+  limits: (userId: number) => get<LimitUse[]>(`/api/stats/people/${userId}/limits`),
+};
+
 export interface PracticeStepRow {
   /** A game or mode; `bot.<mode>` in the bot. */
   mode: string;

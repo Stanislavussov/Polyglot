@@ -7,6 +7,7 @@
  * - The team is left out unless asked for; so are other periods, places and plans.
  * - A period is compared with the one before it only when that one was recorded from its first day.
  * - Calls made outside any feature are shown, not lost; spoken words are counted as having no known price.
+ * - A person's spending is split by feature; what belongs to no account is a row of its own, so the total adds up.
  *
  * The database is shared by the whole lane, so every case is told apart by its own feature or plan.
  */
@@ -81,6 +82,29 @@ describe("feature stats (integration)", () => {
       [`learner #${one}`, 2],
       [`learner #${two}`, 1],
     ]);
+  });
+
+  it("says who spent what, feature by feature", async () => {
+    const plan = ownPlan();
+    const [one, two] = [await seedUser(), await seedUser("admin")];
+    await use(plan, one, "bot.photo");
+    await call(plan, { userId: one, feature: PHOTO, channel: "bot" });
+    await call(plan, { userId: one, feature: "mentor", channel: "web", cost_usd: 0.5 });
+    await call(plan, { userId: two, feature: "mentor", channel: "web" });
+    await call(plan, {});
+
+    const seen = async (includeTeam: boolean) =>
+      Object.fromEntries(
+        (await featureStatsRepository.byPerson({ days: 7, plan, includeTeam })).map(({ person, features }) => [
+          person?.id ?? "nobody",
+          Object.fromEntries(features.map(({ key, uses, aiCalls, costUsd }) => [key, [uses, aiCalls, costUsd]])),
+        ]),
+      );
+
+    const learner = { photo: [1, 1, 0.25], mentor: [0, 1, 0.5] };
+    const nobody = { [UNATTRIBUTED]: [0, 1, 0.25] };
+    expect(await seen(false)).toEqual({ [one]: learner, nobody });
+    expect(await seen(true)).toEqual({ [one]: learner, [two]: { mentor: [0, 1, 0.25] }, nobody });
   });
 
   it("splits one feature by day, place, plan and model", async () => {

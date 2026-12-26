@@ -1,4 +1,4 @@
-import type { FeatureChannel, ProductEvent } from "@polyglot/core";
+import type { AudienceGroup, FeatureChannel, ProductEvent } from "@polyglot/core";
 import { and, eq, exists, gte, inArray, isNull, lt, not, or, type SQL, sql } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 import { getDb } from "../connection.js";
@@ -62,6 +62,19 @@ export interface FeatureStatsSlices {
 }
 
 export interface FeatureStatsOverview extends FeatureStatsSlices {
+  features: FeatureStatsRow[];
+}
+
+/** One person and what they spent, feature by feature. */
+export interface PersonSpending {
+  /** null: calls and uses tied to no account (kids mode, a deleted account, work of our own). */
+  person: {
+    id: number;
+    username: string | null;
+    telegramId: number | null;
+    audienceGroup: AudienceGroup;
+    subscriptionPlan: string;
+  } | null;
   features: FeatureStatsRow[];
 }
 
@@ -207,6 +220,33 @@ async function topPeople(rows: FeatureStatsRow[]): Promise<FeatureStatsRow[]> {
   return top.map((row) => ({ ...row, key: [nameOf.get(row.key), `#${row.key}`].filter(Boolean).join(" ") }));
 }
 
+const personAndFeature = ({ person, feature }: Record<"person" | "feature", SQL<string>>) =>
+  sql<string>`${person} || ':' || ${feature}`;
+
+async function spendingByPerson(filter: FeatureStatsFilter): Promise<PersonSpending[]> {
+  const rows = join(
+    ...(await Promise.all([useRows(personAndFeature(USE), filter), callRows(personAndFeature(CALL), filter)])),
+  );
+  const byPerson = new Map<string, FeatureStatsRow[]>();
+  for (const row of rows) {
+    const [person = NOBODY, feature = UNATTRIBUTED] = row.key.split(":");
+    byPerson.set(person, [...(byPerson.get(person) ?? []), { ...row, key: feature }]);
+  }
+  const ids = [...byPerson.keys()].filter((key) => key !== NOBODY).map(Number);
+  const people = await getDb()
+    .select({
+      id: users.id,
+      username: users.username,
+      telegramId: users.telegramId,
+      audienceGroup: users.audienceGroup,
+      subscriptionPlan: users.subscriptionPlan,
+    })
+    .from(users)
+    .where(inArray(users.id, ids));
+  const personOf = new Map(people.map((person) => [String(person.id), person]));
+  return [...byPerson].map(([key, features]) => ({ person: personOf.get(key) ?? null, features }));
+}
+
 /** A period only half recorded would make every change look like growth. */
 async function previousTotal(filter: FeatureStatsFilter, feature?: string): Promise<FeatureStatsRow | null> {
   const recordedBefore = await getDb()
@@ -258,6 +298,9 @@ export const featureStatsRepository = {
     ]);
     return { features: join(uses, calls), ...whole };
   },
+
+  /** Everybody who used something or cost something in the period. */
+  byPerson: spendingByPerson,
 
   detail: (feature: string, filter: FeatureStatsFilter): Promise<FeatureStatsSlices> => slices(filter, feature),
 };
