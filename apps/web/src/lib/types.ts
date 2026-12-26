@@ -618,9 +618,15 @@ export interface LevelSummary {
   text: string;
 }
 
+/** The levels the test can find, and a learner can say they have. */
+export type OwnLevel = Exclude<GoalLevel, "C2">;
+
 export interface PathLanguage {
   lang: string;
-  level: LevelSummary | null;
+  /** `from`: the level reached; null: only starting. */
+  level: (LevelSummary & { from: OwnLevel | null }) | null;
+  /** The test itself was taken, not only a level named. */
+  tested: boolean;
   /** When the test may be taken again; null: now. */
   opensAt: string | null;
   /** Null until the level is known. */
@@ -755,6 +761,8 @@ export interface PathHistory {
 
 export interface PathPatch {
   lang: string;
+  /** The level the learner says they have; null: only starting. */
+  level?: OwnLevel | null;
   minutes?: PathMinutes;
   skill?: { id: string; done: boolean };
   practicedToday?: boolean;

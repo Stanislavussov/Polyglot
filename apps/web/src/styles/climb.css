@@ -1,31 +1,54 @@
 /* What the two pictures of the Ascent share: the ridge with the levels, and the near hill of a short route. */
 .climb {
-  --tone: color-mix(in srgb, var(--color-kids-blue) 34%, var(--color-monster-graphite));
   position: relative;
   overflow: hidden;
+  background: linear-gradient(var(--sky), var(--low));
 }
-.climb.night {
+/* The light of the hour: the sky above, the sky over the ridge, and how much of it the slopes take on (--tone). */
+.dawn {
+  --sky: color-mix(in srgb, var(--color-kids-blue) 30%, var(--color-monster-graphite));
+  --low: color-mix(in srgb, var(--clay) 60%, var(--gold));
+  --tone: color-mix(in srgb, var(--clay) 45%, var(--slate));
+}
+.day {
+  --sky: color-mix(in srgb, var(--color-kids-blue) 52%, var(--color-monster-graphite));
+  --low: color-mix(in srgb, var(--color-kids-blue) 34%, var(--paper));
+  --tone: color-mix(in srgb, var(--color-kids-blue) 34%, var(--color-monster-graphite));
+}
+.dusk {
+  --sky: color-mix(in srgb, var(--slate) 62%, var(--ink));
+  --low: color-mix(in srgb, var(--color-monster-ginger) 62%, var(--color-monster-graphite));
+  --tone: color-mix(in srgb, var(--clay) 50%, var(--ink));
+}
+.night {
+  --sky: color-mix(in srgb, var(--color-kids-blue) 14%, var(--ink));
+  --low: color-mix(in srgb, var(--color-kids-blue) 30%, var(--ink));
   --tone: color-mix(in srgb, var(--color-kids-blue) 26%, var(--ink));
 }
-.sun {
-  fill: color-mix(in srgb, var(--gold) 80%, var(--tone));
+.winter {
+  --land: color-mix(in srgb, var(--color-kids-blue) 20%, color-mix(in srgb, var(--color-monster-silver) 60%, var(--color-monster-graphite)));
 }
-.night .sun {
-  fill: var(--paper);
+.spring {
+  --land: color-mix(in srgb, var(--color-monster-green) 62%, var(--color-monster-yellow));
 }
-.stars {
-  fill: var(--light);
-  opacity: 0.7;
+.summer {
+  --land: color-mix(in srgb, var(--color-monster-green) 74%, var(--color-monster-ginger));
+}
+.autumn {
+  --land: color-mix(in srgb, var(--color-monster-ginger) 70%, var(--color-monster-yellow));
 }
 .far {
-  fill: color-mix(in srgb, var(--tone) 78%, var(--light));
-  opacity: 0.45;
+  fill: color-mix(in srgb, var(--tone) 72%, var(--low));
+}
+.snow {
+  fill: color-mix(in srgb, var(--light) 72%, var(--tone));
 }
 .mid {
-  fill: color-mix(in srgb, var(--tone) 84%, var(--ink));
+  fill: color-mix(in srgb, var(--land) 40%, var(--tone));
 }
+/* Dark in every light and season: the names of the levels stand on it. */
 .near {
-  fill: color-mix(in srgb, var(--tone) 34%, var(--ink));
+  fill: color-mix(in srgb, color-mix(in srgb, var(--land) 60%, var(--tone)) 42%, var(--ink));
 }
 .shade {
   fill: var(--ink);

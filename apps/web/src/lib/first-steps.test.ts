@@ -99,21 +99,19 @@ describe("the offer to install the app", () => {
     expect(other.installOfferDue.value).toBe(false);
   });
 
-  it("comes on the visit after the last step", async () => {
-    const last = await visit();
-    last.arrive({ firstSteps: { ...all, picked: false }, profile: ownProfile, installOfferDue: true });
-    last.markStep("picked");
-    expect(last.openSteps.value).toEqual([]);
-    expect(last.installOfferDue.value).toBe(false);
-    await nextTick();
-    expect((await visit()).installOfferDue.value).toBe(true);
+  it("is due once the last step is done", async () => {
+    const { arrive, markStep, openSteps, installOfferDue } = await visit();
+    arrive({ firstSteps: { ...all, picked: false }, profile: ownProfile, installOfferDue: true });
+    expect(installOfferDue.value).toBe(false);
+    markStep("picked");
+    expect(openSteps.value).toEqual([]);
+    expect(installOfferDue.value).toBe(true);
   });
 
-  it("comes on the visit after the list was put away, without the level test in its place", async () => {
+  it("is due once the list is put away, and the level test is not asked for in its place", async () => {
     const closing = await visit();
     closing.arrive({ firstSteps: { ...none }, offersLevelTest: true, installOfferDue: true });
     closing.hideFirstSteps();
-    expect(closing.installOfferDue.value).toBe(false);
     await nextTick();
     const next = await visit();
     next.arrive({ firstSteps: { ...none }, offersLevelTest: true, installOfferDue: true });

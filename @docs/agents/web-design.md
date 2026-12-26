@@ -13,8 +13,16 @@ simple, minimal, large — "broad strokes", sized like the Google Store
    "Interval: 3 d · Reviews: 2"). When a detail needs explaining, remove it instead.
 1. **Large and calm.** Big type, generous spacing, few elements per screen. When unsure,
    go one step bigger and remove something rather than add.
-2. **One thing is the focus.** Each screen and each card has one obvious main element
-   (the word, the rating block, the primary button). Everything else is quieter.
+2. **One explicit action, no noise** (owner, 2026-12-26). Each screen has one obvious main element (the word, the rating
+   block, the primary button), and its button says what it does: "Review words", never "Continue" or "Start" where it is not
+   clear with what. So:
+   - one filled button (`.btn-primary`) on a screen; a second way to do the same is not put beside it, it stays where it lives
+     (a game in Games);
+   - a line that can be pressed needs no arrow when the button beside it does the same;
+   - lines, dots, frames, captions and counters that change nothing the learner does are taken out;
+   - a figure says what is left to do ("Words left: 10"), not a ratio to work out ("10 of 20").
+   The rest is quieter or folded away. Before adding an element, name what it lets the learner do that nothing else on the
+   screen does; without an answer it is left out.
 3. **No decoration for its own sake.** No arrows, emoji, or ornaments as UI — in templates and in
    `web.*` strings alike. The one exception is a person's own emoji: a reaction to a friend's word. Icons come
    from `lucide-vue-next`; language flags only through `LangFlag` / `LangBadge`.
@@ -24,7 +32,7 @@ simple, minimal, large — "broad strokes", sized like the Google Store
    `LangBadge` for a language label, `.card`, `.btn-primary`, `.btn-secondary`, `.field`,
    `.page-title` (every page's `h1`, no exceptions — the loading page draws it too), `BackLink` above a
    sub-page's title (it leads to where the learner came from, `lib/came-from.ts`; its `href` is only for a page opened
-   directly, and an address is opened in place with `openAddress`, never a bare `pushState`), `LibraryRow` for a saved video or article, `TopStrip`, `BottomSheet`,
+   directly, and an address is opened in place with `openAddress`, never a bare `pushState`), `LibraryRow` for a saved video or article, `BannerLine`, `BottomSheet`,
    `DaysBar` for days towards a reward, `RewardShelf` for the rewards (emblems, not cartoons:
    `AGENTS.md` rule 10).
 6. **Appear and leave smoothly.** A block that comes or goes above other content (a banner, the
@@ -41,12 +49,23 @@ simple, minimal, large — "broad strokes", sized like the Google Store
    day's plan, `PathBar` goes with them over the site (`lib/path-stage.ts`; not over the Path itself, the account, paying
    and the games) until the day is done or they put it away. A skill of the Path is a screen of the same page
    (`/path/?lang=en&skill=B2.2.1`, `PathScene`): the scene and its three aims, then the talk under them. No monster beside page titles.
-8. **The strip above the page is silent by default.** It shows only news, decided by `lib/top-strip.ts`:
-   a reward just earned (`TopStrip`, any page, once), once after signing up with a passkey the advice
-   to add a second way to sign in (`lib/second-way.ts`, Translate only), or the install offer (`InstallBanner`, Translate only). No standing goals or progress there.
-   Above it, while the site is in beta, `BetaBar` stands on every page but onboarding and cannot be closed (owner,
-   2026-12-24): it opens the feedback form (`ReportSheet`) in place. The sign-in page only says "beta", with no link:
-   the form needs an account.
+8. **One banner at a time** (owner, 2026-12-26). Whatever asks for attention above a page goes through `SiteBanner`, in one
+   place under the header; `lib/banner.ts` holds the order and says who has it. A new one is a line in that list, never a
+   block of its own on a page.
+   1. **Needed now**, on any page: no internet, a new version.
+   2. **News, told once:** reminders moved to the app, a reward just earned (any page but Progress and the Path); on
+      Translate only, reminders offered to the installed app and the second way to sign in (`lib/second-way.ts`).
+   3. **Invitations**, on the start page only: the first steps (among friends too), the short route (`RouteOffer`), installing
+      the app. One a visit: once it is answered, no other takes its place until the next visit. The route and the app, passed by
+      on three days, rest for a week, and the next one gets its turn.
+   4. **Nothing to say:** `BetaBar`, on every page but the onboarding while the site is in beta. It cannot be closed (owner,
+      2026-12-24) and only gives its place up while something else stands there. It opens the feedback form (`ReportSheet`)
+      in place. The sign-in page only says "beta", with no link: the form needs an account.
+
+   The first two and the beta line are one line of one size (`BannerLine`), so changing places moves nothing; an invitation is a
+   card, low enough on a phone to leave the page's own box on the first screen. The loading page keeps the room of the last
+   visit's banner (`lib/banner-memory.ts`). Not counted: the bar of a test account and `PathBar`, which are tools.
+   `PAGES=banners` of the visual audit walks through them all. Why: `@docs/decisions/2026-12-26-one-banner-at-a-time.md`.
 
 ## Colour
 
@@ -204,6 +223,8 @@ checked is named in the reply. A bug the owner finds on a device becomes a row h
 | With a day of the Path under way, open the page and scroll it | The Path's bar, the page's own buttons, the dock and the header never overlap (`PATH_STARTED=1`, `watchClashes` in the audit) |
 | Go through a day of the Path by its buttons alone, leaving it half-way in every stage | Each screen has one way on; coming back continues with the same card, words or scene (`pathDayWalk`) |
 | Open it from two other pages, then directly by its address, and press the link above the title | It names and opens the page the learner came from, as they left it; opened directly, the section above (`BackLink`; `rulesWalk`, `pathStageWalk`, `came-from.test.ts`) |
+| Look at the first screen for three seconds and say what to press | One answer, and its words say what will happen (`actions` in the audit: one filled button on the first screen) |
+| Cover each line, icon and caption in turn | Something the learner needs is lost; what is not missed is taken out |
 | Look for anything round, outlined or filled that does nothing when pressed | There is none: text that only informs is plain (`noFalseButtons` on the Path) |
 | Slow network, then offline | A loading state, then an error with a way to retry; nothing typed is lost |
 
@@ -641,19 +662,28 @@ question or the day, then one floating button.
   "Short route" (`pathTitle`), the Ascent is named nowhere, and the main button at the end is another route. Until such a learner sets out,
   the menu says Progress and no bar stands over the site. A new text about the plan is read as both of them would: `ACCESS='{"path":"off"}'` in the audit.
 - **The picture says where the learner is:** marks for the levels, the flag on the goal, a light between two marks that
-  climbs with every step ticked and passes a mark only by the test. With the day done it is night and a tent is lit. Its
+  climbs with every step ticked and passes a mark only by the test. With the day done a tent is lit. Its
   colours are those of the other pictures (`styles/picture.css`); all it says stands in words beside it.
+  The sky and the slopes are the learner's own (owner, 2026-12-26; `lib/sky.ts`): the sun by day, low at dawn and dusk, the
+  moon at night; snow in winter, green in spring and summer, ochre in autumn, turned round south of the equator. The slope
+  under the names of the levels stays dark in all of them. The hill of a short route has the same sky (`ClimbSky`). See each with `NOW=` in the audit.
 - **One set of words:** the Ascent is the whole, the *level* where the learner is, the *goal* the level they choose, a
   *step* one "I can", the *plan* what to do today. No "programme", "training" or "path" on the screen.
 - **The page is very simple** (owner, 2026-12-26: "clear, with no needless texts and elements"): the day with its one button,
-  then one card of at most five short rows, all shut: the summary when there is one, the steps (with the test at their end),
-  climbing together, the history, the plan's settings (goal and pace, topics, reminders). Only a friend waiting for an answer
+  then one card of at most five short rows, all shut: the summary when there is one, the steps, climbing together,
+  the history, the plan's settings (level, goal and pace; topics; reminders). Only a friend waiting for an answer
   opens a row by itself. Something new goes inside a row, never into a card of its own; `staysSimple` in the audit counts.
   The figures and the achievements are on `/progress/` (`ProgressView`), one tap from the history.
+- **The level is the learner's to say** (`PathLevel`; owner, 2026-12-26: "I skipped the test and stand at A1, but I want C1"). Level, test,
+  goal and pace are one row of the settings; a link among the steps, where one looks for it, opens that row at the level.
 - **Today comes first.** The day has at most three parts (`dayParts`): repeating, new words (saving them, then learning them),
-  the scene of the current step (`PathScene`). Only the one to do now has its count beside it. So there is no list of modes.
-  Under the button one quiet link does the words to repeat or to learn in a game instead (`gameOf` in `lib/path-stage.ts`):
-  the snake to repeat, "Feed the monster" to learn, in the language of the plan and under the same `?path=`.
+  the scene of the current step (`PathScene`). Only the one to do now has a figure: how many words are left. The button says
+  what it does ("Review words", `TASK_ACTION`), never "Start" or "Continue" (owner, 2026-12-26: under "10 of 20" it was not
+  clear what to do). So there is no list of modes.
+  Each part still to do is a link as well, in any order; a part done is only text (owner, 2026-12-26).
+  One explicit action, no noise (owner, 2026-12-26): no arrows and no joining lines among the parts, no lines between the rows
+  below, and nothing else to press beside the button. The words can be played from Games; every answer there counts for the day.
+  A part done stays done: words that come due after the day's first answer wait for tomorrow (`countForDay`).
 - **One button leads through the day** (owner, 2026-12-26: "after a round it is not clear what to do next"). A stage has no
   rounds: it deals cards until the plan has its words, only the words the plan counts (`/review/next?learnt=1`,
   `?unlearnt=1`, always with the plan's `lang`), then says "Done", what comes next, and has "Next"; no figures of how it went. After the last stage come
@@ -709,7 +739,7 @@ browser first. A browser with its own install window gets that window instead.
 It is offered on the Translate page by `InstallBanner`, one pill as wide as its words: the app's icon, "Install
 the app" and a cross. Never during onboarding, in an account's first three days, or on a visit that still had "First steps"
 open: the learner first finds out what the site is for. "Not now" waits a week, "Don't show again",
-finishing or installing stop it. Settings → Install the app opens the guide any time.
+finishing or installing stop it; passed by on three days, it rests for a week (One banner at a time). Settings → Install the app opens the guide any time.
 Where the app is known to be installed, both the banner and the Settings row are gone: inside the app itself, and in Chrome
 and Edge, which answer `getInstalledRelatedApps` (the manifest's `related_applications`; its `id` is production's address,
 so on a computer the dev site does not recognise itself). Safari never tells, so there the banner stops only once answered.

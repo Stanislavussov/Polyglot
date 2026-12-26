@@ -5,6 +5,7 @@
  *   Ascent are refused; with the short routes switched off as well every route is refused and the start page offers nothing;
  * - the server never says which option is right; the last answer stores the result, and sent again stores nothing more;
  * - the real level is its own fact: the goal level in the settings stays as it was;
+ * - the learner may name their own level instead, any day: the plan follows it, the goal stays, the test stays open;
  * - a language the learner does not learn, and answers that fit no test, are refused;
  * - after the test there is a plan: a goal, things for today and the skills of the level by stage, in the interface
  *   language; a skill ticked is kept beside those of other levels, and the steps ticked before the skills still count;
@@ -400,6 +401,32 @@ describe("web level test", () => {
     const rated = await call("POST", `/api/review/${known}`, { rating: "again", seen: [known], learnt: true });
     expect(rated.body).toMatchObject({ card: null });
     expect(await review()).toMatchObject({ count: 1, target: 1, done: true });
+  });
+
+  // @business Whoever skipped the test is not held at A1: they name their level and their goal, and may still take the test.
+  it("lets the learner name their level, and plans from it", async () => {
+    const { call, userId } = await setUp("tester");
+    type Path = {
+      languages: { level: { from: string | null }; tested: boolean; plan: { level: string; goal: string } }[];
+    };
+    const now = async () => ((await call("GET", "/api/path")).body as Path).languages[0];
+    await call("POST", "/api/path/level", { lang: "en", answers: "new" });
+    await userRepository.setLanguageLevel(userId, "en", "C1");
+    expect(await now()).toMatchObject({ level: { from: null }, tested: false, plan: { level: "A1", goal: "C1" } });
+
+    const named = await call("PUT", "/api/path", { lang: "en", level: "B2" });
+    expect((named.body as Path).languages[0]).toMatchObject({
+      level: { from: "B2" },
+      tested: false,
+      plan: { level: "C1", goal: "C1" },
+    });
+    expect((await call("PUT", "/api/path", { lang: "en", level: "C2" })).status).toBe(400);
+    expect((await call("GET", "/api/me")).body).toMatchObject({ offersLevelTest: false });
+
+    await call("POST", "/api/path/level", { lang: "en", answers: "xxxxxxxxxxxx" });
+    expect(await now()).toMatchObject({ level: { from: null }, tested: true, plan: { level: "A1", goal: "C1" } });
+    await call("PUT", "/api/path", { lang: "en", level: null });
+    expect(await placementRepository.all(userId)).toHaveLength(3);
   });
 
   it("keeps the learner's words to themselves, and to nobody else", async () => {

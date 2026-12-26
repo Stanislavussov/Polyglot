@@ -3,11 +3,17 @@ import type { AudienceGroup } from "../../ports/user.repository.js";
 import { isUnlimitedRole } from "../entitlements/index.js";
 import { t } from "../i18n/index.js";
 import type { SupportedLang } from "../i18n/types.js";
-import { type PlacementRange, playPlacement } from "./placement.js";
-import { PLACEMENT_LANGUAGES, type PlacementQuestion } from "./questions.js";
+import { type PlacementRange, playPlacement, rangeAbove } from "./placement.js";
+import { PLACEMENT_LANGUAGES, type PlacementLevel, type PlacementQuestion } from "./questions.js";
 
 /** Sent instead of answers by a learner who only begins: no test, the very first level. */
 export const PLACEMENT_BEGINNER = "new";
+
+/** Kept instead of answers when the learner named their level in the plan's settings. */
+export const PLACEMENT_OWN = "own";
+
+const isTest = ({ answers }: Pick<PlacementResult, "answers">): boolean =>
+  answers !== PLACEMENT_BEGINNER && answers !== PLACEMENT_OWN;
 
 const RETAKE_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -23,17 +29,27 @@ export type PlacementStep =
 
 export const hasPlacementTest = (lang: string): boolean => PLACEMENT_LANGUAGES.includes(lang);
 
+/** Where the learner stands in one language, from all their results (the oldest first): the level, and the last real test. */
+export function placementOf(
+  results: readonly PlacementResult[],
+  lang: string,
+): { last: PlacementResult | undefined; test: PlacementResult | undefined } {
+  const mine = results.filter((result) => result.lang === lang);
+  return { last: mine.at(-1), test: mine.filter(isTest).at(-1) };
+}
+
 /**
  * When the test opens again, or null when it is open. The questions are the same every time, so a month has to pass; not
- * for a tester, who takes it to read the questions, nor for someone who never took it and only said "I am starting".
+ * for a tester, who takes it to read the questions, nor for someone who never took it. `test`: the last one really taken,
+ * or naming another level in the settings would open it at once.
  */
 export function placementOpensAt(
-  last: Pick<PlacementResult, "answers" | "takenAt"> | undefined,
+  test: Pick<PlacementResult, "takenAt"> | undefined,
   { audienceGroup }: Pick<Learner, "audienceGroup">,
   now: Date,
 ): Date | null {
-  if (!last || last.answers === PLACEMENT_BEGINNER || isUnlimitedRole(audienceGroup)) return null;
-  const until = new Date(last.takenAt.getTime() + RETAKE_MS);
+  if (!test || isUnlimitedRole(audienceGroup)) return null;
+  const until = new Date(test.takenAt.getTime() + RETAKE_MS);
   return until > now ? until : null;
 }
 
@@ -44,12 +60,12 @@ export async function takePlacement(
 ): Promise<PlacementStep | null> {
   const { learner, lang, answers, now } = input;
   if (!hasPlacementTest(lang)) return null;
-  const last = (await repo.latest(learner.id)).find((result) => result.lang === lang);
+  const { last, test } = placementOf(await repo.all(learner.id), lang);
   // The last answer sent twice: the same result, not a second test and not "come back in a month".
   if (last?.answers === answers && now.getTime() - last.takenAt.getTime() < RETAKE_MS) {
     return { status: "done", range: { from: last.from, to: last.to } };
   }
-  const until = placementOpensAt(last, learner, now);
+  const until = placementOpensAt(test, learner, now);
   if (until) return { status: "wait", until };
 
   const play =
@@ -59,6 +75,22 @@ export async function takePlacement(
   if (play?.status !== "done") return play;
   await repo.add({ userId: learner.id, lang, ...play.range, answers, missed: play.missed });
   return { status: "done", range: play.range };
+}
+
+/**
+ * The level by the learner's own word, `from` null being the very start: any day, whatever the test said. The same level
+ * again changes nothing, for a new result begins the plan anew. False: no such language here.
+ */
+export async function nameOwnLevel(
+  repo: PlacementRepository,
+  { userId, lang, from }: { userId: number; lang: string; from: PlacementLevel | null },
+): Promise<boolean> {
+  if (!hasPlacementTest(lang)) return false;
+  const { last } = placementOf(await repo.all(userId), lang);
+  if (!last || last.from !== from) {
+    await repo.add({ userId, lang, ...rangeAbove(from), answers: PLACEMENT_OWN, missed: [] });
+  }
+  return true;
 }
 
 /** The result in words. No points and no count of right answers: the owner's rule for the whole Path. */

@@ -1,4 +1,5 @@
 import type { TEAM_REWARDS } from "@polyglot/core/rewards";
+import { type Light, lightAt } from "./sky";
 
 type TeamStep = (typeof TEAM_REWARDS)[number]["days"];
 
@@ -13,7 +14,6 @@ const PLACES = {
 const FIRST_PLACE = "hills";
 
 export type Place = typeof FIRST_PLACE | (typeof PLACES)[TeamStep][number];
-export type Light = "dawn" | "day" | "dusk" | "night";
 
 /** What passes by in the sky. Five of them and 4, 8 or 12 places, so a pair comes back after 20 days at the soonest. */
 const PASSERS_BY = ["birds", "clouds", "balloon", "plane", "snow"] as const;
@@ -30,12 +30,6 @@ export interface Cover {
 export function placesFor(teamDays: number): readonly Place[] {
   const earned = Object.entries(PLACES).flatMap(([days, places]) => (teamDays >= Number(days) ? places : []));
   return earned.length > 0 ? earned : [FIRST_PLACE];
-}
-
-function lightAt(hour: number): Light {
-  if (hour < 5 || hour >= 22) return "night";
-  if (hour < 9) return "dawn";
-  return hour < 18 ? "day" : "dusk";
 }
 
 /** A new place every day, every place once before any comes back, the same for all members; its light follows the learner's own clock. */

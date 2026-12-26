@@ -79,70 +79,13 @@
     <main tabindex="-1" class="relative flex min-w-0 flex-1 flex-col outline-none">
       <!-- In onboarding too: walking it is what a test account is for. -->
       <TestAccountBar />
-      <!-- No way to close it while the site is in beta. Not in onboarding, which has one thing to finish. -->
-      <BetaBar v-if="!onboarding" />
-      <!-- Silent by default: a reward just earned shows once, the install offer only on the start page, never over a task. -->
-      <Transition name="collapse">
-        <div v-if="stripNews" class="collapse-box">
-          <div>
-            <TopStrip
-              v-if="stripNews === 'second-way'"
-              :text="t('web.passkey.strip')"
-              href="/settings/"
-              :hide-label="t('web.push.noticeClose')"
-              @open="openSecondWay"
-              @hide="endSecondWayOffer"
-            />
-            <TopStrip
-              v-else-if="stripNews === 'reward'"
-              :text="t('web.rewards.new', { name: rewardNames(newRewards) })"
-              href="/progress/"
-              :hide-label="t('web.push.noticeClose')"
-              @open="navigate('progress')"
-              @hide="markRewardsSeen"
-            />
-            <InstallBanner v-else @install="acceptInstallOffer" @later="answerInstallOffer('later')" />
-          </div>
-        </div>
-      </Transition>
-      <div v-if="updateReady || offline" class="mx-auto max-w-6xl px-4 pt-3 sm:px-6 md:px-8">
-        <div v-if="updateReady" class="flex flex-wrap items-center gap-2 rounded-2xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-fg">
-          <RefreshCw class="size-5 shrink-0" aria-hidden="true" />
-          <span class="min-w-0 flex-1">{{ t("web.pwa.updateText") }}</span>
-          <button type="button" class="btn-primary" @click="applyUpdate">{{ t("web.pwa.updateButton") }}</button>
-        </div>
-        <p v-else role="status" class="flex items-center gap-2 rounded-2xl bg-surface-muted px-4 py-3 text-sm text-ink-muted">
-          <WifiOff class="size-5 shrink-0" aria-hidden="true" />
-          <span class="min-w-0 flex-1">{{ t("web.pwa.offline") }}</span>
-        </p>
-      </div>
-      <div v-if="pushOffer || pushSwitched" class="mx-auto max-w-6xl px-4 pt-3 sm:px-6 md:px-8">
-        <div v-if="pushOffer" class="flex flex-wrap items-center gap-2 rounded-2xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-fg">
-          <span class="min-w-0 flex-1">{{ t("web.push.bannerText") }}</span>
-          <button type="button" class="btn-primary" @click="acceptPushOffer">{{ t("web.push.bannerEnable") }}</button>
-          <button type="button" class="btn-secondary" @click="declinePushOffer">{{ t("web.push.bannerDismiss") }}</button>
-        </div>
-        <p v-else role="status" class="flex items-center gap-2 rounded-2xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-fg">
-          <span class="min-w-0 flex-1">{{ t("web.push.switched") }}</span>
-          <button type="button" class="-my-2 grid size-11 shrink-0 place-items-center rounded-full hover:bg-surface" :aria-label="t('web.push.noticeClose')" @click="pushSwitched = false">
-            <X class="size-4" aria-hidden="true" />
-          </button>
-        </p>
-      </div>
+      <SiteBanner :page="page" :address="address" @navigate="navigate" @start="startStep" />
       <!-- Phones: room under the page for the quick buttons. A flex column that fills the screen, so a chat page can
            set its question box at the foot of the screen even when the conversation is short. -->
       <div
         class="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-[calc(var(--dock-h)+var(--bar-room,0px)+1.5rem)] pt-6 sm:px-6 md:px-8 md:py-10"
         :style="{ '--dock-h': `${dockHeight + pathBarHeight}px`, '--bar-gap': pathBarHeight ? '0.5rem' : undefined }"
       >
-        <!-- Folds away: the last step may be done right under it. -->
-        <Transition name="collapse">
-          <div v-if="stepsLeft.length" class="collapse-box">
-            <div><FirstSteps class="mb-6" :steps="stepsLeft" @start="startStep" @hide="hideFirstSteps" /></div>
-          </div>
-        </Transition>
-        <!-- One invitation at a time: the first steps come first. -->
-        <LevelOffer v-if="!stepsLeft.length && page === 'translate' && levelOffered" class="mb-6" @open="navigate('path')" @hide="hideLevelOffer" />
         <LockedPage v-if="closedPage" :id="closedPage" :title="t(pageTitle(page))" />
         <component :is="content" v-else :key="`${address}#${visit}`" />
         <PathBar v-if="(pathStage && !isGamesPage(page)) || ((!me || followsPath) && isGuided(page))" :stage="pathStage" :page="page" @go="follow" />
@@ -162,50 +105,23 @@
 <script setup lang="ts">
 import { isGroupedFeatureId } from "@polyglot/core/paid-features";
 import { DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from "reka-ui";
-import { Menu, PanelLeft, RefreshCw, WifiOff, X } from "lucide-vue-next";
+import { Menu, PanelLeft, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { api } from "../lib/api";
 import { followFriendNews, friendNews } from "../lib/friend-news";
 import { resumeSaves } from "../lib/background-saves";
 import { loadMe, me } from "../lib/me-store";
-import { markRewardsSeen, rewardNames } from "../lib/rewards";
 import { drawerSwipeAction, type SwipePoint } from "../lib/drawer-swipe";
 import { useTouchScrollLock } from "../lib/touch-scroll-lock";
 import { arrive, openAddress } from "../lib/came-from";
 import { navigationStep } from "../lib/navigation";
 import { PAGE_PATH, pageAt } from "../lib/pages";
 import { t } from "../lib/i18n";
-import {
-  decideAutoSwitch,
-  dismissOffer,
-  isStandalone,
-  markSwitchNoticeShown,
-  offerDismissed,
-  pushPermission,
-  pushSupported,
-  subscribeThisDevice,
-  switchNoticeShown,
-} from "../lib/push";
-import { type FirstStepId, hideFirstSteps, installOfferDue, openSteps, returnToFirstSteps } from "../lib/first-steps";
-import { hideLevelOffer, levelOffered } from "../lib/level-offer";
-import { shouldOfferGuide } from "../lib/install-guide";
-import { inviteTokenIn } from "../lib/invite-link";
-import {
-  answerInstallOffer,
-  applyUpdate,
-  currentGuideKind,
-  installOfferAnswered,
-  offline,
-  openInstallGuide,
-  promptInstall,
-  readGuideOffer,
-  registerServiceWorker,
-  updateReady,
-} from "../lib/pwa-runtime";
+import { type FirstStepId, returnToFirstSteps } from "../lib/first-steps";
+import { registerServiceWorker } from "../lib/pwa-runtime";
 import { ownMonster, restoreOwnMonster } from "../lib/own-monster";
 import { showTabIcon } from "../lib/monster-icon";
-import { toast } from "../lib/toast";
-import { loadSettings, reminders, restoreSettings, settings } from "../lib/settings-store";
+import { loadSettings, restoreSettings } from "../lib/settings-store";
 import { restoreTriedOut } from "../lib/tried-out";
 import type { PageName } from "../lib/types";
 import { flushOutbox } from "../lib/outbox";
@@ -213,12 +129,8 @@ import { followsPath, hasPlan, pageTitle, pathTitle } from "../lib/path-choice";
 import { isGamesPage } from "../lib/learn-modes";
 import { isGuided, pathStageIn } from "../lib/path-stage";
 import { modeOfPage, practiceStep } from "../lib/practice-log";
-import { askForSignInSheet, endSecondWayOffer, secondWayOffer } from "../lib/second-way";
-import { topStripNews } from "../lib/top-strip";
 import { welcomeUrl } from "../lib/return-path";
 import { dockHeight, pathBarHeight } from "../lib/mobile-dock";
-import BetaBar from "./BetaBar.vue";
-import FirstSteps from "./FirstSteps.vue";
 import FirstStepSheet from "./FirstStepSheet.vue";
 import ConnectExtensionView from "./ConnectExtensionView.vue";
 import DictionaryView from "./DictionaryView.vue";
@@ -227,7 +139,6 @@ import GrammarCheckView from "./GrammarCheckView.vue";
 import HomeLink from "./HomeLink.vue";
 import GamesView from "./GamesView.vue";
 import LearnView from "./LearnView.vue";
-import LevelOffer from "./LevelOffer.vue";
 import LessonView from "./LessonView.vue";
 import MistakesView from "./MistakesView.vue";
 import TalkView from "./TalkView.vue";
@@ -252,12 +163,11 @@ import ReviewView from "./ReviewView.vue";
 import SettingsView from "./SettingsView.vue";
 import { captureEarlyInput, rememberTitle } from "../lib/early-input";
 import AppToast from "./AppToast.vue";
-import InstallBanner from "./InstallBanner.vue";
 import InstallGuide from "./InstallGuide.vue";
 import ShareWordSheet from "./ShareWordSheet.vue";
 import ShellSkeleton from "./ShellSkeleton.vue";
+import SiteBanner from "./SiteBanner.vue";
 import TestAccountBar from "./TestAccountBar.vue";
-import TopStrip from "./TopStrip.vue";
 import TranslateView from "./TranslateView.vue";
 import ArticlesView from "./ArticlesView.vue";
 import VideosView from "./VideosView.vue";
@@ -431,7 +341,6 @@ onMounted(async () => {
   void registerServiceWorker();
   // What an earlier visit could not send.
   void flushOutbox();
-  void autoSwitchToApp();
 });
 
 let unfollow: (() => void) | undefined;
@@ -441,87 +350,12 @@ onMounted(() => {
 });
 onBeforeUnmount(() => unfollow?.());
 
-const pushOffer = ref(false);
-const pushSwitched = ref(false);
-
-// An installed app takes over reminders the learner already gets in Telegram.
-async function autoSwitchToApp(): Promise<void> {
-  const notif = reminders.value;
-  if (!notif) return;
-  const action = decideAutoSwitch({
-    standalone: isStandalone(),
-    supported: pushSupported(),
-    pushAvailable: notif.pushPublicKey !== null,
-    notificationsEnabled: notif.enabled,
-    channel: notif.channel,
-    permission: pushPermission(),
-    dismissed: offerDismissed(),
-  });
-  if (action === "subscribe") await switchToApp();
-  else if (action === "offer") pushOffer.value = true;
-}
-
-async function switchToApp(): Promise<void> {
-  const key = settings.value?.notifications.pushPublicKey;
-  if (!key) return;
-  // One automatic switch per device: a later return to Telegram must stick.
-  dismissOffer();
-  const subscribed = await subscribeThisDevice(key, true).catch(() => false);
-  if (subscribed && settings.value?.notifications.channel === "web" && !switchNoticeShown()) {
-    markSwitchNoticeShown();
-    pushSwitched.value = true;
-  }
-}
-
-// The permission prompt must come from this tap: iOS ignores it otherwise.
-async function acceptPushOffer(): Promise<void> {
-  pushOffer.value = false;
-  await switchToApp();
-}
-
-function declinePushOffer(): void {
-  pushOffer.value = false;
-  dismissOffer();
-}
-
-// Read once per visit: a "Not now" from another tab waits for the next visit, not this one.
-const guideOffer = readGuideOffer();
-const guideKind = computed(() => (ready.value ? currentGuideKind() : "none"));
-const installOffer = computed(
-  () =>
-    installOfferDue.value &&
-    !installOfferAnswered.value &&
-    shouldOfferGuide({ kind: guideKind.value, onboarding: onboarding.value, offer: guideOffer, now: Date.now() }),
-);
-
-// On the start page and among friends, where a friend's link leads; never above the word that link brings.
-const stepsLeft = computed(() => {
-  const here = page.value === "translate" || (page.value === "friends" && !inviteTokenIn(window.location.pathname + window.location.search));
-  return here ? openSteps.value : [];
-});
-
 const stepOpen = ref<FirstStepId | null>(null);
 
 function startStep(id: FirstStepId): void {
   stepOpen.value = id;
   // The page of words says it by being opened; the sheet has to.
   if (id === "pick") practiceStep("pick", "opened");
-}
-
-const newRewards = computed(() => me.value?.newRewards ?? []);
-const stripNews = computed(() =>
-  topStripNews({ page: page.value, rewards: newRewards.value.length > 0, secondWay: secondWayOffer.value, installOffer: installOffer.value }),
-);
-
-// The browser's own install window needs this very tap, so a browser that has one skips the guide.
-async function acceptInstallOffer(): Promise<void> {
-  if (guideKind.value !== "prompt") {
-    openInstallGuide(true);
-    return;
-  }
-  const accepted = await promptInstall();
-  answerInstallOffer(accepted ? "done" : "later");
-  if (accepted) toast(t("web.pwa.installed"));
 }
 
 // Each page's title, for the next visit's loader (switches happen in place, so watch the page too).
@@ -533,12 +367,6 @@ watch([ready, page], ([isReady, current]) => {
   const mode = modeOfPage(current);
   if (isReady && mode) practiceStep(mode, "opened");
 });
-
-function openSecondWay(): void {
-  endSecondWayOffer();
-  askForSignInSheet();
-  navigate("settings");
-}
 
 let swipeStart: SwipePoint | null = null;
 

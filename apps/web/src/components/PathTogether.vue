@@ -2,7 +2,7 @@
   <!-- Friends on the same climb. The picture shows their faces; here is the same in words, and the way to call one more. -->
   <CardFold v-if="companions" id="plan-together" v-model:open="open" class="py-1" plain :icon="Users" :label="t('web.climb.title')">
     <p v-if="companions.length === 0" class="max-w-prose text-base text-ink-muted">{{ t("web.climb.text") }}</p>
-    <ClimbAsks class="mt-2" @answered="focusRow" />
+    <ClimbAsks quiet class="mt-2" @answered="focusRow" />
     <ul v-if="others.length" class="mt-2">
       <PersonRow v-for="friend in others" :key="friend.id" :nickname="friend.nickname" :monster="friend.monster" :note="noteOf(friend)" :href="`/friends/profile/?with=${friend.id}`">
         <ActionMenu :actions="[leaving(friend)]" />

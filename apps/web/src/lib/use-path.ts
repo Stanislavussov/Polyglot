@@ -74,7 +74,14 @@ export function usePath(known: PathLanguage[] | null = null) {
     failed.value = false;
     languages.value =
       languages.value?.map((item) =>
-        item.lang === patch.lang && item.plan ? { ...item, plan: patchedPlan(item.plan, patch) } : item,
+        item.lang === patch.lang && item.plan
+          ? {
+              ...item,
+              // The steps of another level are the server's to tell; the choice itself shows at once.
+              level: item.level && patch.level !== undefined ? { ...item.level, from: patch.level } : item.level,
+              plan: patchedPlan(item.plan, patch),
+            }
+          : item,
       ) ?? null;
     waiting++;
     saving = saving.then(async () => {
