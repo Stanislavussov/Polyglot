@@ -38,6 +38,7 @@
             <PathTopics v-if="topicsOpen" :setting-out="arrived" @next="openPlan" />
             <PathResult
               v-else-if="arrived && current.level && current.plan"
+              :in-sheet="inSheet"
               :lang="current.lang"
               :level="current.level"
               :plan="current.plan"

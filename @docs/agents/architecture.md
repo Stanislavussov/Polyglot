@@ -284,7 +284,7 @@ Behavioral invariants, not API surface — read source for signatures.
   a helper from the bag is spent when it takes a blow, not when the run begins. No mistake ends a run: it costs coins of the current phrase and the
   streak, so whoever knows least meets all twelve phrases too. Three lives are a switch, off by default; without it nothing about lives is shown or sold, and
   spare lives stay in the bag. A phrase missed is asked again in the next runs, up to half of each stretch, until it is right the first time in a run (`missed` in `store.ts`).
-- "Word slope" needs the server only for that too: a skier trains English phrasal verbs or collocations. The 301 pairs, about thirty of each kind at each level from A1 to C1, come in families that
+- "Word slope" needs the server only for that too: a skier trains English phrasal verbs or collocations. The 332 pairs, thirty or more of each kind at each level from A1 to C1, come in families that
   share a word: give, wake, grow with "up", and some words have one partner. Every such word needs three pairs of its level and kind that list it as wrong,
   or it cannot be held; a wrong word is never the right one for the same partner in another pair, at any level (`slope-pairs.json`, prepared by a model, with their meaning in every site language) with a recorded example (`public/slope/audio`,
   `pnpm --filter @polyglot/web slope:audio`). All but the pairs is in `apps/web/src/lib/slope`: `ride.ts` holds the rules and is tested by

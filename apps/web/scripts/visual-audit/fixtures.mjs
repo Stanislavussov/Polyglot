@@ -207,6 +207,7 @@ export function fixtures(long, ui = "en") {
             focus: [],
             minutes: 10,
           },
+          note: process.env.PATH_NOTE ? (long ? `${W.sentence} ${W.sentence}` : "I want to watch films without subtitles.") : null,
           adviceDue: false,
           // The real texts: C1 has the longest ones.
           stages: pathStages(level).map((stage, at) => ({
@@ -369,12 +370,12 @@ export function fixtures(long, ui = "en") {
     "POST /translate/etymology": { etymology: W.sentence },
     ...grammarFixtures(long, ui),
     "GET /path": path,
-    "PUT /path": ({ skill, minutes, practicedToday }) => ({
+    "PUT /path": ({ skill, minutes, practicedToday, note }) => ({
       languages: path.languages.map((item) => {
         if (!item.plan) return item;
         const tasks = (minutes ? dayAt(minutes) : item.plan.tasks).map((task) => (task.id === "practice" && practicedToday ? { ...task, done: true, count: 1 } : task));
         const stages = item.plan.stages.map((stage) => ({ ...stage, skills: stage.skills.map((one) => (one.id === skill?.id ? { ...one, done: skill.done } : one)) }));
-        return { ...item, plan: { ...item.plan, minutes: minutes ?? item.plan.minutes, tasks, stages } };
+        return { ...item, plan: { ...item.plan, minutes: minutes ?? item.plan.minutes, note: note ?? item.plan.note, tasks, stages } };
       }),
     }),
     // Every line of the learner gets one more aim done.

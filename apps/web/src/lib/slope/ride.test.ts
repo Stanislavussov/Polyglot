@@ -178,12 +178,12 @@ describe("the families of a ride", () => {
     }
   });
 
-  it("ask for every pair of the dataset within six rides of one evening", () => {
+  it("ask for every pair of the dataset within nine rides of one evening", () => {
     const caught = new Set<string>();
     for (const { all } of TOPICS) {
       const random = dice(3);
       let knowledge = {};
-      for (let i = 0; i < 6; i += 1) {
+      for (let i = 0; i < 9; i += 1) {
         const ride = new Ride(chooseFamilies(all, knowledge, day, random), {
           random,
           known: new Set(Object.keys(knowledge)),

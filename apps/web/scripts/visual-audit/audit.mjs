@@ -984,6 +984,21 @@ async function pathWalk(page, shot) {
     await shot(state);
   };
   await check("today");
+  // The learner's own words are behind the picture, and nowhere else.
+  const picture = page.locator(".climb-view > button");
+  await picture.click();
+  const words = page.locator("[role=dialog] textarea");
+  if (process.env.PATH_NOTE) await page.locator("[role=dialog] .btn-secondary").click();
+  await check("note");
+  await words.fill("Films without subtitles");
+  await page.locator("[role=dialog] .btn-primary").click();
+  await page.locator("[role=dialog]").waitFor({ state: "detached" });
+  if (await page.locator("main").getByText("Films without subtitles").count()) throw new Error("the note to oneself shows unasked");
+  await picture.click();
+  await page.locator("[role=dialog]").getByText("Films without subtitles").waitFor();
+  await check("note_kept");
+  await page.keyboard.press("Escape");
+  await page.locator("[role=dialog]").waitFor({ state: "detached" });
   if (["review", "learn"].includes(process.env.PATH_NEXT)) await playForTheDay(page);
   await openPlanRow(page, 0);
   await openPlanRow(page, 2);

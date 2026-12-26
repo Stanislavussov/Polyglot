@@ -1,7 +1,10 @@
 <template>
   <!-- The first card of every screen of the Ascent: the way up, and with it the one thing to do now. -->
   <article class="card climb-card !p-0">
-    <ClimbPicture :plan="plan" :night="night" class="climb-view" />
+    <div class="climb-view relative overflow-hidden">
+      <ClimbPicture :plan="plan" :night="night" class="size-full" />
+      <slot name="over" />
+    </div>
     <div class="climb-body min-w-0 p-4 sm:p-6"><slot /></div>
   </article>
 </template>

@@ -19,6 +19,7 @@ import {
   MAX_SCENE_LINES,
   MENTOR_MAX_INPUT_LENGTH,
   PATH_MINUTES,
+  PATH_NOTE_LENGTH,
   PATH_SKILL_IDS,
   type PlacementStep,
   placementOpensAt,
@@ -61,6 +62,8 @@ const planBody = z.object({
   skill: z.object({ id: skillId, done: z.boolean() }).optional(),
   practicedToday: z.boolean().optional(),
   started: z.boolean().optional(),
+  /** Empty takes it away. The page stops at the same length, so a longer one is cut, not refused. */
+  note: z.string().max(5_000).optional(),
 });
 
 const adviceBody = z.object({ lang: z.string().max(8) });
@@ -127,7 +130,7 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
     const body = planBody.safeParse(request.body);
     if (!body.success) return reply.status(400).send({ code: "invalid_request" });
     const user = request.learner;
-    const { lang, practicedToday, started, minutes, skill } = body.data;
+    const { lang, practicedToday, started, minutes, skill, note } = body.data;
     const { settings } = await learnerSettings(services, user);
     if (!settings?.learningLangs?.includes(lang)) return reply.status(400).send({ code: "invalid_request" });
     const day = localDayKey(learnerZone(settings.timezone, request.query), now());
@@ -136,6 +139,7 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
       ...(skill ? { steps: await tickSkill(services.learningPathRepository, user.id, lang, skill) } : {}),
       ...(practicedToday === undefined ? {} : { practicedOn: practicedToday ? day : null }),
       ...(started === undefined ? {} : { startedOn: started ? day : null }),
+      ...(note === undefined ? {} : { note: note.trim().slice(0, PATH_NOTE_LENGTH) || null }),
     });
     return pathOf(user, request.query);
   });

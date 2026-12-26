@@ -1,6 +1,7 @@
 <template>
   <!-- Today first, with one button; under it the way it is a part of. -->
   <ClimbCard :plan="plan" :night="!nextTask" aria-labelledby="path-today">
+    <template #over><PathNote :note="plan.note" @save="(note) => emit('save', { lang, note })" /></template>
     <h2 id="path-today" tabindex="-1" class="text-2xl font-semibold outline-none">{{ t("web.path.today") }}</h2>
     <ol class="mt-4 space-y-4">
       <li v-for="(part, index) in parts" :key="part.id" class="flex items-start gap-3 text-base" :aria-current="part.id === nowPart ? 'step' : undefined">
@@ -78,6 +79,7 @@ import { myTopics, topicName } from "../lib/path-topics";
 import type { LevelSummary, PathPatch, PathPlan } from "../lib/types";
 import CardFold from "./CardFold.vue";
 import ClimbCard from "./ClimbCard.vue";
+import PathNote from "./PathNote.vue";
 import PathPace from "./PathPace.vue";
 import PathSkillRow from "./PathSkillRow.vue";
 

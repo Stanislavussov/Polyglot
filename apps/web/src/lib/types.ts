@@ -609,6 +609,8 @@ export interface PathPlan {
   stages: PathStage[];
   /** What the model said last about how it goes; `minutes` is another pace it offers. */
   advice: { text: string; focus: string[]; minutes: PathMinutes | null } | null;
+  /** The learner's words to themselves, behind the picture of the climb. */
+  note: string | null;
   /** The page asks for new advice. */
   adviceDue: boolean;
 }
@@ -649,8 +651,10 @@ export interface PathPatch {
   minutes?: PathMinutes;
   skill?: { id: string; done: boolean };
   practicedToday?: boolean;
-  /** Set out on the day\'s plan, or put it away. */
+  /** Set out on the day's plan, or put it away. */
   started?: boolean;
+  /** Empty takes it away. */
+  note?: string;
 }
 
 export interface LevelQuestion {
