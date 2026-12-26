@@ -2,7 +2,8 @@
  * Spec — a skill played as a scene:
  * 1. The model gets the character, the three aims, both languages and what has been said; with nothing said it opens.
  * 2. An aim is done only when the words the model quotes were really said by the learner.
- * 3. A correction is shown only of words in the learner's last message.
+ * 3. A correction is shown only of words in the learner's last message, and never of accents, capitals or punctuation,
+ *    nor for a shorter way to say what was already right.
  * 4. The model is told which aims were done earlier, even by a line it no longer sees.
  * 5. An empty reply is a failure, not a turn.
  *    The learner's topic colours the details and changes neither the situation nor the aims.
@@ -53,6 +54,10 @@ it("leaves to the learner what they are to ask and suggest", () => {
   expect(prompt).toContain("Never a question your lines have already answered");
 });
 
+it("does not take a shorter wording for a correction", () => {
+  expect(buildScenePrompt(input)).toContain("a longer or a shorter way to say the same thing");
+});
+
 it("plays the person the learner reads about in their own language", () => {
   const { ru } = found.skill.text;
   expect(buildScenePrompt(input)).toContain("The learner reads it in Russian");
@@ -100,6 +105,8 @@ describe("a turn", () => {
     expect(await play(better)).toMatchObject({ reply: "Gern!", better });
     expect((await play({ said: "an soup", say: "soup" })).better).toBeNull();
     expect((await play({ said: "tea", say: "tea" })).better).toBeNull();
+    // Told to ignore them, the model still "mends" a capital, a full stop or an accent.
+    expect((await play({ said: "tea", say: "Téa." })).better).toBeNull();
   });
 
   it("tells how to say what was said in another language", async () => {

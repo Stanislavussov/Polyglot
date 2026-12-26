@@ -2047,7 +2047,6 @@
   "web.path.scene.hint": "Cosa potrei dire?",
   "web.path.scene.answer": "La tua risposta in questa lingua: {language}",
   "web.path.scene.done": "Ce l'hai fatta",
-  "web.path.scene.said": "Ecco cosa hai detto tu:",
   "web.path.scene.next": "Prossima scena",
   "web.path.scene.again": "Rifare la scena",
   "web.path.scene.error": "Non è arrivata risposta. Il tuo testo è ancora nel campo, invialo di nuovo.",

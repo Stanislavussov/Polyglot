@@ -6,7 +6,7 @@
       <h2 id="scene-aims" class="mt-5 text-xl font-bold">{{ t("web.path.scene.aims") }}</h2>
       <ul class="mt-2 space-y-1" aria-labelledby="scene-aims">
         <li v-for="(aim, index) in skill.aims" :key="aim" class="flex min-h-11 items-start gap-3 py-2.5 text-base">
-          <ListMark :icon="AIM_ICONS[index]" :done="Boolean(scene.aims.value[index])" />
+          <ListMark :icon="AIM_ICONS[index]" :done="Boolean(scene.aims.value[index])" :now="begun && index === openAim" />
           <span class="min-w-0"><span :class="scene.aims.value[index] && 'text-ink-muted line-through'">{{ aim }}</span><span v-if="scene.aims.value[index]" class="sr-only"> – {{ t("web.path.done") }}</span></span>
         </li>
       </ul>
@@ -32,12 +32,14 @@
 
     <article v-if="begun && scene.done.value" class="card" aria-labelledby="scene-done">
       <h2 id="scene-done" ref="ending" tabindex="-1" class="scroll-mt-20 text-2xl font-semibold outline-none">{{ t("web.path.scene.done") }}</h2>
-      <p class="mt-2 text-base text-ink-muted">{{ t("web.path.scene.said") }}</p>
-      <ul class="mt-3 space-y-3">
-        <li v-for="(aim, index) in skill.aims" :key="aim" class="text-base [overflow-wrap:anywhere]">
-          <span class="block text-sm text-ink-muted">{{ aim }}</span><span :lang="lang">{{ scene.aims.value[index] }}</span>
-        </li>
-      </ul>
+      <p class="mt-2 text-base">{{ skill.title }}</p>
+      <!-- Not what was said for each aim: the talk stands right above, and said again under "Say hello" it read oddly (owner, 2026-12-26). -->
+      <template v-if="mended.length > 0">
+        <h3 class="mt-5 text-xl font-bold">{{ t("web.memes.better") }}</h3>
+        <ul class="mt-2 space-y-2">
+          <li v-for="(line, index) in mended" :key="index" class="text-base [overflow-wrap:anywhere]" :lang="lang">{{ line.before }}<b class="text-hue-green">{{ line.say }}</b>{{ line.after }}</li>
+        </ul>
+      </template>
       <template v-if="scene.words.value.length > 0">
         <h3 class="mt-5 text-xl font-bold">{{ t("web.explain.helpers") }}</h3>
         <ul class="mt-2 space-y-2">
@@ -128,6 +130,14 @@ const scene = usePathScene(props.lang, props.skill, { onLocked: showPlansFor, on
 onMounted(scene.tell);
 const { gate, nameOf, press } = usePaidFeature("mentor", () => featureAccess("mentor"), showPlansFor);
 const begun = computed(() => scene.lines.value.length > 0 || (scene.busy.value && !scene.done.value));
+const openAim = computed(() => scene.aims.value.indexOf(null));
+/** The learner's lines with the mistake put right, to be read whole. */
+const mended = computed(() =>
+  scene.lines.value.flatMap(({ content, better }) => {
+    const at = better ? content.indexOf(better.said) : -1;
+    return better && at >= 0 ? [{ before: content.slice(0, at), say: better.say, after: content.slice(at + better.said.length) }] : [];
+  }),
+);
 const answer = ref("");
 /** Played again, the talk starts with no line translated. */
 const round = ref(0);

@@ -2047,7 +2047,6 @@
   "web.path.scene.hint": "Не айтуға болады?",
   "web.path.scene.answer": "Осы тілдегі жауабыңыз: {language}",
   "web.path.scene.done": "Орындалды",
-  "web.path.scene.said": "Мұны өзіңіз айттыңыз:",
   "web.path.scene.next": "Келесі көрініс",
   "web.path.scene.again": "Қайта ойнау",
   "web.path.scene.error": "Жауап келмеді. Мәтініңіз өрісте қалды, қайта жіберіңіз.",

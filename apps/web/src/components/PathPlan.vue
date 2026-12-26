@@ -44,7 +44,10 @@
         <PathTestAgain class="mt-3" :tested="tested" :opens-at="opensAt" @test="emit('test')" />
       </template>
       <section v-for="group in plan.stages" :key="group.id" class="mt-4">
-        <h3 class="text-base font-semibold">{{ group.title }}</h3>
+        <h3 :class="['flex items-start gap-2 text-base font-semibold', stageColour(group)]">
+          <span class="min-w-0">{{ group.title }}<span v-if="passed(group)" class="sr-only"> – {{ t("web.path.done") }}</span></span>
+          <Check v-if="passed(group)" class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+        </h3>
         <ul class="trail mt-1 [--gap:0rem] [--mark:1.375rem]">
           <PathSkillRow v-for="skill in group.skills" :key="skill.id" :lang="lang" :skill="skill" :now="skill.id === current?.id" @open="(event, id) => emit('open', event, id)" />
         </ul>
@@ -82,7 +85,7 @@
 
 <script setup lang="ts">
 import { currentSkill } from "@polyglot/core/current-skill";
-import { Bell, ChevronRight, Flag, History, Mountain, SlidersHorizontal, Tags } from "lucide-vue-next";
+import { Bell, Check, ChevronRight, Flag, History, Mountain, SlidersHorizontal, Tags } from "lucide-vue-next";
 import { computed, nextTick, ref } from "vue";
 import { climbersOn, companions } from "../lib/climb-together";
 import { t } from "../lib/i18n";
@@ -131,6 +134,13 @@ const nowPart = computed(() => nextTask.value && partOf(nextTask.value.id));
 /** The stage a line leads to. Of the part under way it is the one the button names, also when an earlier stage was skipped. */
 const taskOf = (part: DayPart) => (part.id === nowPart.value && nextTask.value ? nextTask.value.id : part.task.id);
 const current = computed(() => currentSkill(props.plan));
+type Stage = PathPlan["stages"][number];
+const passed = ({ skills }: Stage) => skills.every(({ done }) => done);
+/** Green once every step of it is done, yellow while the plan is at one of them. */
+function stageColour(stage: Stage): string {
+  if (passed(stage)) return "text-hue-green";
+  return stage.skills.some(({ id }) => id === current.value?.id) ? "text-hue-yellow" : "";
+}
 const ofDay = computed(() => skillOfDay(props.plan, place.value?.skill));
 /** The scene is one of them, unless the plan has none to play. */
 const scene = computed(() => (props.plan.tasks.some(({ id }) => id === "practice") ? stageHref(props.lang, props.plan, "practice", place.value?.skill) : null));

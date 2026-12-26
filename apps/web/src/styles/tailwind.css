@@ -117,7 +117,7 @@
   }
 
   .trail > li[data-done]::before {
-    @apply border-solid border-hue-yellow;
+    @apply border-solid border-hue-green;
   }
 
   .state-layer {

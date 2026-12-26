@@ -2047,7 +2047,6 @@
   "web.path.scene.hint": "Що сказати?",
   "web.path.scene.answer": "Ваша відповідь цією мовою: {language}",
   "web.path.scene.done": "Вийшло",
-  "web.path.scene.said": "Ось що ви сказали самі:",
   "web.path.scene.next": "Наступна сцена",
   "web.path.scene.again": "Розіграти ще раз",
   "web.path.scene.error": "Відповідь не надійшла. Ваш текст лишився в полі, надішліть ще раз.",

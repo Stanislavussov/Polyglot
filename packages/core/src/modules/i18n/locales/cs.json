@@ -2047,7 +2047,6 @@
   "web.path.scene.hint": "Co se dá říct?",
   "web.path.scene.answer": "Vaše odpověď v tomto jazyce: {language}",
   "web.path.scene.done": "Povedlo se",
-  "web.path.scene.said": "Tohle jste řekli sami:",
   "web.path.scene.next": "Další scéna",
   "web.path.scene.again": "Zahrát znovu",
   "web.path.scene.error": "Odpověď nepřišla. Váš text zůstal v poli, odešlete ho znovu.",

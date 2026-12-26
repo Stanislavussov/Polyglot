@@ -109,7 +109,7 @@ ${aims.map((aim, index) => `${index + 1}. ${aim}`).join("\n")}
 ${progress}${interest}
 
 reply:
-- Always in ${language}, whatever is quoted in English above. ${HOW_TO_SPEAK[level]}
+- Always in ${language}, whatever is quoted in English above. ${HOW_TO_SPEAK[level]} If the learner's own lines are clearly easier or harder than that, go one step their way, no further.
 - Stay in character and in the scene. Never name the aims, teach, praise or correct.
 - Move the scene on with every line, and never ask again what you have asked. Bring it to the point where an aim still open is the natural next thing to say: when only a goodbye is left, you have to go.
 - Never do an open aim for the learner. What they are to ask or find out, you do not tell before they ask, not even in passing: your name, a price, a time, how you feel. What they are to suggest, admit, check or sum up, you do not say first. Give them a reason to say it, and answer in full once they have.
@@ -143,6 +143,9 @@ const plain = (text: string) =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
+
+/** Without the marks a phone keyboard leaves out: a correction of those alone is none. */
+const fold = (text: string) => plain(text.normalize("NFD").replace(/\p{M}/gu, ""));
 
 /** What the model says was said counts only when it was: it is generous, and an aim ticked for nothing teaches nothing. */
 export function provenAims(claimed: readonly (string | null)[], lines: readonly SceneLine[]): (string | null)[] {
@@ -180,7 +183,7 @@ export async function playScene(
   // Said in another language: there is nothing to correct, but the learner has just asked how to say it.
   const wish = inOwnWords?.trim();
   const wanted = said && wish && !isSameLine(said, wish) ? [{ text: wish, meaning: said }] : [];
-  const wrong = better && wanted.length === 0 && said.includes(better.said) && better.said !== better.say;
+  const wrong = better && wanted.length === 0 && said.includes(better.said) && fold(better.said) !== fold(better.say);
   return {
     reply: reply.trim(),
     meaning: meaning.trim(),

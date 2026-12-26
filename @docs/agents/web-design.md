@@ -717,8 +717,9 @@ question or the day, then one floating button.
   the cards shown and the words picked (`lib/kept-today.ts`); "Continue" in the bar and on the plan leads back to them.
   On another device the day goes on from its first open stage.
 - **A mark in a list is not a button** (owner, 2026-12-26: "one wants to press the circles"). A line that only tells has a `ListMark`:
-  a tick when done, before that a grey picture of its own (`lib/path-icons.ts`; the owner found a plain dot dull), in gold on the
-  one to do now. A new step gets its picture there; a test asks for it. Where the lines come in turn the
+  a green tick when done, before that a grey picture of its own (`lib/path-icons.ts`; the owner found a plain dot dull), in gold on the
+  one to do now (owner, 2026-12-26: "it should be clear by colour that a level is passed: green and yellow"). A stage of the plan is coloured the
+  same way: green with a tick when all its steps are done, gold while under way, and a screen reader hears "done". A new step gets its picture there; a test asks for it. Where the lines come in turn the
   class `trail` joins them, as on the picture. Rings, filled circles and tonal plates are for what can be pressed.
 - **Friends climb together** (core `climb-together`, `PathTogether`; owner, 2026-12-26). Their faces stand on the ridge where
   they are (`climbersOn` keeps them apart), and the row under the plan says the same in words. Nobody is shown before both

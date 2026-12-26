@@ -2047,7 +2047,6 @@
   "web.path.scene.hint": "What could I say?",
   "web.path.scene.answer": "Your answer in this language: {language}",
   "web.path.scene.done": "You did it",
-  "web.path.scene.said": "This is what you said yourself:",
   "web.path.scene.next": "Next scene",
   "web.path.scene.again": "Play it again",
   "web.path.scene.error": "No answer came. Your words are still in the box, send them again.",

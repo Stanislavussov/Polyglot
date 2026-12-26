@@ -12,7 +12,7 @@
         <span class="text-sm text-ink-muted">{{ t("web.memes.better") }}: </span><span :lang="lang"><s>{{ line.better.said }}</s> → <b>{{ line.better.say }}</b></span>
       </p>
       <p v-for="aim in line.got ?? []" :key="aim" class="flex max-w-[85%] items-center gap-2 text-sm font-semibold">
-        <Check class="size-5 shrink-0 text-primary" aria-hidden="true" />{{ aims[aim] }}
+        <Check class="size-5 shrink-0 text-hue-green" aria-hidden="true" />{{ aims[aim] }}
       </p>
     </li>
     <slot />
