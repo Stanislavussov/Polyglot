@@ -661,7 +661,8 @@ with the level found. Without the Path nothing asks for the level test and the m
 
 Every step opens over the page the learner is on, in a sheet (`FirstStepSheet`), so closing it brings them back (owner,
 2026-12-25); none leads to another page. The sheet shows the step's own page with `in-sheet`, which leaves out what the sheet
-has already: the title, the way back. A step half done is not lost with the sheet: the level test goes on from the same question.
+has already: the title, the way back. Nothing in it opens a second sheet: the plan it ends with is the day and its button
+alone (`PathPlan in-sheet`), the note, the settings and the friends wait on the page. A step half done is not lost with the sheet: the level test goes on from the same question.
 Saving the monster closes the sheet; every step is ticked the moment it is done.
 
 ## The Ascent (`PathView`)

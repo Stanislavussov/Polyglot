@@ -1,7 +1,7 @@
 <template>
   <!-- Today first, with one button; under it the way it is a part of. -->
   <ClimbCard :plan="plan" :camp="!nextTask" :climbers="climbersOn(lang, companions ?? [])" aria-labelledby="path-today">
-    <template #over><PathNote :note="plan.note" @save="(note) => emit('save', { lang, note })" /></template>
+    <template v-if="!inSheet" #over><PathNote :note="plan.note" @save="(note) => emit('save', { lang, note })" /></template>
     <h2 id="path-today" tabindex="-1" class="text-2xl font-semibold outline-none">{{ plan.short ? t("web.short.day", { day: plan.short.day, days: plan.short.days }) : t("web.path.today") }}</h2>
     <!-- What is still to do can be begun from its own line, in any order. Nothing says so but the
          button's own action: arrows and joining lines were noise beside it. -->
@@ -34,7 +34,7 @@
   </ClimbCard>
 
   <!-- All else is one card of folded rows: today is what the page is for. -->
-  <article class="card !py-2">
+  <article v-if="!inSheet" class="card !py-2">
     <PathSummary :plan="plan" @pace="(minutes) => emit('save', { lang, minutes })" />
     <CardFold id="plan-steps" class="py-1" plain :icon="Mountain" :label="t('web.path.program', { level: plan.level })" :open="!current">
       <button type="button" class="inline-flex min-h-11 items-center text-left text-base text-ink-muted underline underline-offset-4 hover:text-ink" @click="paceOpen = true">{{ t(plan.short ? "web.path.changeShort" : "web.path.level.change") }}</button>
@@ -95,7 +95,8 @@ import PathSummary from "./PathSummary.vue";
 import PathTestAgain from "./PathTestAgain.vue";
 import PathTogether from "./PathTogether.vue";
 
-const props = defineProps<{ lang: string; level: NonNullable<PathLanguage["level"]>; tested: boolean; plan: PathPlan; opensAt: string | null }>();
+/** `inSheet`: the end of a first step, the day alone. The rest opens sheets of its own and waits on the page. */
+const props = defineProps<{ lang: string; level: NonNullable<PathLanguage["level"]>; tested: boolean; plan: PathPlan; opensAt: string | null; inSheet?: boolean }>();
 const emit = defineEmits<{ save: [patch: PathPatch]; reload: []; test: []; leave: []; open: [event: MouseEvent, id: string]}>();
 
 /** The level is looked for among the steps to it as well; it is set with the goal. */

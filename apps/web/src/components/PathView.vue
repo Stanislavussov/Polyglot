@@ -57,6 +57,7 @@
             <PathPlan
               v-else-if="current.level && current.plan"
               :key="current.lang"
+              :in-sheet="inSheet"
               :lang="current.lang"
               :level="current.level"
               :plan="current.plan"
