@@ -8,6 +8,9 @@ export type LockLevel = (typeof LOCK_LEVELS)[number];
 export type Theme = Story | "numbers";
 export const THEMES: readonly Theme[] = [...STORIES, "numbers"];
 
+const STORIES_PER_GAME = 4;
+export const LOCKS_PER_GAME = STORIES_PER_GAME + 1;
+
 export type LockClue = Clue | StoryClue;
 export const fits = (clue: LockClue, code: Code): boolean =>
   clue.kind === "story" ? storyHolds(clue, code) : holds(clue, code);
@@ -232,6 +235,15 @@ export function makeLock(theme: Theme, level: LockLevel, random: Random = Math.r
   }
 }
 
-/** One lock of every theme, in a new order each time. */
-export const makeGame = (level: LockLevel, random: Random = Math.random): Lock[] =>
-  shuffled(THEMES, random).map((theme) => makeLock(theme, level, random));
+/**
+ * Four riddles and a lock with digits, in a new order each time. The riddles are those the learner has not met yet, then those
+ * met longest ago. `told`: the latest last.
+ */
+export function makeGame(level: LockLevel, told: readonly Story[], random: Random = Math.random): Lock[] {
+  const fresh = shuffled(
+    STORIES.filter((story) => !told.includes(story)),
+    random,
+  );
+  const themes: Theme[] = [...[...fresh, ...told].slice(0, STORIES_PER_GAME), "numbers"];
+  return shuffled(themes, random).map((theme) => makeLock(theme, level, random));
+}

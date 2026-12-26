@@ -1,6 +1,7 @@
 {
   "home": {
     "intro": "Alguien ha escondido algo en casa. ¿Quién ha sido, qué ha escondido y dónde?",
+    "ending": "Solo era un juego, y mañana jugarán otra vez.",
     "dials": [
       {
         "name": "¿Quién?",
@@ -80,6 +81,7 @@
   },
   "station": {
     "intro": "Alguien se va de viaje. ¿Quién es, adónde va y cómo?",
+    "ending": "La maleta está hecha y el viaje puede empezar.",
     "dials": [
       {
         "name": "¿Quién?",
@@ -159,6 +161,7 @@
   },
   "doctor": {
     "intro": "Un paciente está en el médico. ¿Qué le duele, desde cuándo y qué le ayudará?",
+    "ending": "Una semana después el paciente ya está bien.",
     "dials": [
       {
         "name": "¿Qué le duele?",
@@ -238,6 +241,7 @@
   },
   "work": {
     "intro": "Esta semana hay una reunión importante. ¿Con quién, cuándo y dónde?",
+    "ending": "Al final la reunión dura solo diez minutos.",
     "dials": [
       {
         "name": "¿Con quién?",
@@ -313,6 +317,646 @@
       "El jefe no trabaja el viernes, y mucho menos el domingo.",
       "El compañero se reúne en cualquier sitio, menos en línea.",
       "Quien quiera ir a la cafetería debe saber que cierra el domingo y el lunes."
+    ]
+  },
+  "hotel": {
+    "intro": "Hay una boda en el hotel y algo ha desaparecido. ¿Quién lo ha perdido, qué es y dónde está?",
+    "ending": "La boda sigue y todos bailan hasta el amanecer.",
+    "dials": [
+      {
+        "name": "¿Quién?",
+        "words": [
+          "la novia",
+          "el novio",
+          "el fotógrafo",
+          "el camarero"
+        ],
+        "dictionary": [
+          "novia",
+          "novio",
+          "fotógrafo",
+          "camarero"
+        ],
+        "not": "No ha sido {x}."
+      },
+      {
+        "name": "¿Qué?",
+        "words": [
+          "el anillo",
+          "el pasaporte",
+          "el móvil",
+          "el paraguas"
+        ],
+        "dictionary": [
+          "anillo",
+          "pasaporte",
+          "móvil",
+          "paraguas"
+        ],
+        "not": "No es {x}."
+      },
+      {
+        "name": "¿Dónde?",
+        "words": [
+          "en el ascensor",
+          "en la escalera",
+          "en la recepción",
+          "en la piscina"
+        ],
+        "dictionary": [
+          "ascensor",
+          "escalera",
+          "recepción",
+          "piscina"
+        ],
+        "not": "El objeto no está {x}."
+      }
+    ],
+    "clues": [
+      "Esta persona se casa hoy.",
+      "Esta persona ha venido a trabajar.",
+      "Esta persona lleva un vestido blanco.",
+      "Esta persona sirve la comida a los invitados.",
+      "Es de oro.",
+      "Es un documento.",
+      "Sirve para llamar a casa.",
+      "No necesita electricidad.",
+      "Por allí se sube a las habitaciones.",
+      "Allí recogen las llaves los clientes.",
+      "Allí se nada.",
+      "Allí se pulsa un botón para subir o bajar.",
+      "Es o el anillo o el paraguas.",
+      "El objeto no está ni en el ascensor ni en la recepción.",
+      "El camarero llegó cuando el objeto ya había desaparecido, así que no ha sido él.",
+      "La novia se ha dejado hoy el móvil en casa.",
+      "El pasaporte solo puede estar en la recepción, porque es allí donde lo enseñan los clientes.",
+      "Nadie lleva un paraguas a la piscina.",
+      "Si ha sido el novio, perdió el objeto en el ascensor.",
+      "El fotógrafo nunca iría a la piscina, porque le tiene miedo al agua.",
+      "Quien subió por la escalera perdió un paraguas.",
+      "Si el objeto sirve para llamar por teléfono, no es ni de la novia ni del novio.",
+      "Si lo que falta es el anillo, no sirve de nada buscar en la piscina.",
+      "El camarero no llevaba ni anillo ni móvil, porque en el trabajo está prohibido."
+    ]
+  },
+  "parcel": {
+    "intro": "Llegó un paquete cuando Ana no estaba. ¿Quién lo ha enviado, qué hay dentro y dónde está?",
+    "ending": "Ana llama para dar las gracias y habla dos horas.",
+    "dials": [
+      {
+        "name": "¿Quién?",
+        "words": [
+          "la tía",
+          "el tío",
+          "la hermana",
+          "el hermano"
+        ],
+        "dictionary": [
+          "tía",
+          "tío",
+          "hermana",
+          "hermano"
+        ],
+        "not": "No ha sido {x}."
+      },
+      {
+        "name": "¿Qué?",
+        "words": [
+          "el espejo",
+          "el jarrón",
+          "la manta",
+          "el chocolate"
+        ],
+        "dictionary": [
+          "espejo",
+          "jarrón",
+          "manta",
+          "chocolate"
+        ],
+        "not": "No es {x}."
+      },
+      {
+        "name": "¿Dónde?",
+        "words": [
+          "en casa del vecino",
+          "en correos",
+          "en el supermercado",
+          "delante de la puerta"
+        ],
+        "dictionary": [
+          "vecino",
+          "correos",
+          "supermercado",
+          "puerta"
+        ],
+        "not": "El paquete no está {x}."
+      }
+    ],
+    "clues": [
+      "El paquete lo ha enviado una mujer.",
+      "El paquete lo ha enviado un hombre.",
+      "Ana y esta persona tienen los mismos padres.",
+      "Se rompe con facilidad.",
+      "Tiene un sabor dulce.",
+      "Es suave y da calor.",
+      "Dentro se ponen flores.",
+      "Ana puede ver ahí su propia cara.",
+      "El paquete está en el edificio donde vive Ana.",
+      "Allí se puede comprar pan y leche.",
+      "Desde allí se pueden enviar cartas.",
+      "Allí nadie vigila el paquete.",
+      "El paquete es o del tío o de la hermana.",
+      "El paquete no está ni delante de la puerta ni en el supermercado.",
+      "Ana ya tiene cinco jarrones, así que nadie le envía otro.",
+      "El tío solo envía chocolate.",
+      "En correos solo guardan cosas que se rompen con facilidad.",
+      "El vecino nunca acepta paquetes del tío.",
+      "Si el paquete es de la hermana, dentro hay una manta.",
+      "El repartidor nunca dejaría delante de la puerta algo que se rompe con facilidad.",
+      "Quien envía un espejo le pide al repartidor que lo deje en casa del vecino.",
+      "El repartidor solo lleva un paquete al supermercado si es de la tía.",
+      "El hermano no puede haber enviado chocolate, porque se lo habría comido él.",
+      "Nadie dejaría chocolate delante de la puerta, porque se lo comería el perro del vecino."
+    ]
+  },
+  "flat": {
+    "intro": "Emma está viendo un piso. ¿Qué hay cerca, qué está roto y cuándo puede mudarse?",
+    "ending": "Emma firma el contrato y compra una planta enorme.",
+    "dials": [
+      {
+        "name": "¿Qué hay cerca?",
+        "words": [
+          "el río",
+          "el hospital",
+          "el mercado",
+          "el estadio"
+        ],
+        "dictionary": [
+          "río",
+          "hospital",
+          "mercado",
+          "estadio"
+        ],
+        "not": "Lo que hay cerca no es {x}."
+      },
+      {
+        "name": "¿Qué está roto?",
+        "words": [
+          "la ducha",
+          "la calefacción",
+          "la nevera",
+          "la ventana"
+        ],
+        "dictionary": [
+          "ducha",
+          "calefacción",
+          "nevera",
+          "ventana"
+        ],
+        "not": "Lo que está roto no es {x}."
+      },
+      {
+        "name": "¿Cuándo?",
+        "words": [
+          "en primavera",
+          "en verano",
+          "en otoño",
+          "en invierno"
+        ],
+        "dictionary": [
+          "primavera",
+          "verano",
+          "otoño",
+          "invierno"
+        ],
+        "not": "Emma no se muda {x}."
+      }
+    ],
+    "clues": [
+      "Desde el balcón se ven barcos.",
+      "Por allí pasan ambulancias día y noche.",
+      "Allí se vende verdura fresca.",
+      "Cuando hay partido, allí hay mucho ruido.",
+      "De ahí no sale agua.",
+      "Por eso hace frío en el piso.",
+      "Emma puede ducharse allí todos los días.",
+      "Ahí la comida se estropea enseguida.",
+      "En esa época caen las hojas de los árboles.",
+      "Es la época más calurosa del año.",
+      "En esa época no hace ni mucho calor ni mucho frío.",
+      "Después empieza a hacer más calor.",
+      "Cerca está o el hospital o el estadio.",
+      "Lo que está roto no es ni la nevera ni la ventana.",
+      "Emma pasa toda la primavera en el extranjero, así que no se muda en esa época.",
+      "El piso junto al río tiene ventanas nuevas.",
+      "En invierno nadie se muda a un piso sin calefacción.",
+      "Al piso junto al mercado solo es posible mudarse en primavera.",
+      "Si el estadio está cerca, la nevera está rota.",
+      "Quien quiera vivir junto al hospital solo puede mudarse en otoño.",
+      "Si la ventana está rota, Emma solo puede mudarse en verano, porque es cuando llega la nueva.",
+      "Junto al río nadie se muda en primavera, porque entonces el agua sube demasiado.",
+      "Emma solo aceptará un piso con la calefacción rota si está junto al río.",
+      "En el piso junto al mercado la nevera funciona bien, aunque es muy vieja."
+    ]
+  },
+  "interview": {
+    "intro": "Tom tiene un trabajo nuevo. ¿Dónde es, qué le ha ayudado a conseguirlo y cómo va hasta allí?",
+    "ending": "El primer día Tom lleva una tarta para todos.",
+    "dials": [
+      {
+        "name": "¿Dónde?",
+        "words": [
+          "en la biblioteca",
+          "en la panadería",
+          "en el banco",
+          "en el museo"
+        ],
+        "dictionary": [
+          "biblioteca",
+          "panadería",
+          "banco",
+          "museo"
+        ],
+        "not": "Tom no trabaja {x}."
+      },
+      {
+        "name": "¿Qué le ha ayudado?",
+        "words": [
+          "la experiencia",
+          "el carné de conducir",
+          "la paciencia",
+          "el sentido del humor"
+        ],
+        "dictionary": [
+          "experiencia",
+          "carné de conducir",
+          "paciencia",
+          "sentido del humor"
+        ],
+        "not": "Lo que le ha ayudado no es {x}."
+      },
+      {
+        "name": "¿Cómo?",
+        "words": [
+          "en tranvía",
+          "en metro",
+          "en bicicleta",
+          "en patinete"
+        ],
+        "dictionary": [
+          "tranvía",
+          "metro",
+          "bicicleta",
+          "patinete"
+        ],
+        "not": "Tom no va {x}."
+      }
+    ],
+    "clues": [
+      "Allí hay que estar en silencio.",
+      "Allí huele a pan recién hecho.",
+      "Allí hay mucho dinero.",
+      "Allí hay cuadros antiguos en las paredes.",
+      "Tom puede demostrarlo con documentos.",
+      "Tom hizo reír al jefe.",
+      "Tom tuvo que esperar dos horas, pero siguió siendo amable.",
+      "Para eso Tom tuvo que aprobar un examen.",
+      "Tom necesita un billete para el trayecto.",
+      "Tom lleva casco por el camino.",
+      "Tom viaja bajo tierra.",
+      "Por el camino Tom ve la ciudad.",
+      "Allí se puede pedir algo prestado, o libros o dinero.",
+      "No le han ayudado ni la experiencia ni el sentido del humor.",
+      "La bicicleta de Tom está rota, así que no puede usarla.",
+      "La panadería solo buscaba a alguien que supiera conducir.",
+      "El metro no llega hasta el museo.",
+      "En el banco a nadie le gustan los chistes.",
+      "Si le ha ayudado la experiencia, Tom trabaja ahora donde hay que estar en silencio.",
+      "En la panadería se empieza a trabajar tan temprano que todavía no hay ni tranvía ni metro.",
+      "Solo el museo buscaba a alguien paciente, porque todos los días van allí grupos de escolares.",
+      "Aunque la biblioteca no está lejos, Tom solo iría allí en tranvía.",
+      "Tom nunca iría al banco en patinete, porque allí tiene que llevar traje.",
+      "Si Tom consiguió el trabajo gracias al carné de conducir, seguro que no va en tranvía."
+    ]
+  },
+  "repair": {
+    "intro": "El fin de semana se rompió algo en casa. ¿Qué fue, quién lo arregló y con qué?",
+    "ending": "Ya está todo bien, al menos hasta el próximo fin de semana.",
+    "dials": [
+      {
+        "name": "¿Qué?",
+        "words": [
+          "la lavadora",
+          "el grifo",
+          "la lámpara",
+          "la silla"
+        ],
+        "dictionary": [
+          "lavadora",
+          "grifo",
+          "lámpara",
+          "silla"
+        ],
+        "not": "No fue {x}."
+      },
+      {
+        "name": "¿Quién?",
+        "words": [
+          "la madre",
+          "el padre",
+          "el electricista",
+          "el fontanero"
+        ],
+        "dictionary": [
+          "madre",
+          "padre",
+          "electricista",
+          "fontanero"
+        ],
+        "not": "No fue {x}."
+      },
+      {
+        "name": "¿Con qué?",
+        "words": [
+          "con un martillo",
+          "con un destornillador",
+          "con pegamento",
+          "con una cuerda"
+        ],
+        "dictionary": [
+          "martillo",
+          "destornillador",
+          "pegamento",
+          "cuerda"
+        ],
+        "not": "No lo arreglaron {x}."
+      }
+    ],
+    "clues": [
+      "Necesita electricidad.",
+      "Nadie podía cerrar el agua.",
+      "Ya nadie podía sentarse ahí.",
+      "De repente la habitación se quedó a oscuras.",
+      "Esta persona también vive aquí.",
+      "Después esta persona envió una factura.",
+      "Esta persona lo sabe todo sobre tuberías.",
+      "La herramienta es de metal.",
+      "Sirve para poner un clavo en la pared.",
+      "Después esta persona tenía los dedos pegajosos.",
+      "También sirve para atar un paquete.",
+      "En el baño había una montaña de ropa sucia.",
+      "Fue o el grifo o la silla.",
+      "No hicieron falta ni el martillo ni la cuerda.",
+      "El padre estuvo fuera todo el fin de semana, así que no fue él.",
+      "En la familia nadie sabe arreglar lavadoras.",
+      "Con una cuerda solo se puede arreglar una silla.",
+      "El electricista nunca trabaja con pegamento.",
+      "Si fue la lámpara, la arregló el electricista.",
+      "La madre lo arregla todo con pegamento, aunque haya una herramienta mejor.",
+      "El fontanero nunca vendría solo por una silla o una lámpara.",
+      "Quien cogió el martillo no tocó nada eléctrico.",
+      "No pueden haber arreglado el grifo con pegamento, porque no se pega a las cosas mojadas.",
+      "Aunque al padre le encanta su martillo, hace semanas que no lo encuentra."
+    ]
+  },
+  "film": {
+    "intro": "Unos amigos preparan una noche de cine. ¿Qué van a ver, dónde y qué van a comer?",
+    "ending": "A mitad de la película ya están todos dormidos.",
+    "dials": [
+      {
+        "name": "¿Qué película?",
+        "words": [
+          "la comedia",
+          "la película policíaca",
+          "la película de dibujos",
+          "el documental"
+        ],
+        "dictionary": [
+          "comedia",
+          "película policíaca",
+          "película de dibujos",
+          "documental"
+        ],
+        "not": "No es {x}."
+      },
+      {
+        "name": "¿Dónde?",
+        "words": [
+          "en el cine",
+          "en la terraza",
+          "en el salón",
+          "en la playa"
+        ],
+        "dictionary": [
+          "cine",
+          "terraza",
+          "salón",
+          "playa"
+        ],
+        "not": "Los amigos no se reúnen {x}."
+      },
+      {
+        "name": "¿Qué van a comer?",
+        "words": [
+          "pizza",
+          "helado",
+          "nueces",
+          "tortitas"
+        ],
+        "dictionary": [
+          "pizza",
+          "helado",
+          "nuez",
+          "tortita"
+        ],
+        "not": "No van a comer {x}."
+      }
+    ],
+    "clues": [
+      "Salen actores famosos.",
+      "En esta película todo está dibujado.",
+      "Muestra la vida real, sin actores.",
+      "Hasta el final nadie sabe quién lo hizo.",
+      "Los amigos ven la película al aire libre.",
+      "Allí hay que comprar una entrada.",
+      "Allí hay un sofá.",
+      "Allí se oye el mar.",
+      "Está más rico caliente.",
+      "Hay que comerlo rápido, si no, se derrite.",
+      "Crece en los árboles.",
+      "Lleva queso y tomate por encima.",
+      "Los amigos van a ver o la película policíaca o el documental.",
+      "Los amigos no se reúnen ni en el salón ni en la playa.",
+      "Ya no quedan huevos, así que no habrá tortitas.",
+      "En el cine no venden nada caliente.",
+      "La película de dibujos solo la ponen en el cine.",
+      "En la playa nadie quiere ver un documental.",
+      "Si los amigos eligen la película policíaca, se quedan en el salón.",
+      "Quien venga a la terraza comerá tortitas.",
+      "Al aire libre no habrá helado, porque se derretiría demasiado rápido.",
+      "Cuando los amigos ven un documental, solo comen nueces.",
+      "Con la comedia no habrá helado, porque a la gente se le cae al reírse.",
+      "Nadie llevará la pizza a la playa, aunque los amigos paguen el doble."
+    ]
+  },
+  "hike": {
+    "intro": "Unos amigos pasaron una noche en la montaña. ¿Qué olvidaron, cuál fue el problema y dónde durmieron?",
+    "ending": "El año que viene los amigos quieren ir a un hotel.",
+    "dials": [
+      {
+        "name": "¿Qué olvidaron?",
+        "words": [
+          "el mapa",
+          "la brújula",
+          "la linterna",
+          "el cuchillo"
+        ],
+        "dictionary": [
+          "mapa",
+          "brújula",
+          "linterna",
+          "cuchillo"
+        ],
+        "not": "No olvidaron {x}."
+      },
+      {
+        "name": "¿Cuál fue el problema?",
+        "words": [
+          "la lluvia",
+          "la nieve",
+          "el viento",
+          "la niebla"
+        ],
+        "dictionary": [
+          "lluvia",
+          "nieve",
+          "viento",
+          "niebla"
+        ],
+        "not": "El problema no fue {x}."
+      },
+      {
+        "name": "¿Dónde?",
+        "words": [
+          "en la tienda de campaña",
+          "en la cabaña",
+          "en la granja",
+          "en la cueva"
+        ],
+        "dictionary": [
+          "tienda de campaña",
+          "cabaña",
+          "granja",
+          "cueva"
+        ],
+        "not": "No durmieron {x}."
+      }
+    ],
+    "clues": [
+      "Ayuda a encontrar el camino.",
+      "Sin eso, por la noche todo estaba muy oscuro.",
+      "Los amigos no podían cortar el pan.",
+      "Es de papel.",
+      "Algo caía del cielo.",
+      "No se veía nada a diez pasos.",
+      "A los amigos les habrían venido bien unos esquís.",
+      "A alguien se le voló el sombrero.",
+      "Allí había una puerta y una ventana.",
+      "Los amigos la llevaban en la mochila.",
+      "Un gallo los despertó por la mañana temprano.",
+      "Ese lugar no lo construyó nadie.",
+      "Olvidaron o la brújula o el cuchillo.",
+      "No había ni nieve ni viento.",
+      "En la granja ya no quedaba sitio, así que no durmieron allí.",
+      "Nadie monta una tienda de campaña en la nieve.",
+      "Nadie entra en una cueva sin linterna.",
+      "En la granja nunca hay niebla.",
+      "Si no llevaban mapa, se perdieron en la niebla.",
+      "Cuando el viento es fuerte, solo la cabaña es segura.",
+      "Sin brújula nunca habrían encontrado la cabaña.",
+      "Si olvidaron el cuchillo, durmieron en la granja, porque allí les podían prestar uno.",
+      "Cuando llueve, no se puede dormir en la cueva, porque entra agua.",
+      "Cuando nieva, nadie olvida la linterna, aunque haga la mochila con prisas."
+    ]
+  },
+  "cat": {
+    "intro": "El gato desaparece todos los días. ¿Cuándo se va, dónde se mete y qué le dan allí?",
+    "ending": "Ahora está claro por qué el gato come tan poco en casa.",
+    "dials": [
+      {
+        "name": "¿Cuándo?",
+        "words": [
+          "por la mañana",
+          "al mediodía",
+          "por la tarde",
+          "por la noche"
+        ],
+        "dictionary": [
+          "mañana",
+          "mediodía",
+          "tarde",
+          "noche"
+        ],
+        "not": "El gato no desaparece {x}."
+      },
+      {
+        "name": "¿Dónde?",
+        "words": [
+          "en el tejado",
+          "en el sótano",
+          "en el armario",
+          "en el árbol"
+        ],
+        "dictionary": [
+          "tejado",
+          "sótano",
+          "armario",
+          "árbol"
+        ],
+        "not": "El gato no está {x}."
+      },
+      {
+        "name": "¿Qué le dan?",
+        "words": [
+          "pescado",
+          "leche",
+          "queso",
+          "salchicha"
+        ],
+        "dictionary": [
+          "pescado",
+          "leche",
+          "queso",
+          "salchicha"
+        ],
+        "not": "No le dan {x}."
+      }
+    ],
+    "clues": [
+      "A esa hora sale el sol.",
+      "A esa hora el sol está en lo más alto.",
+      "A esa hora todos duermen.",
+      "A esa hora los vecinos están despiertos.",
+      "Allí el gato está en lo alto.",
+      "Ese lugar está debajo de la casa.",
+      "Allí cuelgan abrigos y vestidos.",
+      "Allí hay hojas verdes por todas partes.",
+      "No lleva ni pescado ni carne.",
+      "El gato no lo come, lo bebe.",
+      "Ayer todavía nadaba en el río.",
+      "Está hecho de carne.",
+      "El gato desaparece o al mediodía o por la noche.",
+      "El gato no está ni en el tejado ni en el sótano.",
+      "El queso sigue en la nevera, así que el gato no lo ha recibido.",
+      "En el sótano solo hay leche para el gato.",
+      "Por la noche el gato nunca sube al árbol.",
+      "Solo hay pescado por la mañana.",
+      "Si el gato está en el árbol, alguien le ha dado salchicha.",
+      "Al mediodía el tejado está tan caliente que el gato no va allí.",
+      "Quien quiera encontrar al gato en el armario tiene que buscarlo por la tarde.",
+      "Por la tarde no le dan queso al gato, porque después duerme mal.",
+      "Nadie sube leche al tejado ni al árbol, aunque el gato la pida a gritos.",
+      "Aunque al gato le encanta la salchicha, en el tejado nadie se la da."
     ]
   }
 }
