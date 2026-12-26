@@ -150,21 +150,31 @@ describe("POST /tts/probe", () => {
   });
 
   it("surfaces the provider's own rejection instead of throwing", async () => {
-    // The real case this exists for: Gemini TTS accepts the model but not mp3.
     fetchMock.mockResolvedValue(
-      new Response('{"error":{"message":"Gemini TTS only supports response_format=\\"pcm\\"."}}', { status: 400 }),
+      new Response('{"error":{"message":"response_format mp3 is not supported. Supported: pcm."}}', { status: 400 }),
     );
     const app = await buildApp();
 
     const res = await app.inject({
       method: "POST",
       url: "/tts/probe",
-      payload: { modelId: "google/x", voice: "Kore" },
+      payload: { modelId: "other/x", voice: "Kore" },
     });
 
     expect(res.statusCode).toBe(200);
     expect(res.json()).toMatchObject({ ok: false, status: 400 });
     expect(res.json().error).toContain("pcm");
+  });
+
+  it("accepts raw sound from Gemini, which the AI adapter encodes to mp3", async () => {
+    fetchMock.mockResolvedValue(new Response(new Uint8Array([0, 1]), { headers: { "content-type": "audio/pcm" } }));
+    const app = await buildApp();
+
+    const payload = { modelId: "google/gemini-3.8-flash-lite-tts", voice: "Aoede" };
+    const body = (await app.inject({ method: "POST", url: "/tts/probe", payload })).json();
+
+    expect(body.ok).toBe(true);
+    expect(JSON.parse(String(fetchMock.mock.calls[0]![1].body)).response_format).toBe("pcm");
   });
 
   it("fails a 200 that is not mp3 — those bytes cannot reach Telegram", async () => {

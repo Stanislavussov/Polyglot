@@ -121,7 +121,7 @@ const probeSummary = computed(() => {
 });
 
 function formatPrice(pricePerMillionChars: number): string {
-  return pricePerMillionChars > 0 ? `$${pricePerMillionChars.toFixed(2)} / 1M characters` : "no per-character price";
+  return pricePerMillionChars > 0 ? `About $${pricePerMillionChars.toFixed(2)} / 1M characters` : "no per-character price";
 }
 
 // Switching models invalidates both the chosen voice and the previous verdict.

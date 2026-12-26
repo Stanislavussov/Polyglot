@@ -9,19 +9,13 @@
  * hung completion can.
  */
 
-import { AITimeoutError } from "@polyglot/core";
+import { AITimeoutError, speechFormat } from "@polyglot/core";
 import { getApiKey } from "./client.js";
 import { logRequest } from "./logger.js";
+import { pcmToMp3 } from "./mp3.js";
 import { createRequestTimeout, resolveRequestTimeoutMs } from "./timeout.js";
 
 const SPEECH_ENDPOINT = "https://openrouter.ai/api/v1/audio/speech";
-
-/**
- * `mp3` rather than the endpoint's `pcm` default. Telegram's `sendVoice` accepts
- * mp3 directly, so the bytes go straight through — choosing pcm would force an
- * ffmpeg transcode and a new dependency in the bot image for no gain.
- */
-const RESPONSE_FORMAT = "mp3";
 
 /** How much of a provider error body is worth carrying into the log line. */
 const MAX_ERROR_BODY_CHARS = 300;
@@ -44,13 +38,14 @@ export interface GeneratedSpeech {
 }
 
 /**
- * Synthesize speech. Throws {@link AITimeoutError} when the request budget
+ * Synthesize speech, always as mp3. Throws {@link AITimeoutError} when the request budget
  * elapses, and a plain Error carrying the provider status on any non-2xx.
  */
 export async function generateSpeech(options: GenerateSpeechOptions): Promise<GeneratedSpeech> {
   const budgetMs = await resolveRequestTimeoutMs();
   const timeout = createRequestTimeout(budgetMs);
   const start = Date.now();
+  const format = speechFormat(options.modelId);
 
   try {
     const response = await fetch(SPEECH_ENDPOINT, {
@@ -62,7 +57,7 @@ export async function generateSpeech(options: GenerateSpeechOptions): Promise<Ge
       body: JSON.stringify({
         model: options.modelId,
         input: options.text,
-        response_format: RESPONSE_FORMAT,
+        response_format: format,
         // Models with no voice concept reject an empty `voice`; omit it entirely.
         ...(options.voice ? { voice: options.voice } : {}),
       }),
@@ -74,10 +69,11 @@ export async function generateSpeech(options: GenerateSpeechOptions): Promise<Ge
       throw new Error(`OpenRouter TTS failed: ${response.status} ${response.statusText}${body ? ` — ${body}` : ""}`);
     }
 
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    if (bytes.byteLength === 0) {
+    const sound = new Uint8Array(await response.arrayBuffer());
+    if (sound.byteLength === 0) {
       throw new Error("OpenRouter TTS returned an empty audio body");
     }
+    const bytes = format === "pcm" ? await pcmToMp3(sound) : sound;
 
     logSpeechRequest(options, budgetMs, Date.now() - start, timeout.timedOut(), null);
     return { bytes, generationId: response.headers.get("X-Generation-Id") };

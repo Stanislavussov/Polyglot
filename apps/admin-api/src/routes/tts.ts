@@ -2,20 +2,29 @@
  * TTS settings — read, write, browse available speech models, and probe one.
  *
  * The probe exists because the models API cannot tell you the thing that matters
- * most here: whether a model can return mp3. Telegram `sendVoice` takes mp3
- * directly, which is what keeps ffmpeg out of the bot image, and at least one
- * otherwise-ideal model (Gemini 3.1 Flash TTS, 70+ languages) rejects it outright
- * at request time. Without a probe an admin can only discover that by shipping it.
+ * most here: whether a model returns sound we can deliver, which is mp3, or the raw
+ * sound of Gemini, which the AI adapter encodes. Without a probe an admin can only
+ * discover that by shipping it.
  */
 import { systemSettingsRepository } from "@polyglot/adapter-db";
 import { ttsSettingsSchema } from "@polyglot/admin-contracts";
-import { FALLBACK_TTS, type TtsConfig } from "@polyglot/core";
+import { FALLBACK_TTS, speechFormat, type TtsConfig } from "@polyglot/core";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 
 const SETTINGS_KEY = "tts";
 const OPENROUTER_FETCH_TIMEOUT_MS = 10_000;
 const PROBE_TIMEOUT_MS = 45_000;
+
+/** Gemini bills 25 tokens a second of sound; words and short sentences in our 11 languages came to 2 tokens a character. */
+const GEMINI_TOKENS_PER_CHAR = 2;
+
+function pricePerMillionChars(id: string, pricing?: { prompt?: string; completion?: string }): number {
+  const perChar = id.startsWith("google/")
+    ? Number(pricing?.completion ?? 0) * GEMINI_TOKENS_PER_CHAR
+    : Number(pricing?.prompt ?? 0);
+  return perChar * 1_000_000;
+}
 
 /** Word used to probe a model. Short on purpose — the probe should cost nothing. */
 const PROBE_TEXT = "test";
@@ -78,7 +87,7 @@ export async function ttsRoutes(app: FastifyInstance) {
         id: model.id,
         name: model.name,
         voices: model.supported_voices ?? [],
-        pricePerMillionChars: Number(model.pricing?.prompt ?? 0) * 1_000_000,
+        pricePerMillionChars: pricePerMillionChars(model.id, model.pricing),
         // Set on the one model the product ships with; its voice was chosen along with it.
         recommendedVoice: model.id === FALLBACK_TTS.modelId ? FALLBACK_TTS.voice : null,
       }))
@@ -93,6 +102,7 @@ export async function ttsRoutes(app: FastifyInstance) {
   app.post("/tts/probe", async (request: FastifyRequest) => {
     const { modelId, voice } = probeRequestSchema.parse(request.body);
     const startedAt = Date.now();
+    const format = speechFormat(modelId);
 
     try {
       const response = await fetch("https://openrouter.ai/api/v1/audio/speech", {
@@ -101,7 +111,7 @@ export async function ttsRoutes(app: FastifyInstance) {
         body: JSON.stringify({
           model: modelId,
           input: PROBE_TEXT,
-          response_format: "mp3",
+          response_format: format,
           ...(voice ? { voice } : {}),
         }),
         signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
@@ -120,16 +130,18 @@ export async function ttsRoutes(app: FastifyInstance) {
       const bytes = new Uint8Array(await response.arrayBuffer());
       const contentType = response.headers.get("content-type") ?? "";
       // A 200 carrying something other than mp3 is still a failure for our
-      // purposes: those bytes cannot go to Telegram without a transcode.
+      // purposes, unless it is the raw sound we asked for and encode ourselves.
       const isMp3 = contentType.includes("mpeg") || (bytes[0] === 0x49 && bytes[1] === 0x44) || bytes[0] === 0xff;
 
       return {
-        ok: isMp3 && bytes.byteLength > 0,
+        ok: (isMp3 || format === "pcm") && bytes.byteLength > 0,
         durationMs,
         status: response.status,
         bytes: bytes.byteLength,
         contentType,
-        ...(isMp3 ? {} : { error: `Model returned ${contentType || "an unknown format"} rather than mp3` }),
+        ...(isMp3 || format === "pcm"
+          ? {}
+          : { error: `Model returned ${contentType || "an unknown format"} rather than mp3` }),
       };
     } catch (err) {
       return {
