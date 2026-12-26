@@ -1,4 +1,4 @@
-import { onScopeDispose } from "vue";
+import { onScopeDispose, watch } from "vue";
 import { api } from "./api";
 import type { AudioAccess } from "./types";
 import { gameVoiceOn } from "./word-game-settings";
@@ -79,6 +79,10 @@ export function createGameVoice(access: () => AudioAccess): GameVoice {
 
 export function useGameVoice(access: () => AudioAccess): GameVoice {
   const voice = createGameVoice(access);
+  // Turned off in the middle of a word, it falls silent at once.
+  watch(gameVoiceOn, (on) => {
+    if (!on) voice.stop();
+  });
   onScopeDispose(() => voice.stop());
   return voice;
 }

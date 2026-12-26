@@ -4,7 +4,8 @@
  * 1. The word is said once it is loaded; a word prepared or said before is not asked for again.
  * 2. Only the latest word is heard: one still on its way when the next is answered stays silent.
  * 3. Nothing is asked for or heard with the sound off, or on a plan without pronunciation.
- * 4. A word that fails to load is silent, breaks nothing and is tried again next time.
+ * 4. Turned off in the middle of a word, the voice stops at once.
+ * 5. A word that fails to load is silent, breaks nothing and is tried again next time.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -15,7 +16,8 @@ const { audio, starterAudio, heard } = vi.hoisted(() => ({
 }));
 vi.mock("./api", () => ({ api: { audio, starterAudio } }));
 
-import { createGameVoice } from "./game-voice";
+import { effectScope, nextTick } from "vue";
+import { createGameVoice, useGameVoice } from "./game-voice";
 import type { AudioAccess } from "./types";
 import { gameVoiceOn } from "./word-game-settings";
 
@@ -24,7 +26,9 @@ class FakeAudio {
   async play() {
     heard.push(this.src);
   }
-  pause() {}
+  pause() {
+    heard.push("stopped");
+  }
 }
 
 const blob = (name: string) => ({ name }) as unknown as Blob;
@@ -76,6 +80,16 @@ describe("game voice", () => {
     gameVoiceOn.value = false;
     await game.say(word(1));
     expect(audio).not.toHaveBeenCalled();
+  });
+
+  it("falls silent in the middle of a word when it is turned off", async () => {
+    const scope = effectScope();
+    const game = scope.run(() => useGameVoice(() => "ok")) as ReturnType<typeof useGameVoice>;
+    await game.say(word(1));
+    gameVoiceOn.value = false;
+    await nextTick();
+    expect(heard).toEqual(["entry-1", "stopped"]);
+    scope.stop();
   });
 
   it("stays silent when a word fails to load and tries it again later", async () => {

@@ -1569,7 +1569,7 @@
   "web.games.showTranslation": "Mostrar logo a tradução",
   "web.games.showTranslationHint": "Para as palavras que você abre em um jogo. Desative para lembrar primeiro o significado por conta própria.",
   "web.games.threeLives": "Três vidas",
-  "web.games.threeLivesHint": "O terceiro erro termina o jogo. Sem elas, você joga sempre até ao fim.",
+  "web.games.threeLivesHint": "O terceiro erro termina o jogo. Sem elas, você joga sempre até o fim.",
   "web.games.language": "Idioma do jogo",
   "web.games.openWord": "Abrir a palavra: {word}",
   "web.games.reveal": "Mostrar tradução",
