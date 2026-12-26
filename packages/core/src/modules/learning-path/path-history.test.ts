@@ -7,7 +7,7 @@
  *   and never known yet is neither;
  * - a scene shows each aim with the learner's own words, and what was better said another way;
  * - a skill ticked by hand is there while the tick stands, once, on the day of the last tick;
- * - a level found and the summaries stand among the rest.
+ * - a level found and the summaries stand among the rest; a level the learner named in the settings does not.
  */
 import { describe, expect, it } from "vitest";
 import type { PathDeedKept } from "../../ports/path-journal.repository.js";
@@ -96,6 +96,11 @@ describe("the history of the climb", () => {
         ],
       },
     ]);
+  });
+
+  it("says nothing of a level only named in the settings", async () => {
+    const levels = [level(at("2026-11-10T09:00")), { ...level(at("2026-11-12T09:00")), answers: "own" }];
+    expect((await read({ levels }, "2026-11")).days.map(({ day }) => day)).toEqual(["2026-11-10"]);
   });
 
   it("puts words on the learner's own days, learnt first and repeated after", async () => {

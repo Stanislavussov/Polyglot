@@ -52,6 +52,7 @@
               :lang="current.lang"
               :level="current.level"
               :plan="current.plan"
+              :tested="current.tested"
               :opens-at="current.opensAt"
               @save="save"
               @reload="load"

@@ -19,13 +19,16 @@ import {
   MAX_QUICK_LOOKUP_LENGTH,
   MAX_SCENE_LINES,
   MENTOR_MAX_INPUT_LENGTH,
+  nameOwnLevel,
   PATH_MINUTES,
   PATH_NOTE_LENGTH,
   PATH_SKILL_IDS,
   type PathDeed,
   type PathPlan,
+  PLACEMENT_LEVELS,
   type PlacementStep,
   pathHistory,
+  placementOf,
   placementOpensAt,
   placementOptions,
   placementSummary,
@@ -65,6 +68,8 @@ const heard = z.string().transform((text) => text.trim().slice(0, 500));
 
 const planBody = z.object({
   lang: z.string().max(8),
+  /** The level the learner says they have; null: only starting. */
+  level: z.enum(PLACEMENT_LEVELS).nullable().optional(),
   minutes: z
     .number()
     .refine((value) => (PATH_MINUTES as readonly number[]).includes(value))
@@ -127,16 +132,17 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
     const { settings, lang } = await learnerSettings(services, user);
     const zone = learnerZone(settings?.timezone, query);
     const [results, scenes] = await Promise.all([
-      services.placementRepository.latest(user.id),
+      services.placementRepository.all(user.id),
       hasFeature(services, user, FEATURE_KEYS.mentor),
     ]);
     const plans = await learningPlans(services, user.id, { timezone: zone, interfaceLang: lang, scenes, now: at });
     const languages = (settings?.learningLangs ?? []).filter(hasPlacementTest).map((code) => {
-      const last = results.find((result) => result.lang === code);
+      const { last, test } = placementOf(results, code);
       return {
         lang: code,
-        level: last ? placementSummary(last, lang) : null,
-        opensAt: placementOpensAt(last, user, at)?.toISOString() ?? null,
+        level: last ? { ...placementSummary(last, lang), from: last.from } : null,
+        tested: test !== undefined,
+        opensAt: placementOpensAt(test, user, at)?.toISOString() ?? null,
         plan: plans.get(code) ?? null,
       };
     });
@@ -157,9 +163,14 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
     const body = planBody.safeParse(request.body);
     if (!body.success) return reply.status(400).send({ code: "invalid_request" });
     const user = request.learner;
-    const { lang, practicedToday, started, minutes, skill, note, scene } = body.data;
+    const { lang, practicedToday, started, minutes, skill, note, scene, level } = body.data;
     const { settings } = await learnerSettings(services, user);
     if (!settings?.learningLangs?.includes(lang)) return reply.status(400).send({ code: "invalid_request" });
+    if (level !== undefined) {
+      const named = await nameOwnLevel(services.placementRepository, { userId: user.id, lang, from: level });
+      if (!named) return reply.status(400).send({ code: "invalid_request" });
+      logEvent("path.level_named", { userId: user.id, lang, from: level });
+    }
     const day = localDayKey(learnerZone(settings.timezone, request.query), now());
     await services.learningPathRepository.save(user.id, lang, {
       ...(minutes === undefined ? {} : { minutes }),

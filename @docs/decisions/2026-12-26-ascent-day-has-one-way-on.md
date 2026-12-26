@@ -19,3 +19,19 @@ the server: it costs a write at every step, and the plan itself is already share
 
 **Breaks if:** Learners want to stop after a few cards and miss the round's end, or look for the steps and topics on the plan
 and do not find them folded.
+
+## 2026-12-26, later: the button says what it does, and a part done stays done
+
+The owner saw "Repeat words: 10 of 20" over a button "Continue" and could not tell what to do. The plan now says how many
+words are left, and its button names the action.
+
+The figure itself could also move: the day counted what was due at that minute, and words come due by the clock, so a part
+finished in the morning opened again by the evening. The day now asks for what was due at its first answer. Whether this is
+what happened on the owner's screen is not known.
+
+**Rejected:** Counting everything due until midnight: a word answered before its time is not rescheduled, so it would be
+counted as repeated and as due. Counting from the start of the day: whoever studies in the evening would get yesterday's
+words a day late.
+
+**Known cost:** one answer early in the day, to a reminder for example, leaves the words due later to the next day. They can
+still be reviewed from the menu.

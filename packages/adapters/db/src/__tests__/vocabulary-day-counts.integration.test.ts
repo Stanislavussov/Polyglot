@@ -6,6 +6,8 @@
  * - a description not understood repeats nothing either: the word is still due, and must not be counted twice;
  * - several answers, or several languages of one word, count once;
  * - only a word learnt before is due to be repeated; somebody else's words are not counted;
+ * - a word that comes due after the first answer of the day waits for tomorrow: counted at once, it opened a finished
+ *   part of the day again. Before any answer the day counts what is due by now;
  * - the cards dealt for repeating are the words counted as due, not the unlearnt ones that are due as well.
  */
 import { expect, it } from "vitest";
@@ -58,23 +60,23 @@ it("tells the words to learn, learnt, repeated and due apart", async () => {
     return entry.id;
   };
 
-  const later = new Date(NOW.getTime() + DAY);
+  const nextDay = new Date(NOW.getTime() + DAY);
   const untouched = await seed(userId, "unberührt", YESTERDAY, []);
   const forgotten = await seed(userId, "vergessen", YESTERDAY, [
     [THIS_MORNING, "again"],
     [THIS_MORNING, null, "explain"],
   ]);
-  await seed(userId, "gelernt", later, [
+  await seed(userId, "gelernt", nextDay, [
     [YESTERDAY, "again"],
     [THIS_MORNING, "good"],
     [THIS_MORNING, "good"],
   ]);
-  await seed(userId, "wiederholt", later, [
+  await seed(userId, "wiederholt", nextDay, [
     [YESTERDAY, "good"],
     [THIS_MORNING, "again"],
     [THIS_MORNING, "good"],
   ]);
-  await seed(userId, "alt", later, [
+  await seed(userId, "alt", nextDay, [
     [YESTERDAY, null],
     [THIS_MORNING, "good"],
   ]);
@@ -82,6 +84,7 @@ it("tells the words to learn, learnt, repeated and due apart", async () => {
     [YESTERDAY, "good"],
     [THIS_MORNING, null, "explain"],
   ]);
+  const later = await seed(userId, "später", new Date(THIS_MORNING.getTime() + 1), [[YESTERDAY, "good"]]);
   await seed(stranger, "fremd", YESTERDAY, [[THIS_MORNING, "good"]]);
 
   expect(await vocabularyRepository.countForDay(userId, NOW, TODAY)).toEqual({
@@ -90,8 +93,10 @@ it("tells the words to learn, learnt, repeated and due apart", async () => {
     unlearnt: 2,
     learnt: 1,
   });
+  const tomorrow = { start: TODAY.end, end: new Date(TODAY.end.getTime() + DAY) };
+  expect(await vocabularyRepository.countForDay(userId, TODAY.end, tomorrow)).toMatchObject({ due: 2, repeated: 0 });
   const cards = await vocabularyRepository.findUnlearnt(userId, 10);
   expect([...new Set(cards.map(({ entryId }) => entryId))]).toEqual([forgotten, untouched]);
   const toRepeat = await vocabularyRepository.findDueLearnt(userId, NOW, 10);
-  expect([...new Set(toRepeat.map(({ entryId }) => entryId))]).toEqual([due]);
+  expect([...new Set(toRepeat.map(({ entryId }) => entryId))]).toEqual([due, later]);
 });

@@ -26,12 +26,16 @@ export function nextPlacementLevel(blocks: readonly PlacementBlock[]): Placement
   return next && !blocks.some((block) => block.level === next) ? next : null;
 }
 
+/** `from` is reached; the next level is the one right above it. */
+export function rangeAbove(from: PlacementLevel | null): PlacementRange {
+  return { from, to: PLACEMENT_LEVELS[from ? PLACEMENT_LEVELS.indexOf(from) + 1 : 0] ?? null };
+}
+
 export function placementRange(blocks: readonly PlacementBlock[]): PlacementRange {
   const passed = blocks
     .filter((block) => block.correct >= PLACEMENT_PASS)
     .map((b) => PLACEMENT_LEVELS.indexOf(b.level));
-  const top = Math.max(-1, ...passed);
-  return { from: PLACEMENT_LEVELS[top] ?? null, to: PLACEMENT_LEVELS[top + 1] ?? null };
+  return rangeAbove(PLACEMENT_LEVELS[Math.max(-1, ...passed)] ?? null);
 }
 
 /** The answer of a learner who does not know: wrong, and no guess. */

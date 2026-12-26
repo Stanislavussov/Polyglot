@@ -6,7 +6,8 @@
  * 4. The page opened next reads the plan only after a save made on the page before it, failed or not.
  * 5. A quiet refresh brings what changed elsewhere; one that fails or meets a newer tap leaves the page as it is.
  *    Another time a day is another day's plan, at once as well: the tasks are those of the new pace, with what is done counted.
- * 6. Advice comes into the plan that is on the page; without an answer, or with a newer tap on its way, nothing changes.
+ * 6. Another level is shown as chosen at once; its steps come with the answer, and a failure brings the old level back.
+ * 7. Advice comes into the plan that is on the page; without an answer, or with a newer tap on its way, nothing changes.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -18,7 +19,8 @@ import { usePath } from "./use-path";
 
 const language = (learnt: string[] = []): PathLanguage => ({
   lang: "en",
-  level: { title: "Between A2 and B1", text: "…" },
+  level: { title: "Between A2 and B1", text: "…", from: "A2" },
+  tested: true,
   opensAt: null,
   plan: {
     goal: "B1",
@@ -120,6 +122,22 @@ describe("the plan on the page", () => {
     expect(note()).toBe("Films");
     const other = path.save({ lang: "en", minutes: 10 });
     expect(note()).toBe("Films");
+    await other;
+  });
+
+  it("shows another level as chosen at once, and the old one again when it was not stored", async () => {
+    api.path.mockResolvedValue({ languages: [language()] });
+    api.savePath.mockRejectedValue(new Error("offline"));
+    const path = usePath();
+    await path.load();
+    const from = () => path.languages.value?.[0]?.level?.from;
+    const saved = path.save({ lang: "en", level: null });
+    expect(from()).toBeNull();
+    await saved;
+    expect(from()).toBe("A2");
+    expect(path.failed.value).toBe(true);
+    const other = path.save({ lang: "en", minutes: 10 });
+    expect(from()).toBe("A2");
     await other;
   });
 

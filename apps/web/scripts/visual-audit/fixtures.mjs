@@ -187,7 +187,8 @@ export function fixtures(long, ui = "en") {
     languages: [
       {
         lang: "en",
-        level: { title: long ? W.sentence : "You are between A2 and B1", text: long ? W.sentence : "Simple conversations are yours. Next: telling and explaining." },
+        level: { title: long ? W.sentence : "You are between A2 and B1", text: long ? W.sentence : "Simple conversations are yours. Next: telling and explaining.", from: long ? "B2" : "B1" },
+        tested: true,
         opensAt: null,
         plan: {
           goal: "B2",
@@ -218,7 +219,7 @@ export function fixtures(long, ui = "en") {
           })),
         },
       },
-      { lang: "de", level: null, opensAt: null, plan: null },
+      { lang: "de", level: null, tested: false, opensAt: null, plan: null },
     ],
   };
   const video = { id: 1, videoId: "dQw4w9WgXcQ", channel: long ? "Easy Languages Channel Official" : "Easy German", title: long ? W.sentence : "Morning routine", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", durationSeconds: 754, language: "de", status: "completed", createdAt: "2026-12-01T10:00:00Z" };
@@ -409,12 +410,13 @@ export function fixtures(long, ui = "en") {
     "POST /translate/etymology": { etymology: W.sentence },
     ...grammarFixtures(long, ui),
     "GET /path": path,
-    "PUT /path": ({ skill, minutes, practicedToday, note }) => ({
+    "PUT /path": ({ skill, minutes, practicedToday, note, level: from }) => ({
       languages: path.languages.map((item) => {
         if (!item.plan) return item;
         const tasks = (minutes ? dayAt(minutes) : item.plan.tasks).map((task) => (task.id === "practice" && practicedToday ? { ...task, done: true, count: 1 } : task));
         const stages = item.plan.stages.map((stage) => ({ ...stage, skills: stage.skills.map((one) => (one.id === skill?.id ? { ...one, done: skill.done } : one)) }));
-        return { ...item, plan: { ...item.plan, minutes: minutes ?? item.plan.minutes, note: note ?? item.plan.note, tasks, stages } };
+        const named = from === undefined ? item.level : { ...item.level, from };
+        return { ...item, level: named, plan: { ...item.plan, minutes: minutes ?? item.plan.minutes, note: note ?? item.plan.note, tasks, stages } };
       }),
     }),
     // Every line of the learner gets one more aim done.

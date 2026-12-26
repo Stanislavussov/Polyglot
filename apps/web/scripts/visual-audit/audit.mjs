@@ -1035,8 +1035,22 @@ async function pathWalk(page, shot) {
   await page.locator("[role=dialog]").waitFor({ state: "detached" });
   if (["review", "learn"].includes(process.env.PATH_NEXT)) await playForTheDay(page);
   await climbTogetherWalk(page, check);
-  await openPlanRow(page, "steps");
-  await openPlanRow(page, "pace");
+  // The way from the steps to the level and the goal: two folds open and the choice is on the screen, with the focus.
+  await (await openPlanRow(page, "steps")).locator("> div > button").click();
+  const level = page.locator("#path-own-level");
+  await level.waitFor();
+  if (!(await level.evaluate((field) => field === document.activeElement))) throw new Error("the choice of the level did not take the focus");
+  const [box, bar] = [await level.boundingBox(), await page.locator(".page-action .btn-primary").first().boundingBox()];
+  if (box.y < 0 || box.y + box.height > page.viewportSize().height || (bar && box.y < bar.y + bar.height && bar.y < box.y + box.height)) throw new Error("the choice of the level is off the screen or under the button");
+  await check("level");
+  const [named] = await Promise.all([
+    page.waitForRequest((request) => request.method() === "PUT" && new URL(request.url()).pathname === "/api/path", { timeout: 5000 }),
+    (async () => {
+      await level.click();
+      await page.locator("[role=option]").first().click();
+    })(),
+  ]);
+  if (named.postDataJSON().level !== null) throw new Error("the level chosen was not sent");
   // Another time a day plans the day anew, at the tap and right under it.
   const pace = page.locator("[aria-labelledby=path-minutes]");
   const planned = pace.locator("xpath=following-sibling::div").locator("li").first();

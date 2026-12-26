@@ -202,6 +202,7 @@ describe("which stage a page is", () => {
     const item = (lang: string, planned: boolean): PathLanguage => ({
       lang,
       level: null,
+      tested: false,
       opensAt: null,
       plan: planned ? plan() : null,
     });

@@ -8,14 +8,14 @@
         <ListMark :icon="TASK_ICON[part.task.id]" :done="part.done" :now="part.id === nowPart" />
         <span class="min-w-0">
           <span :class="part.done ? 'text-ink-muted' : part.id === nowPart && 'font-semibold'"><span :class="part.done && 'line-through'">{{ t(PART_NAME[part.id]) }}</span><span v-if="part.done" class="sr-only"> – {{ t("web.path.done") }}</span></span>
-          <!-- Only of the one to do now: four counts at once said nothing about where to begin. -->
-          <span v-if="part.id === nowPart && nextTask" class="block break-words text-sm text-ink-muted">{{ part.id === "practice" ? ofDay?.title : t(`web.path.task.${nextTask.id}`, { count: nextTask.count, target: nextTask.target }) }}</span>
+          <!-- Only of the one to do now, and what is left of it: "10 of 20" did not say whether ten were done or still to do. -->
+          <span v-if="part.id === nowPart && nextTask" class="block break-words text-sm text-ink-muted">{{ part.id === "practice" ? ofDay?.title : t("web.path.left", { n: nextTask.target - nextTask.count }) }}</span>
         </span>
       </li>
     </ol>
     <template v-if="nextTask">
       <div class="page-action mt-6 flex">
-        <a :href="stageHref(lang, plan, nextTask.id, place?.skill)" class="btn-primary" @click="nextTask.id === 'practice' && openScene($event)">{{ t(underWay ? "web.rules.goOn" : "web.path.start") }}</a>
+        <a :href="stageHref(lang, plan, nextTask.id, place?.skill)" class="btn-primary" @click="nextTask.id === 'practice' && openScene($event)">{{ t(TASK_ACTION[nextTask.id]) }}</a>
       </div>
       <a v-if="game" :href="game.href" class="mt-2 inline-flex min-h-11 items-center text-base text-ink-muted underline underline-offset-4 hover:text-ink" @click="emit('play')">{{ t("web.path.inGame", { game: game.name }) }}</a>
     </template>
@@ -30,9 +30,10 @@
     <PathSummary :plan="plan" @pace="(minutes) => emit('save', { lang, minutes })" />
     <CardFold id="plan-steps" class="py-1" plain :icon="Mountain" :label="t('web.path.program', { level: plan.level })" :open="!current">
       <p class="text-base text-ink-muted">{{ level.title }}. {{ t("web.path.goal", { level: plan.goal }) }}</p>
+      <button type="button" class="inline-flex min-h-11 items-center text-left text-base text-ink-muted underline underline-offset-4 hover:text-ink" @click="openLevel">{{ t("web.path.level.change") }}</button>
       <template v-if="!current">
         <p role="status" class="mt-3 text-base font-semibold">{{ t("web.path.stepsDone") }}</p>
-        <PathTestAgain class="mt-3" :opens-at="opensAt" @test="emit('test')" />
+        <PathTestAgain class="mt-3" :tested="tested" :opens-at="opensAt" @test="emit('test')" />
       </template>
       <section v-for="group in plan.stages" :key="group.id" class="mt-4">
         <h3 class="text-base font-semibold">{{ group.title }}</h3>
@@ -40,7 +41,6 @@
           <PathSkillRow v-for="skill in group.skills" :key="skill.id" :lang="lang" :skill="skill" :now="skill.id === current?.id" @open="(event, id) => emit('open', event, id)" />
         </ul>
       </section>
-      <PathTestAgain v-if="current" class="mt-4" :opens-at="opensAt" @test="emit('test')" />
     </CardFold>
     <PathTogether :lang="lang" />
     <div class="py-1">
@@ -50,10 +50,11 @@
         <ChevronRight class="size-5 shrink-0 text-ink-muted" aria-hidden="true" />
       </a>
     </div>
-    <CardFold id="plan-settings" class="py-1" plain :icon="SlidersHorizontal" :label="t('web.path.settings')">
+    <CardFold id="plan-settings" v-model:open="settingsOpen" class="py-1" plain :icon="SlidersHorizontal" :label="t('web.path.settings')">
       <div class="ml-2 divide-y divide-line border-l border-line pl-4">
-        <CardFold id="plan-pace" class="py-1" plain :icon="Flag" :label="t('web.path.change')">
-          <PathPace class="pt-2" :lang="lang" :plan="plan" @save="emit('save', $event)" @reload="emit('reload')" />
+        <CardFold id="plan-pace" v-model:open="paceOpen" class="py-1" plain :icon="Flag" :label="t('web.path.change')">
+          <PathLevel class="pt-2" :level="level" :tested="tested" :opens-at="opensAt" @choose="(from) => emit('save', { lang, level: from })" @test="emit('test')" />
+          <PathPace class="mt-6" :lang="lang" :plan="plan" @save="emit('save', $event)" @reload="emit('reload')" />
           <button type="button" class="btn-secondary mt-5" @click="emit('leave')">{{ t("web.path.choice.free") }}</button>
         </CardFold>
         <CardFold id="plan-topics" class="py-1" plain :icon="Tags" :label="t('web.path.topics.mine')">
@@ -74,20 +75,21 @@
 <script setup lang="ts">
 import { currentSkill } from "@polyglot/core/current-skill";
 import { Bell, ChevronRight, Flag, History, Mountain, SlidersHorizontal, Tags } from "lucide-vue-next";
-import { computed, ref } from "vue";
+import { computed, nextTick, ref } from "vue";
 import { climbersOn, companions } from "../lib/climb-together";
 import { t } from "../lib/i18n";
 import { featureAccess } from "../lib/paid-features";
 import { TASK_ICON } from "../lib/path-icons";
 import { placeIn } from "../lib/path-place";
-import { dayParts, gameOf, PART_NAME, partOf, skillOfDay, stageDue, stageHref } from "../lib/path-stage";
+import { dayParts, gameOf, PART_NAME, partOf, skillOfDay, stageDue, stageHref, TASK_ACTION } from "../lib/path-stage";
 import { myTopics, topicName } from "../lib/path-topics";
 import { reminders } from "../lib/settings-store";
-import type { LevelSummary, PathPatch, PathPlan } from "../lib/types";
+import type { PathLanguage, PathPatch, PathPlan } from "../lib/types";
 import CardFold from "./CardFold.vue";
 import ClimbCard from "./ClimbCard.vue";
 import ListMark from "./ListMark.vue";
 import NotificationForm from "./NotificationForm.vue";
+import PathLevel from "./PathLevel.vue";
 import PathNote from "./PathNote.vue";
 import PathPace from "./PathPace.vue";
 import PathSkillRow from "./PathSkillRow.vue";
@@ -95,16 +97,27 @@ import PathSummary from "./PathSummary.vue";
 import PathTestAgain from "./PathTestAgain.vue";
 import PathTogether from "./PathTogether.vue";
 
-const props = defineProps<{ lang: string; level: LevelSummary; plan: PathPlan; opensAt: string | null }>();
+const props = defineProps<{ lang: string; level: NonNullable<PathLanguage["level"]>; tested: boolean; plan: PathPlan; opensAt: string | null }>();
 const emit = defineEmits<{ save: [patch: PathPatch]; reload: []; test: []; topics: []; leave: []; open: [event: MouseEvent, id: string]; play: [] }>();
 
 const remindersOpen = ref(false);
+const settingsOpen = ref(false);
+const paceOpen = ref(false);
+
+/** The level is looked for among the steps to it; it is set with the goal, two folds away. */
+async function openLevel(): Promise<void> {
+  settingsOpen.value = true;
+  paceOpen.value = true;
+  await nextTick();
+  const select = document.getElementById("path-own-level");
+  select?.scrollIntoView({ block: "center" });
+  select?.focus({ preventScroll: true });
+}
 const place = computed(() => placeIn(props.lang));
 const parts = computed(() => dayParts(props.plan));
 /** Where the learner left off; else the first thing still to do. */
 const nextTask = computed(() => stageDue(props.plan, place.value));
 const nowPart = computed(() => nextTask.value && partOf(nextTask.value.id));
-const underWay = computed(() => props.plan.started || props.plan.tasks.some(({ done }) => done));
 /** The same words another way: the button above stays the one to press. */
 const game = computed(() => {
   const found = nextTask.value && gameOf(props.lang, nextTask.value.id, (id) => featureAccess(id) === "ok");

@@ -37,6 +37,14 @@ export const PART_NAME: Readonly<Record<DayPart["id"], string>> = {
   practice: "web.path.task.practice",
 };
 
+/** What the button of a stage does, in words: "Continue" did not say with what. */
+export const TASK_ACTION: Readonly<Record<PathTask["id"], string>> = {
+  review: "web.path.do.review",
+  words: "web.path.do.words",
+  learn: "web.path.do.learn",
+  practice: "web.path.task.practice",
+};
+
 export function partOf(task: PathTask["id"]): DayPart["id"] {
   return task === "words" || task === "learn" ? "new" : task;
 }

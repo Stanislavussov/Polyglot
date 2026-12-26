@@ -631,12 +631,17 @@ question or the day, then one floating button.
 - **One set of words:** the Ascent is the whole, the *level* where the learner is, the *goal* the level they choose, a
   *step* one "I can", the *plan* what to do today. No "programme", "training" or "path" on the screen.
 - **The page is very simple** (owner, 2026-12-26: "clear, with no needless texts and elements"): the day with its one button,
-  then one card of at most five short rows, all shut: the summary when there is one, the steps (with the test at their end),
-  climbing together, the history, the plan's settings (goal and pace, topics, reminders). Only a friend waiting for an answer
+  then one card of at most five short rows, all shut: the summary when there is one, the steps, climbing together,
+  the history, the plan's settings (level, goal and pace; topics; reminders). Only a friend waiting for an answer
   opens a row by itself. Something new goes inside a row, never into a card of its own; `staysSimple` in the audit counts.
   The figures and the achievements are on `/progress/` (`ProgressView`), one tap from the history.
+- **The level is the learner's to say** (`PathLevel`; owner, 2026-12-26: "I skipped the test and stand at A1, but I want C1"). Level, test,
+  goal and pace are one row of the settings; a link among the steps, where one looks for it, opens that row at the level.
 - **Today comes first.** The day has at most three parts (`dayParts`): repeating, new words (saving them, then learning them),
-  the scene of the current step (`PathScene`). Only the one to do now has its count beside it. So there is no list of modes.
+  the scene of the current step (`PathScene`). Only the one to do now has a figure: how many words are left. The button says
+  what it does ("Review words", `TASK_ACTION`), never "Start" or "Continue" (owner, 2026-12-26: under "10 of 20" it was not
+  clear what to do). So there is no list of modes.
+  A part done stays done: words that come due after the day's first answer wait for tomorrow (`countForDay`).
   Under the button one quiet link does the words to repeat or to learn in a game instead (`gameOf` in `lib/path-stage.ts`):
   the snake to repeat, "Feed the monster" to learn, in the language of the plan and under the same `?path=`.
 - **One button leads through the day** (owner, 2026-12-26: "after a round it is not clear what to do next"). A stage has no
