@@ -1831,6 +1831,8 @@
   "web.lock.next": "Další zámek",
   "web.lock.result": "Otevřeno hned a bez překladu: {clean} z {total}.",
   "web.lock.remember": "Nápovědy k zapamatování",
+  "web.lock.wordsHelped": "Slova k zapamatování",
+  "web.lock.wordsClean": "Slova ze zámků otevřených hned: {count}",
   "web.learn.hub.slope.title": "Slovní sjezd",
   "web.slope.title": "Slovní sjezd",
   "web.learn.hub.slope.desc": "Jeďte ze svahu a učte se frázová slovesa a kolokace.",

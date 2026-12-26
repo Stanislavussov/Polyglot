@@ -663,7 +663,7 @@ async function slopeWalk(page, shot, { theme, view }) {
   return { problems, checks: await page.evaluate(pageChecks), contrast: await page.evaluate(contrastChecks) };
 }
 
-/** "Crack the code": a lock with words and its translations, the lock with digits, each tried and then opened, and the end of the game. */
+/** "Crack the code": a lock with words and its translations, the lock with digits, each tried and then opened, and the end of the game with its words to save. */
 async function lockWalk(page, shot) {
   const states = {};
   const check = async (state) => {
@@ -680,7 +680,8 @@ async function lockWalk(page, shot) {
     const kind = (await page.locator(".game fieldset").count()) > 0 ? "words" : "digits";
     if (!seen.has(kind)) {
       seen.add(kind);
-      await page.locator("ol .btn-icon").first().click();
+      // The last button of a clue translates it; the first one of a riddle's clue says it.
+      await page.locator("ol li").first().locator(".btn-icon").last().click();
       if (kind === "words") {
         await check("words");
         await page.locator(".game .btn-secondary").first().click();
@@ -695,6 +696,10 @@ async function lockWalk(page, shot) {
     if (left === 5) await check("open");
     await next.click();
   }
+  // The words of the locks, each with its own Save.
+  const save = page.locator("section .card li:has(.btn-icon)").last().locator("button").last();
+  await save.click();
+  if ((await save.getAttribute("aria-disabled")) !== "true") throw new Error("a word of the lock was not saved at the press");
   await check("done");
   return states;
 }

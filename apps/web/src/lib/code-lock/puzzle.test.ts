@@ -1,3 +1,4 @@
+import { CLUES_PER_STORY, denied, STORIES, type Story } from "@polyglot/core/lock-books";
 import { describe, expect, it } from "vitest";
 import { type Clue, type ClueKind, holds } from "./clues";
 import {
@@ -11,7 +12,7 @@ import {
   makeLock,
   THEMES,
 } from "./puzzle";
-import { CLUES_PER_STORY, denied, LEVEL_STARTS, RULES, STORIES, type Story } from "./stories";
+import { LEVEL_STARTS, RULES } from "./stories";
 
 function seeded(seed: number): () => number {
   let state = seed;

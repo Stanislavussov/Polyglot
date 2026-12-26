@@ -1831,6 +1831,8 @@
   "web.lock.next": "Próxima fechadura",
   "web.lock.result": "Abertas de primeira e sem tradução: {clean} de {total}.",
   "web.lock.remember": "Pistas para lembrar",
+  "web.lock.wordsHelped": "Palavras para lembrar",
+  "web.lock.wordsClean": "Palavras das fechaduras abertas de primeira: {count}",
   "web.learn.hub.slope.title": "Descida das palavras",
   "web.slope.title": "Descida das palavras",
   "web.learn.hub.slope.desc": "Desça a encosta e aprenda phrasal verbs e colocações.",

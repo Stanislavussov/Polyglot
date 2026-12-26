@@ -21,9 +21,9 @@
 </template>
 
 <script setup lang="ts">
+import type { StoryText } from "@polyglot/core/lock-books";
 import { Check } from "lucide-vue-next";
 import { useId } from "vue";
-import type { StoryText } from "../lib/code-lock/books";
 import { haptic } from "../lib/haptics";
 import LockBody from "./LockBody.vue";
 

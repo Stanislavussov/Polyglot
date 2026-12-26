@@ -10,6 +10,12 @@
           "a filha",
           "o filho"
         ],
+        "dictionary": [
+          "avó",
+          "avô",
+          "filha",
+          "filho"
+        ],
         "not": "Não foi {x}."
       },
       {
@@ -20,6 +26,12 @@
           "a carta",
           "o livro"
         ],
+        "dictionary": [
+          "maçã",
+          "bolo",
+          "carta",
+          "livro"
+        ],
         "not": "Não é {x}."
       },
       {
@@ -29,6 +41,12 @@
           "no quarto",
           "no jardim",
           "na garagem"
+        ],
+        "dictionary": [
+          "cozinha",
+          "quarto",
+          "jardim",
+          "garagem"
         ],
         "not": "O objeto não está {x}."
       }
@@ -71,6 +89,12 @@
           "o músico",
           "o cozinheiro"
         ],
+        "dictionary": [
+          "professor",
+          "médico",
+          "músico",
+          "cozinheiro"
+        ],
         "not": "Não é {x}."
       },
       {
@@ -81,6 +105,12 @@
           "para a capital",
           "para a aldeia"
         ],
+        "dictionary": [
+          "mar",
+          "montanha",
+          "capital",
+          "aldeia"
+        ],
         "not": "Esta pessoa não vai {x}."
       },
       {
@@ -90,6 +120,12 @@
           "de ônibus",
           "de avião",
           "de carro"
+        ],
+        "dictionary": [
+          "trem",
+          "ônibus",
+          "avião",
+          "carro"
         ],
         "not": "Esta pessoa não viaja {x}."
       }
@@ -132,11 +168,23 @@
           "a garganta",
           "a perna"
         ],
+        "dictionary": [
+          "dente",
+          "costas",
+          "garganta",
+          "perna"
+        ],
         "not": "O que dói não é {x}."
       },
       {
         "name": "Desde quando?",
         "words": [
+          "hoje de manhã",
+          "ontem",
+          "há uma semana",
+          "há um mês"
+        ],
+        "dictionary": [
           "hoje de manhã",
           "ontem",
           "há uma semana",
@@ -149,6 +197,12 @@
         "words": [
           "chá",
           "comprimidos",
+          "sono",
+          "ginástica"
+        ],
+        "dictionary": [
+          "chá",
+          "comprimido",
           "sono",
           "ginástica"
         ],
@@ -193,6 +247,12 @@
           "com o colega",
           "com o novo funcionário"
         ],
+        "dictionary": [
+          "chefe",
+          "cliente",
+          "colega",
+          "novo funcionário"
+        ],
         "not": "A reunião não é {x}."
       },
       {
@@ -203,6 +263,12 @@
           "na sexta-feira",
           "no domingo"
         ],
+        "dictionary": [
+          "segunda-feira",
+          "quarta-feira",
+          "sexta-feira",
+          "domingo"
+        ],
         "not": "A reunião não é {x}."
       },
       {
@@ -211,6 +277,12 @@
           "no escritório",
           "no café",
           "no parque",
+          "on-line"
+        ],
+        "dictionary": [
+          "escritório",
+          "café",
+          "parque",
           "on-line"
         ],
         "not": "A reunião não é {x}."

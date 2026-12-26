@@ -10,11 +10,23 @@
           "die Tochter",
           "der Sohn"
         ],
+        "dictionary": [
+          "die Großmutter",
+          "der Großvater",
+          "die Tochter",
+          "der Sohn"
+        ],
         "not": "Es war nicht {x}."
       },
       {
         "name": "Was?",
         "words": [
+          "der Apfel",
+          "die Torte",
+          "der Brief",
+          "das Buch"
+        ],
+        "dictionary": [
           "der Apfel",
           "die Torte",
           "der Brief",
@@ -29,6 +41,12 @@
           "im Schlafzimmer",
           "im Garten",
           "in der Garage"
+        ],
+        "dictionary": [
+          "die Küche",
+          "das Schlafzimmer",
+          "der Garten",
+          "die Garage"
         ],
         "not": "Die Sache ist nicht {x}."
       }
@@ -71,6 +89,12 @@
           "der Musiker",
           "der Koch"
         ],
+        "dictionary": [
+          "der Lehrer",
+          "der Arzt",
+          "der Musiker",
+          "der Koch"
+        ],
         "not": "Es ist nicht {x}."
       },
       {
@@ -81,6 +105,12 @@
           "in die Hauptstadt",
           "ins Dorf"
         ],
+        "dictionary": [
+          "das Meer",
+          "der Berg",
+          "die Hauptstadt",
+          "das Dorf"
+        ],
         "not": "Die Reise geht nicht {x}."
       },
       {
@@ -90,6 +120,12 @@
           "mit dem Bus",
           "mit dem Flugzeug",
           "mit dem Auto"
+        ],
+        "dictionary": [
+          "der Zug",
+          "der Bus",
+          "das Flugzeug",
+          "das Auto"
         ],
         "not": "Diese Person reist nicht {x}."
       }
@@ -132,11 +168,23 @@
           "der Hals",
           "das Bein"
         ],
+        "dictionary": [
+          "der Zahn",
+          "der Rücken",
+          "der Hals",
+          "das Bein"
+        ],
         "not": "Es ist nicht {x}."
       },
       {
         "name": "Seit wann?",
         "words": [
+          "heute Morgen",
+          "gestern",
+          "vor einer Woche",
+          "vor einem Monat"
+        ],
+        "dictionary": [
           "heute Morgen",
           "gestern",
           "vor einer Woche",
@@ -151,6 +199,12 @@
           "Tabletten",
           "Schlaf",
           "Gymnastik"
+        ],
+        "dictionary": [
+          "der Tee",
+          "die Tablette",
+          "der Schlaf",
+          "die Gymnastik"
         ],
         "not": "Was hilft, ist nicht {x}."
       }
@@ -193,6 +247,12 @@
           "mit dem Kollegen",
           "mit dem neuen Mitarbeiter"
         ],
+        "dictionary": [
+          "der Chef",
+          "der Kunde",
+          "der Kollege",
+          "der neue Mitarbeiter"
+        ],
         "not": "Das Treffen ist nicht {x}."
       },
       {
@@ -203,6 +263,12 @@
           "am Freitag",
           "am Sonntag"
         ],
+        "dictionary": [
+          "der Montag",
+          "der Mittwoch",
+          "der Freitag",
+          "der Sonntag"
+        ],
         "not": "Das Treffen ist nicht {x}."
       },
       {
@@ -211,6 +277,12 @@
           "im Büro",
           "im Café",
           "im Park",
+          "online"
+        ],
+        "dictionary": [
+          "das Büro",
+          "das Café",
+          "der Park",
           "online"
         ],
         "not": "Das Treffen ist nicht {x}."

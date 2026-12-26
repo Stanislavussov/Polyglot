@@ -1831,6 +1831,8 @@
   "web.lock.next": "Następny zamek",
   "web.lock.result": "Otwarte od razu i bez tłumaczenia: {clean} z {total}.",
   "web.lock.remember": "Wskazówki do zapamiętania",
+  "web.lock.wordsHelped": "Słowa do zapamiętania",
+  "web.lock.wordsClean": "Słowa z zamków otwartych od razu: {count}",
   "web.learn.hub.slope.title": "Zjazd ze słowami",
   "web.slope.title": "Zjazd ze słowami",
   "web.learn.hub.slope.desc": "Zjeżdżaj ze stoku i ucz się czasowników frazowych i kolokacji.",

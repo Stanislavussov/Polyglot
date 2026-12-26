@@ -1831,6 +1831,8 @@
   "web.lock.next": "Next lock",
   "web.lock.result": "Opened at once and without a translation: {clean} of {total}.",
   "web.lock.remember": "Clues to remember",
+  "web.lock.wordsHelped": "Words to remember",
+  "web.lock.wordsClean": "Words from the locks opened at once: {count}",
   "web.learn.hub.slope.title": "Word slope",
   "web.slope.title": "Word slope",
   "web.learn.hub.slope.desc": "Ride down the slope and learn phrasal verbs and collocations.",

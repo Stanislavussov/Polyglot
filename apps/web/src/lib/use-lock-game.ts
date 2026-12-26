@@ -1,10 +1,9 @@
+import { isLockLang, type LockLang, type Story } from "@polyglot/core/lock-books";
 import { ALL_LANGUAGES } from "@polyglot/core/word-snake";
 import { computed, ref, watch } from "vue";
 import { loadBooks } from "./code-lock/books";
 import { CODE_LENGTH } from "./code-lock/clues";
-import type { LockLang } from "./code-lock/numbers";
 import { fits, LOCK_LEVELS, type Lock, type LockClue, type LockLevel, makeGame, THEMES } from "./code-lock/puzzle";
-import { isLockLang } from "./code-lock/sayings";
 import { haptic } from "./haptics";
 import { practiceStep } from "./practice-log";
 
@@ -34,6 +33,16 @@ export interface ClueToRemember {
   clue: LockClue;
   lang: LockLang;
 }
+
+/** A lock with words that was played: which story, and in which language. */
+export interface PlayedStory {
+  story: Story;
+  lang: LockLang;
+}
+
+/** Opened at once and without a translation. */
+const isClean = ({ outcome, misses, translated }: PlayedLock): boolean =>
+  outcome === "opened" && misses === 0 && translated.length === 0;
 
 interface Saved {
   level: LockLevel;
@@ -114,12 +123,14 @@ export function useLockGame(studied: () => readonly string[], native: () => Lock
     if (saved.value.locks.length > 0) await read(saved.value.locks.map(({ lang }) => lang));
   }
 
-  const clean = computed(
-    () =>
-      saved.value.locks.filter(
-        ({ outcome, misses, translated }) => outcome === "opened" && misses === 0 && translated.length === 0,
-      ).length,
-  );
+  const clean = computed(() => saved.value.locks.filter(isClean).length);
+  /** The stories whose words are offered after the game: those where help was needed, and the rest. */
+  const stories = computed(() => {
+    const told = (locks: readonly PlayedLock[]): PlayedStory[] =>
+      locks.flatMap(({ theme, lang }) => (theme === "numbers" ? [] : [{ story: theme, lang }]));
+    const { locks } = saved.value;
+    return { helped: told(locks.filter((played) => !isClean(played))), clean: told(locks.filter(isClean)) };
+  });
   const toRemember = computed<ClueToRemember[]>(() =>
     saved.value.locks.flatMap(({ clues, lang, translated, broken }) =>
       clues.filter((_, i) => translated.includes(i) || broken.includes(i)).map((clue) => ({ clue, lang })),
@@ -212,6 +223,7 @@ export function useLockGame(studied: () => readonly string[], native: () => Lock
     retry: () => (saved.value.locks.length > 0 ? resume() : start()),
     showCode,
     start,
+    stories,
     toRemember,
     translate,
     tryCode,

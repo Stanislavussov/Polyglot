@@ -10,11 +10,23 @@
           "córka",
           "syn"
         ],
+        "dictionary": [
+          "babcia",
+          "dziadek",
+          "córka",
+          "syn"
+        ],
         "not": "To nie {x}."
       },
       {
         "name": "Co?",
         "words": [
+          "jabłko",
+          "tort",
+          "list",
+          "książka"
+        ],
+        "dictionary": [
           "jabłko",
           "tort",
           "list",
@@ -29,6 +41,12 @@
           "w sypialni",
           "w ogrodzie",
           "w garażu"
+        ],
+        "dictionary": [
+          "kuchnia",
+          "sypialnia",
+          "ogród",
+          "garaż"
         ],
         "not": "Ta rzecz nie jest {x}."
       }
@@ -71,6 +89,12 @@
           "muzyk",
           "kucharz"
         ],
+        "dictionary": [
+          "nauczyciel",
+          "lekarz",
+          "muzyk",
+          "kucharz"
+        ],
         "not": "To nie {x}."
       },
       {
@@ -81,6 +105,12 @@
           "do stolicy",
           "na wieś"
         ],
+        "dictionary": [
+          "morze",
+          "góra",
+          "stolica",
+          "wieś"
+        ],
         "not": "To nie jest podróż {x}."
       },
       {
@@ -90,6 +120,12 @@
           "autobusem",
           "samolotem",
           "samochodem"
+        ],
+        "dictionary": [
+          "pociąg",
+          "autobus",
+          "samolot",
+          "samochód"
         ],
         "not": "To nie jest podróż {x}."
       }
@@ -132,11 +168,23 @@
           "gardło",
           "noga"
         ],
+        "dictionary": [
+          "ząb",
+          "plecy",
+          "gardło",
+          "noga"
+        ],
         "not": "To nie {x}."
       },
       {
         "name": "Od kiedy?",
         "words": [
+          "dziś rano",
+          "wczoraj",
+          "tydzień temu",
+          "miesiąc temu"
+        ],
+        "dictionary": [
           "dziś rano",
           "wczoraj",
           "tydzień temu",
@@ -149,6 +197,12 @@
         "words": [
           "herbata",
           "tabletki",
+          "sen",
+          "gimnastyka"
+        ],
+        "dictionary": [
+          "herbata",
+          "tabletka",
           "sen",
           "gimnastyka"
         ],
@@ -193,6 +247,12 @@
           "z kolegą",
           "z nowym pracownikiem"
         ],
+        "dictionary": [
+          "szef",
+          "klient",
+          "kolega",
+          "nowy pracownik"
+        ],
         "not": "Spotkanie nie jest {x}."
       },
       {
@@ -203,6 +263,12 @@
           "w piątek",
           "w niedzielę"
         ],
+        "dictionary": [
+          "poniedziałek",
+          "środa",
+          "piątek",
+          "niedziela"
+        ],
         "not": "Spotkanie nie jest {x}."
       },
       {
@@ -211,6 +277,12 @@
           "w biurze",
           "w kawiarni",
           "w parku",
+          "online"
+        ],
+        "dictionary": [
+          "biuro",
+          "kawiarnia",
+          "park",
           "online"
         ],
         "not": "Spotkanie nie jest {x}."

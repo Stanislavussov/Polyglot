@@ -1,3 +1,5 @@
+import type { LockLang } from "@polyglot/core/lock-books";
+
 /** Number words from 0 to 99, as they are said when counting. The clues need nothing above. */
 type Numbers = (value: number) => string;
 
@@ -96,6 +98,4 @@ export const NUMBERS = {
     const ten = tens[Math.floor(value / 10) - 1] ?? "";
     return value % 10 === 0 ? ten : `${ten} ${units[value % 10]}`;
   },
-} satisfies Record<string, Numbers>;
-
-export type LockLang = keyof typeof NUMBERS;
+} satisfies Record<LockLang, Numbers>;

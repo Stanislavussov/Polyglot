@@ -10,6 +10,12 @@
           "la hija",
           "el hijo"
         ],
+        "dictionary": [
+          "abuela",
+          "abuelo",
+          "hija",
+          "hijo"
+        ],
         "not": "No ha sido {x}."
       },
       {
@@ -20,6 +26,12 @@
           "la carta",
           "el libro"
         ],
+        "dictionary": [
+          "manzana",
+          "tarta",
+          "carta",
+          "libro"
+        ],
         "not": "No es {x}."
       },
       {
@@ -29,6 +41,12 @@
           "en el dormitorio",
           "en el jardín",
           "en el garaje"
+        ],
+        "dictionary": [
+          "cocina",
+          "dormitorio",
+          "jardín",
+          "garaje"
         ],
         "not": "El objeto no está {x}."
       }
@@ -71,6 +89,12 @@
           "el músico",
           "el cocinero"
         ],
+        "dictionary": [
+          "profesor",
+          "médico",
+          "músico",
+          "cocinero"
+        ],
         "not": "No es {x}."
       },
       {
@@ -81,6 +105,12 @@
           "a la capital",
           "al pueblo"
         ],
+        "dictionary": [
+          "mar",
+          "montaña",
+          "capital",
+          "pueblo"
+        ],
         "not": "Esta persona no va {x}."
       },
       {
@@ -90,6 +120,12 @@
           "en autobús",
           "en avión",
           "en coche"
+        ],
+        "dictionary": [
+          "tren",
+          "autobús",
+          "avión",
+          "coche"
         ],
         "not": "Esta persona no viaja {x}."
       }
@@ -132,11 +168,23 @@
           "la garganta",
           "la pierna"
         ],
+        "dictionary": [
+          "diente",
+          "espalda",
+          "garganta",
+          "pierna"
+        ],
         "not": "No le duele {x}."
       },
       {
         "name": "¿Desde cuándo?",
         "words": [
+          "esta mañana",
+          "ayer",
+          "hace una semana",
+          "hace un mes"
+        ],
+        "dictionary": [
           "esta mañana",
           "ayer",
           "hace una semana",
@@ -151,6 +199,12 @@
           "las pastillas",
           "el sueño",
           "la gimnasia"
+        ],
+        "dictionary": [
+          "té",
+          "pastilla",
+          "sueño",
+          "gimnasia"
         ],
         "not": "Lo que ayuda no es {x}."
       }
@@ -193,6 +247,12 @@
           "con el compañero",
           "con el nuevo empleado"
         ],
+        "dictionary": [
+          "jefe",
+          "cliente",
+          "compañero",
+          "nuevo empleado"
+        ],
         "not": "La reunión no es {x}."
       },
       {
@@ -203,6 +263,12 @@
           "el viernes",
           "el domingo"
         ],
+        "dictionary": [
+          "lunes",
+          "miércoles",
+          "viernes",
+          "domingo"
+        ],
         "not": "La reunión no es {x}."
       },
       {
@@ -211,6 +277,12 @@
           "en la oficina",
           "en la cafetería",
           "en el parque",
+          "en línea"
+        ],
+        "dictionary": [
+          "oficina",
+          "cafetería",
+          "parque",
           "en línea"
         ],
         "not": "La reunión no es {x}."

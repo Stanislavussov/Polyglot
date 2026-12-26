@@ -1,9 +1,5 @@
-/** A small riddle told in sentences: three dials of four words, and one combination that fits everything said. */
-export const STORIES = ["home", "station", "doctor", "work"] as const;
-export type Story = (typeof STORIES)[number];
+import { type StoryDialIndex as Dial, denied, type Story } from "@polyglot/core/lock-books";
 
-export const STORY_OPTIONS = 4;
-type Dial = 0 | 1 | 2;
 type Options = readonly number[];
 
 /** What a sentence says: a dial is one of these words, or it is so only when another dial is one of those. */
@@ -16,7 +12,7 @@ interface Rule {
 export interface StoryClue {
   kind: "story";
   story: Story;
-  /** The number of the sentence, the same in every language's book; from `CLUES_PER_STORY` on, see `denied`. */
+  /** The number of the sentence, the same in every language's book; see `storySentence`. */
   id: number;
 }
 
@@ -25,12 +21,11 @@ const given = (dial: Dial, ...is: number[]) => ({
   then: (then: Dial, ...options: number[]): Rule => ({ dial: then, is: options, when: { dial, is } }),
 });
 
-export const CLUES_PER_STORY = 24;
 /** Where the sentences of each level begin: short statements, then choices and simple rules, then subordinate clauses. */
 export const LEVEL_STARTS = { easy: 0, medium: 12, hard: 18 } as const;
 
 /**
- * The meaning of every sentence in `books/*.json`, in the same order; the English one stands beside it.
+ * The meaning of every sentence in the books (`@polyglot/core/lock-books/*.json`), in the same order; the English one stands beside it.
  * A rule about one word ("the boss never …") is true whoever the answer is, so it may be said in any riddle it does not break.
  */
 export const RULES: Record<Story, readonly Rule[]> = {
@@ -145,16 +140,6 @@ export const RULES: Record<Story, readonly Rule[]> = {
     given(2, 1).then(1, 1, 2), // Whoever wants to go to the café should know that it is closed on Sunday and Monday.
   ],
 };
-
-/**
- * After a story's own sentences come twelve more, one for each word on its dials: "it was not the cake". They are easy at
- * every level, and with them a half-told sentence ("you can eat it") is enough for a riddle.
- */
-export const DENIALS = 3 * STORY_OPTIONS;
-export function denied(id: number): { dial: Dial; option: number } | null {
-  const word = id - CLUES_PER_STORY;
-  return word < 0 ? null : { dial: Math.floor(word / STORY_OPTIONS) as Dial, option: word % STORY_OPTIONS };
-}
 
 export function storyHolds({ story, id }: StoryClue, code: readonly number[]): boolean {
   const not = denied(id);

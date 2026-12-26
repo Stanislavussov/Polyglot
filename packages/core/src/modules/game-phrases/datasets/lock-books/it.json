@@ -10,6 +10,12 @@
           "la figlia",
           "il figlio"
         ],
+        "dictionary": [
+          "nonna",
+          "nonno",
+          "figlia",
+          "figlio"
+        ],
         "not": "Non è {x}."
       },
       {
@@ -20,6 +26,12 @@
           "la lettera",
           "il libro"
         ],
+        "dictionary": [
+          "mela",
+          "torta",
+          "lettera",
+          "libro"
+        ],
         "not": "Non è {x}."
       },
       {
@@ -29,6 +41,12 @@
           "in camera da letto",
           "in giardino",
           "in garage"
+        ],
+        "dictionary": [
+          "cucina",
+          "camera da letto",
+          "giardino",
+          "garage"
         ],
         "not": "L’oggetto non è {x}."
       }
@@ -71,6 +89,12 @@
           "il musicista",
           "il cuoco"
         ],
+        "dictionary": [
+          "professore",
+          "medico",
+          "musicista",
+          "cuoco"
+        ],
         "not": "Non è {x}."
       },
       {
@@ -81,6 +105,12 @@
           "nella capitale",
           "al villaggio"
         ],
+        "dictionary": [
+          "mare",
+          "montagna",
+          "capitale",
+          "villaggio"
+        ],
         "not": "Questa persona non va {x}."
       },
       {
@@ -90,6 +120,12 @@
           "in autobus",
           "in aereo",
           "in macchina"
+        ],
+        "dictionary": [
+          "treno",
+          "autobus",
+          "aereo",
+          "macchina"
         ],
         "not": "Questa persona non viaggia {x}."
       }
@@ -132,11 +168,23 @@
           "la gola",
           "la gamba"
         ],
+        "dictionary": [
+          "dente",
+          "schiena",
+          "gola",
+          "gamba"
+        ],
         "not": "Non è {x}."
       },
       {
         "name": "Da quando?",
         "words": [
+          "stamattina",
+          "ieri",
+          "una settimana fa",
+          "un mese fa"
+        ],
+        "dictionary": [
           "stamattina",
           "ieri",
           "una settimana fa",
@@ -151,6 +199,12 @@
           "le pastiglie",
           "il sonno",
           "la ginnastica"
+        ],
+        "dictionary": [
+          "tè",
+          "pastiglia",
+          "sonno",
+          "ginnastica"
         ],
         "not": "Ad aiutare non è {x}."
       }
@@ -193,11 +247,23 @@
           "con il collega",
           "con il nuovo dipendente"
         ],
+        "dictionary": [
+          "capo",
+          "cliente",
+          "collega",
+          "nuovo dipendente"
+        ],
         "not": "L’incontro non è {x}."
       },
       {
         "name": "Quando?",
         "words": [
+          "lunedì",
+          "mercoledì",
+          "venerdì",
+          "domenica"
+        ],
+        "dictionary": [
           "lunedì",
           "mercoledì",
           "venerdì",
@@ -211,6 +277,12 @@
           "in ufficio",
           "al bar",
           "al parco",
+          "online"
+        ],
+        "dictionary": [
+          "ufficio",
+          "bar",
+          "parco",
           "online"
         ],
         "not": "L’incontro non è {x}."

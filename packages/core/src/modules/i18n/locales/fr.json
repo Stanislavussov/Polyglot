@@ -1831,6 +1831,8 @@
   "web.lock.next": "Serrure suivante",
   "web.lock.result": "Ouvertes du premier coup et sans traduction : {clean} sur {total}.",
   "web.lock.remember": "Indices à retenir",
+  "web.lock.wordsHelped": "Mots à retenir",
+  "web.lock.wordsClean": "Mots des serrures ouvertes du premier coup : {count}",
   "web.learn.hub.slope.title": "Descente des mots",
   "web.slope.title": "Descente des mots",
   "web.learn.hub.slope.desc": "Dévalez la pente et apprenez des verbes à particule et des collocations.",

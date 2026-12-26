@@ -1,15 +1,6 @@
+import { CLUES_PER_STORY, DENIALS, denied, STORIES, STORY_OPTIONS, type Story } from "@polyglot/core/lock-books";
 import { type Clue, type ClueKind, CODE_LENGTH, type Code, holds, type Place } from "./clues";
-import {
-  CLUES_PER_STORY,
-  DENIALS,
-  denied,
-  LEVEL_STARTS,
-  STORIES,
-  STORY_OPTIONS,
-  type Story,
-  type StoryClue,
-  storyHolds,
-} from "./stories";
+import { LEVEL_STARTS, type StoryClue, storyHolds } from "./stories";
 
 export const LOCK_LEVELS = ["easy", "medium", "hard"] as const;
 export type LockLevel = (typeof LOCK_LEVELS)[number];

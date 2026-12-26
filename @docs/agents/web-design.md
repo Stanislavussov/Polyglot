@@ -516,7 +516,9 @@ follows from them. A game is five locks, one of every theme: four small riddles 
 one with digits. On a riddle's lock all the words stay in sight, because it is solved by ruling them out; digits turn on dials by
 arrows, a finger, the arrow keys or a typed digit. Both are the same steel padlock (`LockBody`). Tries are not limited: a wrong code
 points at the first clue it breaks. Translations open one by one, the words on the lock by a button of their own; asking for
-either is help, and those locks come back at the end as clues to remember. A new sentence must need understanding, not
+either is help, and those locks come back at the end as clues to remember. Every clue of a riddle has a `SpeakButton`; its place is taken from
+the row's gaps, so that the lock does not move further down a phone. After the game the words of the riddles stand under the choices for the
+next one, each with its own Save and sound: those of the locks that needed help in sight, the rest in a fold. A new sentence must need understanding, not
 one known word, and numbers in a clue are always words.
 The rules come from `@polyglot/core/word-snake` and `@polyglot/core/word-feed`, the engines the web may import (`architecture.md`).
 

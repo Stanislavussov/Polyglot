@@ -1831,6 +1831,8 @@
   "web.lock.next": "Nächstes Schloss",
   "web.lock.result": "Sofort und ohne Übersetzung geöffnet: {clean} von {total}.",
   "web.lock.remember": "Hinweise zum Merken",
+  "web.lock.wordsHelped": "Wörter zum Merken",
+  "web.lock.wordsClean": "Wörter der sofort geöffneten Schlösser: {count}",
   "web.learn.hub.slope.title": "Wörterabfahrt",
   "web.slope.title": "Wörterabfahrt",
   "web.learn.hub.slope.desc": "Fahr den Hang hinunter und lerne Phrasal Verbs und Kollokationen.",

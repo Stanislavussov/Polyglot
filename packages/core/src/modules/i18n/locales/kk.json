@@ -1831,6 +1831,8 @@
   "web.lock.next": "Келесі құлып",
   "web.lock.result": "Бірден әрі аудармасыз ашылғаны: {total} ішінен {clean}.",
   "web.lock.remember": "Есте сақтайтын кеңестер",
+  "web.lock.wordsHelped": "Есте сақтайтын сөздер",
+  "web.lock.wordsClean": "Бірден ашылған құлыптардағы сөздер: {count}",
   "web.learn.hub.slope.title": "Сөз беткейі",
   "web.slope.title": "Сөз беткейі",
   "web.learn.hub.slope.desc": "Беткейден сырғанап, фразалық етістіктер мен тұрақты тіркестерді үйреніңіз.",

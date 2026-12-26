@@ -6,8 +6,8 @@
 </template>
 
 <script setup lang="ts">
+import type { LockLang } from "@polyglot/core/lock-books";
 import { sayClue } from "../lib/code-lock/books";
-import type { LockLang } from "../lib/code-lock/numbers";
 import type { LockClue } from "../lib/code-lock/puzzle";
 
 // The same clue said in the learner's own language is its translation.

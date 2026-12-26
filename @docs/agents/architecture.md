@@ -265,17 +265,20 @@ Behavioral invariants, not API surface — read source for signatures.
   (`meme_talk` setting, zero credits). Which memes were seen is kept on the device (`lib/memes.ts`); those marked `famous` come first.
 - What is still being tried out is not shown until the server says who may open it; whoever had it on the last visit sees it at once
   (`apps/web/src/lib/tried-out.ts`), or its tile would push the page down on every visit.
-- The phrases of the run and the slope live in `packages/core/src/modules/game-phrases`, because both sides read them: the browser plays them
-  (`@polyglot/core/run-phrases`, `/slope-pairs` and their `.json`), the server saves one by its id (`saveGamePhrase`), so nobody
+- The phrases of the run and the slope and the books of "Crack the code" live in `packages/core/src/modules/game-phrases`, because both sides
+  read them: the browser plays them (`@polyglot/core/run-phrases`, `/slope-pairs` and their `.json`, `/lock-books`), the server saves one by its id (`saveGamePhrase`), so nobody
   saves free text through a game. After a game `savedGamePhrases` says which ones the dictionary already has.
 
-- "Crack the code" needs no server and no AI either; it lives in `apps/web/src/lib/code-lock`. `puzzle.ts` makes a lock from a random
+- "Crack the code" needs the server only to save a word and to say a sentence or a word; it lives in `apps/web/src/lib/code-lock`. `puzzle.ts` makes a lock from a random
   answer: true clues are added until one answer is left, then the needless ones are taken out. Digits: `clues.ts` holds the meaning,
   `sayings.ts` and `numbers.ts` the sentences. Riddles: `stories.ts` holds the meaning of every sentence (`RULES`) and
-  `books/<lang>.json` the sentence itself **in the same order**, so a sentence is changed in all 11 books and in `RULES` together.
+  `packages/core/src/modules/game-phrases/datasets/lock-books/<lang>.json` the sentence itself **in the same order**, so a sentence is changed in all 11 books and in `RULES` together.
   A book is loaded only for the studied and the native language. A clue's translation is the same clue in the other book. The clues are not
-  the learner's words, so nothing is graded; only `started` and `finished` are reported. A new language needs `sayings.ts`,
-  `numbers.ts` and a book.
+  the learner's words, so nothing is graded; only `started`, `finished` and `saved` are reported. A dial shows a word as its sentence needs it
+  ("mit dem Zug"); `dictionary` beside it holds what is saved ("der Zug"), after the pattern of the starter words. The ids a word or a
+  sentence is saved or spoken by carry the language (`lockWordId`, `lockSentenceId`), since one game may mix several; the server takes only
+  a language the learner studies. The sentences with digits are made up in the browser and are not spoken. A new language needs `LOCK_LANGS`,
+  `sayings.ts`, `numbers.ts` and a book.
 
 ### Friends — `packages/core/src/modules/friends`
 
