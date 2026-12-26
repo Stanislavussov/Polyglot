@@ -11,9 +11,7 @@ import type {
   PlanLimitConfig,
   QuickLookupConfig,
   SettingsPort,
-  SrsConfig,
   SttConfig,
-  TranslationPresetConfig,
   TtsConfig,
   VideoVocabularyConfig,
   WordExplainConfig,
@@ -151,13 +149,8 @@ const FALLBACK_AI_MODELS: AIModel[] = [
 // Single source of truth for the defaults lives with the read-boundary validator.
 const FALLBACK_AI_DEFAULTS: AIGenerationDefaults = AI_GENERATION_DEFAULTS;
 
-const FALLBACK_SRS: SrsConfig = { minEaseFactor: 1.3, defaultEaseFactor: 2.5 };
-
 const FALLBACK_NOTIFICATIONS: NotificationDefaults = {
   defaultTime: "19:00",
-  defaultType: "srs",
-  inactivityDays: 14,
-  notificationTimesLimit: 12,
 };
 
 /**
@@ -207,69 +200,6 @@ const FALLBACK_MENTOR: MentorConfig = {
 const FALLBACK_DICTIONARY: DictionaryConfig = {
   flashcardLimit: 10,
 };
-
-const FALLBACK_PRESETS: TranslationPresetConfig[] = [
-  {
-    name: "full",
-    label: "Full Output",
-    config: {
-      synonyms: true,
-      examples: true,
-      alternatives: true,
-      equivalentNote: true,
-      connotationWarning: true,
-    },
-    isActive: true,
-  },
-  {
-    name: "reliable",
-    label: "Reliable Output",
-    config: {
-      synonyms: false,
-      examples: false,
-      alternatives: false,
-      equivalentNote: false,
-      connotationWarning: false,
-    },
-    isActive: true,
-  },
-  {
-    name: "minimal",
-    label: "Minimal Output",
-    config: {
-      synonyms: false,
-      examples: false,
-      alternatives: false,
-      equivalentNote: false,
-      connotationWarning: false,
-    },
-    isActive: true,
-  },
-  {
-    name: "notification",
-    label: "Notification Output",
-    config: {
-      synonyms: false,
-      examples: true,
-      alternatives: false,
-      equivalentNote: false,
-      connotationWarning: false,
-    },
-    isActive: true,
-  },
-  {
-    name: "sentence",
-    label: "Sentence Output",
-    config: {
-      synonyms: false,
-      examples: false,
-      alternatives: false,
-      equivalentNote: false,
-      connotationWarning: false,
-    },
-    isActive: true,
-  },
-];
 
 export class SettingsService implements SettingsPort {
   private port: SettingsPort;
@@ -384,14 +314,6 @@ export class SettingsService implements SettingsPort {
     return dbDefaults;
   }
 
-  async getSrsConfig(): Promise<SrsConfig> {
-    const cached = this.getCached<SrsConfig>("srsConfig");
-    if (cached) return cached;
-    const dbConfig = await this.port.getSrsConfig();
-    this.setCache("srsConfig", dbConfig);
-    return dbConfig;
-  }
-
   async getNotificationDefaults(): Promise<NotificationDefaults> {
     const cached = this.getCached<NotificationDefaults>("notifDefaults");
     if (cached) return cached;
@@ -406,15 +328,6 @@ export class SettingsService implements SettingsPort {
     const dbConfig = await this.port.getDictionaryConfig();
     this.setCache("dictionaryConfig", dbConfig);
     return dbConfig;
-  }
-
-  async getTranslationPresets(): Promise<TranslationPresetConfig[]> {
-    const cached = this.getCached<TranslationPresetConfig[]>("presets");
-    if (cached) return cached;
-    const dbPresets = await this.port.getTranslationPresets();
-    const result = dbPresets.length > 0 ? dbPresets : FALLBACK_PRESETS;
-    this.setCache("presets", result);
-    return result;
   }
 
   async getVideoVocabularyConfig(): Promise<VideoVocabularyConfig> {
@@ -521,8 +434,6 @@ export {
   FALLBACK_MENTOR,
   FALLBACK_NOTIFICATIONS,
   FALLBACK_PLAN_LIMITS,
-  FALLBACK_PRESETS,
-  FALLBACK_SRS,
   FALLBACK_STT,
   FALLBACK_TTS,
 };

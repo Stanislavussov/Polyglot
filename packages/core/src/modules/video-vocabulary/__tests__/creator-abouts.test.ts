@@ -17,7 +17,6 @@ function setup(channels: { number: number; about: string }[]) {
     ai: { generateObject: write as never },
     settings: {
       getVideoVocabularyConfig: async () => ({
-        monthlyLimit: 1,
         minPhrases: 1,
         maxPhrases: 1,
         extractionModelId: "light",

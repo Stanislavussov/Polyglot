@@ -164,8 +164,6 @@ export type {
   TopicTranslation,
 } from "./repositories/topic.repository.js";
 export { topicRepository } from "./repositories/topic.repository.js";
-export type { PresetConfig, TranslationPreset } from "./repositories/translation-preset.repository.js";
-export { translationPresetRepository } from "./repositories/translation-preset.repository.js";
 export type { TranslationRequest } from "./repositories/translation-request.repository.js";
 export { translationRequestRepository } from "./repositories/translation-request.repository.js";
 export type { SavedTranslationTemplate } from "./repositories/translation-template.repository.js";
