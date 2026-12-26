@@ -16,6 +16,7 @@
  * VIEWS=all takes every screen of @docs/agents/web-design.md, "Every screen and platform", instead of the four.
  *
  * PATH_STARTED=1 has the day's plan under way, so its bar leads over every page.
+ * PATH_DONE=1 has everything of the day's plan done.
  * Narrow it with env: PAGES=translate,review VIEWS=390x844 THEMES=dark LENS=phrasal UI=ru WORKERS=4 OUT=dir PORT=4399.
  * ACCESS='{"snake":"locked","feed":"off"}' shows features moved to a dearer plan or kept to testers.
  * Playwright comes from the environment (pre-installed in cloud sessions; locally `npx playwright install chromium`).
@@ -689,14 +690,18 @@ async function pathWalk(page, shot) {
     states[state] = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
     await shot(state);
   };
-  await page.locator("details summary").first().click();
+  await check("today");
+  await page.locator("[aria-labelledby=path-steps] details summary").first().click();
   await page.locator("[aria-labelledby=path-minutes] button").last().click();
   await page.locator("[aria-current=step] button").click();
   if ((await page.locator("li > button[aria-pressed=true]").count()) !== 2) throw new Error("a ticked step did not show as done");
   await check("plan");
   const done = () => page.locator("[role=progressbar]").getAttribute("aria-valuenow");
   await page.locator(".filter-chip").nth(1).click();
-  await page.locator("article.card .btn-primary").first().click();
+  await page.locator("#path-where").waitFor();
+  await check("where");
+  await page.locator("[aria-labelledby=path-where] .choice").first().click();
+  await page.locator("[role=progressbar]").waitFor();
   await page.locator("article.card .choice").first().waitFor();
   await check("question");
   await page.locator("article.card .choice").first().dblclick();
@@ -709,7 +714,14 @@ async function pathWalk(page, shot) {
     await page.locator("article.card .choice").first().click();
   }
   await page.locator("[role=progressbar]").waitFor({ state: "detached" });
-  await check("done");
+  // The fixture knows no plan for this language, so the way in starts over; the newcomer's walk sees the result.
+  await page.reload();
+  await page.locator(".filter-chip").first().click();
+  await page.locator("#path-today").waitFor();
+  for (let n = 0; n < 3; n++) await page.locator("[aria-current=step] button").click();
+  await check("steps_done");
+  await page.locator("[aria-labelledby=path-steps] details[open] .btn-secondary").last().click();
+  await page.locator("[role=progressbar]").waitFor();
   return states;
 }
 
@@ -749,7 +761,7 @@ async function pathStageWalk(page, shot) {
   await page.goto(new URL("/review/?path=en.review", page.url()).href);
   const bar = page.locator("main nav a[href*='path']");
   await bar.click();
-  await page.waitForURL("**/learn/expressions/?path=en.practice");
+  await page.waitForURL("**/learn/*/?path=en.practice");
   if (!(await page.evaluate(() => document.activeElement?.tagName === "MAIN"))) throw new Error("focus stayed on the stage left behind");
   const practiced = page.locator("main nav button");
   await practiced.waitFor();
@@ -1023,12 +1035,17 @@ async function asNewcomer(context) {
   let setupDone = false;
   let level = null;
   let chosen = null;
+  let picked = false;
   await context.route("**/api/path/choice", (route) => {
     chosen = route.request().postDataJSON().on;
     return route.fallback();
   });
   await context.route("**/api/onboarding/complete", (route) => {
     setupDone = true;
+    return route.fallback();
+  });
+  await context.route("**/api/word-picker/sets", (route) => {
+    picked = true;
     return route.fallback();
   });
   await context.route("**/api/path/level", (route) => {
@@ -1045,7 +1062,7 @@ async function asNewcomer(context) {
   await context.route(ME, async (route) => {
     const response = await route.fetch();
     const me = await response.json();
-    await route.fulfill({ response, json: { ...me, learnsByPath: chosen, firstSteps: { setupDone, picked: false, levelTested: chosen === false ? null : level !== null, planBegun: chosen !== null }, profile: { nickname: "Bublik", monster: DEFAULT_MONSTER } } });
+    await route.fulfill({ response, json: { ...me, learnsByPath: chosen, firstSteps: { setupDone, picked, levelTested: chosen === false ? null : level !== null, planBegun: chosen !== null }, profile: { nickname: "Bublik", monster: DEFAULT_MONSTER } } });
   });
   await context.route("**/api/profile", (route) => route.fulfill({ json: route.request().postDataJSON() }));
   // The reminders were never set up.
@@ -1101,7 +1118,7 @@ async function stepsWalk(page, shot) {
   await page.keyboard.press("Escape");
   await sheet.waitFor({ state: "detached" });
   await steps.click();
-  await sheet.locator("li").nth(3).locator("button").click();
+  await sheet.locator("li").nth(2).locator("button").click();
   await sheet.locator("[role=switch]").waitFor();
   await check("reminders");
   // A slow server: the change shows at once, and Done closes without waiting.
@@ -1124,14 +1141,20 @@ async function stepsWalk(page, shot) {
     await steps.click();
     await sheet.locator("li").nth(index).locator("button").click();
   };
-  await openStep(4);
+  await openStep(3);
   await sheet.locator("li button.state-layer").first().click();
   await sheet.locator("section[aria-live] li").first().waitFor();
   await check("pick");
   await back(null, "the words");
 
   await openStep(1);
-  await sheet.locator("article.card .btn-primary").click();
+  await sheet.locator("#path-choice").waitFor();
+  await check("choice");
+  await sheet.locator("[aria-labelledby=path-choice] .btn-primary").click();
+  await sheet.locator("#path-where").waitFor();
+  await check("where");
+  await sheet.locator(".choice").first().click();
+  await sheet.locator("[role=progressbar]").waitFor();
   await sheet.locator(".choice").first().waitFor();
   const answer = async () => {
     await page.waitForTimeout(400);
@@ -1142,16 +1165,22 @@ async function stepsWalk(page, shot) {
   await check("level");
   await back(null, "the level test");
   await openStep(1);
-  await sheet.locator("article.card .btn-primary").click();
+  // Chosen already, so the step goes on from where it was left.
+  await sheet.locator("#path-where").waitFor();
+  await sheet.locator(".choice").first().click();
   if ((await sheet.locator("[role=progressbar]").getAttribute("aria-valuenow")) !== "8") throw new Error("the level test lost its answers with the sheet");
   for (let n = 0; n < 4; n++) await answer();
   await sheet.locator("#path-level").waitFor();
   await check("level_done");
-  await back(null, "the level");
+  await sheet.locator(".page-action .btn-primary").click();
+  await sheet.locator("#path-today").waitFor();
+  if (!(await sheet.locator("#path-today").evaluate((heading) => heading === document.activeElement))) throw new Error("the plan did not take the focus");
+  await check("plan");
+  await back(null, "the plan");
 
   await steps.click();
   await sheet.locator("li").first().waitFor();
-  for (const index of [1, 4]) {
+  for (const index of [1, 3]) {
     if (await sheet.locator("li").nth(index).locator("button").count()) throw new Error(`step ${index + 1} is not ticked`);
   }
   await check("ticked");
@@ -1170,16 +1199,7 @@ async function stepsWalk(page, shot) {
   // The setup is listed only while it is still ahead.
   await steps.click();
   await sheet.locator("li").first().waitFor();
-  if ((await sheet.locator("li").count()) !== 5) throw new Error("the finished setup is still in the list");
-  // Studying freely closes the sheet; the Path shows the plan, and its first stage is a page.
-  await sheet.locator("li").nth(1).locator("button").click();
-  await sheet.locator("#path-choice").waitFor();
-  await check("choice");
-  await sheet.locator("[aria-labelledby=path-choice] .btn-primary").click();
-  await sheet.locator("[aria-labelledby=path-today]").waitFor();
-  await check("plan");
-  await sheet.locator("[aria-labelledby=path-today] a").click();
-  await page.waitForURL("**/?path=en.*");
+  if ((await sheet.locator("li").count()) !== 4) throw new Error("the finished setup is still in the list");
   return check.stages;
 }
 

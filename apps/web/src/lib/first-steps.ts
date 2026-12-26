@@ -8,15 +8,14 @@ import { reminders } from "./settings-store";
 import type { Me, NotificationSettings } from "./types";
 
 // Named anew when its shape changes: a list kept by an older page is not read.
-const CACHE_KEY = "web.firstSteps.3";
+const CACHE_KEY = "web.firstSteps.4";
 const HIDDEN_KEY = "web.firstSteps.hidden";
 
-export type FirstStepId = "setup" | "level" | "plan" | "reminders" | "pick" | "monster";
-/** In the list, and over the sheet the step opens. */
+export type FirstStepId = "setup" | "path" | "reminders" | "pick" | "monster";
+/** In the list. */
 export const STEP_LABEL: Record<FirstStepId, string> = {
   setup: "web.firstSteps.setup",
-  level: "web.path.level.title",
-  plan: "web.firstSteps.plan",
+  path: "web.firstSteps.plan",
   reminders: "web.firstSteps.reminders",
   pick: "web.firstSteps.pick",
   monster: "web.firstSteps.monster",
@@ -45,9 +44,10 @@ function remindersSet({ enabled, times, timezone }: Reminders): boolean {
 export function firstSteps({ firstSteps: account, profile }: Account, reminders: Reminders | null): FirstStep[] {
   if (!account) return [];
   const steps: FirstStep[] = account.setupDone ? [] : [{ id: "setup", done: false }];
-  if (account.levelTested !== null) steps.push({ id: "level", done: account.levelTested });
+  // One step from the choice to the plan: the level is a part of it, asked only of those who chose the Ascent.
   // Missing in the answer of a server older than this page.
-  if (typeof account.planBegun === "boolean") steps.push({ id: "plan", done: account.planBegun });
+  if (typeof account.planBegun === "boolean")
+    steps.push({ id: "path", done: account.planBegun && account.levelTested !== false });
   if (reminders) steps.push({ id: "reminders", done: remindersSet(reminders) });
   if (account.picked !== null) steps.push({ id: "pick", done: account.picked });
   steps.push({ id: "monster", done: profile !== null && !sameMonster(profile.monster, DEFAULT_MONSTER) });
@@ -123,7 +123,7 @@ export function markStep(step: "picked" | "levelTested" | "planBegun"): void {
 
 export function hideFirstSteps(): void {
   // The level test was one of the steps: its own invitation must not take the place of the list just put away.
-  if (openSteps.value.some(({ id }) => id === "level")) hideLevelOffer();
+  if (openSteps.value.some(({ id }) => id === "path")) hideLevelOffer();
   hidden.value = true;
   write(HIDDEN_KEY, "1");
 }

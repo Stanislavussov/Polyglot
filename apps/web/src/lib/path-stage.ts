@@ -34,10 +34,17 @@ export function practiceModes(plan: PathPlan): LearnMode[] {
   return (open.length > 0 ? open : (["pick"] as const)).map(modeOf);
 }
 
-export function stageHref(lang: string, plan: PathPlan, task: PathTask["id"]): string {
-  const page = { review: "/review/", words: modeOf("pick").href, practice: practiceModes(plan)[0]?.href ?? "/learn/" }[
-    task
-  ];
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The step's ways to practise take turns by the day: the learner is led to one, not asked to choose. */
+function practiceOf(plan: PathPlan, now: Date): string {
+  const modes = practiceModes(plan);
+  const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / DAY_MS);
+  return modes[day % modes.length].href;
+}
+
+export function stageHref(lang: string, plan: PathPlan, task: PathTask["id"], now = new Date()): string {
+  const page = { review: "/review/", words: modeOf("pick").href, practice: practiceOf(plan, now) }[task];
   return inStage(page, { lang, task });
 }
 

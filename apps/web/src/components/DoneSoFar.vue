@@ -1,14 +1,12 @@
 <template>
   <!-- What was done: three figures, and the rewards for days of study. -->
-  <dl v-if="figures" class="grid grid-cols-3 gap-3 sm:gap-4">
-    <div v-for="figure in figures" :key="figure.label" class="card flex min-w-0 flex-col !p-4 sm:!p-6">
-      <dd class="text-2xl font-bold tracking-tight [overflow-wrap:anywhere]">{{ figure.value }}</dd>
-      <dt class="mt-1 hyphens-auto text-sm text-ink-muted [overflow-wrap:anywhere]">{{ figure.label }}</dt>
+  <dl v-if="figures" class="card grid gap-x-6 gap-y-3 sm:grid-cols-3">
+    <div v-for="figure in figures" :key="figure.label" class="flex min-w-0 items-baseline justify-between gap-4 sm:flex-col-reverse sm:justify-end sm:gap-1">
+      <dt class="min-w-0 text-base text-ink-muted">{{ figure.label }}</dt>
+      <dd class="text-2xl font-bold tracking-tight">{{ figure.value }}</dd>
     </div>
   </dl>
-  <div v-else-if="!progressFailed && !off" class="grid grid-cols-3 gap-3 sm:gap-4" role="status" :aria-label="t('web.common.loading')">
-    <div v-for="n in 3" :key="n" class="card !p-4 sm:!p-6"><div class="skeleton h-16 rounded-xl" /></div>
-  </div>
+  <div v-else-if="!progressFailed && !off" class="card" role="status" :aria-label="t('web.common.loading')"><div class="skeleton h-28 rounded-xl sm:h-16" /></div>
   <RewardsCard v-if="progress || progressFailed" />
 </template>
 

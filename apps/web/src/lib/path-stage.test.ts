@@ -4,6 +4,7 @@
  * 2. An address nobody made here is no stage.
  * 3. The next stage is the first one after this that is still to do; after the last there is none, back to the Path.
  * 4. Practice opens only what this learner may open; with nothing open it is collecting words.
+ *    Two open ways take turns by the day.
  * 5. A page of the plan opened from the menu is its stage too; the plan followed is of the language last looked at.
  * 6. Nothing leads over the Path itself, the account, paying or a game.
  */
@@ -30,13 +31,20 @@ const plan = (
   ],
 });
 
+const EVEN_DAY = new Date(2026, 11, 27, 9);
+const NEXT_DAY = new Date(2026, 11, 28, 9);
+
 describe("the address of a stage", () => {
+  it("leads to the step's other way to practise the next day", () => {
+    expect(stageHref("en", plan(), "practice", NEXT_DAY)).toBe("/learn/mentor/?path=en.practice");
+  });
+
   it.each([
     ["review", "/review/?path=en.review"],
     ["words", "/learn/pick/?path=en.words"],
     ["practice", "/learn/expressions/?path=en.practice"],
   ] as const)("%s opens %s and is read back", (task, href) => {
-    expect(stageHref("en", plan(), task)).toBe(href);
+    expect(stageHref("en", plan(), task, EVEN_DAY)).toBe(href);
     expect(pathStageIn(new URL(href, "https://site").search)).toEqual({ lang: "en", task });
   });
 

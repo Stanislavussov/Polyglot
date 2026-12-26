@@ -1,9 +1,9 @@
 <template>
   <!-- A first step over the page the learner is on, so closing it brings them back (owner, 2026-12-25). The reminders have their own sheet. -->
   <BottomSheet :open="step !== null" :panel-class="PANEL[shown]" @close="emit('close')" @close-auto-focus="returnToFirstSteps">
-    <template #title>{{ t(STEP_LABEL[shown]) }}</template>
+    <template #title>{{ t(shown === 'path' ? 'web.learn.hub.path.title' : STEP_LABEL[shown]) }}</template>
     <WelcomeView v-if="shown === 'setup'" in-sheet @done="emit('close')" />
-    <PathView v-else-if="shown === 'level' || shown === 'plan'" :key="shown" in-sheet :asks="shown === 'plan'" @done="emit('close')" />
+    <PathView v-else-if="shown === 'path'" in-sheet @done="emit('close')" />
     <WordPickerView v-else-if="shown === 'pick'" in-sheet />
     <MonsterEditor v-else @saved="emit('close')" />
     <!-- Each brings its own floating bar; the cross closes. -->

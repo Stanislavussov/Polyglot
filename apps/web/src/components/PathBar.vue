@@ -7,7 +7,7 @@
     <template v-else>
       <component :is="here?.done ? CircleCheck : FlagTriangleRight" class="size-6 shrink-0 max-[359px]:hidden" aria-hidden="true" />
       <p class="min-w-0 flex-1 text-sm font-semibold md:text-base" aria-live="polite">{{ text }}<span v-if="here?.done" class="sr-only"> – {{ t("web.path.done") }}</span></p>
-      <button v-if="training" type="button" class="btn-secondary !px-4" @click="practiced"><Check class="size-5 shrink-0" aria-hidden="true" />{{ t("web.path.practiced") }}</button>
+      <button v-if="training" type="button" class="btn-secondary !px-4" @click="practiced"><Check class="size-5 shrink-0" aria-hidden="true" />{{ t("web.common.done") }}</button>
       <a v-else :href="next.href" :class="[here?.done ? 'btn-primary' : 'btn-secondary', 'shrink-0 !px-4']" :aria-label="`${next.label}: ${next.title}`" @click="open">
         {{ next.label }}<ChevronRight class="size-5" aria-hidden="true" />
       </a>
@@ -80,7 +80,7 @@ const text = computed(() => training.value ?? (here.value ? taskText(here.value)
 const next = computed(() => {
   const task = plan.value && (at.value ? nextStage(plan.value, at.value) : due.value);
   if (plan.value && task)
-    return { href: stageHref(lang.value, plan.value, task.id), label: t(at.value ? "web.rules.next" : "web.path.start"), title: taskText(task) };
+    return { href: stageHref(lang.value, plan.value, task.id), label: t("web.rules.next"), title: taskText(task) };
   return { href: PATH, label: t("web.learn.hub.path.title"), title: t("web.path.open") };
 });
 

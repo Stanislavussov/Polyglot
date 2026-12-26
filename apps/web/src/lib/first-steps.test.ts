@@ -33,8 +33,8 @@ describe("first steps", () => {
   it("lists things to do, and never installing the app", async () => {
     const { firstSteps } = await visit();
     const ids = (steps: typeof none) => firstSteps({ firstSteps: steps, profile }, unset).map(({ id }) => id);
-    expect(ids(none)).toEqual(["level", "plan", "reminders", "pick", "monster"]);
-    expect(ids({ ...none, setupDone: false })).toEqual(["setup", "level", "plan", "reminders", "pick", "monster"]);
+    expect(ids(none)).toEqual(["path", "reminders", "pick", "monster"]);
+    expect(ids({ ...none, setupDone: false })).toEqual(["setup", "path", "reminders", "pick", "monster"]);
   });
 
   it("leaves out what this learner cannot open", async () => {
@@ -70,11 +70,21 @@ describe("first steps", () => {
 
   it("ticks a step at once, and the next visit opens with it ticked", async () => {
     const first = await visit();
-    first.arrive({ firstSteps: { ...none } });
+    first.arrive({ firstSteps: { ...none, planBegun: true } });
     first.markStep("levelTested");
-    expect(first.openSteps.value[0]).toEqual({ id: "level", done: true });
+    expect(first.openSteps.value[0]).toEqual({ id: "path", done: true });
     await nextTick();
-    expect((await visit()).openSteps.value[0]).toEqual({ id: "level", done: true });
+    expect((await visit()).openSteps.value[0]).toEqual({ id: "path", done: true });
+  });
+
+  it("ends the way to study with the choice alone, or with the level once the Ascent is chosen", async () => {
+    const { firstSteps } = await visit();
+    const done = (chosen: Partial<Me["firstSteps"]>) =>
+      firstSteps({ firstSteps: { ...none, ...chosen }, profile }, unset).find(({ id }) => id === "path")?.done;
+    expect(done({ planBegun: true, levelTested: false })).toBe(false);
+    expect(done({ planBegun: false, levelTested: true })).toBe(false);
+    expect(done({ planBegun: true, levelTested: true })).toBe(true);
+    expect(done({ planBegun: true, levelTested: null })).toBe(true);
   });
 });
 

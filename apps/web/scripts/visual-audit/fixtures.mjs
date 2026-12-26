@@ -192,7 +192,7 @@ export function fixtures(long, ui = "en") {
           tasks: [
             { id: "review", done: true, count: 20, target: 20 },
             { id: "words", done: true, count: 5, target: 5 },
-            { id: "practice", done: false, count: 0, target: 1 },
+            { id: "practice", done: process.env.PATH_DONE === "1", count: process.env.PATH_DONE === "1" ? 1 : 0, target: 1 },
           ],
           level: "B1",
           steps: [
