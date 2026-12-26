@@ -49,18 +49,18 @@
       </h2>
       <p v-if="open.phrases.length === 0" class="card text-base">{{ t("web.learn.articles.noPhrases") }}</p>
       <ul v-else ref="phrasesBlock" class="scroll-mt-20 space-y-3 md:scroll-mt-6">
-        <PhraseCard v-for="phrase in open.phrases" :key="phrase.id" :phrase="phrase" :lang="open.article.language" @save="savePhrase(phrase)" />
+        <PhraseCard v-for="phrase in open.phrases" :key="phrase.id" :phrase="phrase" :lang="open.article.language" @save="savePhrase(phrase.id)" />
       </ul>
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" class="btn-secondary" :disabled="open.phrases.every((p) => p.saved)" @click="saveAll">
           {{ t("web.learn.videos.saveAll") }}
         </button>
         <template v-if="open.totalPages > 1">
-          <button type="button" class="btn-secondary min-w-11 px-0" :disabled="open.page <= 1" :aria-label="t('web.dictionary.previous')" @click="openArticle(open.article.id, open.page - 1)">
+          <button type="button" class="btn-secondary min-w-11 px-0" :disabled="open.page <= 1" :aria-label="t('web.dictionary.previous')" @click="turn(open.article.id, open.page - 1)">
             <ChevronLeft class="size-4" aria-hidden="true" />
           </button>
           <span class="text-sm">{{ t("web.learn.videos.page", { page: open.page, total: open.totalPages }) }}</span>
-          <button type="button" class="btn-secondary min-w-11 px-0" :disabled="open.page >= open.totalPages" :aria-label="t('web.dictionary.next')" @click="openArticle(open.article.id, open.page + 1)">
+          <button type="button" class="btn-secondary min-w-11 px-0" :disabled="open.page >= open.totalPages" :aria-label="t('web.dictionary.next')" @click="turn(open.article.id, open.page + 1)">
             <ChevronRight class="size-4" aria-hidden="true" />
           </button>
         </template>
@@ -95,198 +95,30 @@
 </template>
 
 <script setup lang="ts">
+import { ChevronLeft, ChevronRight, Loader2 } from "lucide-vue-next";
+import { computed, onMounted, useTemplateRef } from "vue";
+import { createArticles } from "../client/articles";
+import { t } from "../vue/i18n";
+import { scrollToBlock } from "../vue/scroll-to-block";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import BackLink from "./BackLink.vue";
 import LibraryRow from "./LibraryRow.vue";
-import { ChevronLeft, ChevronRight, Loader2 } from "lucide-vue-next";
-import { onBeforeUnmount, onMounted, ref } from "vue";
-import { ApiError } from "../lib/api-error";
-import { t } from "../vue/i18n";
-import { practiceStep } from "../vue/practice-log";
-import type { Article, ExtractedPhrase } from "../lib/learn-types";
-import { learnApi } from "../platform/learn-api";
-import { pollLoop } from "../lib/poll-loop";
-import { scrollToBlock } from "../vue/scroll-to-block";
 import LimitNotice from "./LimitNotice.vue";
 import PhraseCard from "./PhraseCard.vue";
 
-const POLL_MS = 3000;
-// About ten minutes: past that the job is stuck or slow, and the page stops asking until the next visit.
-const MAX_POLLS = 200;
-
-type Listing = Awaited<ReturnType<typeof learnApi.articles>>;
-type Opened = Awaited<ReturnType<typeof learnApi.article>>;
-
-const url = ref("");
-const busy = ref(false);
-const listing = ref<Listing | null>(null);
-const pending = ref<{ article: Article; excerpt: string } | null>(null);
-const processing = ref<number | null>(null);
-const open = ref<Opened | null>(null);
-const limit = ref<{ reason?: "plan" | "daily_ceiling"; resetAt?: string } | null>(null);
-const errorKey = ref<string | null>(null);
-const gaveUp = ref(false);
-const mineBlock = ref<HTMLElement | null>(null);
-const phrasesBlock = ref<HTMLElement | null>(null);
-
-const ERRORS: Record<string, string> = {
-  already_processing: "web.learn.articles.busy",
-  invalid_url: "web.learn.articles.invalidUrl",
-  blocked_host: "web.learn.articles.invalidUrl",
-  fetch_failed: "web.learn.articles.fetchError",
-  not_html: "web.learn.articles.notArticle",
-  too_large: "web.learn.articles.notArticle",
-  not_an_article: "web.learn.articles.notArticle",
-};
-
-function clearNotices(): void {
-  limit.value = null;
-  errorKey.value = null;
-}
-
-function showError(err: unknown): void {
-  if (err instanceof ApiError && err.code === "limit") {
-    limit.value = { reason: err.body.reason as "plan" | "daily_ceiling", resetAt: err.body.resetAt };
-    return;
-  }
-  errorKey.value = (err instanceof ApiError && err.code && ERRORS[err.code]) || "web.common.error";
-}
-
-async function refresh(page = listing.value?.page ?? 1): Promise<void> {
-  listing.value = await learnApi.articles(page);
-  if (listing.value.articles.some((article) => article.status === "processing")) watchProcessing();
-}
+const articles = useScreen(createArticles);
+const { busy, errorKey, gaveUp, limit, listing, open, pending, processing } = fieldsOf(articles);
+const { cancel, confirm, openArticle, resume, saveAll, savePhrase, submit } = articles;
+const url = computed({ get: () => articles.get().url, set: articles.write });
+const mineBlock = useTemplateRef<HTMLElement>("mineBlock");
+const phrasesBlock = useTemplateRef<HTMLElement>("phrasesBlock");
 
 async function showPage(page: number): Promise<void> {
-  try {
-    await refresh(page);
-    await scrollToBlock(() => mineBlock.value);
-  } catch {
-    errorKey.value = "web.common.error";
-  }
+  if (await articles.showPage(page)) await scrollToBlock(() => mineBlock.value);
+}
+async function turn(id: number, page: number): Promise<void> {
+  if (await openArticle(id, page)) await scrollToBlock(() => phrasesBlock.value);
 }
 
-function resume(article: Article): void {
-  clearNotices();
-  open.value = null;
-  pending.value = { article, excerpt: "" };
-}
-
-async function submit(): Promise<void> {
-  clearNotices();
-  open.value = null;
-  busy.value = true;
-  try {
-    const outcome = await learnApi.submitArticle(url.value.trim());
-    if (outcome.status === "existing") {
-      url.value = "";
-      await openArticle(outcome.article.id, 1);
-    } else {
-      pending.value = outcome;
-    }
-  } catch (err) {
-    showError(err);
-  } finally {
-    busy.value = false;
-  }
-}
-
-async function confirm(): Promise<void> {
-  const article = pending.value?.article;
-  if (!article) return;
-  clearNotices();
-  busy.value = true;
-  try {
-    await learnApi.confirmArticle(article.id);
-    practiceStep("articles", "started");
-    pending.value = null;
-    url.value = "";
-    processing.value = article.id;
-    await refresh(1);
-    watchProcessing();
-  } catch (err) {
-    showError(err);
-  } finally {
-    busy.value = false;
-  }
-}
-
-async function cancel(): Promise<void> {
-  const article = pending.value?.article;
-  pending.value = null;
-  if (article) await learnApi.cancelArticle(article.id).catch(() => undefined);
-}
-
-// The list is what is polled, so rows started on another visit or in the bot also turn done on their own.
-const poll = pollLoop(
-  async () => {
-    await refresh();
-    const watched = processing.value;
-    const row = listing.value?.articles.find((article) => article.id === watched);
-    if (watched !== null && row && row.status !== "processing") {
-      processing.value = null;
-      if (row.status === "completed") await openArticle(row.id, 1);
-      else errorKey.value = "web.learn.articles.failed";
-    }
-    polling = listing.value?.articles.some((article) => article.status === "processing") ?? false;
-    return polling;
-  },
-  {
-    intervalMs: POLL_MS,
-    maxTries: MAX_POLLS,
-    onGiveUp: () => {
-      polling = false;
-      processing.value = null;
-      gaveUp.value = true;
-    },
-  },
-);
-let polling = false;
-
-function watchProcessing(): void {
-  if (polling) return;
-  polling = true;
-  gaveUp.value = false;
-  poll.start();
-}
-
-async function openArticle(id: number, page: number): Promise<void> {
-  clearNotices();
-  try {
-    const turned = open.value?.article.id === id;
-    open.value = await learnApi.article(id, page);
-    if (turned) void scrollToBlock(() => phrasesBlock.value);
-    if (page === 1 && open.value.article.status === "completed") practiceStep("articles", "finished");
-  } catch (err) {
-    showError(err);
-  }
-}
-
-async function savePhrase(phrase: ExtractedPhrase): Promise<void> {
-  try {
-    await learnApi.saveArticlePhrase(phrase.id);
-    phrase.saved = true;
-    practiceStep("articles", "saved");
-  } catch (err) {
-    showError(err);
-  }
-}
-
-async function saveAll(): Promise<void> {
-  const current = open.value;
-  if (!current) return;
-  try {
-    await learnApi.saveAllArticlePhrases(current.article.id);
-    for (const phrase of current.phrases) phrase.saved = true;
-    practiceStep("articles", "saved");
-  } catch (err) {
-    showError(err);
-  }
-}
-
-onMounted(() => {
-  refresh().catch(() => {
-    errorKey.value = "web.common.error";
-  });
-});
-onBeforeUnmount(() => poll.stop());
+onMounted(articles.start);
 </script>

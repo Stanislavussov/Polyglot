@@ -1,4 +1,4 @@
-import { isApiError } from "../lib/api-error";
+import { isApiError, type UsedUp, usedUp } from "../lib/api-error";
 import type { GrammarResult } from "../lib/learn-types";
 import type { Language } from "./language";
 import type { LearnApi } from "./learn-api";
@@ -10,7 +10,7 @@ export const MAX_GRAMMAR_TEXT = 1000;
 export interface GrammarState {
   busy: boolean;
   result: GrammarResult | null;
-  limit: { reason?: "plan" | "daily_ceiling"; resetAt?: string } | null;
+  limit: UsedUp | null;
   errorText: string | null;
 }
 
@@ -33,8 +33,9 @@ export function createGrammarCheck(ports: {
   });
 
   function refusal(error: unknown): Partial<GrammarState> {
+    const limited = usedUp(error);
+    if (limited) return { limit: limited };
     const { code, body } = isApiError(error) ? error : { code: undefined, body: {} };
-    if (code === "limit") return { limit: { reason: body.reason as "plan" | "daily_ceiling", resetAt: body.resetAt } };
     if (code === "too_long") return { errorText: t("web.learn.grammar.tooLong", { max: MAX_GRAMMAR_TEXT }) };
     if (code !== "grammar_limit") return { errorText: t("web.learn.grammar.error") };
     const limit = body.limit ?? 0;

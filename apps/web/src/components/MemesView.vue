@@ -3,7 +3,7 @@
     <BackLink href="/learn/" :label="t('web.nav.learn')" />
     <h1 class="page-title">{{ t("web.learn.hub.memes.title") }}</h1>
 
-    <div v-if="settings && !english" class="card space-y-4">
+    <div v-if="settings && !talk.isLearnt()" class="card space-y-4">
       <p class="text-base">{{ t("web.run.onlyEnglish") }}</p>
       <a href="/settings/" class="btn-primary w-full sm:w-auto">{{ t("web.nav.settings") }}</a>
     </div>
@@ -101,13 +101,11 @@
 import { MAX_MEME_DESCRIPTION_LENGTH } from "@polyglot/core/meme-talk";
 import { SkipForward } from "lucide-vue-next";
 import { computed, nextTick, useTemplateRef, watch } from "vue";
-import { t } from "../vue/i18n";
-import { learnApi } from "../platform/learn-api";
-import { practiceStep } from "../vue/practice-log";
-import { languageName, settings } from "../vue/settings";
+import { createMemeTalk } from "../client/meme-talk";
 import type { TalkLine } from "../lib/talk-transcript";
-import { useMemeTalk } from "../lib/use-meme-talk";
-import { useSaves } from "../vue/use-saves";
+import { t } from "../vue/i18n";
+import { languageName, settings } from "../vue/settings";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import BackLink from "./BackLink.vue";
 import ComposerCard from "./ComposerCard.vue";
 import LimitNotice from "./LimitNotice.vue";
@@ -118,41 +116,38 @@ import StepProgress from "./StepProgress.vue";
 import SuggestedWord from "./SuggestedWord.vue";
 import TalkTranscript from "./TalkTranscript.vue";
 
-const { answer, busy, deal, dealFailed, failed, index, limit, meme, next, review, round, tell, text, told, words } = useMemeTalk();
+const talk = useScreen(createMemeTalk);
+const { answer, busy, dealFailed, failed, index, limit, round, told, words } = fieldsOf(talk);
+const { save } = talk;
+const text = computed({ get: () => talk.get().text, set: talk.write });
+const meme = computed(talk.meme);
+const review = computed(talk.review);
 const heading = useTemplateRef<HTMLElement>("heading");
 const reply = useTemplateRef<HTMLElement>("reply");
 const nextButton = useTemplateRef<HTMLElement>("nextButton");
 
-const english = computed(() => settings.value?.learningLangs.includes("en") ?? false);
 const toldLine = computed<TalkLine>(() => ({ turnId: 0, role: "user", text: told.value, mistakes: [] }));
 
-const saves = useSaves({ atOnce: true });
 function suggested(word: string) {
-  return { word, lang: "en", saved: saves.saved.value.has(word), saving: false, failed: saves.failed.value === word, limit: saves.limit.value };
-}
-function save(word: string): void {
-  void saves.save(word, async () => {
-    await learnApi.saveMemeWord(word);
-    practiceStep("memes", "saved");
-  });
+  const { saved, failed, limit } = talk.saves.get();
+  return { word, lang: "en", saved: saved.has(word), saving: false, failed: failed === word, limit };
 }
 
 async function send(): Promise<void> {
-  await tell();
+  if (!(await talk.tell())) return;
   await nextTick();
-  if (!review.value) return;
   nextButton.value?.focus({ preventScroll: true });
   // On a phone the picture fills the screen: without this the answer lands below what is seen.
   reply.value?.scrollIntoView({ block: "start" });
 }
 
 async function goOn(): Promise<void> {
-  next();
+  talk.next();
   await toTop();
 }
 
 async function again(): Promise<void> {
-  await deal();
+  await talk.deal();
   await toTop();
 }
 
@@ -164,9 +159,9 @@ async function toTop(): Promise<void> {
 
 // The learner's languages come with the account; a round is dealt only to whoever learns English.
 watch(
-  english,
+  talk.isLearnt,
   (learns) => {
-    if (learns && round.value.length === 0) void deal();
+    if (learns && round.value.length === 0) void talk.deal();
   },
   { immediate: true },
 );

@@ -1,4 +1,5 @@
 import type { Monster } from "@polyglot/core/learner-profile";
+import type { Meme } from "@polyglot/core/meme-talk";
 import type { RunPhrase } from "@polyglot/core/run-phrases";
 import type { WordPair } from "@polyglot/core/slope-pairs";
 import type { KidsTune } from "../lib/kids-sounds";
@@ -116,10 +117,11 @@ export interface GameStages {
   slope: (surface: Surface, options: SlopeOptions) => Promise<DrawnSlope>;
 }
 
-/** The phrases and pairs the games bring along: too many to come with the app at once. */
+/** The phrases, pairs and pictures the games bring along: too many to come with the app at once. */
 export interface GameBooks {
   phrases: () => Promise<readonly RunPhrase[]>;
   pairs: () => Promise<readonly WordPair[]>;
+  memes: () => Promise<readonly Meme[]>;
 }
 
 /** The noise of the air and the voice in it. False from whatever speaks: there was nothing to hear. */

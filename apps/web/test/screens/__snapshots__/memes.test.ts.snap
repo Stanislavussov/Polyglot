@@ -1,0 +1,374 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`describes, skips, keeps the words and begins another round > seen 1`] = `
+[
+  "honest-work",
+  "sea-lion",
+  "serious-cat",
+]
+`;
+
+exports[`describes, skips, keeps the words and begins another round > seen in the middle 1`] = `
+[
+  "honest-work",
+  "sea-lion",
+]
+`;
+
+exports[`describes, skips, keeps the words and begins another round 1`] = `
+"
+== open /learn/memes/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"memes","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> POST /practice/steps {"mode":"memes","step":"started","at":"2026-12-05T10:00:00.050Z"}
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.hub.memes.title
+web.welcome.step(current=1, total=3)
+img "A smiling farmer in a cap, a checked shirt and denim overalls stands in front of a green field. Caption: "It ain't much, but it's honest work"."
+link "USDA, Cakelot1" [https://commons.wikimedia.org/wiki/File:Farmer_meme_with_apostrophe.jpg]
+· Public domain
+## web.memes.task
+web.memes.placeholder
+input "web.memes.placeholder" [value=""]
+button "web.explain.send" [disabled]
+button "web.snake.skip"
+
+== type "Кот смотрит" into web.memes.placeholder
+- input "web.memes.placeholder" [value=""]
+- button "web.explain.send" [disabled]
++ input "web.memes.placeholder" [value="Кот смотрит"]
++ button "web.translate.clear"
++ button "web.explain.send"
+
+== press web.explain.send
+> POST /games/memes/descriptions {"id":"honest-work","description":"Кот смотрит"}
++ web.explain.otherLanguage(language=English)
+
+== type "  The animal look tired  " into web.memes.placeholder
+- input "web.memes.placeholder" [value="Кот смотрит"]
++ input "web.memes.placeholder" [value="  The animal look tired  "]
+
+== press web.explain.send
+> POST /games/memes/descriptions {"id":"honest-work","description":"The animal look tired"}
+> scrolls to web.talk.you: The animal look tired Вы х
+- web.memes.placeholder
+- input "web.memes.placeholder" [value="  The animal look tired  "]
+- button "web.translate.clear"
+- button "web.explain.send"
+- web.explain.otherLanguage(language=English)
+- button "web.snake.skip"
++ web.talk.you: The animal look tired
++ Вы хорошо описали картинку. Добавьте, почему это смешно.
++ ### web.memes.better
++ The animal look
++ → The animal looksПосле he, she, it у глагола есть -s.
++ ### web.memes.natural
++ The animal looks completely fed up, and that is exactly how we all feel on Mondays.
++ ### web.explain.helpers
++ fed up
++ button "web.translate.save: fed up"
++ сыт по горло
++ exactly
++ button "web.translate.save: exactly"
++ именно
++ button "web.memes.next"
+focus web.memes.next
+
+== press web.translate.save: fed up
+> POST /games/memes/words {"text":"fed up"}
+> POST /practice/steps {"mode":"memes","step":"saved","at":"2026-12-05T10:00:00.500Z"}
+- button "web.translate.save: fed up"
++ button "web.translate.saved: fed up" [disabled=true]
+
+== press web.memes.next
+- web.welcome.step(current=1, total=3)
+- img "A smiling farmer in a cap, a checked shirt and denim overalls stands in front of a green field. Caption: "It ain't much, but it's honest work"."
+- link "USDA, Cakelot1" [https://commons.wikimedia.org/wiki/File:Farmer_meme_with_apostrophe.jpg]
+- · Public domain
++ web.welcome.step(current=2, total=3)
++ img "A sea lion on a rock looks up at a man with a bucket of fish. The sea lion says: "I would like to have a civil debate about your political views. Do you have evidence to back up your opinions?" The man says: "Dude, leave me alone"."
++ link "Pudelek, Di (they-them)" [https://commons.wikimedia.org/wiki/File:Sealioning.png]
++ ·
++ link "CC BY 3.0" [https://creativecommons.org/licenses/by/3.0]
+- web.talk.you: The animal look tired
+- Вы хорошо описали картинку. Добавьте, почему это смешно.
+- ### web.memes.better
+- The animal look
+- → The animal looksПосле he, she, it у глагола есть -s.
+- ### web.memes.natural
+- The animal looks completely fed up, and that is exactly how we all feel on Mondays.
+- ### web.explain.helpers
+- fed up
+- button "web.translate.saved: fed up" [disabled=true]
+- сыт по горло
+- exactly
+- button "web.translate.save: exactly"
+- именно
+- button "web.memes.next"
++ web.memes.placeholder
++ input "web.memes.placeholder" [value=""]
++ button "web.explain.send" [disabled]
++ button "web.snake.skip"
+focus web.memes.task
+
+== press web.snake.skip
+> GET /path
+- web.welcome.step(current=2, total=3)
+- img "A sea lion on a rock looks up at a man with a bucket of fish. The sea lion says: "I would like to have a civil debate about your political views. Do you have evidence to back up your opinions?" The man says: "Dude, leave me alone"."
+- link "Pudelek, Di (they-them)" [https://commons.wikimedia.org/wiki/File:Sealioning.png]
++ web.welcome.step(current=3, total=3)
++ img "A fat white cat sits on a pile of business books and looks down at us with a strict face. Caption: "I are serious cat. Please you step into my office now"."
++ link "Paulo Ordoveza" [https://commons.wikimedia.org/wiki/File:CatLolCatExample.jpg]
+- link "CC BY 3.0" [https://creativecommons.org/licenses/by/3.0]
++ link "CC BY 2.0" [https://creativecommons.org/licenses/by/2.0]
+focus web.memes.task
+
+== type "It is late" into web.memes.placeholder
+- input "web.memes.placeholder" [value=""]
+- button "web.explain.send" [disabled]
++ input "web.memes.placeholder" [value="It is late"]
++ button "web.translate.clear"
++ button "web.explain.send"
+
+== press web.explain.send
+> POST /games/memes/descriptions {"id":"serious-cat","description":"It is late"}
+> scrolls to web.talk.you: It is late Вы хорошо описа
+- web.memes.placeholder
+- input "web.memes.placeholder" [value="It is late"]
+- button "web.translate.clear"
+- button "web.explain.send"
+- button "web.snake.skip"
++ web.talk.you: It is late
++ Вы хорошо описали картинку. Добавьте, почему это смешно.
++ ### web.memes.better
++ The animal look
++ → The animal looksПосле he, she, it у глагола есть -s.
++ ### web.memes.natural
++ The animal looks completely fed up, and that is exactly how we all feel on Mondays.
++ ### web.explain.helpers
++ fed up
++ button "web.translate.saved: fed up" [disabled=true]
++ сыт по горло
++ exactly
++ button "web.translate.save: exactly"
++ именно
++ button "web.memes.next"
+focus web.memes.next
+
+== press web.memes.next
+> POST /practice/steps {"mode":"memes","step":"finished","at":"2026-12-05T10:00:01.000Z"}
+- web.welcome.step(current=3, total=3)
+- img "A fat white cat sits on a pile of business books and looks down at us with a strict face. Caption: "I are serious cat. Please you step into my office now"."
+- link "Paulo Ordoveza" [https://commons.wikimedia.org/wiki/File:CatLolCatExample.jpg]
+- ·
+- link "CC BY 2.0" [https://creativecommons.org/licenses/by/2.0]
+- ## web.memes.task
+- web.talk.you: It is late
+- Вы хорошо описали картинку. Добавьте, почему это смешно.
+- ### web.memes.better
+- The animal look
+- → The animal looksПосле he, she, it у глагола есть -s.
+- ### web.memes.natural
+- The animal looks completely fed up, and that is exactly how we all feel on Mondays.
+- ### web.explain.helpers
++ ## web.memes.done
++ ### web.memes.words
+- button "web.memes.next"
++ button "web.memes.again"
+focus web.memes.done
+
+== press web.translate.save: exactly
+> POST /games/memes/words {"text":"exactly"}
+> POST /practice/steps {"mode":"memes","step":"saved","at":"2026-12-05T10:00:01.100Z"}
+- button "web.translate.save: exactly"
++ button "web.translate.saved: exactly" [disabled=true]
+
+== press web.memes.again
+> POST /practice/steps {"mode":"memes","step":"started","at":"2026-12-05T10:00:01.200Z"}
+- ## web.memes.done
+- ### web.memes.words
+- fed up
+- button "web.translate.saved: fed up" [disabled=true]
+- сыт по горло
+- exactly
+- button "web.translate.saved: exactly" [disabled=true]
+- именно
+- button "web.memes.again"
++ web.welcome.step(current=1, total=3)
++ img "A woman stands at a microphone and holds a light brown Shiba Inu dog in her arms. The dog tilts its head and seems to smile at us."
++ link "Asanagi" [https://commons.wikimedia.org/wiki/File:Kabosu_and_Atsuko_Sato_2023-11-02_(2).jpg]
++ ·
++ link "CC0" [https://creativecommons.org/publicdomain/zero/1.0/deed.en]
++ ## web.memes.task
++ web.memes.placeholder
++ input "web.memes.placeholder" [value=""]
++ button "web.explain.send" [disabled]
++ button "web.snake.skip"
+focus web.memes.task
+"
+`;
+
+exports[`does not put an answer about a meme already left on the next one 1`] = `
+"
+== open /learn/memes/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"memes","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> POST /practice/steps {"mode":"memes","step":"started","at":"2026-12-05T10:00:00.050Z"}
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.hub.memes.title
+web.welcome.step(current=1, total=3)
+img "A smiling farmer in a cap, a checked shirt and denim overalls stands in front of a green field. Caption: "It ain't much, but it's honest work"."
+link "USDA, Cakelot1" [https://commons.wikimedia.org/wiki/File:Farmer_meme_with_apostrophe.jpg]
+· Public domain
+## web.memes.task
+web.memes.placeholder
+input "web.memes.placeholder" [value=""]
+button "web.explain.send" [disabled]
+button "web.snake.skip"
+
+== type "The animal looks tired" into web.memes.placeholder
+- input "web.memes.placeholder" [value=""]
+- button "web.explain.send" [disabled]
++ input "web.memes.placeholder" [value="The animal looks tired"]
++ button "web.translate.clear"
++ button "web.explain.send"
+
+== press web.explain.send
+> POST /games/memes/descriptions {"id":"honest-work","description":"The animal looks tired"}
+- button "web.explain.send"
+- button "web.snake.skip"
++ button "web.translate.working" [disabled]
++ web.explain.thinking
++ button "web.snake.skip" [disabled]
+
+== the answer comes
+> scrolls to web.talk.you: The animal looks tired Вы 
+- web.memes.placeholder
+- input "web.memes.placeholder" [value="The animal looks tired"]
+- button "web.translate.clear"
+- button "web.translate.working" [disabled]
+- web.explain.thinking
+- button "web.snake.skip" [disabled]
++ web.talk.you: The animal looks tired
++ Вы хорошо описали картинку. Добавьте, почему это смешно.
++ ### web.memes.better
++ The animal look
++ → The animal looksПосле he, she, it у глагола есть -s.
++ ### web.memes.natural
++ The animal looks completely fed up, and that is exactly how we all feel on Mondays.
++ ### web.explain.helpers
++ fed up
++ button "web.translate.save: fed up"
++ сыт по горло
++ exactly
++ button "web.translate.save: exactly"
++ именно
++ button "web.memes.next"
+focus web.memes.next
+"
+`;
+
+exports[`is for who learns English 1`] = `
+"
+== open /learn/memes/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"memes","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.hub.memes.title
+web.run.onlyEnglish
+link "web.nav.settings" [/settings/]
+"
+`;
+
+exports[`says what went wrong and keeps the text 1`] = `
+"
+== open /learn/memes/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"memes","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> POST /practice/steps {"mode":"memes","step":"started","at":"2026-12-05T10:00:00.050Z"}
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.hub.memes.title
+web.welcome.step(current=1, total=3)
+img "A smiling farmer in a cap, a checked shirt and denim overalls stands in front of a green field. Caption: "It ain't much, but it's honest work"."
+link "USDA, Cakelot1" [https://commons.wikimedia.org/wiki/File:Farmer_meme_with_apostrophe.jpg]
+· Public domain
+## web.memes.task
+web.memes.placeholder
+input "web.memes.placeholder" [value=""]
+button "web.explain.send" [disabled]
+button "web.snake.skip"
+
+== type "The animal looks tired" into web.memes.placeholder
+- input "web.memes.placeholder" [value=""]
+- button "web.explain.send" [disabled]
++ input "web.memes.placeholder" [value="The animal looks tired"]
++ button "web.translate.clear"
++ button "web.explain.send"
+
+== press web.explain.send
+> POST /games/memes/descriptions {"id":"honest-work","description":"The animal looks tired"}
++ alert ""
++ web.common.error
+
+== press web.explain.send
+> POST /games/memes/descriptions {"id":"honest-work","description":"The animal looks tired"}
+> GET /path
+- web.common.error
++ web.limit.plan(time=in 14 hours)
++ link "web.limit.seePlans" [/plan/]
+
+== press web.explain.send
+> POST /games/memes/descriptions {"id":"honest-work","description":"The animal looks tired"}
+> scrolls to web.talk.you: The animal looks tired Вы 
+- web.memes.placeholder
+- input "web.memes.placeholder" [value="The animal looks tired"]
+- button "web.translate.clear"
+- button "web.explain.send"
+- alert ""
+- web.limit.plan(time=in 14 hours)
+- link "web.limit.seePlans" [/plan/]
+- button "web.snake.skip"
++ web.talk.you: The animal looks tired
++ Вы хорошо описали картинку. Добавьте, почему это смешно.
++ ### web.memes.better
++ The animal look
++ → The animal looksПосле he, she, it у глагола есть -s.
++ ### web.memes.natural
++ The animal looks completely fed up, and that is exactly how we all feel on Mondays.
++ ### web.explain.helpers
++ fed up
++ button "web.translate.save: fed up"
++ сыт по горло
++ exactly
++ button "web.translate.save: exactly"
++ именно
++ button "web.memes.next"
+focus web.memes.next
+
+== press web.translate.save: fed up
+> POST /games/memes/words {"text":"fed up"}
++ alert ""
++ web.common.error
+
+== press web.translate.save: exactly
+> POST /games/memes/words {"text":"exactly"}
+> GET /path
+- alert ""
+- web.common.error
++ alert ""
++ web.limit.plan(time=in 14 hours)
++ link "web.limit.seePlans" [/plan/]
+"
+`;

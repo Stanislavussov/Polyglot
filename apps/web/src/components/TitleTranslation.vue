@@ -11,33 +11,15 @@
 
 <script setup lang="ts">
 import { Languages, Loader2 } from "lucide-vue-next";
-import { computed, ref } from "vue";
+import { computed } from "vue";
+import { createTitleTranslation } from "../client/title-translation";
 import { t } from "../vue/i18n";
-import { learnApi } from "../platform/learn-api";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 
-const props = defineProps<{ title: string }>();
+const { title } = defineProps<{ title: string }>();
 
-const translation = ref<string | null>(null);
-const shown = ref(false);
-const busy = ref(false);
-const failed = ref(false);
+const titleTranslation = useScreen(createTitleTranslation, title);
+const { translation, shown, busy, failed } = fieldsOf(titleTranslation);
+const { toggle } = titleTranslation;
 const label = computed(() => t(shown.value ? "web.learn.videos.title.hide" : "web.learn.videos.title.translate"));
-
-async function toggle(): Promise<void> {
-  if (busy.value) return;
-  if (translation.value) {
-    shown.value = !shown.value;
-    return;
-  }
-  failed.value = false;
-  busy.value = true;
-  try {
-    translation.value = (await learnApi.translateVideoTitle(props.title)).translation;
-    shown.value = true;
-  } catch {
-    failed.value = true;
-  } finally {
-    busy.value = false;
-  }
-}
 </script>

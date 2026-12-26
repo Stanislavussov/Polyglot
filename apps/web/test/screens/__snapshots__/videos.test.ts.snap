@@ -1,0 +1,2865 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`asks before it takes a video, waits for the phrases and shows them in place 1`] = `
+"
+== open /learn/videos/
+> GET /settings
+> GET /me
+> GET /videos?page=1
+> POST /practice/steps {"mode":"videos","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> GET /videos/creators?lang=de
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.videos
+web.learn.videos.urlLabel
+input "web.learn.videos.urlLabel" [value=""]
+button "web.learn.videos.add" [disabled]
+button "web.learn.videos.section.mine" [pressed=true]
+button "web.learn.videos.section.fresh" [pressed=false]
+button "web.learn.videos.section.creators" [pressed=false]
+## web.learn.videos.mine
+web.learn.videos.duration: 12:34
+Morning routine
+button "web.learn.videos.title.translate: Morning routine" [disabled=false]
+Easy German
+Deutsch
+link "web.learn.videos.openOnYouTube" [https://www.youtube.com/watch?v=dQw4w9WgXcQ]
+button "web.learn.videos.open"
+
+== type " https://youtu.be/dQw4w9WgXcQ " into web.learn.videos.urlLabel
+- input "web.learn.videos.urlLabel" [value=""]
+- button "web.learn.videos.add" [disabled]
++ input "web.learn.videos.urlLabel" [value="https://youtu.be/dQw4w9WgXcQ"]
++ button "web.learn.videos.add"
+
+== press web.learn.videos.add
+> POST /videos {"url":"https://youtu.be/dQw4w9WgXcQ"}
+- link "web.nav.learn" [/learn/]
++ link "web.learn.videos" [/learn/videos/]
+- web.learn.videos.urlLabel
+- input "web.learn.videos.urlLabel" [value="https://youtu.be/dQw4w9WgXcQ"]
+- button "web.learn.videos.add"
+- button "web.learn.videos.section.mine" [pressed=true]
+- button "web.learn.videos.section.fresh" [pressed=false]
+- button "web.learn.videos.section.creators" [pressed=false]
+- ## web.learn.videos.mine
+- Morning routine
+- button "web.learn.videos.title.translate: Morning routine" [disabled=false]
++ ## Fresh video
++ button "web.learn.videos.title.translate: Fresh video" [disabled=false]
+- Deutsch
++ web.learn.videos.remaining: 2/5
+- button "web.learn.videos.open"
++ button "web.learn.videos.cancel"
++ button "web.learn.videos.extract"
+focus web.learn.videos
+
+== press web.learn.videos.cancel
+> POST /videos/7/cancel
+- link "web.learn.videos" [/learn/videos/]
++ link "web.nav.learn" [/learn/]
++ web.learn.videos.urlLabel
++ input "web.learn.videos.urlLabel" [value="https://youtu.be/dQw4w9WgXcQ"]
++ button "web.learn.videos.add"
++ button "web.learn.videos.section.mine" [pressed=true]
++ button "web.learn.videos.section.fresh" [pressed=false]
++ button "web.learn.videos.section.creators" [pressed=false]
++ ## web.learn.videos.mine
+- ## Fresh video
+- button "web.learn.videos.title.translate: Fresh video" [disabled=false]
++ Morning routine
++ button "web.learn.videos.title.translate: Morning routine" [disabled=false]
+- web.learn.videos.remaining: 2/5
++ Deutsch
+- button "web.learn.videos.cancel"
+- button "web.learn.videos.extract"
++ button "web.learn.videos.open"
+focus web.learn.videos
+
+== type " https://youtu.be/dQw4w9WgXcQ " into web.learn.videos.urlLabel
+
+== press web.learn.videos.add
+> POST /videos {"url":"https://youtu.be/dQw4w9WgXcQ"}
+- link "web.nav.learn" [/learn/]
++ link "web.learn.videos" [/learn/videos/]
+- web.learn.videos.urlLabel
+- input "web.learn.videos.urlLabel" [value="https://youtu.be/dQw4w9WgXcQ"]
+- button "web.learn.videos.add"
+- button "web.learn.videos.section.mine" [pressed=true]
+- button "web.learn.videos.section.fresh" [pressed=false]
+- button "web.learn.videos.section.creators" [pressed=false]
+- ## web.learn.videos.mine
+- Morning routine
+- button "web.learn.videos.title.translate: Morning routine" [disabled=false]
++ ## Fresh video
++ button "web.learn.videos.title.translate: Fresh video" [disabled=false]
+- Deutsch
++ web.learn.videos.remaining: 2/5
+- button "web.learn.videos.open"
++ button "web.learn.videos.cancel"
++ button "web.learn.videos.extract"
+focus web.learn.videos
+
+== press web.learn.videos.extract
+> POST /videos/7/confirm
+> POST /practice/steps {"mode":"videos","step":"started","at":"2026-12-05T10:00:00.600Z"}
+> GET /videos?page=1
++ web.learn.videos.processing
++ progressbar "web.learn.videos.processing"
+- web.learn.videos.remaining: 2/5
+- button "web.learn.videos.cancel"
+- button "web.learn.videos.extract"
+focus web.learn.videos
+
+== wait 3000 ms
+> GET /path
+> GET /videos?page=1
+
+== wait 3000 ms
+> GET /videos?page=1
+> GET /videos/7?page=1
+
+== wait 3000 ms
+> GET /videos?page=1
+> GET /videos/7?page=1
+> POST /practice/steps {"mode":"videos","step":"finished","at":"2026-12-05T10:00:09.600Z"}
+> GET /path
+- web.learn.videos.processing
+- progressbar "web.learn.videos.processing"
++ Deutsch · web.learn.videos.done(count=23)
++ Deutsch
++ button "web.translate.save"
++ button "web.explore.phrase" [expanded=false]
++ ### Hund
++ собака
++ Der Hund schläft.
++ link "web.learn.videos.listenAt(time=1:01)" [https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=58s]
++ button "web.dictionary.askEtymology"
++ Deutsch
++ button "web.translate.saved" [disabled=true]
++ button "web.explore.phrase" [expanded=false]
++ ### gut
++ собака
++ Der Hund schläft.
++ link "web.learn.videos.listenAt(time=2:02)" [https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=119s]
++ button "web.dictionary.askEtymology"
++ Deutsch
++ button "web.translate.save"
++ button "web.explore.phrase" [expanded=false]
++ ### Hund
++ собака
++ Der Hund schläft.
++ link "web.learn.videos.listenAt(time=3:03)" [https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=180s]
++ button "web.dictionary.askEtymology"
++ button "web.learn.videos.saveAll"
++ button "web.dictionary.previous" [disabled]
++ web.learn.videos.page(page=1, total=3)
++ button "web.dictionary.next"
+
+== wait 6000 ms
+
+== goes back
+- link "web.learn.videos" [/learn/videos/]
++ link "web.nav.learn" [/learn/]
++ web.learn.videos.urlLabel
++ input "web.learn.videos.urlLabel" [value=""]
++ button "web.learn.videos.add" [disabled]
++ button "web.learn.videos.section.mine" [pressed=true]
++ button "web.learn.videos.section.fresh" [pressed=false]
++ button "web.learn.videos.section.creators" [pressed=false]
++ ## web.learn.videos.mine
+- ## Fresh video
+- button "web.learn.videos.title.translate: Fresh video" [disabled=false]
++ Morning routine
++ button "web.learn.videos.title.translate: Morning routine" [disabled=false]
+- Deutsch · web.learn.videos.done(count=23)
+- link "web.learn.videos.openOnYouTube" [https://www.youtube.com/watch?v=dQw4w9WgXcQ]
+- button "web.translate.save"
+- button "web.explore.phrase" [expanded=false]
+- ### Hund
+- собака
+- Der Hund schläft.
+- link "web.learn.videos.listenAt(time=1:01)" [https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=58s]
+- button "web.dictionary.askEtymology"
+- Deutsch
+- button "web.translate.saved" [disabled=true]
+- button "web.explore.phrase" [expanded=false]
+- ### gut
+- собака
+- Der Hund schläft.
+- link "web.learn.videos.listenAt(time=2:02)" [https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=119s]
+- button "web.dictionary.askEtymology"
+- Deutsch
+- button "web.translate.save"
+- button "web.explore.phrase" [expanded=false]
+- ### Hund
+- собака
+- Der Hund schläft.
+- link "web.learn.videos.listenAt(time=3:03)" [https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=180s]
+- button "web.dictionary.askEtymology"
+- button "web.learn.videos.saveAll"
+- button "web.dictionary.previous" [disabled]
+- web.learn.videos.page(page=1, total=3)
+- button "web.dictionary.next"
++ link "web.learn.videos.openOnYouTube" [https://www.youtube.com/watch?v=dQw4w9WgXcQ]
++ button "web.learn.videos.open"
+"
+`;
+
+exports[`finds a video by its author or by words, and leads back to what was found 1`] = `
+"
+== open /learn/videos/
+> GET /settings
+> GET /me
+> GET /videos?page=1
+> POST /practice/steps {"mode":"videos","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> GET /videos/creators?lang=de
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.videos
+web.learn.videos.urlLabel
+input "web.learn.videos.urlLabel" [value=""]
+button "web.learn.videos.add" [disabled]
+button "web.learn.videos.section.mine" [pressed=true]
+button "web.learn.videos.section.fresh" [pressed=false]
+button "web.learn.videos.section.creators" [pressed=false]
+## web.learn.videos.mine
+web.learn.videos.duration: 12:34
+Morning routine
+button "web.learn.videos.title.translate: Morning routine" [disabled=false]
+Easy German
+Deutsch
+link "web.learn.videos.openOnYouTube" [https://www.youtube.com/watch?v=dQw4w9WgXcQ]
+button "web.learn.videos.open"
+
+== press web.learn.videos.section.creators
+- button "web.learn.videos.section.mine" [pressed=true]
++ button "web.learn.videos.section.mine" [pressed=false]
+- button "web.learn.videos.section.creators" [pressed=false]
+- ## web.learn.videos.mine
+- web.learn.videos.duration: 12:34
+- Morning routine
+- button "web.learn.videos.title.translate: Morning routine" [disabled=false]
+- Easy German
+- Deutsch
+- link "web.learn.videos.openOnYouTube" [https://www.youtube.com/watch?v=dQw4w9WgXcQ]
+- button "web.learn.videos.open"
++ button "web.learn.videos.section.creators" [pressed=true]
++ ## web.learn.videos.creators.title
++ web.learn.videos.creators.intro
++ ### web.learn.videos.creators.group.recommended
++ web.learn.videos.recommend.intro
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=true]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy Germanweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ web.learn.videos.recommend.label
++ input "web.learn.videos.recommend.label" [value=""]
++ button "web.learn.videos.recommend.button" [disabled]
++ ### web.learn.videos.creators.group.life
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.life"
++ ### web.learn.videos.creators.group.talk
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanDer Hund schläft."
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.talk"
++ ### web.learn.videos.creators.group.knowledge
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.knowledge"
++ ### web.learn.videos.creators.group.leisure
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.leisure"
++ ### web.learn.videos.creators.group.languages
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.languages"
++ ### web.learn.videos.creators.group.streamers
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.streamers"
++ web.learn.videos.creators.searchLabel
++ input "web.learn.videos.creators.searchLabel" [value=""]
++ button "web.learn.videos.creators.search" [disabled]
+
+== press web.translate.showMore: web.learn.videos.creators.group.talk
+> GET /path
+- button "web.translate.showMore: web.learn.videos.creators.group.talk"
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+focus Easy GermanStreet interviews
+
+== press Easy German (2)
+> GET /videos/search?lang=de&creator=knowledge3
+- link "web.nav.learn" [/learn/]
+- # web.learn.videos
+- web.learn.videos.urlLabel
+- input "web.learn.videos.urlLabel" [value=""]
+- button "web.learn.videos.add" [disabled]
+- button "web.learn.videos.section.mine" [pressed=false]
+- button "web.learn.videos.section.fresh" [pressed=false]
+- button "web.learn.videos.section.creators" [pressed=true]
+- ## web.learn.videos.creators.title
+- web.learn.videos.creators.intro
+- ### web.learn.videos.creators.group.recommended
+- web.learn.videos.recommend.intro
+- button "Easy GermanStreet interviewsweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=true]
+- button "Easy GermanStreet interviewsweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy Germanweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviewsweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviewsweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviewsweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- web.learn.videos.recommend.label
+- input "web.learn.videos.recommend.label" [value=""]
+- button "web.learn.videos.recommend.button" [disabled]
+- ### web.learn.videos.creators.group.life
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy German"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "web.translate.showMore: web.learn.videos.creators.group.life"
+- ### web.learn.videos.creators.group.talk
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanDer Hund schläft."
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- ### web.learn.videos.creators.group.knowledge
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy German"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "web.translate.showMore: web.learn.videos.creators.group.knowledge"
+- ### web.learn.videos.creators.group.leisure
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy German"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "web.translate.showMore: web.learn.videos.creators.group.leisure"
+- ### web.learn.videos.creators.group.languages
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy German"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "web.translate.showMore: web.learn.videos.creators.group.languages"
+- ### web.learn.videos.creators.group.streamers
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy German"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "web.translate.showMore: web.learn.videos.creators.group.streamers"
+- web.learn.videos.creators.searchLabel
+- input "web.learn.videos.creators.searchLabel" [value=""]
+- button "web.learn.videos.creators.search" [disabled]
++ link "web.learn.videos" [/learn/videos/]
++ # Easy German
++ web.learn.videos.duration: 1:02:03
++ Morning routine
++ button "web.learn.videos.title.translate: Morning routine" [disabled=false]
++ Easy German
++ web.learn.videos.views(count=1.2M)
++ button "web.learn.videos.like.button(name=Morning routine)" [pressed=false]
++ link "web.learn.videos.openOnYouTube" [https://example.com/a]
++ button "web.learn.videos.creators.choose"
++ web.learn.videos.duration: 1:02:03
++ Morning routine
++ button "web.learn.videos.title.translate: Morning routine" [disabled=false]
++ Easy German
++ button "web.learn.videos.like.button(name=Morning routine)" [pressed=false]
++ link "web.learn.videos.openOnYouTube" [https://example.com/a]
++ button "web.learn.videos.creators.choose"
+focus Easy German
+
+== press web.learn.videos.creators.choose
+> POST /videos {"url":"https://example.com/a"}
+- link "web.learn.videos" [/learn/videos/]
+- # Easy German
+- web.learn.videos.duration: 1:02:03
+- Morning routine
+- button "web.learn.videos.title.translate: Morning routine" [disabled=false]
+- Easy German
+- web.learn.videos.views(count=1.2M)
+- button "web.learn.videos.like.button(name=Morning routine)" [pressed=false]
+- link "web.learn.videos.openOnYouTube" [https://example.com/a]
+- button "web.learn.videos.creators.choose"
+- web.learn.videos.duration: 1:02:03
+- Morning routine
+- button "web.learn.videos.title.translate: Morning routine" [disabled=false]
++ link "Easy German" [/learn/videos/]
++ # web.learn.videos
++ web.learn.videos.duration: 12:34
++ ## Fresh video
++ button "web.learn.videos.title.translate: Fresh video" [disabled=false]
+- button "web.learn.videos.like.button(name=Morning routine)" [pressed=false]
+- link "web.learn.videos.openOnYouTube" [https://example.com/a]
+- button "web.learn.videos.creators.choose"
++ web.learn.videos.remaining: 2/5
++ link "web.learn.videos.openOnYouTube" [https://www.youtube.com/watch?v=dQw4w9WgXcQ]
++ button "web.learn.videos.cancel"
++ button "web.learn.videos.extract"
+focus web.learn.videos
+
+== goes back
+> POST /videos/7/cancel
+- link "Easy German" [/learn/videos/]
+- # web.learn.videos
+- web.learn.videos.duration: 12:34
+- ## Fresh video
+- button "web.learn.videos.title.translate: Fresh video" [disabled=false]
++ link "web.learn.videos" [/learn/videos/]
++ # Easy German
++ web.learn.videos.duration: 1:02:03
++ Morning routine
++ button "web.learn.videos.title.translate: Morning routine" [disabled=false]
+- web.learn.videos.remaining: 2/5
+- link "web.learn.videos.openOnYouTube" [https://www.youtube.com/watch?v=dQw4w9WgXcQ]
+- button "web.learn.videos.cancel"
+- button "web.learn.videos.extract"
++ web.learn.videos.views(count=1.2M)
++ button "web.learn.videos.like.button(name=Morning routine)" [pressed=false]
++ link "web.learn.videos.openOnYouTube" [https://example.com/a]
++ button "web.learn.videos.creators.choose"
++ web.learn.videos.duration: 1:02:03
++ Morning routine
++ button "web.learn.videos.title.translate: Morning routine" [disabled=false]
++ Easy German
++ button "web.learn.videos.like.button(name=Morning routine)" [pressed=false]
++ link "web.learn.videos.openOnYouTube" [https://example.com/a]
++ button "web.learn.videos.creators.choose"
+
+== goes back
+- link "web.learn.videos" [/learn/videos/]
+- # Easy German
+- web.learn.videos.duration: 1:02:03
+- Morning routine
+- button "web.learn.videos.title.translate: Morning routine" [disabled=false]
+- Easy German
+- web.learn.videos.views(count=1.2M)
+- button "web.learn.videos.like.button(name=Morning routine)" [pressed=false]
+- link "web.learn.videos.openOnYouTube" [https://example.com/a]
+- button "web.learn.videos.creators.choose"
+- web.learn.videos.duration: 1:02:03
+- Morning routine
+- button "web.learn.videos.title.translate: Morning routine" [disabled=false]
+- Easy German
+- button "web.learn.videos.like.button(name=Morning routine)" [pressed=false]
+- link "web.learn.videos.openOnYouTube" [https://example.com/a]
+- button "web.learn.videos.creators.choose"
++ link "web.nav.learn" [/learn/]
++ # web.learn.videos
++ web.learn.videos.urlLabel
++ input "web.learn.videos.urlLabel" [value=""]
++ button "web.learn.videos.add" [disabled]
++ button "web.learn.videos.section.mine" [pressed=false]
++ button "web.learn.videos.section.fresh" [pressed=false]
++ button "web.learn.videos.section.creators" [pressed=true]
++ ## web.learn.videos.creators.title
++ web.learn.videos.creators.intro
++ ### web.learn.videos.creators.group.recommended
++ web.learn.videos.recommend.intro
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=true]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy Germanweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ web.learn.videos.recommend.label
++ input "web.learn.videos.recommend.label" [value=""]
++ button "web.learn.videos.recommend.button" [disabled]
++ ### web.learn.videos.creators.group.life
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.life"
++ ### web.learn.videos.creators.group.talk
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanDer Hund schläft."
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ ### web.learn.videos.creators.group.knowledge
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.knowledge"
++ ### web.learn.videos.creators.group.leisure
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.leisure"
++ ### web.learn.videos.creators.group.languages
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.languages"
++ ### web.learn.videos.creators.group.streamers
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.streamers"
++ web.learn.videos.creators.searchLabel
++ input "web.learn.videos.creators.searchLabel" [value=""]
++ button "web.learn.videos.creators.search" [disabled]
+
+== type " kochen " into web.learn.videos.creators.searchLabel
+> GET /path
+- input "web.learn.videos.creators.searchLabel" [value=""]
+- button "web.learn.videos.creators.search" [disabled]
++ input "web.learn.videos.creators.searchLabel" [value=" kochen "]
++ button "web.learn.videos.creators.search"
+
+== press web.learn.videos.creators.search
+> GET /videos/search?lang=de&q=kochen
+- link "web.nav.learn" [/learn/]
+- # web.learn.videos
+- web.learn.videos.urlLabel
+- input "web.learn.videos.urlLabel" [value=""]
+- button "web.learn.videos.add" [disabled]
+- button "web.learn.videos.section.mine" [pressed=false]
+- button "web.learn.videos.section.fresh" [pressed=false]
+- button "web.learn.videos.section.creators" [pressed=true]
+- ## web.learn.videos.creators.title
+- web.learn.videos.creators.intro
+- ### web.learn.videos.creators.group.recommended
+- web.learn.videos.recommend.intro
+- button "Easy GermanStreet interviewsweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=true]
+- button "Easy GermanStreet interviewsweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy Germanweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviewsweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviewsweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviewsweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- web.learn.videos.recommend.label
+- input "web.learn.videos.recommend.label" [value=""]
+- button "web.learn.videos.recommend.button" [disabled]
+- ### web.learn.videos.creators.group.life
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy German"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "web.translate.showMore: web.learn.videos.creators.group.life"
+- ### web.learn.videos.creators.group.talk
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanDer Hund schläft."
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- ### web.learn.videos.creators.group.knowledge
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy German"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "web.translate.showMore: web.learn.videos.creators.group.knowledge"
+- ### web.learn.videos.creators.group.leisure
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy German"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "web.translate.showMore: web.learn.videos.creators.group.leisure"
+- ### web.learn.videos.creators.group.languages
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy German"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "web.translate.showMore: web.learn.videos.creators.group.languages"
+- ### web.learn.videos.creators.group.streamers
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy German"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "web.translate.showMore: web.learn.videos.creators.group.streamers"
+- web.learn.videos.creators.searchLabel
+- input "web.learn.videos.creators.searchLabel" [value=" kochen "]
+- button "web.learn.videos.creators.search"
++ link "web.learn.videos" [/learn/videos/]
++ # kochen
++ web.learn.videos.creators.searching
+focus kochen
+
+== goes back
+- link "web.learn.videos" [/learn/videos/]
+- # kochen
+- web.learn.videos.creators.searching
++ link "web.nav.learn" [/learn/]
++ # web.learn.videos
++ web.learn.videos.urlLabel
++ input "web.learn.videos.urlLabel" [value=""]
++ button "web.learn.videos.add" [disabled]
++ button "web.learn.videos.section.mine" [pressed=false]
++ button "web.learn.videos.section.fresh" [pressed=false]
++ button "web.learn.videos.section.creators" [pressed=true]
++ ## web.learn.videos.creators.title
++ web.learn.videos.creators.intro
++ ### web.learn.videos.creators.group.recommended
++ web.learn.videos.recommend.intro
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=true]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy Germanweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ web.learn.videos.recommend.label
++ input "web.learn.videos.recommend.label" [value=""]
++ button "web.learn.videos.recommend.button" [disabled]
++ ### web.learn.videos.creators.group.life
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.life"
++ ### web.learn.videos.creators.group.talk
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanDer Hund schläft."
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ ### web.learn.videos.creators.group.knowledge
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.knowledge"
++ ### web.learn.videos.creators.group.leisure
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.leisure"
++ ### web.learn.videos.creators.group.languages
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.languages"
++ ### web.learn.videos.creators.group.streamers
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.streamers"
++ web.learn.videos.creators.searchLabel
++ input "web.learn.videos.creators.searchLabel" [value=" kochen "]
++ button "web.learn.videos.creators.search"
+
+== type "backen" into web.learn.videos.creators.searchLabel
+- input "web.learn.videos.creators.searchLabel" [value=" kochen "]
++ input "web.learn.videos.creators.searchLabel" [value="backen"]
+
+== press web.learn.videos.creators.search
+> GET /videos/search?lang=de&q=backen
+- link "web.nav.learn" [/learn/]
+- # web.learn.videos
+- web.learn.videos.urlLabel
+- input "web.learn.videos.urlLabel" [value=""]
+- button "web.learn.videos.add" [disabled]
+- button "web.learn.videos.section.mine" [pressed=false]
+- button "web.learn.videos.section.fresh" [pressed=false]
+- button "web.learn.videos.section.creators" [pressed=true]
+- ## web.learn.videos.creators.title
+- web.learn.videos.creators.intro
+- ### web.learn.videos.creators.group.recommended
+- web.learn.videos.recommend.intro
+- button "Easy GermanStreet interviewsweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=true]
+- button "Easy GermanStreet interviewsweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy Germanweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviewsweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviewsweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviewsweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- web.learn.videos.recommend.label
+- input "web.learn.videos.recommend.label" [value=""]
+- button "web.learn.videos.recommend.button" [disabled]
+- ### web.learn.videos.creators.group.life
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy German"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "web.translate.showMore: web.learn.videos.creators.group.life"
+- ### web.learn.videos.creators.group.talk
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanDer Hund schläft."
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- ### web.learn.videos.creators.group.knowledge
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy German"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "web.translate.showMore: web.learn.videos.creators.group.knowledge"
+- ### web.learn.videos.creators.group.leisure
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy German"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "web.translate.showMore: web.learn.videos.creators.group.leisure"
+- ### web.learn.videos.creators.group.languages
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy German"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "web.translate.showMore: web.learn.videos.creators.group.languages"
+- ### web.learn.videos.creators.group.streamers
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy German"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "web.translate.showMore: web.learn.videos.creators.group.streamers"
+- web.learn.videos.creators.searchLabel
+- input "web.learn.videos.creators.searchLabel" [value="backen"]
+- button "web.learn.videos.creators.search"
++ link "web.learn.videos" [/learn/videos/]
++ # backen
++ web.learn.videos.creators.nothing
+focus backen
+
+== the answer to the first search comes
+
+== goes back
+- link "web.learn.videos" [/learn/videos/]
+- # backen
+- web.learn.videos.creators.nothing
++ link "web.nav.learn" [/learn/]
++ # web.learn.videos
++ web.learn.videos.urlLabel
++ input "web.learn.videos.urlLabel" [value=""]
++ button "web.learn.videos.add" [disabled]
++ button "web.learn.videos.section.mine" [pressed=false]
++ button "web.learn.videos.section.fresh" [pressed=false]
++ button "web.learn.videos.section.creators" [pressed=true]
++ ## web.learn.videos.creators.title
++ web.learn.videos.creators.intro
++ ### web.learn.videos.creators.group.recommended
++ web.learn.videos.recommend.intro
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=true]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy Germanweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ web.learn.videos.recommend.label
++ input "web.learn.videos.recommend.label" [value=""]
++ button "web.learn.videos.recommend.button" [disabled]
++ ### web.learn.videos.creators.group.life
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.life"
++ ### web.learn.videos.creators.group.talk
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanDer Hund schläft."
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ ### web.learn.videos.creators.group.knowledge
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.knowledge"
++ ### web.learn.videos.creators.group.leisure
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.leisure"
++ ### web.learn.videos.creators.group.languages
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.languages"
++ ### web.learn.videos.creators.group.streamers
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.streamers"
++ web.learn.videos.creators.searchLabel
++ input "web.learn.videos.creators.searchLabel" [value="backen"]
++ button "web.learn.videos.creators.search"
+
+== press web.learn.videos.creators.search
+> GET /videos/search?lang=de&q=backen
+- link "web.nav.learn" [/learn/]
+- # web.learn.videos
+- web.learn.videos.urlLabel
+- input "web.learn.videos.urlLabel" [value=""]
+- button "web.learn.videos.add" [disabled]
+- button "web.learn.videos.section.mine" [pressed=false]
+- button "web.learn.videos.section.fresh" [pressed=false]
+- button "web.learn.videos.section.creators" [pressed=true]
+- ## web.learn.videos.creators.title
+- web.learn.videos.creators.intro
+- ### web.learn.videos.creators.group.recommended
+- web.learn.videos.recommend.intro
+- button "Easy GermanStreet interviewsweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=true]
+- button "Easy GermanStreet interviewsweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy Germanweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviewsweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviewsweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviewsweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- web.learn.videos.recommend.label
+- input "web.learn.videos.recommend.label" [value=""]
+- button "web.learn.videos.recommend.button" [disabled]
+- ### web.learn.videos.creators.group.life
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy German"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "web.translate.showMore: web.learn.videos.creators.group.life"
+- ### web.learn.videos.creators.group.talk
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanDer Hund schläft."
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- ### web.learn.videos.creators.group.knowledge
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy German"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "web.translate.showMore: web.learn.videos.creators.group.knowledge"
+- ### web.learn.videos.creators.group.leisure
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy German"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "web.translate.showMore: web.learn.videos.creators.group.leisure"
+- ### web.learn.videos.creators.group.languages
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy German"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "web.translate.showMore: web.learn.videos.creators.group.languages"
+- ### web.learn.videos.creators.group.streamers
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy German"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "web.translate.showMore: web.learn.videos.creators.group.streamers"
+- web.learn.videos.creators.searchLabel
+- input "web.learn.videos.creators.searchLabel" [value="backen"]
+- button "web.learn.videos.creators.search"
++ link "web.learn.videos" [/learn/videos/]
++ # backen
++ alert ""
++ web.learn.videos.creators.failed
+focus backen
+"
+`;
+
+exports[`goes on with one that is still being worked on, and tells of one that failed or has no phrases 1`] = `
+"
+== open /learn/videos/
+> GET /settings
+> GET /me
+> GET /videos?page=1
+> POST /practice/steps {"mode":"videos","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> GET /videos/creators?lang=de
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.videos
+web.learn.videos.urlLabel
+input "web.learn.videos.urlLabel" [value=""]
+button "web.learn.videos.add" [disabled]
+button "web.learn.videos.section.mine" [pressed=true]
+button "web.learn.videos.section.fresh" [pressed=false]
+button "web.learn.videos.section.creators" [pressed=false]
+## web.learn.videos.mine
+web.learn.videos.duration: 12:34
+https://www.youtube.com/watch?v=dQw4w9WgXcQ
+web.learn.videos.status.processing
+link "web.learn.videos.openOnYouTube" [https://www.youtube.com/watch?v=dQw4w9WgXcQ]
+button "web.learn.videos.open"
+web.learn.videos.duration: 12:34
+Morning routine
+button "web.learn.videos.title.translate: Morning routine" [disabled=false]
+Easy German
+Deutsch
+link "web.learn.videos.openOnYouTube" [https://www.youtube.com/watch?v=dQw4w9WgXcQ]
+button "web.learn.videos.open"
+
+== press web.learn.videos.open
+> GET /videos/2?page=1
+- link "web.nav.learn" [/learn/]
++ link "web.learn.videos" [/learn/videos/]
+- web.learn.videos.urlLabel
+- input "web.learn.videos.urlLabel" [value=""]
+- button "web.learn.videos.add" [disabled]
+- button "web.learn.videos.section.mine" [pressed=true]
+- button "web.learn.videos.section.fresh" [pressed=false]
+- button "web.learn.videos.section.creators" [pressed=false]
+- ## web.learn.videos.mine
+- web.learn.videos.duration: 12:34
+- https://www.youtube.com/watch?v=dQw4w9WgXcQ
+- web.learn.videos.status.processing
+- link "web.learn.videos.openOnYouTube" [https://www.youtube.com/watch?v=dQw4w9WgXcQ]
+- button "web.learn.videos.open"
++ web.learn.videos.processing
++ progressbar "web.learn.videos.processing"
+- Morning routine
++ ## Morning routine
+- Deutsch
+- button "web.learn.videos.open"
+focus web.learn.videos
+
+== wait 3000 ms
+> GET /path
+> GET /videos?page=1
+> GET /videos/2?page=1
+- web.learn.videos.processing
+- progressbar "web.learn.videos.processing"
++ alert ""
++ web.learn.videos.failed
++ Deutsch
++ button "web.translate.save"
++ button "web.explore.phrase" [expanded=false]
++ ### Hund
++ собака
++ Der Hund schläft.
++ link "web.learn.videos.listenAt(time=1:01)" [https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=58s]
++ button "web.dictionary.askEtymology"
++ Deutsch
++ button "web.translate.saved" [disabled=true]
++ button "web.explore.phrase" [expanded=false]
++ ### gut
++ собака
++ Der Hund schläft.
++ link "web.learn.videos.listenAt(time=2:02)" [https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=119s]
++ button "web.dictionary.askEtymology"
++ Deutsch
++ button "web.translate.save"
++ button "web.explore.phrase" [expanded=false]
++ ### Hund
++ собака
++ Der Hund schläft.
++ link "web.learn.videos.listenAt(time=3:03)" [https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=180s]
++ button "web.dictionary.askEtymology"
++ button "web.learn.videos.saveAll"
++ button "web.dictionary.previous" [disabled]
++ web.learn.videos.page(page=1, total=3)
++ button "web.dictionary.next"
+
+== goes back
+- link "web.learn.videos" [/learn/videos/]
++ link "web.nav.learn" [/learn/]
+- alert ""
+- web.learn.videos.failed
++ web.learn.videos.urlLabel
++ input "web.learn.videos.urlLabel" [value=""]
++ button "web.learn.videos.add" [disabled]
++ button "web.learn.videos.section.mine" [pressed=true]
++ button "web.learn.videos.section.fresh" [pressed=false]
++ button "web.learn.videos.section.creators" [pressed=false]
++ ## web.learn.videos.mine
+- ## Morning routine
++ Morning routine
+- link "web.learn.videos.openOnYouTube" [https://www.youtube.com/watch?v=dQw4w9WgXcQ]
+- button "web.translate.save"
+- button "web.explore.phrase" [expanded=false]
+- ### Hund
+- собака
+- Der Hund schläft.
+- link "web.learn.videos.listenAt(time=1:01)" [https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=58s]
+- button "web.dictionary.askEtymology"
+- Deutsch
+- button "web.translate.saved" [disabled=true]
+- button "web.explore.phrase" [expanded=false]
+- ### gut
+- собака
+- Der Hund schläft.
+- link "web.learn.videos.listenAt(time=2:02)" [https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=119s]
+- button "web.dictionary.askEtymology"
+- Deutsch
+- button "web.translate.save"
+- button "web.explore.phrase" [expanded=false]
+- ### Hund
+- собака
+- Der Hund schläft.
+- link "web.learn.videos.listenAt(time=3:03)" [https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=180s]
+- button "web.dictionary.askEtymology"
+- button "web.learn.videos.saveAll"
+- button "web.dictionary.previous" [disabled]
+- web.learn.videos.page(page=1, total=3)
+- button "web.dictionary.next"
++ link "web.learn.videos.openOnYouTube" [https://www.youtube.com/watch?v=dQw4w9WgXcQ]
++ button "web.learn.videos.open"
+
+== press web.learn.videos.open
+> GET /videos/3?page=1
+> POST /practice/steps {"mode":"videos","step":"finished","at":"2026-12-05T10:00:03.400Z"}
+- link "web.nav.learn" [/learn/]
++ link "web.learn.videos" [/learn/videos/]
+- web.learn.videos.urlLabel
+- input "web.learn.videos.urlLabel" [value=""]
+- button "web.learn.videos.add" [disabled]
+- button "web.learn.videos.section.mine" [pressed=true]
+- button "web.learn.videos.section.fresh" [pressed=false]
+- button "web.learn.videos.section.creators" [pressed=false]
+- ## web.learn.videos.mine
+- Morning routine
++ ## Morning routine
+- Deutsch
++ Deutsch · web.learn.videos.done(count=0)
+- button "web.learn.videos.open"
++ web.learn.videos.noPhrases
+focus web.learn.videos
+"
+`;
+
+exports[`has the day's videos and the notes about authors chosen when nobody has yet, once a language 1`] = `
+"
+== open /learn/videos/
+> GET /settings
+> GET /me
+> GET /videos?page=1
+> POST /practice/steps {"mode":"videos","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> GET /videos/fresh?lang=de
+> GET /videos/creators?lang=de
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.videos
+web.learn.videos.urlLabel
+input "web.learn.videos.urlLabel" [value=""]
+button "web.learn.videos.add" [disabled]
+button "web.learn.videos.section.fresh" [pressed=true]
+button "web.learn.videos.section.creators" [pressed=false]
+web.learn.videos.creators.chooseLang
+combobox "Deutsch" [expanded=false]
+## web.learn.videos.fresh.title
+web.learn.videos.fresh.intro
+web.learn.videos.creators.searching
+
+== the videos come
+- web.learn.videos.creators.searching
++ web.learn.videos.duration: 12:03
++ Today 1
++ button "web.learn.videos.title.translate: Today 1" [disabled=false]
++ Easy German
++ web.learn.videos.views(count=1.2M)
++ web.learn.videos.recommended
++ button "web.learn.videos.like.button(name=Today 1)" [pressed=false]
++ link "web.learn.videos.openOnYouTube" [https://example.com/a]
++ button "web.learn.videos.creators.choose"
++ web.learn.videos.duration: 12:03
++ Today 2
++ button "web.learn.videos.title.translate: Today 2" [disabled=false]
++ Easy German
++ web.learn.videos.views(count=1.2M)
++ web.learn.videos.recommended
++ button "web.learn.videos.like.button(name=Today 2)" [pressed=false]
++ link "web.learn.videos.openOnYouTube" [https://example.com/a]
++ button "web.learn.videos.creators.choose"
++ web.learn.videos.duration: 12:03
++ Today 3
++ button "web.learn.videos.title.translate: Today 3" [disabled=false]
++ Easy German
++ web.learn.videos.views(count=1.2M)
++ web.learn.videos.recommended
++ button "web.learn.videos.like.button(name=Today 3)" [pressed=false]
++ link "web.learn.videos.openOnYouTube" [https://example.com/a]
++ button "web.learn.videos.creators.choose"
++ button "web.translate.showMore"
+
+== press web.translate.showMore
+> GET /path
+- button "web.translate.showMore"
++ web.learn.videos.duration: 12:03
++ Today 4
++ button "web.learn.videos.title.translate: Today 4" [disabled=false]
++ Easy German
++ web.learn.videos.views(count=1.2M)
++ web.learn.videos.recommended
++ button "web.learn.videos.like.button(name=Today 4)" [pressed=false]
++ link "web.learn.videos.openOnYouTube" [https://example.com/a]
++ button "web.learn.videos.creators.choose"
++ web.learn.videos.duration: 12:03
++ Today 5
++ button "web.learn.videos.title.translate: Today 5" [disabled=false]
++ Easy German
++ web.learn.videos.views(count=1.2M)
++ web.learn.videos.recommended
++ button "web.learn.videos.like.button(name=Today 5)" [pressed=false]
++ link "web.learn.videos.openOnYouTube" [https://example.com/a]
++ button "web.learn.videos.creators.choose"
+focus web.learn.videos.title.translate: Today 4
+
+== press web.learn.videos.section.creators
+- button "web.learn.videos.section.fresh" [pressed=true]
+- button "web.learn.videos.section.creators" [pressed=false]
++ button "web.learn.videos.section.fresh" [pressed=false]
++ button "web.learn.videos.section.creators" [pressed=true]
+- ## web.learn.videos.fresh.title
+- web.learn.videos.fresh.intro
+- web.learn.videos.duration: 12:03
+- Today 1
+- button "web.learn.videos.title.translate: Today 1" [disabled=false]
+- Easy German
+- web.learn.videos.views(count=1.2M)
+- web.learn.videos.recommended
+- button "web.learn.videos.like.button(name=Today 1)" [pressed=false]
+- link "web.learn.videos.openOnYouTube" [https://example.com/a]
+- button "web.learn.videos.creators.choose"
+- web.learn.videos.duration: 12:03
+- Today 2
+- button "web.learn.videos.title.translate: Today 2" [disabled=false]
+- Easy German
+- web.learn.videos.views(count=1.2M)
+- web.learn.videos.recommended
+- button "web.learn.videos.like.button(name=Today 2)" [pressed=false]
+- link "web.learn.videos.openOnYouTube" [https://example.com/a]
+- button "web.learn.videos.creators.choose"
+- web.learn.videos.duration: 12:03
+- Today 3
+- button "web.learn.videos.title.translate: Today 3" [disabled=false]
+- Easy German
+- web.learn.videos.views(count=1.2M)
+- web.learn.videos.recommended
+- button "web.learn.videos.like.button(name=Today 3)" [pressed=false]
+- link "web.learn.videos.openOnYouTube" [https://example.com/a]
+- button "web.learn.videos.creators.choose"
+- web.learn.videos.duration: 12:03
+- Today 4
+- button "web.learn.videos.title.translate: Today 4" [disabled=false]
+- Easy German
+- web.learn.videos.views(count=1.2M)
+- web.learn.videos.recommended
+- button "web.learn.videos.like.button(name=Today 4)" [pressed=false]
+- link "web.learn.videos.openOnYouTube" [https://example.com/a]
+- button "web.learn.videos.creators.choose"
+- web.learn.videos.duration: 12:03
+- Today 5
+- button "web.learn.videos.title.translate: Today 5" [disabled=false]
+- Easy German
+- web.learn.videos.views(count=1.2M)
+- web.learn.videos.recommended
+- button "web.learn.videos.like.button(name=Today 5)" [pressed=false]
+- link "web.learn.videos.openOnYouTube" [https://example.com/a]
+- button "web.learn.videos.creators.choose"
++ ## web.learn.videos.creators.title
++ web.learn.videos.creators.intro
++ ### web.learn.videos.creators.group.recommended
++ web.learn.videos.recommend.intro
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=true]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy Germanweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ web.learn.videos.recommend.label
++ input "web.learn.videos.recommend.label" [value=""]
++ button "web.learn.videos.recommend.button" [disabled]
++ ### web.learn.videos.creators.group.life
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanCooks at home"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.life"
++ web.learn.videos.creators.searchLabel
++ input "web.learn.videos.creators.searchLabel" [value=""]
++ button "web.learn.videos.creators.search" [disabled]
+
+== press Deutsch
+- combobox "Deutsch" [expanded=false]
++ combobox "Deutsch" [expanded=true]
++ listbox ""
++ option "Deutsch" [selected=true]
++ option "English" [selected=false]
+focus Deutsch
+
+== key Enter on English
+> GET /videos/fresh?lang=en
+> GET /videos/creators?lang=en
+- combobox "Deutsch" [expanded=true]
++ combobox "English" [expanded=false]
+- button "Easy GermanCooks at home"
++ button "Easy German"
+- listbox ""
+- option "Deutsch" [selected=true]
+- option "English" [selected=false]
+focus English
+
+== press web.learn.videos.section.fresh
+- button "web.learn.videos.section.fresh" [pressed=false]
+- button "web.learn.videos.section.creators" [pressed=true]
++ button "web.learn.videos.section.fresh" [pressed=true]
++ button "web.learn.videos.section.creators" [pressed=false]
+- ## web.learn.videos.creators.title
+- web.learn.videos.creators.intro
+- ### web.learn.videos.creators.group.recommended
+- web.learn.videos.recommend.intro
+- button "Easy GermanStreet interviewsweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=true]
+- button "Easy GermanStreet interviewsweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy Germanweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviewsweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviewsweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviewsweb.learn.videos.recommended"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- web.learn.videos.recommend.label
+- input "web.learn.videos.recommend.label" [value=""]
+- button "web.learn.videos.recommend.button" [disabled]
+- ### web.learn.videos.creators.group.life
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy German"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "Easy GermanStreet interviews"
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- button "web.translate.showMore: web.learn.videos.creators.group.life"
+- web.learn.videos.creators.searchLabel
+- input "web.learn.videos.creators.searchLabel" [value=""]
+- button "web.learn.videos.creators.search" [disabled]
++ ## web.learn.videos.fresh.title
++ web.learn.videos.fresh.intro
++ web.learn.videos.creators.nothing
+
+== press English
+- button "web.beta.labelweb.beta.help"
+- link "web.nav.learn" [/learn/]
+- # web.learn.videos
+- web.learn.videos.urlLabel
+- input "web.learn.videos.urlLabel" [value=""]
+- button "web.learn.videos.add" [disabled]
+- button "web.learn.videos.section.fresh" [pressed=true]
+- button "web.learn.videos.section.creators" [pressed=false]
+- web.learn.videos.creators.chooseLang
+- combobox "English" [expanded=false]
++ listbox ""
++ option "Deutsch" [selected=false]
++ option "English" [selected=true]
+focus English
+
+== key Enter on Deutsch
++ button "web.beta.labelweb.beta.help"
++ link "web.nav.learn" [/learn/]
++ # web.learn.videos
++ web.learn.videos.urlLabel
++ input "web.learn.videos.urlLabel" [value=""]
++ button "web.learn.videos.add" [disabled]
++ button "web.learn.videos.section.fresh" [pressed=true]
++ button "web.learn.videos.section.creators" [pressed=false]
++ web.learn.videos.creators.chooseLang
++ combobox "Deutsch" [expanded=false]
+- web.learn.videos.creators.nothing
+- listbox ""
+- option "Deutsch" [selected=false]
+- option "English" [selected=true]
++ web.learn.videos.duration: 12:03
++ Today 1
++ button "web.learn.videos.title.translate: Today 1" [disabled=false]
++ Easy German
++ web.learn.videos.views(count=1.2M)
++ web.learn.videos.recommended
++ button "web.learn.videos.like.button(name=Today 1)" [pressed=false]
++ link "web.learn.videos.openOnYouTube" [https://example.com/a]
++ button "web.learn.videos.creators.choose"
++ web.learn.videos.duration: 12:03
++ Today 2
++ button "web.learn.videos.title.translate: Today 2" [disabled=false]
++ Easy German
++ web.learn.videos.views(count=1.2M)
++ web.learn.videos.recommended
++ button "web.learn.videos.like.button(name=Today 2)" [pressed=false]
++ link "web.learn.videos.openOnYouTube" [https://example.com/a]
++ button "web.learn.videos.creators.choose"
++ web.learn.videos.duration: 12:03
++ Today 3
++ button "web.learn.videos.title.translate: Today 3" [disabled=false]
++ Easy German
++ web.learn.videos.views(count=1.2M)
++ web.learn.videos.recommended
++ button "web.learn.videos.like.button(name=Today 3)" [pressed=false]
++ link "web.learn.videos.openOnYouTube" [https://example.com/a]
++ button "web.learn.videos.creators.choose"
++ button "web.translate.showMore"
+focus Deutsch
+"
+`;
+
+exports[`keeps a like at once and takes it back when it could not be kept 1`] = `
+"
+== open /learn/videos/
+> GET /settings
+> GET /me
+> GET /videos?page=1
+> POST /practice/steps {"mode":"videos","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> GET /videos/creators?lang=de
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.videos
+web.learn.videos.urlLabel
+input "web.learn.videos.urlLabel" [value=""]
+button "web.learn.videos.add" [disabled]
+button "web.learn.videos.section.mine" [pressed=true]
+button "web.learn.videos.section.fresh" [pressed=false]
+button "web.learn.videos.section.creators" [pressed=false]
+## web.learn.videos.tryThese
+Easy German
+button "web.learn.videos.title.translate: Easy German" [disabled=false]
+Easy German
+Deutsch
+button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+link "web.learn.videos.openOnYouTube"
+button "web.learn.videos.creators.choose"
+
+== press web.learn.videos.like.button
+> PUT /videos/likes {"id":"dQw4w9WgXcQ","liked":true}
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ web.learn.videos.recommended
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=true]
+
+== press web.learn.videos.like.button
+> PUT /videos/likes {"id":"dQw4w9WgXcQ","liked":false}
++ web.learn.videos.like.failed
+
+== press web.learn.videos.section.creators
+> GET /path
+- button "web.learn.videos.section.mine" [pressed=true]
++ button "web.learn.videos.section.mine" [pressed=false]
+- button "web.learn.videos.section.creators" [pressed=false]
+- ## web.learn.videos.tryThese
+- Easy German
+- button "web.learn.videos.title.translate: Easy German" [disabled=false]
+- Easy German
+- Deutsch
+- web.learn.videos.recommended
++ button "web.learn.videos.section.creators" [pressed=true]
++ ## web.learn.videos.creators.title
++ web.learn.videos.creators.intro
++ ### web.learn.videos.creators.group.recommended
++ web.learn.videos.recommend.intro
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
+- link "web.learn.videos.openOnYouTube"
+- button "web.learn.videos.creators.choose"
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy Germanweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ web.learn.videos.recommend.label
++ input "web.learn.videos.recommend.label" [value=""]
++ button "web.learn.videos.recommend.button" [disabled]
++ ### web.learn.videos.creators.group.life
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.life"
++ ### web.learn.videos.creators.group.talk
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanDer Hund schläft."
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.talk"
++ ### web.learn.videos.creators.group.knowledge
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.knowledge"
++ ### web.learn.videos.creators.group.leisure
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.leisure"
++ ### web.learn.videos.creators.group.languages
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.languages"
++ ### web.learn.videos.creators.group.streamers
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.streamers"
++ web.learn.videos.creators.searchLabel
++ input "web.learn.videos.creators.searchLabel" [value=""]
++ button "web.learn.videos.creators.search" [disabled]
+
+== press web.learn.videos.like.button
+> PUT /videos/likes {"id":"recommended1","liked":false}
+"
+`;
+
+exports[`lets a video be worked on while the learner has gone back to the list 1`] = `
+"
+== open /learn/videos/
+> GET /settings
+> GET /me
+> GET /videos?page=1
+> POST /practice/steps {"mode":"videos","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> GET /videos/creators?lang=de
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.videos
+web.learn.videos.urlLabel
+input "web.learn.videos.urlLabel" [value=""]
+button "web.learn.videos.add" [disabled]
+button "web.learn.videos.section.mine" [pressed=true]
+button "web.learn.videos.section.fresh" [pressed=false]
+button "web.learn.videos.section.creators" [pressed=false]
+## web.learn.videos.mine
+web.learn.videos.duration: 12:34
+Morning routine
+button "web.learn.videos.title.translate: Morning routine" [disabled=false]
+Easy German
+Deutsch
+link "web.learn.videos.openOnYouTube" [https://www.youtube.com/watch?v=dQw4w9WgXcQ]
+button "web.learn.videos.open"
+
+== type " https://youtu.be/dQw4w9WgXcQ " into web.learn.videos.urlLabel
+- input "web.learn.videos.urlLabel" [value=""]
+- button "web.learn.videos.add" [disabled]
++ input "web.learn.videos.urlLabel" [value="https://youtu.be/dQw4w9WgXcQ"]
++ button "web.learn.videos.add"
+
+== press web.learn.videos.add
+> POST /videos {"url":"https://youtu.be/dQw4w9WgXcQ"}
+- link "web.nav.learn" [/learn/]
++ link "web.learn.videos" [/learn/videos/]
+- web.learn.videos.urlLabel
+- input "web.learn.videos.urlLabel" [value="https://youtu.be/dQw4w9WgXcQ"]
+- button "web.learn.videos.add"
+- button "web.learn.videos.section.mine" [pressed=true]
+- button "web.learn.videos.section.fresh" [pressed=false]
+- button "web.learn.videos.section.creators" [pressed=false]
+- ## web.learn.videos.mine
+- Morning routine
+- button "web.learn.videos.title.translate: Morning routine" [disabled=false]
++ ## Fresh video
++ button "web.learn.videos.title.translate: Fresh video" [disabled=false]
+- Deutsch
++ web.learn.videos.remaining: 2/5
+- button "web.learn.videos.open"
++ button "web.learn.videos.cancel"
++ button "web.learn.videos.extract"
+focus web.learn.videos
+
+== press web.learn.videos.extract
+> POST /videos/7/confirm
+- button "web.learn.videos.cancel"
+- button "web.learn.videos.extract"
++ button "web.learn.videos.cancel" [disabled]
++ button "web.learn.videos.extract" [disabled]
+
+== goes back
+> POST /videos/7/cancel
+- link "web.learn.videos" [/learn/videos/]
++ link "web.nav.learn" [/learn/]
++ web.learn.videos.urlLabel
++ input "web.learn.videos.urlLabel" [value="https://youtu.be/dQw4w9WgXcQ"]
++ button "web.learn.videos.add" [disabled]
++ button "web.learn.videos.section.mine" [pressed=true]
++ button "web.learn.videos.section.fresh" [pressed=false]
++ button "web.learn.videos.section.creators" [pressed=false]
++ ## web.learn.videos.mine
+- ## Fresh video
+- button "web.learn.videos.title.translate: Fresh video" [disabled=false]
++ Morning routine
++ button "web.learn.videos.title.translate: Morning routine" [disabled=false]
+- web.learn.videos.remaining: 2/5
++ Deutsch
+- button "web.learn.videos.cancel" [disabled]
+- button "web.learn.videos.extract" [disabled]
++ button "web.learn.videos.open"
+focus web.learn.videos
+
+== the answer comes
+> POST /practice/steps {"mode":"videos","step":"started","at":"2026-12-05T10:00:00.500Z"}
+> GET /videos?page=1
+- input "web.learn.videos.urlLabel" [value="https://youtu.be/dQw4w9WgXcQ"]
++ input "web.learn.videos.urlLabel" [value=""]
+- Morning routine
+- button "web.learn.videos.title.translate: Morning routine" [disabled=false]
++ Fresh video
++ button "web.learn.videos.title.translate: Fresh video" [disabled=false]
+- Deutsch
++ web.learn.videos.status.processing
+
+== wait 3000 ms
+> GET /path
+> GET /videos?page=1
+> GET /videos/7?page=1
++ alert ""
++ web.learn.videos.failed
+- web.learn.videos.status.processing
++ Deutsch
+"
+`;
+
+exports[`opens a video, turns its pages and saves its phrases 1`] = `
+"
+== open /learn/videos/
+> GET /settings
+> GET /me
+> GET /videos?page=1
+> POST /practice/steps {"mode":"videos","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> GET /videos/creators?lang=de
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.videos
+web.learn.videos.urlLabel
+input "web.learn.videos.urlLabel" [value=""]
+button "web.learn.videos.add" [disabled]
+button "web.learn.videos.section.mine" [pressed=true]
+button "web.learn.videos.section.fresh" [pressed=false]
+button "web.learn.videos.section.creators" [pressed=false]
+## web.learn.videos.mine
+web.learn.videos.duration: 12:34
+Morning routine
+button "web.learn.videos.title.translate: Morning routine" [disabled=false]
+Easy German
+Deutsch
+link "web.learn.videos.openOnYouTube" [https://www.youtube.com/watch?v=dQw4w9WgXcQ]
+button "web.learn.videos.open"
+
+== press web.learn.videos.open
+> GET /videos/1?page=1
+> POST /practice/steps {"mode":"videos","step":"finished","at":"2026-12-05T10:00:00.100Z"}
+- link "web.nav.learn" [/learn/]
++ link "web.learn.videos" [/learn/videos/]
+- web.learn.videos.urlLabel
+- input "web.learn.videos.urlLabel" [value=""]
+- button "web.learn.videos.add" [disabled]
+- button "web.learn.videos.section.mine" [pressed=true]
+- button "web.learn.videos.section.fresh" [pressed=false]
+- button "web.learn.videos.section.creators" [pressed=false]
+- ## web.learn.videos.mine
+- Morning routine
++ ## Morning routine
+- Deutsch
++ Deutsch · web.learn.videos.done(count=23)
+- button "web.learn.videos.open"
++ Deutsch
++ button "web.translate.save"
++ button "web.explore.phrase" [expanded=false]
++ ### Hund
++ собака
++ Der Hund schläft.
++ link "web.learn.videos.listenAt(time=1:01)" [https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=58s]
++ button "web.dictionary.askEtymology"
++ Deutsch
++ button "web.translate.saved" [disabled=true]
++ button "web.explore.phrase" [expanded=false]
++ ### gut
++ собака
++ Der Hund schläft.
++ link "web.learn.videos.listenAt(time=2:02)" [https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=119s]
++ button "web.dictionary.askEtymology"
++ Deutsch
++ button "web.translate.save"
++ button "web.explore.phrase" [expanded=false]
++ ### Hund
++ собака
++ Der Hund schläft.
++ link "web.learn.videos.listenAt(time=3:03)" [https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=180s]
++ button "web.dictionary.askEtymology"
++ button "web.learn.videos.saveAll"
++ button "web.dictionary.previous" [disabled]
++ web.learn.videos.page(page=1, total=3)
++ button "web.dictionary.next"
+focus web.learn.videos
+
+== press web.translate.save
+> POST /videos/phrases/1/save
+> POST /practice/steps {"mode":"videos","step":"saved","at":"2026-12-05T10:00:00.200Z"}
+- button "web.translate.save"
++ button "web.translate.saved" [disabled=true]
+
+== press web.translate.save
+> POST /videos/phrases/3/save
++ alert ""
++ web.limit.plan(time=in 14 hours)
++ link "web.limit.seePlans" [/plan/]
+
+== press web.dictionary.next
+> GET /videos/1?page=2
+> GET /path
+- alert ""
+- web.limit.plan(time=in 14 hours)
+- link "web.limit.seePlans" [/plan/]
+- button "web.translate.saved" [disabled=true]
++ button "web.translate.save"
+- button "web.dictionary.previous" [disabled]
+- web.learn.videos.page(page=1, total=3)
++ button "web.dictionary.previous"
++ web.learn.videos.page(page=2, total=3)
+
+== press web.learn.videos.saveAll
+> POST /videos/1/save-all
+> POST /practice/steps {"mode":"videos","step":"saved","at":"2026-12-05T10:00:00.500Z"}
+- button "web.translate.save"
++ button "web.translate.saved" [disabled=true]
+- button "web.translate.save"
++ button "web.translate.saved" [disabled=true]
+- button "web.learn.videos.saveAll"
++ button "web.learn.videos.saveAll" [disabled]
+
+== press web.dictionary.next
+> GET /videos/1?page=3
++ alert ""
++ web.common.error
+
+== press web.learn.videos.title.translate
+> POST /videos/title {"title":"Morning routine"}
+- button "web.learn.videos.title.translate: Morning routine" [disabled=false]
++ Der Hund schläft.
++ button "web.learn.videos.title.hide: Morning routine" [disabled=false]
+
+== press web.learn.videos.title.hide
+- Der Hund schläft.
+- button "web.learn.videos.title.hide: Morning routine" [disabled=false]
++ button "web.learn.videos.title.translate: Morning routine" [disabled=false]
+
+== press web.learn.videos.title.translate
+> GET /path
+- button "web.learn.videos.title.translate: Morning routine" [disabled=false]
++ Der Hund schläft.
++ button "web.learn.videos.title.hide: Morning routine" [disabled=false]
+
+== press web.learn.videos
+- link "web.learn.videos" [/learn/videos/]
++ link "web.nav.learn" [/learn/]
+- alert ""
+- web.common.error
++ web.learn.videos.urlLabel
++ input "web.learn.videos.urlLabel" [value=""]
++ button "web.learn.videos.add" [disabled]
++ button "web.learn.videos.section.mine" [pressed=true]
++ button "web.learn.videos.section.fresh" [pressed=false]
++ button "web.learn.videos.section.creators" [pressed=false]
++ ## web.learn.videos.mine
+- ## Morning routine
+- Der Hund schläft.
+- button "web.learn.videos.title.hide: Morning routine" [disabled=false]
++ Morning routine
++ button "web.learn.videos.title.translate: Morning routine" [disabled=false]
+- Deutsch · web.learn.videos.done(count=23)
+- link "web.learn.videos.openOnYouTube" [https://www.youtube.com/watch?v=dQw4w9WgXcQ]
+- button "web.translate.saved" [disabled=true]
+- button "web.explore.phrase" [expanded=false]
+- ### Hund
+- собака
+- Der Hund schläft.
+- link "web.learn.videos.listenAt(time=1:01)" [https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=58s]
+- button "web.dictionary.askEtymology"
+- Deutsch
+- button "web.translate.saved" [disabled=true]
+- button "web.explore.phrase" [expanded=false]
+- ### gut
+- собака
+- Der Hund schläft.
+- link "web.learn.videos.listenAt(time=2:02)" [https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=119s]
+- button "web.dictionary.askEtymology"
+- Deutsch
+- button "web.translate.saved" [disabled=true]
+- button "web.explore.phrase" [expanded=false]
+- ### Hund
+- собака
+- Der Hund schläft.
+- link "web.learn.videos.listenAt(time=3:03)" [https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=180s]
+- button "web.dictionary.askEtymology"
+- button "web.learn.videos.saveAll" [disabled]
+- button "web.dictionary.previous"
+- web.learn.videos.page(page=2, total=3)
+- button "web.dictionary.next"
++ link "web.learn.videos.openOnYouTube" [https://www.youtube.com/watch?v=dQw4w9WgXcQ]
++ button "web.learn.videos.open"
+focus web.learn.videos
+"
+`;
+
+exports[`sells a plan to who has none for videos, but lets a suggested one be tried 1`] = `
+"
+== open /learn/videos/
+> GET /settings
+> GET /me
+> GET /videos?page=1
+> POST /practice/steps {"mode":"videos","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> GET /videos/creators?lang=de
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.videos
+web.learn.videos.urlLabel
+input "web.learn.videos.urlLabel" [value=""]
+button "web.learn.videos.addweb.explore.locked" [disabled]
+button "web.learn.videos.section.mine" [pressed=true]
+button "web.learn.videos.section.fresh" [pressed=false]
+button "web.learn.videos.section.creators" [pressed=false]
+## web.learn.videos.tryThese
+Easy German
+button "web.learn.videos.title.translate: Easy German" [disabled=false]
+Easy German
+Deutsch
+button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+link "web.learn.videos.openOnYouTube"
+button "web.learn.videos.creators.choose"
+
+== type " https://youtu.be/dQw4w9WgXcQ " into web.learn.videos.urlLabel
+- input "web.learn.videos.urlLabel" [value=""]
+- button "web.learn.videos.addweb.explore.locked" [disabled]
++ input "web.learn.videos.urlLabel" [value="https://youtu.be/dQw4w9WgXcQ"]
++ button "web.learn.videos.addweb.explore.locked"
+
+== press web.learn.videos.add
+> GET /plan
+> GET /path
++ dialog ""
++ ## web.plan.video
++ button "web.dictionary.close"
++ web.paid.includedIn(plans=Plus, Pro)
++ web.plan.current(plan=Plus)
++ Free€0
++ Plus€5web.plan.yourPlan
++ Pro€10
++ button "web.paid.short.video" [expanded=false]
++ web.paid.no
++ web.paid.yes
++ web.paid.yes
++ button "web.paid.short.clarification" [expanded=false]
++ web.paid.no
++ web.paid.no
++ web.paid.yes
++ button "web.paid.short.pronunciation" [expanded=false]
++ web.paid.no
++ web.paid.no
++ web.paid.yes
++ button "web.paid.short.voiceInput" [expanded=false]
++ web.paid.no
++ web.paid.no
++ web.paid.yes
++ button "web.paid.short.photoTranslate" [expanded=false]
++ web.paid.no
++ web.paid.yes
++ web.paid.yes
++ button "web.paid.short.mentor" [expanded=false]
++ web.paid.no
++ web.paid.yes
++ web.paid.yes
++ button "web.paid.short.etymology" [expanded=false]
++ web.paid.no
++ web.paid.yes
++ web.paid.yes
++ button "web.paid.short.translations" [expanded=false]
++ 30
++ web.paid.unlimited
++ web.paid.unlimited
++ button "web.paid.short.extension" [expanded=false]
++ 30
++ 150
++ 300
++ button "web.dictionary.close"
++ link "web.limit.seePlans" [/plan/]
+focus web.dictionary.close
+
+== key Escape
+- dialog ""
+- ## web.plan.video
+- button "web.dictionary.close"
+- web.paid.includedIn(plans=Plus, Pro)
+- web.plan.current(plan=Plus)
+- Free€0
+- Plus€5web.plan.yourPlan
+- Pro€10
+- button "web.paid.short.video" [expanded=false]
+- web.paid.no
+- web.paid.yes
+- web.paid.yes
+- button "web.paid.short.clarification" [expanded=false]
+- web.paid.no
+- web.paid.no
+- web.paid.yes
+- button "web.paid.short.pronunciation" [expanded=false]
+- web.paid.no
+- web.paid.no
+- web.paid.yes
+- button "web.paid.short.voiceInput" [expanded=false]
+- web.paid.no
+- web.paid.no
+- web.paid.yes
+- button "web.paid.short.photoTranslate" [expanded=false]
+- web.paid.no
+- web.paid.yes
+- web.paid.yes
+- button "web.paid.short.mentor" [expanded=false]
+- web.paid.no
+- web.paid.yes
+- web.paid.yes
+- button "web.paid.short.etymology" [expanded=false]
+- web.paid.no
+- web.paid.yes
+- web.paid.yes
+- button "web.paid.short.translations" [expanded=false]
+- 30
+- web.paid.unlimited
+- web.paid.unlimited
+- button "web.paid.short.extension" [expanded=false]
+- 30
+- 150
+- 300
+- button "web.dictionary.close"
+- link "web.limit.seePlans" [/plan/]
+focus web.learn.videos.addweb.explore.locked
+
+== press web.learn.videos.creators.choose
+> POST /videos {"suggestion":{"lang":"de","index":0}}
+> GET /plan
++ dialog ""
++ ## web.plan.video
++ button "web.dictionary.close"
++ web.paid.includedIn(plans=Plus, Pro)
++ web.plan.current(plan=Plus)
++ Free€0
++ Plus€5web.plan.yourPlan
++ Pro€10
++ button "web.paid.short.video" [expanded=false]
++ web.paid.no
++ web.paid.yes
++ web.paid.yes
++ button "web.paid.short.clarification" [expanded=false]
++ web.paid.no
++ web.paid.no
++ web.paid.yes
++ button "web.paid.short.pronunciation" [expanded=false]
++ web.paid.no
++ web.paid.no
++ web.paid.yes
++ button "web.paid.short.voiceInput" [expanded=false]
++ web.paid.no
++ web.paid.no
++ web.paid.yes
++ button "web.paid.short.photoTranslate" [expanded=false]
++ web.paid.no
++ web.paid.yes
++ web.paid.yes
++ button "web.paid.short.mentor" [expanded=false]
++ web.paid.no
++ web.paid.yes
++ web.paid.yes
++ button "web.paid.short.etymology" [expanded=false]
++ web.paid.no
++ web.paid.yes
++ web.paid.yes
++ button "web.paid.short.translations" [expanded=false]
++ 30
++ web.paid.unlimited
++ web.paid.unlimited
++ button "web.paid.short.extension" [expanded=false]
++ 30
++ 150
++ 300
++ button "web.dictionary.close"
++ link "web.limit.seePlans" [/plan/]
+focus web.dictionary.close
+"
+`;
+
+exports[`stops asking about a video that is stuck 1`] = `
+"
+== open /learn/videos/
+> GET /settings
+> GET /me
+> GET /videos?page=1
+> POST /practice/steps {"mode":"videos","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> GET /videos/creators?lang=de
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.videos
+web.learn.videos.urlLabel
+input "web.learn.videos.urlLabel" [value=""]
+button "web.learn.videos.add" [disabled]
+button "web.learn.videos.section.mine" [pressed=true]
+button "web.learn.videos.section.fresh" [pressed=false]
+button "web.learn.videos.section.creators" [pressed=false]
+## web.learn.videos.mine
+web.learn.videos.duration: 12:34
+Morning routine
+button "web.learn.videos.title.translate: Morning routine" [disabled=false]
+Easy German
+Deutsch
+link "web.learn.videos.openOnYouTube" [https://www.youtube.com/watch?v=dQw4w9WgXcQ]
+button "web.learn.videos.open"
+web.learn.videos.duration: 12:34
+https://www.youtube.com/watch?v=dQw4w9WgXcQ
+web.learn.videos.status.processing
+link "web.learn.videos.openOnYouTube" [https://www.youtube.com/watch?v=dQw4w9WgXcQ]
+button "web.learn.videos.open"
+button "web.dictionary.previous" [disabled]
+web.learn.videos.page(page=1, total=2)
+button "web.dictionary.next"
+
+== ten minutes pass
+> GET /path
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
+> GET /videos?page=1
++ web.learn.stillWorking
+"
+`;
+
+exports[`takes a channel the learner recommends 1`] = `
+"
+== open /learn/videos/
+> GET /settings
+> GET /me
+> GET /videos?page=1
+> POST /practice/steps {"mode":"videos","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> GET /videos/creators?lang=de
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.videos
+web.learn.videos.urlLabel
+input "web.learn.videos.urlLabel" [value=""]
+button "web.learn.videos.add" [disabled]
+button "web.learn.videos.section.mine" [pressed=true]
+button "web.learn.videos.section.fresh" [pressed=false]
+button "web.learn.videos.section.creators" [pressed=false]
+## web.learn.videos.mine
+web.learn.videos.duration: 12:34
+Morning routine
+button "web.learn.videos.title.translate: Morning routine" [disabled=false]
+Easy German
+Deutsch
+link "web.learn.videos.openOnYouTube" [https://www.youtube.com/watch?v=dQw4w9WgXcQ]
+button "web.learn.videos.open"
+
+== press web.learn.videos.section.creators
+- button "web.learn.videos.section.mine" [pressed=true]
++ button "web.learn.videos.section.mine" [pressed=false]
+- button "web.learn.videos.section.creators" [pressed=false]
+- ## web.learn.videos.mine
+- web.learn.videos.duration: 12:34
+- Morning routine
+- button "web.learn.videos.title.translate: Morning routine" [disabled=false]
+- Easy German
+- Deutsch
+- link "web.learn.videos.openOnYouTube" [https://www.youtube.com/watch?v=dQw4w9WgXcQ]
+- button "web.learn.videos.open"
++ button "web.learn.videos.section.creators" [pressed=true]
++ ## web.learn.videos.creators.title
++ web.learn.videos.creators.intro
++ ### web.learn.videos.creators.group.recommended
++ web.learn.videos.recommend.intro
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=true]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy Germanweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviewsweb.learn.videos.recommended"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ web.learn.videos.recommend.label
++ input "web.learn.videos.recommend.label" [value=""]
++ button "web.learn.videos.recommend.button" [disabled]
++ ### web.learn.videos.creators.group.life
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.life"
++ ### web.learn.videos.creators.group.talk
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanDer Hund schläft."
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.talk"
++ ### web.learn.videos.creators.group.knowledge
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.knowledge"
++ ### web.learn.videos.creators.group.leisure
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.leisure"
++ ### web.learn.videos.creators.group.languages
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.languages"
++ ### web.learn.videos.creators.group.streamers
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy German"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "Easy GermanStreet interviews"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ button "web.translate.showMore: web.learn.videos.creators.group.streamers"
++ web.learn.videos.creators.searchLabel
++ input "web.learn.videos.creators.searchLabel" [value=""]
++ button "web.learn.videos.creators.search" [disabled]
+
+== type " @easygerman " into web.learn.videos.recommend.label
+> GET /path
+- input "web.learn.videos.recommend.label" [value=""]
+- button "web.learn.videos.recommend.button" [disabled]
++ input "web.learn.videos.recommend.label" [value=" @easygerman "]
++ button "web.learn.videos.recommend.button"
+
+== press web.learn.videos.recommend.button
+> POST /videos/channels {"lang":"de","link":"@easygerman"}
+> GET /videos?page=1
+> GET /videos/creators?lang=de
+- input "web.learn.videos.recommend.label" [value=" @easygerman "]
+- button "web.learn.videos.recommend.button"
++ input "web.learn.videos.recommend.label" [value=""]
++ button "web.learn.videos.recommend.button" [disabled]
++ web.learn.videos.recommend.added(name=Hund)
+
+== type " @easygerman " into web.learn.videos.recommend.label
+- input "web.learn.videos.recommend.label" [value=""]
+- button "web.learn.videos.recommend.button" [disabled]
++ input "web.learn.videos.recommend.label" [value=" @easygerman "]
++ button "web.learn.videos.recommend.button"
+
+== press web.learn.videos.recommend.button
+> POST /videos/channels {"lang":"de","link":"@easygerman"}
+> GET /videos?page=1
+> GET /videos/creators?lang=de
+- input "web.learn.videos.recommend.label" [value=" @easygerman "]
+- button "web.learn.videos.recommend.button"
+- web.learn.videos.recommend.added(name=Hund)
++ input "web.learn.videos.recommend.label" [value=""]
++ button "web.learn.videos.recommend.button" [disabled]
++ web.learn.videos.recommend.known(name=Easy German)
+
+== type " @easygerman " into web.learn.videos.recommend.label
+- input "web.learn.videos.recommend.label" [value=""]
+- button "web.learn.videos.recommend.button" [disabled]
++ input "web.learn.videos.recommend.label" [value=" @easygerman "]
++ button "web.learn.videos.recommend.button"
+
+== press web.learn.videos.recommend.button
+> POST /videos/channels {"lang":"de","link":"@easygerman"}
+> GET /path
+- web.learn.videos.recommend.known(name=Easy German)
++ alert ""
++ web.learn.videos.recommend.notFit
+
+== type " @easygerman " into web.learn.videos.recommend.label
+
+== press web.learn.videos.recommend.button
+> POST /videos/channels {"lang":"de","link":"@easygerman"}
+- web.learn.videos.recommend.notFit
++ web.learn.videos.recommend.limit
+
+== type " @easygerman " into web.learn.videos.recommend.label
+
+== press web.learn.videos.recommend.button
+> POST /videos/channels {"lang":"de","link":"@easygerman"}
+- web.learn.videos.recommend.limit
++ web.learn.videos.recommend.failed
+"
+`;
+
+exports[`takes a suggested video, and says why a link was not taken 1`] = `
+"
+== open /learn/videos/
+> GET /settings
+> GET /me
+> GET /videos?page=1
+> POST /practice/steps {"mode":"videos","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> GET /videos/creators?lang=de
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.videos
+web.learn.videos.urlLabel
+input "web.learn.videos.urlLabel" [value=""]
+button "web.learn.videos.add" [disabled]
+button "web.learn.videos.section.mine" [pressed=true]
+button "web.learn.videos.section.fresh" [pressed=false]
+button "web.learn.videos.section.creators" [pressed=false]
+## web.learn.videos.tryThese
+Easy German
+button "web.learn.videos.title.translate: Easy German" [disabled=false]
+Easy German
+Deutsch
+button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+link "web.learn.videos.openOnYouTube"
+button "web.learn.videos.creators.choose"
+
+== press web.learn.videos.title.translate
+> POST /videos/title {"title":"Easy German"}
++ alert ""
++ web.learn.videos.title.failed
+
+== press web.learn.videos.creators.choose
+> POST /videos {"suggestion":{"lang":"de","index":0}}
+> GET /videos/1?page=1
+> POST /practice/steps {"mode":"videos","step":"finished","at":"2026-12-05T10:00:00.200Z"}
+- link "web.nav.learn" [/learn/]
++ link "web.learn.videos" [/learn/videos/]
+- web.learn.videos.urlLabel
+- input "web.learn.videos.urlLabel" [value=""]
+- button "web.learn.videos.add" [disabled]
+- button "web.learn.videos.section.mine" [pressed=true]
+- button "web.learn.videos.section.fresh" [pressed=false]
+- button "web.learn.videos.section.creators" [pressed=false]
+- ## web.learn.videos.tryThese
+- Easy German
+- alert ""
+- web.learn.videos.title.failed
+- button "web.learn.videos.title.translate: Easy German" [disabled=false]
++ web.learn.videos.duration: 12:34
++ ## Morning routine
++ button "web.learn.videos.title.translate: Morning routine" [disabled=false]
++ Deutsch · web.learn.videos.done(count=23)
++ link "web.learn.videos.openOnYouTube" [https://www.youtube.com/watch?v=dQw4w9WgXcQ]
+- button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
+- link "web.learn.videos.openOnYouTube"
+- button "web.learn.videos.creators.choose"
++ button "web.translate.save"
++ button "web.explore.phrase" [expanded=false]
++ ### Hund
++ собака
++ Der Hund schläft.
++ link "web.learn.videos.listenAt(time=1:01)" [https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=58s]
++ button "web.dictionary.askEtymology"
++ Deutsch
++ button "web.translate.saved" [disabled=true]
++ button "web.explore.phrase" [expanded=false]
++ ### gut
++ собака
++ Der Hund schläft.
++ link "web.learn.videos.listenAt(time=2:02)" [https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=119s]
++ button "web.dictionary.askEtymology"
++ Deutsch
++ button "web.translate.save"
++ button "web.explore.phrase" [expanded=false]
++ ### Hund
++ собака
++ Der Hund schläft.
++ link "web.learn.videos.listenAt(time=3:03)" [https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=180s]
++ button "web.dictionary.askEtymology"
++ button "web.learn.videos.saveAll"
++ button "web.dictionary.previous" [disabled]
++ web.learn.videos.page(page=1, total=3)
++ button "web.dictionary.next"
+focus web.learn.videos
+
+== goes back
+- link "web.learn.videos" [/learn/videos/]
++ link "web.nav.learn" [/learn/]
+- web.learn.videos.duration: 12:34
+- ## Morning routine
+- button "web.learn.videos.title.translate: Morning routine" [disabled=false]
++ web.learn.videos.urlLabel
++ input "web.learn.videos.urlLabel" [value=""]
++ button "web.learn.videos.add" [disabled]
++ button "web.learn.videos.section.mine" [pressed=true]
++ button "web.learn.videos.section.fresh" [pressed=false]
++ button "web.learn.videos.section.creators" [pressed=false]
++ ## web.learn.videos.tryThese
+- Deutsch · web.learn.videos.done(count=23)
+- link "web.learn.videos.openOnYouTube" [https://www.youtube.com/watch?v=dQw4w9WgXcQ]
+- Deutsch
+- button "web.translate.save"
+- button "web.explore.phrase" [expanded=false]
+- ### Hund
+- собака
+- Der Hund schläft.
+- link "web.learn.videos.listenAt(time=1:01)" [https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=58s]
+- button "web.dictionary.askEtymology"
+- Deutsch
+- button "web.translate.saved" [disabled=true]
+- button "web.explore.phrase" [expanded=false]
+- ### gut
+- собака
+- Der Hund schläft.
+- link "web.learn.videos.listenAt(time=2:02)" [https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=119s]
+- button "web.dictionary.askEtymology"
++ button "web.learn.videos.title.translate: Easy German" [disabled=false]
++ Easy German
+- button "web.translate.save"
+- button "web.explore.phrase" [expanded=false]
+- ### Hund
+- собака
+- Der Hund schläft.
+- link "web.learn.videos.listenAt(time=3:03)" [https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=180s]
+- button "web.dictionary.askEtymology"
+- button "web.learn.videos.saveAll"
+- button "web.dictionary.previous" [disabled]
+- web.learn.videos.page(page=1, total=3)
+- button "web.dictionary.next"
++ button "web.learn.videos.like.button(name=Easy German)" [pressed=false]
++ link "web.learn.videos.openOnYouTube"
++ button "web.learn.videos.creators.choose"
+
+== type " https://youtu.be/dQw4w9WgXcQ " into web.learn.videos.urlLabel
+> GET /path
+- input "web.learn.videos.urlLabel" [value=""]
+- button "web.learn.videos.add" [disabled]
++ input "web.learn.videos.urlLabel" [value="https://youtu.be/dQw4w9WgXcQ"]
++ button "web.learn.videos.add"
+
+== press web.learn.videos.add
+> POST /videos {"url":"https://youtu.be/dQw4w9WgXcQ"}
++ alert ""
++ web.learn.videos.onlyYouTube
+
+== type " https://youtu.be/dQw4w9WgXcQ " into web.learn.videos.urlLabel
+
+== press web.learn.videos.add
+> POST /videos {"url":"https://youtu.be/dQw4w9WgXcQ"}
+- web.learn.videos.onlyYouTube
++ web.learn.videos.limit
+
+== type " https://youtu.be/dQw4w9WgXcQ " into web.learn.videos.urlLabel
+
+== press web.learn.videos.add
+> POST /videos {"url":"https://youtu.be/dQw4w9WgXcQ"}
+- web.learn.videos.limit
++ web.learn.videos.busy
+
+== type " https://youtu.be/dQw4w9WgXcQ " into web.learn.videos.urlLabel
+
+== press web.learn.videos.add
+> POST /videos {"url":"https://youtu.be/dQw4w9WgXcQ"}
+- web.learn.videos.busy
++ web.common.error
+
+== type " https://youtu.be/dQw4w9WgXcQ " into web.learn.videos.urlLabel
+
+== press web.learn.videos.add
+> POST /videos {"url":"https://youtu.be/dQw4w9WgXcQ"}
+- web.common.error
++ web.limit.plan(time=in 14 hours)
++ link "web.limit.seePlans" [/plan/]
+"
+`;
+
+exports[`turns the pages of the list, and says when it cannot be read 1`] = `
+"
+== open /learn/videos/
+> GET /settings
+> GET /me
+> GET /videos?page=1
+> POST /practice/steps {"mode":"videos","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> GET /videos/creators?lang=de
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.videos
+web.learn.videos.urlLabel
+input "web.learn.videos.urlLabel" [value=""]
+button "web.learn.videos.add" [disabled]
+button "web.learn.videos.section.mine" [pressed=true]
+button "web.learn.videos.section.fresh" [pressed=false]
+button "web.learn.videos.section.creators" [pressed=false]
+## web.learn.videos.mine
+web.learn.videos.duration: 12:34
+Morning routine
+button "web.learn.videos.title.translate: Morning routine" [disabled=false]
+Easy German
+Deutsch
+link "web.learn.videos.openOnYouTube" [https://www.youtube.com/watch?v=dQw4w9WgXcQ]
+button "web.learn.videos.open"
+button "web.dictionary.previous" [disabled]
+web.learn.videos.page(page=1, total=3)
+button "web.dictionary.next"
+
+== press web.dictionary.next
+> GET /videos?page=2
+- button "web.dictionary.previous" [disabled]
+- web.learn.videos.page(page=1, total=3)
++ button "web.dictionary.previous"
++ web.learn.videos.page(page=2, total=3)
+
+== press web.dictionary.next
+> GET /videos?page=3
+> GET /path
++ alert ""
++ web.common.error
+"
+`;
+
+exports[`turns the pages of the list, and says when it cannot be read 2`] = `
+"
+== open /learn/videos/
+> GET /settings
+> GET /me
+> GET /videos?page=1
+> POST /practice/steps {"mode":"videos","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.videos
+web.learn.videos.urlLabel
+input "web.learn.videos.urlLabel" [value=""]
+button "web.learn.videos.add" [disabled]
+alert ""
+web.common.error
+web.common.loading
+"
+`;

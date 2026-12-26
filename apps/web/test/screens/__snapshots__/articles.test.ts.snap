@@ -1,0 +1,707 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`asks before it reads, waits for the phrases and opens them by itself 1`] = `
+"
+== open /learn/articles/
+> GET /settings
+> GET /me
+> GET /articles?page=1
+> POST /practice/steps {"mode":"articles","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.articles
+web.learn.articles.hint
+web.learn.articles.urlLabel
+input "web.learn.articles.urlLabel" [value=""]
+button "web.learn.articles.read" [disabled]
+## web.learn.articles.mine
+Short news· FAZ
+button "web.learn.videos.open"
+Short news· web.learn.status.failed
+
+== type " https://example.com/news " into web.learn.articles.urlLabel
+- input "web.learn.articles.urlLabel" [value=""]
+- button "web.learn.articles.read" [disabled]
++ input "web.learn.articles.urlLabel" [value="https://example.com/news"]
++ button "web.learn.articles.read"
+
+== press web.learn.articles.read
+> POST /articles {"url":"https://example.com/news"}
++ ## Fresh news
++ FAZ · web.learn.articles.words(count=1234)
++ It begins so.
++ button "web.learn.articles.extract"
++ button "web.learn.videos.cancel"
+
+== press web.learn.articles.extract
+> POST /articles/7/confirm
+> POST /practice/steps {"mode":"articles","step":"started","at":"2026-12-05T10:00:00.300Z"}
+> GET /articles?page=1
+- input "web.learn.articles.urlLabel" [value="https://example.com/news"]
+- button "web.learn.articles.read"
+- ## Fresh news
+- FAZ · web.learn.articles.words(count=1234)
+- It begins so.
+- button "web.learn.articles.extract"
+- button "web.learn.videos.cancel"
++ input "web.learn.articles.urlLabel" [value=""]
++ button "web.learn.articles.read" [disabled]
++ web.learn.articles.processing
++ Fresh news· web.learn.status.processing
+- Short news· web.learn.status.failed
+focus lost
+
+== wait 3000 ms
+> GET /path
+> GET /articles?page=1
+
+== wait 3000 ms
+> GET /articles?page=1
+> GET /articles/7?page=1
+> POST /practice/steps {"mode":"articles","step":"finished","at":"2026-12-05T10:00:06.300Z"}
+> GET /path
+- web.learn.articles.processing
++ ##
++ link "Fresh news" [https://example.com/a]
++ Deutsch
++ button "web.translate.save"
++ button "web.explore.phrase" [expanded=false]
++ ### Hund
++ собака
++ Der Hund schläft.
++ button "web.dictionary.askEtymology"
++ Deutsch
++ button "web.translate.saved" [disabled=true]
++ button "web.explore.phrase" [expanded=false]
++ ### gut
++ собака
++ Der Hund schläft.
++ button "web.dictionary.askEtymology"
++ Deutsch
++ button "web.translate.save"
++ button "web.explore.phrase" [expanded=false]
++ ### Hund
++ собака
++ Der Hund schläft.
++ button "web.dictionary.askEtymology"
++ button "web.learn.videos.saveAll"
+- Fresh news· web.learn.status.processing
++ Fresh news· FAZ
++ button "web.learn.videos.open"
+
+== wait 6000 ms
+"
+`;
+
+exports[`opens one that was read before, turns its pages and saves its phrases 1`] = `
+"
+== open /learn/articles/
+> GET /settings
+> GET /me
+> GET /articles?page=1
+> POST /practice/steps {"mode":"articles","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.articles
+web.learn.articles.hint
+web.learn.articles.urlLabel
+input "web.learn.articles.urlLabel" [value=""]
+button "web.learn.articles.read" [disabled]
+## web.learn.articles.mine
+Short news· FAZ
+button "web.learn.videos.open"
+Short news· web.learn.status.failed
+
+== type " https://example.com/news " into web.learn.articles.urlLabel
+- input "web.learn.articles.urlLabel" [value=""]
+- button "web.learn.articles.read" [disabled]
++ input "web.learn.articles.urlLabel" [value="https://example.com/news"]
++ button "web.learn.articles.read"
+
+== press web.learn.articles.read
+> POST /articles {"url":"https://example.com/news"}
+> GET /articles/1?page=1
+> POST /practice/steps {"mode":"articles","step":"finished","at":"2026-12-05T10:00:00.200Z"}
+- input "web.learn.articles.urlLabel" [value="https://example.com/news"]
+- button "web.learn.articles.read"
++ input "web.learn.articles.urlLabel" [value=""]
++ button "web.learn.articles.read" [disabled]
++ ##
++ link "Short news" [https://example.com/a]
++ Deutsch
++ button "web.translate.save"
++ button "web.explore.phrase" [expanded=false]
++ ### Hund
++ собака
++ Der Hund schläft.
++ button "web.dictionary.askEtymology"
++ Deutsch
++ button "web.translate.saved" [disabled=true]
++ button "web.explore.phrase" [expanded=false]
++ ### gut
++ собака
++ Der Hund schläft.
++ button "web.dictionary.askEtymology"
++ Deutsch
++ button "web.translate.save"
++ button "web.explore.phrase" [expanded=false]
++ ### Hund
++ собака
++ Der Hund schläft.
++ button "web.dictionary.askEtymology"
++ button "web.learn.videos.saveAll"
++ button "web.dictionary.previous" [disabled]
++ web.learn.videos.page(page=1, total=2)
++ button "web.dictionary.next"
+
+== press web.translate.save
+> POST /articles/phrases/1/save
+> POST /practice/steps {"mode":"articles","step":"saved","at":"2026-12-05T10:00:00.300Z"}
+- button "web.translate.save"
++ button "web.translate.saved" [disabled=true]
+
+== press web.translate.save
+> POST /articles/phrases/3/save
++ alert ""
++ web.common.error
+
+== press web.dictionary.next
+> GET /articles/1?page=2
+> GET /path
+- alert ""
+- web.common.error
+- button "web.translate.saved" [disabled=true]
++ button "web.translate.save"
+- button "web.dictionary.previous" [disabled]
+- web.learn.videos.page(page=1, total=2)
+- button "web.dictionary.next"
++ button "web.dictionary.previous"
++ web.learn.videos.page(page=2, total=2)
++ button "web.dictionary.next" [disabled]
+
+== press web.learn.videos.saveAll
+> POST /articles/1/save-all
+> POST /practice/steps {"mode":"articles","step":"saved","at":"2026-12-05T10:00:00.600Z"}
+- button "web.translate.save"
++ button "web.translate.saved" [disabled=true]
+- button "web.translate.save"
++ button "web.translate.saved" [disabled=true]
+- button "web.learn.videos.saveAll"
++ button "web.learn.videos.saveAll" [disabled]
+
+== press web.dictionary.previous
+> GET /articles/1?page=1
+> POST /practice/steps {"mode":"articles","step":"finished","at":"2026-12-05T10:00:00.700Z"}
+- button "web.translate.saved" [disabled=true]
++ button "web.translate.save"
+- button "web.translate.saved" [disabled=true]
++ button "web.translate.save"
+- button "web.learn.videos.saveAll" [disabled]
+- button "web.dictionary.previous"
+- web.learn.videos.page(page=2, total=2)
+- button "web.dictionary.next" [disabled]
++ button "web.learn.videos.saveAll"
++ button "web.dictionary.previous" [disabled]
++ web.learn.videos.page(page=1, total=2)
++ button "web.dictionary.next"
+
+== press web.learn.videos.saveAll
+> POST /articles/1/save-all
++ alert ""
++ web.common.error
+"
+`;
+
+exports[`puts away what is not wanted, and goes on with what was left 1`] = `
+"
+== open /learn/articles/
+> GET /settings
+> GET /me
+> GET /articles?page=1
+> POST /practice/steps {"mode":"articles","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.articles
+web.learn.articles.hint
+web.learn.articles.urlLabel
+input "web.learn.articles.urlLabel" [value=""]
+button "web.learn.articles.read" [disabled]
+## web.learn.articles.mine
+Fresh news· web.learn.status.pending
+button "web.learn.resume"
+Short news· FAZ
+button "web.learn.videos.open"
+
+== type " https://example.com/news " into web.learn.articles.urlLabel
+- input "web.learn.articles.urlLabel" [value=""]
+- button "web.learn.articles.read" [disabled]
++ input "web.learn.articles.urlLabel" [value="https://example.com/news"]
++ button "web.learn.articles.read"
+
+== press web.learn.articles.read
+> POST /articles {"url":"https://example.com/news"}
++ ## Fresh news
++ FAZ · web.learn.articles.words(count=1234)
++ It begins so.
++ button "web.learn.articles.extract"
++ button "web.learn.videos.cancel"
+
+== press web.learn.videos.cancel
+> POST /articles/7/cancel
+- ## Fresh news
+- FAZ · web.learn.articles.words(count=1234)
+- It begins so.
+- button "web.learn.articles.extract"
+- button "web.learn.videos.cancel"
+focus lost
+
+== press web.learn.resume
++ ## Fresh news
++ FAZ · web.learn.articles.words(count=1234)
++ button "web.learn.articles.extract"
++ button "web.learn.videos.cancel"
+
+== press web.learn.articles.extract
+> POST /articles/7/confirm
+> GET /path
++ alert ""
++ web.learn.articles.busy
+"
+`;
+
+exports[`says why a link was not read 1`] = `
+"
+== open /learn/articles/
+> GET /settings
+> GET /me
+> GET /articles?page=1
+> POST /practice/steps {"mode":"articles","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.articles
+web.learn.articles.hint
+web.learn.articles.urlLabel
+input "web.learn.articles.urlLabel" [value=""]
+button "web.learn.articles.read" [disabled]
+## web.learn.articles.mine
+Short news· FAZ
+button "web.learn.videos.open"
+Short news· web.learn.status.failed
+
+== type "https://nowhere" into web.learn.articles.urlLabel
+- input "web.learn.articles.urlLabel" [value=""]
+- button "web.learn.articles.read" [disabled]
++ input "web.learn.articles.urlLabel" [value="https://nowhere"]
++ button "web.learn.articles.read"
+
+== press web.learn.articles.read
+> POST /articles {"url":"https://nowhere"}
+> GET /path
++ alert ""
++ web.learn.articles.invalidUrl
+
+== press web.learn.articles.read
+> POST /articles {"url":"https://nowhere"}
+- web.learn.articles.invalidUrl
++ web.learn.articles.fetchError
+
+== press web.learn.articles.read
+> POST /articles {"url":"https://nowhere"}
+- web.learn.articles.fetchError
++ web.learn.articles.notArticle
+
+== press web.learn.articles.read
+> POST /articles {"url":"https://nowhere"}
+- web.learn.articles.notArticle
++ web.common.error
+
+== press web.learn.articles.read
+> POST /articles {"url":"https://nowhere"}
+- web.common.error
++ web.limit.plan(time=in 14 hours)
++ link "web.limit.seePlans" [/plan/]
+
+== press web.learn.articles.read
+> POST /articles {"url":"https://nowhere"}
+> GET /articles/1?page=1
+- input "web.learn.articles.urlLabel" [value="https://nowhere"]
+- button "web.learn.articles.read"
++ input "web.learn.articles.urlLabel" [value=""]
++ button "web.learn.articles.read" [disabled]
+- web.limit.plan(time=in 14 hours)
+- link "web.limit.seePlans" [/plan/]
++ web.common.error
+"
+`;
+
+exports[`tells of an article that could not be read, and stops asking about one that is stuck 1`] = `
+"
+== open /learn/articles/
+> GET /settings
+> GET /me
+> GET /articles?page=1
+> POST /practice/steps {"mode":"articles","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.articles
+web.learn.articles.hint
+web.learn.articles.urlLabel
+input "web.learn.articles.urlLabel" [value=""]
+button "web.learn.articles.read" [disabled]
+## web.learn.articles.mine
+Fresh news· web.learn.status.processing
+
+== type " https://example.com/news " into web.learn.articles.urlLabel
+- input "web.learn.articles.urlLabel" [value=""]
+- button "web.learn.articles.read" [disabled]
++ input "web.learn.articles.urlLabel" [value="https://example.com/news"]
++ button "web.learn.articles.read"
+
+== press web.learn.articles.read
+> POST /articles {"url":"https://example.com/news"}
++ ## Fresh news
++ FAZ · web.learn.articles.words(count=1234)
++ It begins so.
++ button "web.learn.articles.extract"
++ button "web.learn.videos.cancel"
+
+== press web.learn.articles.extract
+> POST /articles/7/confirm
+> POST /practice/steps {"mode":"articles","step":"started","at":"2026-12-05T10:00:00.300Z"}
+> GET /articles?page=1
+- input "web.learn.articles.urlLabel" [value="https://example.com/news"]
+- button "web.learn.articles.read"
+- ## Fresh news
+- FAZ · web.learn.articles.words(count=1234)
+- It begins so.
+- button "web.learn.articles.extract"
+- button "web.learn.videos.cancel"
++ input "web.learn.articles.urlLabel" [value=""]
++ button "web.learn.articles.read" [disabled]
++ web.learn.articles.processing
+focus lost
+
+== wait 3000 ms
+> GET /path
+> GET /articles?page=1
+
+== wait 3000 ms
+> GET /articles?page=1
+- web.learn.articles.processing
++ alert ""
++ web.learn.articles.failed
+- Fresh news· web.learn.status.processing
++ Fresh news· web.learn.status.failed
+"
+`;
+
+exports[`tells of an article that could not be read, and stops asking about one that is stuck 2`] = `
+"
+== open /learn/articles/
+> GET /settings
+> GET /me
+> GET /articles?page=1
+> POST /practice/steps {"mode":"articles","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.articles
+web.learn.articles.hint
+web.learn.articles.urlLabel
+input "web.learn.articles.urlLabel" [value=""]
+button "web.learn.articles.read" [disabled]
+## web.learn.articles.mine
+Fresh news· web.learn.status.processing
+
+== ten minutes pass
+> GET /path
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
+> GET /articles?page=1
++ web.learn.stillWorking
+"
+`;
+
+exports[`turns the pages of the list, and says when it cannot be read 1`] = `
+"
+== open /learn/articles/
+> GET /settings
+> GET /me
+> GET /articles?page=1
+> POST /practice/steps {"mode":"articles","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.articles
+web.learn.articles.hint
+web.learn.articles.urlLabel
+input "web.learn.articles.urlLabel" [value=""]
+button "web.learn.articles.read" [disabled]
+## web.learn.articles.mine
+
+== the list comes
++ Short news· FAZ
++ button "web.learn.videos.open"
++ button "web.dictionary.previous" [disabled]
++ web.learn.videos.page(page=1, total=3)
++ button "web.dictionary.next"
+
+== press web.dictionary.next
+> GET /articles?page=2
+> GET /path
+- Short news· FAZ
++ On page 2· FAZ
+- button "web.dictionary.previous" [disabled]
+- web.learn.videos.page(page=1, total=3)
++ button "web.dictionary.previous"
++ web.learn.videos.page(page=2, total=3)
+
+== press web.dictionary.next
+> GET /articles?page=3
++ alert ""
++ web.common.error
+"
+`;
+
+exports[`turns the pages of the list, and says when it cannot be read 2`] = `
+"
+== open /learn/articles/
+> GET /settings
+> GET /me
+> GET /articles?page=1
+> POST /practice/steps {"mode":"articles","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.articles
+web.learn.articles.hint
+web.learn.articles.urlLabel
+input "web.learn.articles.urlLabel" [value=""]
+button "web.learn.articles.read" [disabled]
+alert ""
+web.common.error
+## web.learn.articles.mine
+"
+`;
+
+exports[`turns the pages of the list, and says when it cannot be read 3`] = `
+"
+== open /learn/articles/
+> GET /settings
+> GET /me
+> GET /articles?page=1
+> POST /practice/steps {"mode":"articles","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.articles
+web.learn.articles.hint
+web.learn.articles.urlLabel
+input "web.learn.articles.urlLabel" [value=""]
+button "web.learn.articles.read" [disabled]
+## web.learn.articles.mine
+web.learn.articles.none
+"
+`;

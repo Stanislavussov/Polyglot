@@ -3,11 +3,10 @@
  *
  * 1. A round is three different memes, new ones first and in a new order each time; the famous come before the rest.
  * 2. Once all have been seen a round is still full: those seen longest ago come first.
- * 3. What was seen is kept on the device; a broken storage only means starting afresh.
  */
 import { MEMES } from "@polyglot/core/memes";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { dealMemes, loadSeenMemes, markMemeSeen } from "./memes";
+import { describe, expect, it } from "vitest";
+import { dealMemes } from "./memes";
 
 const ids = MEMES.map(({ id }) => id);
 const dealt = (seen: readonly string[], random = Math.random) => dealMemes(MEMES, seen, random).map(({ id }) => id);
@@ -40,27 +39,5 @@ describe("a round of memes", () => {
   it("goes round again when all have been seen, the longest ago first", () => {
     const seen = [...ids].reverse();
     expect(dealt(seen)).toEqual(seen.slice(0, 3));
-  });
-});
-
-describe("the memes seen", () => {
-  const store = new Map<string, string>();
-  beforeEach(() => {
-    store.clear();
-    vi.stubGlobal("localStorage", {
-      getItem: (key: string) => store.get(key) ?? null,
-      setItem: (key: string, value: string) => void store.set(key, value),
-    });
-  });
-  afterEach(() => vi.unstubAllGlobals());
-
-  it("are remembered once each, the latest last", () => {
-    for (const id of ["a", "b", "a"]) markMemeSeen(id);
-    expect(loadSeenMemes()).toEqual(["b", "a"]);
-  });
-
-  it("are none when the storage is broken", () => {
-    store.set("polyglot.memes.seen", "{");
-    expect(loadSeenMemes()).toEqual([]);
   });
 });

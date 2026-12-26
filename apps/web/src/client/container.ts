@@ -8,6 +8,7 @@ import { createGameSwitches, type GameSwitches } from "./game-switches";
 import { createLanguage, type Language } from "./language";
 import { createLearner, type Learner } from "./learner";
 import { createLevelTests, type LevelTests } from "./level-test";
+import { createLikes, type Likes } from "./likes";
 import { createMicrophone, type Microphone } from "./microphone";
 import { createOffers, type Offers } from "./offers";
 import { createOutbox, type Outbox } from "./outbox";
@@ -49,6 +50,7 @@ interface Shared {
   readonly levelTests: LevelTests;
   readonly appearance: Appearance;
   readonly gameSwitches: GameSwitches;
+  readonly likes: Likes;
 }
 
 /** What a screen may ask for: it names the few things it needs, and gets them here. */
@@ -98,6 +100,7 @@ export function createClient(ports: Ports): Client {
   const planQueue = once(createQueue);
   const levelTests = once(() => createLevelTests(ports));
   const gameSwitches = once(() => createGameSwitches(ports));
+  const likes = once(() => createLikes({ ...ports, language: language(), toasts: toasts() }));
   const appearance = once(() => createAppearance(ports));
   const freshness = once(() => createFreshness(ports));
   const friendNews = once(() => createFriendNews({ ...ports, learner: learner() }));
@@ -171,6 +174,9 @@ export function createClient(ports: Ports): Client {
     },
     get gameSwitches() {
       return gameSwitches();
+    },
+    get likes() {
+      return likes();
     },
   };
   // The ports stand behind the shared things, not copied beside them: a copy would make all of them at once.

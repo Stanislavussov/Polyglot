@@ -10,4 +10,5 @@ export const gameBooks: GameBooks = {
   pairs: async () =>
     (await loadPart("slope-pairs", () => import("@polyglot/core/slope-pairs.json")))
       .default as unknown as readonly WordPair[],
+  memes: async () => (await loadPart("memes", () => import("@polyglot/core/memes"))).MEMES,
 };

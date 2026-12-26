@@ -6,7 +6,7 @@
     :aria-pressed="liked"
     :aria-label="t('web.learn.videos.like.button', { name })"
     :title="t('web.learn.videos.like.button', { name })"
-    @click="toggleLike(id, known)"
+    @click="likes.toggle(id, known)"
   >
     <ThumbsUp class="size-5" :stroke-width="1.75" :fill="liked ? 'currentColor' : 'none'" fill-opacity="0.3" aria-hidden="true" />
   </button>
@@ -16,10 +16,11 @@
 import { ThumbsUp } from "lucide-vue-next";
 import { computed } from "vue";
 import { t } from "../vue/i18n";
-import { isLiked, toggleLike } from "../lib/suggestion-likes";
+import { client } from "../vue/client";
 
 /** `id`: YouTube's own; `known`: what the server told; `name`: what is liked, for a screen reader. */
 const props = defineProps<{ id: string; known: boolean; name: string }>();
 
-const liked = computed(() => isLiked(props.id, props.known));
+const { likes } = client;
+const liked = computed(() => likes.isLiked(props.id, props.known));
 </script>

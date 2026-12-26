@@ -18,11 +18,13 @@
 <script setup lang="ts">
 import { lang, t } from "../vue/i18n";
 import type { FoundVideo } from "../lib/learn-types";
-import { isLiked } from "../lib/suggestion-likes";
+import { client } from "../vue/client";
 import { shortCount } from "../lib/video-format";
 import LikeButton from "./LikeButton.vue";
 import VideoCard from "./VideoCard.vue";
 import YouTubeLink from "./YouTubeLink.vue";
+
+const { isLiked } = client.likes;
 
 defineProps<{ video: FoundVideo; titleLang: string; busy: boolean }>();
 const emit = defineEmits<{ choose: [] }>();

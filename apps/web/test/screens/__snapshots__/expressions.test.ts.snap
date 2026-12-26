@@ -1,0 +1,254 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`brings one after another and steers away from those already shown 1`] = `
+"
+== open /learn/expressions/
+> GET /settings
+> GET /me
+> POST /expressions {"avoid":[]}
+> POST /practice/steps {"mode":"expressions","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> POST /practice/steps {"mode":"expressions","step":"started","at":"2026-12-05T10:00:00.000Z"}
+> POST /practice/steps {"mode":"expressions","step":"finished","at":"2026-12-05T10:00:00.000Z"}
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.expressions
+Deutsch
+button "web.audio.listenLabel(text=Ausdruck 1)" [busy=false]
+button "web.explore.phrase" [expanded=false]
+## Ausdruck 1
+собака
+Der Hund schläft.
+web.learn.expr.folk
+Der Hund schläft.
+button "web.dictionary.askEtymology"
+link "web.learn.expr.save" [/translate/?q=Ausdruck%201]
+button "web.learn.expr.more"
+
+== press web.learn.expr.more
+> POST /practice/steps {"mode":"expressions","step":"started","at":"2026-12-05T10:00:00.100Z"}
+> POST /expressions {"avoid":["Ausdruck 1"]}
+> POST /practice/steps {"mode":"expressions","step":"finished","at":"2026-12-05T10:00:00.100Z"}
+- button "web.audio.listenLabel(text=Ausdruck 1)" [busy=false]
++ button "web.audio.listenLabel(text=Ausdruck 2)" [busy=false]
+- ## Ausdruck 1
++ ## Ausdruck 2
+- web.learn.expr.folk
++ Good Bye, Lenin!
+- link "web.learn.expr.save" [/translate/?q=Ausdruck%201]
++ link "web.learn.expr.save" [/translate/?q=Ausdruck%202]
+focus lost
+
+== press web.learn.expr.more
+> POST /practice/steps {"mode":"expressions","step":"started","at":"2026-12-05T10:00:00.200Z"}
+> POST /expressions {"avoid":["Ausdruck 1","Ausdruck 2"]}
+> POST /practice/steps {"mode":"expressions","step":"finished","at":"2026-12-05T10:00:00.200Z"}
+- button "web.audio.listenLabel(text=Ausdruck 2)" [busy=false]
++ button "web.audio.listenLabel(text=Ausdruck 3)" [busy=false]
+- ## Ausdruck 2
++ ## Ausdruck 3
+- Good Bye, Lenin!
+- link "web.learn.expr.save" [/translate/?q=Ausdruck%202]
++ link "web.learn.expr.save" [/translate/?q=Ausdruck%203]
+focus lost
+
+== press web.learn.expr.more
+> POST /practice/steps {"mode":"expressions","step":"started","at":"2026-12-05T10:00:00.300Z"}
+> POST /expressions {"avoid":["Ausdruck 1","Ausdruck 2","Ausdruck 3"]}
+> POST /practice/steps {"mode":"expressions","step":"finished","at":"2026-12-05T10:00:00.300Z"}
+- button "web.audio.listenLabel(text=Ausdruck 3)" [busy=false]
+- ## Ausdruck 3
+- собака
++ ## Ausdruck 4
+- link "web.learn.expr.save" [/translate/?q=Ausdruck%203]
++ link "web.learn.expr.save" [/translate/?q=Ausdruck%204]
+focus lost
+
+== press web.learn.expr.more
+> POST /practice/steps {"mode":"expressions","step":"started","at":"2026-12-05T10:00:00.400Z"}
+> POST /expressions {"avoid":["Ausdruck 1","Ausdruck 2","Ausdruck 3","Ausdruck 4"]}
+> POST /practice/steps {"mode":"expressions","step":"finished","at":"2026-12-05T10:00:00.400Z"}
++ button "web.audio.listenLabel(text=Ausdruck 5)" [busy=false]
+- ## Ausdruck 4
++ ## Ausdruck 5
++ собака
+- link "web.learn.expr.save" [/translate/?q=Ausdruck%204]
++ link "web.learn.expr.save" [/translate/?q=Ausdruck%205]
+focus lost
+
+== press web.learn.expr.more
+> POST /practice/steps {"mode":"expressions","step":"started","at":"2026-12-05T10:00:00.500Z"}
+> POST /expressions {"avoid":["Ausdruck 1","Ausdruck 2","Ausdruck 3","Ausdruck 4","Ausdruck 5"]}
+> POST /practice/steps {"mode":"expressions","step":"finished","at":"2026-12-05T10:00:00.500Z"}
+- button "web.audio.listenLabel(text=Ausdruck 5)" [busy=false]
++ button "web.audio.listenLabel(text=Ausdruck 6)" [busy=false]
+- ## Ausdruck 5
++ ## Ausdruck 6
+- link "web.learn.expr.save" [/translate/?q=Ausdruck%205]
++ link "web.learn.expr.save" [/translate/?q=Ausdruck%206]
+focus lost
+
+== press web.learn.expr.more
+> POST /practice/steps {"mode":"expressions","step":"started","at":"2026-12-05T10:00:00.600Z"}
+> POST /expressions {"avoid":["Ausdruck 1","Ausdruck 2","Ausdruck 3","Ausdruck 4","Ausdruck 5","Ausdruck 6"]}
+> POST /practice/steps {"mode":"expressions","step":"finished","at":"2026-12-05T10:00:00.600Z"}
+- button "web.audio.listenLabel(text=Ausdruck 6)" [busy=false]
++ button "web.audio.listenLabel(text=Ausdruck 7)" [busy=false]
+- ## Ausdruck 6
++ ## Ausdruck 7
+- link "web.learn.expr.save" [/translate/?q=Ausdruck%206]
++ link "web.learn.expr.save" [/translate/?q=Ausdruck%207]
+focus lost
+
+== press web.learn.expr.more
+> POST /practice/steps {"mode":"expressions","step":"started","at":"2026-12-05T10:00:00.700Z"}
+> POST /expressions {"avoid":["Ausdruck 1","Ausdruck 2","Ausdruck 3","Ausdruck 4","Ausdruck 5","Ausdruck 6","Ausdruck 7"]}
+> POST /practice/steps {"mode":"expressions","step":"finished","at":"2026-12-05T10:00:00.700Z"}
+- button "web.audio.listenLabel(text=Ausdruck 7)" [busy=false]
++ button "web.audio.listenLabel(text=Ausdruck 8)" [busy=false]
+- ## Ausdruck 7
++ ## Ausdruck 8
+- link "web.learn.expr.save" [/translate/?q=Ausdruck%207]
++ link "web.learn.expr.save" [/translate/?q=Ausdruck%208]
+focus lost
+
+== press web.learn.expr.more
+> POST /practice/steps {"mode":"expressions","step":"started","at":"2026-12-05T10:00:00.800Z"}
+> POST /expressions {"avoid":["Ausdruck 1","Ausdruck 2","Ausdruck 3","Ausdruck 4","Ausdruck 5","Ausdruck 6","Ausdruck 7","Ausdruck 8"]}
+> POST /practice/steps {"mode":"expressions","step":"finished","at":"2026-12-05T10:00:00.800Z"}
+- button "web.audio.listenLabel(text=Ausdruck 8)" [busy=false]
++ button "web.audio.listenLabel(text=Ausdruck 9)" [busy=false]
+- ## Ausdruck 8
++ ## Ausdruck 9
+- link "web.learn.expr.save" [/translate/?q=Ausdruck%208]
++ link "web.learn.expr.save" [/translate/?q=Ausdruck%209]
+focus lost
+
+== press web.learn.expr.more
+> POST /practice/steps {"mode":"expressions","step":"started","at":"2026-12-05T10:00:00.900Z"}
+> POST /expressions {"avoid":["Ausdruck 1","Ausdruck 2","Ausdruck 3","Ausdruck 4","Ausdruck 5","Ausdruck 6","Ausdruck 7","Ausdruck 8","Ausdruck 9"]}
+> POST /practice/steps {"mode":"expressions","step":"finished","at":"2026-12-05T10:00:00.900Z"}
+- button "web.audio.listenLabel(text=Ausdruck 9)" [busy=false]
++ button "web.audio.listenLabel(text=Ausdruck 10)" [busy=false]
+- ## Ausdruck 9
++ ## Ausdruck 10
+- link "web.learn.expr.save" [/translate/?q=Ausdruck%209]
++ link "web.learn.expr.save" [/translate/?q=Ausdruck%2010]
+focus lost
+
+== press web.learn.expr.more
+> POST /practice/steps {"mode":"expressions","step":"started","at":"2026-12-05T10:00:01.000Z"}
+> POST /expressions {"avoid":["Ausdruck 1","Ausdruck 2","Ausdruck 3","Ausdruck 4","Ausdruck 5","Ausdruck 6","Ausdruck 7","Ausdruck 8","Ausdruck 9","Ausdruck 10"]}
+> POST /practice/steps {"mode":"expressions","step":"finished","at":"2026-12-05T10:00:01.000Z"}
+- button "web.audio.listenLabel(text=Ausdruck 10)" [busy=false]
++ button "web.audio.listenLabel(text=Ausdruck 11)" [busy=false]
+- ## Ausdruck 10
++ ## Ausdruck 11
+- link "web.learn.expr.save" [/translate/?q=Ausdruck%2010]
++ link "web.learn.expr.save" [/translate/?q=Ausdruck%2011]
+focus lost
+
+== press web.learn.expr.more
+> POST /practice/steps {"mode":"expressions","step":"started","at":"2026-12-05T10:00:01.100Z"}
+> POST /expressions {"avoid":["Ausdruck 2","Ausdruck 3","Ausdruck 4","Ausdruck 5","Ausdruck 6","Ausdruck 7","Ausdruck 8","Ausdruck 9","Ausdruck 10","Ausdruck 11"]}
+> POST /practice/steps {"mode":"expressions","step":"finished","at":"2026-12-05T10:00:01.100Z"}
+- button "web.audio.listenLabel(text=Ausdruck 11)" [busy=false]
++ button "web.audio.listenLabel(text=Ausdruck 12)" [busy=false]
+- ## Ausdruck 11
++ ## Ausdruck 12
+- link "web.learn.expr.save" [/translate/?q=Ausdruck%2011]
++ link "web.learn.expr.save" [/translate/?q=Ausdruck%2012]
+focus lost
+"
+`;
+
+exports[`is heard, and asks for a plan where hearing needs one 1`] = `
+"
+== open /learn/expressions/
+> GET /settings
+> GET /me
+> POST /expressions {"avoid":[]}
+> POST /practice/steps {"mode":"expressions","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> POST /practice/steps {"mode":"expressions","step":"started","at":"2026-12-05T10:00:00.000Z"}
+> POST /practice/steps {"mode":"expressions","step":"finished","at":"2026-12-05T10:00:00.000Z"}
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.expressions
+Deutsch
+button "web.audio.listenLabel(text=Daumen drücken)" [busy=false]
+button "web.explore.phrase" [expanded=false]
+## Daumen drücken
+собака
+Der Hund schläft.
+Der Hund schläft.
+button "web.dictionary.askEtymology"
+link "web.learn.expr.save" [/translate/?q=Daumen%20dr%C3%BCcken]
+button "web.learn.expr.more"
+
+== press web.audio.listen
+> POST /expressions/audio {"token":"expression"}
+> sound
+
+== press web.learn.expr.more
+> POST /practice/steps {"mode":"expressions","step":"started","at":"2026-12-05T10:00:00.200Z"}
+> POST /expressions {"avoid":["Daumen drücken"]}
+> POST /practice/steps {"mode":"expressions","step":"finished","at":"2026-12-05T10:00:00.200Z"}
+focus lost
+
+== press web.audio.listen
+> POST /expressions/audio {"token":"expression"}
+> sound
+"
+`;
+
+exports[`waits, fails, tries again and says that the day is used up 1`] = `
+"
+== open /learn/expressions/
+> GET /settings
+> GET /me
+> POST /expressions {"avoid":[]}
+> POST /practice/steps {"mode":"expressions","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> POST /practice/steps {"mode":"expressions","step":"started","at":"2026-12-05T10:00:00.000Z"}
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.expressions
+web.learn.expr.generating
+
+== the first comes
+> POST /practice/steps {"mode":"expressions","step":"finished","at":"2026-12-05T10:00:00.100Z"}
+- web.learn.expr.generating
++ Deutsch
++ button "web.audio.listenLabel(text=Daumen drücken)" [busy=false]
++ button "web.explore.phrase" [expanded=false]
++ ## Daumen drücken
++ собака
++ Der Hund schläft.
++ Der Hund schläft.
++ button "web.dictionary.askEtymology"
++ link "web.learn.expr.save" [/translate/?q=Daumen%20dr%C3%BCcken]
++ button "web.learn.expr.more"
+
+== press web.learn.expr.more
+> POST /practice/steps {"mode":"expressions","step":"started","at":"2026-12-05T10:00:00.200Z"}
+> POST /expressions {"avoid":["Daumen drücken"]}
++ alert ""
++ web.learn.expr.failed
++ button "web.common.retry"
+focus lost
+
+== press web.common.retry
+> POST /practice/steps {"mode":"expressions","step":"started","at":"2026-12-05T10:00:00.300Z"}
+> POST /expressions {"avoid":["Daumen drücken"]}
+focus lost
+
+== press web.common.retry
+> POST /practice/steps {"mode":"expressions","step":"started","at":"2026-12-05T10:00:00.400Z"}
+> POST /expressions {"avoid":["Daumen drücken"]}
+- web.learn.expr.failed
+- button "web.common.retry"
++ web.limit.daily(time=in 14 hours)
+focus lost
+"
+`;

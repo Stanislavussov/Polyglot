@@ -1,4 +1,4 @@
-import { isApiError } from "../lib/api-error";
+import { isApiError, type UsedUp, usedUp } from "../lib/api-error";
 import type { LangOption, PickedSet, PickItem, PickPreset, PickSource } from "../lib/learn-types";
 import type { SaveState } from "../lib/save-button";
 import { dealt } from "../lib/topic-deal";
@@ -25,7 +25,7 @@ export interface WordPickerState {
   savingIds: ReadonlySet<number>;
   /** Removed from the dictionary while on screen: the item keeps its entry, so Save restores it. */
   removedIds: ReadonlySet<number>;
-  limit: { reason?: "plan" | "daily_ceiling"; resetAt?: string } | null;
+  limit: UsedUp | null;
   errorKey: string | null;
   /** Which handful of topics is on the table. */
   deal: number;
@@ -162,10 +162,9 @@ export function createWordPicker(
       practice.step("pick", "finished");
       firstSteps.mark("picked");
     } catch (error) {
-      if (isApiError(error) && error.code === "limit") {
-        const { reason, resetAt } = error.body;
-        set({ limit: { reason: reason as "plan" | "daily_ceiling", resetAt } });
-      } else {
+      const limit = usedUp(error);
+      if (limit) set({ limit });
+      else {
         const gone = isApiError(error) && error.code === "preset_gone";
         set({ errorKey: gone ? "web.learn.pick.presetGone" : "web.learn.pick.failed" });
       }

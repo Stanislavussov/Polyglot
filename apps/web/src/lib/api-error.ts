@@ -37,7 +37,19 @@ export class ApiError extends Error {
   }
 }
 
+/** The day's allowance is used up: the learner's own plan, or what the whole app spends in a day. */
+export interface UsedUp {
+  reason?: "plan" | "daily_ceiling";
+  resetAt?: string;
+}
+
 /** By name, not by class: a class loaded twice is two classes, and the answer would quietly become "no". */
 export function isApiError(error: unknown): error is ApiError {
   return error instanceof Error && error.name === "ApiError";
+}
+
+/** Null: it failed for another reason. */
+export function usedUp(error: unknown): UsedUp | null {
+  if (!isApiError(error) || error.code !== "limit") return null;
+  return { reason: error.body.reason as UsedUp["reason"], resetAt: error.body.resetAt };
 }
