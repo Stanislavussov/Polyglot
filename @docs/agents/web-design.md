@@ -690,7 +690,8 @@ question or the day, then one floating button.
   words are ahead, and says so when only harder topics are written. In a scene the partner goes one step towards how the learner writes.
 - **A scene may have a shelf** (the lost property office, `A1.2.2`). The riddle is the learner's: the other person knows which of eight
   things is theirs, the learner asks, taps the ones that do not fit and hands over the last. Describing one's own thing, shown on the
-  screen, was no game but a translation (owner, 2026-12-26: "is that all it does?"). All eight look different and no single answer
+  screen, was no game but a translation (owner, 2026-12-26: "is that all it does?"). What is inside is drawn sticking out of the thing: an icon beside it went
+  unread (owner). All eight look different and no single answer
   gives one away (`map/shelf.ts`); another is theirs each time. Audit: `PATH_SHELF=1 PAGES=pathShelf`.
 - **Everyone has the short route, testers alone the Ascent** (owner, 2026-12-26): without it the page, the menu, the bar and the tab say
   "Short route" (`pathTitle`), the Ascent is named nowhere, and the main button at the end is another route. Until such a learner sets out,

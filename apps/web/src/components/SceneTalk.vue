@@ -5,7 +5,7 @@
       <div :class="['max-w-[85%] min-w-0 rounded-2xl px-4 py-3 text-base [overflow-wrap:anywhere]', line.role === 'user' ? 'bg-primary-soft text-primary-soft-fg' : 'bg-surface-muted']">
         <span v-if="line.role === 'user'" class="sr-only">{{ t("web.talk.you") }}: </span>
         <template v-if="line.gave !== undefined">
-          <BackpackIcon v-if="shelf?.things[line.gave]" class="h-14 w-12" :color="shelf.things[line.gave].color" :size="shelf.things[line.gave].size" :detail="shelf.things[line.gave].detail" />
+          <BackpackIcon v-if="shelf?.things[line.gave]" class="h-18 w-12" :color="shelf.things[line.gave].color" :size="shelf.things[line.gave].size" :detail="shelf.things[line.gave].detail" :inside="shelf.things[line.gave].inside" />
           <span class="sr-only">{{ shelf?.things[line.gave]?.label }}</span>
         </template>
         <p v-else class="whitespace-pre-line" :lang="lang" v-bind="line.role === 'user' ? {} : READABLE">{{ line.content }}</p>
