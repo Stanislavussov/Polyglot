@@ -53,8 +53,8 @@ const ALL_VIEWS =
 // The account is asked with the time zone in its address, which a plain "**/api/me" does not match.
 const ME = /\/api\/me(\?|$)/;
 
-// The type scale of @docs/agents/web-design.md; 13px is the phone navigation bar's label only.
-const TYPE_SCALE = new Set(["13px", "17px", "19px", "22px", "26px", "32px"]);
+// The type scale of @docs/agents/web-design.md; 12px is the phone navigation bar's label only.
+const TYPE_SCALE = new Set(["12px", "16px", "18px", "20px", "24px", "30px"]);
 // Text on the screen of a game being played (.game-type).
 const GAME_TYPE_SCALE = new Set(["15px", "17px", "20px", "24px", "30px"].map((size) => `${size} in a game`));
 const FONT_FAMILIES = new Set(["DM Sans", "Manrope"]);
@@ -236,6 +236,15 @@ function pageChecks() {
       return box.width > 0 && (box.left < row.left - 1 || box.right > row.right + 1);
     })
     .map((button) => button.textContent.trim());
+  // Words of the interface that end in "…"; the learner's own (.own-line) may. Also what a screen reader is not read: the bar of the plan once lost its name that way.
+  const cut = [...document.querySelectorAll("body :not(.own-line)")]
+    .filter((el) => {
+      const style = getComputedStyle(el);
+      if (style.textOverflow !== "ellipsis" && style.webkitLineClamp === "none") return false;
+      if (!el.textContent.trim() || !el.checkVisibility() || el.clientWidth < 2) return false;
+      return el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
+    })
+    .map((el) => el.textContent.trim());
   // One explicit action on a screen: the filled buttons seen at once. A sheet is a screen of its own.
   const actions = [...document.querySelectorAll("main .btn-primary")]
     .filter((button) => {
@@ -247,6 +256,7 @@ function pageChecks() {
     bars,
     actions,
     spilled: [...new Set(spilled)],
+    cut: [...new Set(cut)],
     overflowX: root.scrollWidth > root.clientWidth + 1 ? root.scrollWidth - root.clientWidth : 0,
     sizes: [...sizes].sort(),
     fonts: [...fonts],
@@ -998,12 +1008,13 @@ async function openPlanRow(page, id) {
   return row;
 }
 
-/** One of the plan's settings, in its sheet over the list of them. */
+/** One of the plan's settings: its line in the unfolded list, then its sheet, the only one open. */
 async function openPlanSetting(page, id) {
-  if (!(await page.locator(`#plan-${id}`).count())) await page.locator("#plan-settings > button").click();
+  await openPlanRow(page, "settings");
   await page.locator(`#plan-${id} > button`).click();
   const sheet = page.locator("[role=dialog]").last();
   await sheet.locator(".btn-primary").waitFor();
+  if ((await page.locator("[role=dialog]").count()) !== 1) throw new Error("a sheet of the plan's settings lies over another");
   return sheet;
 }
 
@@ -1124,12 +1135,12 @@ async function pathWalk(page, shot) {
   if (named.postDataJSON().level !== null) throw new Error("the level chosen was not sent");
   await closeTopSheet(page, "#plan-steps > div > button", () => page.keyboard.press("Escape"));
   await page.locator("#plan-steps > summary").click();
-  // The settings are sheets over the page: nothing on it moves (owner, 2026-12-26: open in the page they were bulky).
-  await page.locator("#plan-settings > button").scrollIntoViewIfNeeded();
-  const before = await place();
-  await page.locator("#plan-settings > button").click();
-  await page.locator("#plan-pace").waitFor();
+  // Only the short list unfolds on the page; each setting is one sheet over it, and nothing moves (owner, 2026-12-26).
+  await openPlanRow(page, "settings");
+  await page.locator("#plan-settings").scrollIntoViewIfNeeded();
   await check("settings");
+  await page.locator("#plan-pace > button").scrollIntoViewIfNeeded();
+  const before = await place();
   // Another time a day plans the day anew, at the tap and right under it.
   await openPlanSetting(page, "pace");
   if (`${await place()}` !== `${before}`) throw new Error("the page moved under its settings");
@@ -1164,7 +1175,7 @@ async function pathWalk(page, shot) {
   await openPlanSetting(page, "topics");
   if (!(await chosen.allTextContents()).some((name) => name.trim() === "Chess") || (await chosen.count()) !== 5) throw new Error("the topic typed was lost with the sheet");
   await closeTopSheet(page, "#plan-topics > button", () => page.keyboard.press("Escape"));
-  await closeTopSheet(page, "#plan-settings > button", () => page.keyboard.press("Escape"));
+  await page.locator("#plan-settings > summary").click();
   const done = () => page.locator("[role=progressbar]").getAttribute("aria-valuenow");
   await page.locator(".filter-chip").nth(1).click();
   await page.locator("#path-where").waitFor();
@@ -2933,6 +2944,7 @@ function summarize(report, failures) {
     const checks = [entry, entry.card, entry.open, entry.run?.menu, entry.run?.shop, entry.run?.checks, entry.slope?.checks, ...Object.values(entry.walk ?? {})].filter(Boolean);
     for (const check of checks) {
       for (const label of check.spilled) problems.push(`${entry.tag}: the button "${label}" leaves its row`);
+      for (const text of check.cut) problems.push(`${entry.tag}: cut off with "…": ${text}`);
       if (check.overflowX) problems.push(`${entry.tag}: horizontal scroll by ${check.overflowX}px`);
       for (const problem of new Set(check.bars ?? [])) problems.push(`${entry.tag}: the floating bar, ${problem}`);
       const offScale = check.sizes.filter((size) => !TYPE_SCALE.has(size) && !GAME_TYPE_SCALE.has(size));

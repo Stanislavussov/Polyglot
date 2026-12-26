@@ -8,7 +8,7 @@
       :class="{ 'is-dragging': dragging }"
     >
       <div class="flex h-16 items-center gap-2 px-3">
-        <div class="sb-label min-w-0 flex-1"><HomeLink class="w-fit max-w-full gap-2.5 pl-2" mark-size="size-8" @home="navigate('translate')" /></div>
+        <div class="sb-label min-w-0 flex-1"><HomeLink class="w-fit max-w-full gap-2.5 pl-2" mark-size="size-8" stacked @home="navigate('translate')" /></div>
         <SidebarTip :text="collapsed ? t('web.nav.expandMenu') : t('web.nav.collapseMenu')" :collapsed="collapsed">
           <button
             type="button"

@@ -5,13 +5,10 @@
 
 @layer base {
   :root {
-    --text-sm: 1.0625rem;
+    --text-sm: 1rem;
     --leading-sm: 1.5rem;
-    --text-base: 1.1875rem;
+    --text-base: 1.125rem;
     --leading-base: 1.75rem;
-    --text-xl: 1.375rem;
-    --text-2xl: 1.625rem;
-    --text-3xl: 2rem;
   }
 
   /* Classic scrollbars (macOS with a mouse, Windows) come and go as a card loads; without a reserved
@@ -369,15 +366,18 @@
     }
   }
 
+  /* One line of the learner's or an author's own text, cut when long: a press on it opens it whole. The words of the
+     interface wrap instead, and the visual audit reports any of them that is cut. */
+  .own-line {
+    @apply truncate;
+  }
+
   /* The screen of a game being played: text a step smaller than on the pages, so it leaves the room to the game. */
   .game-type {
     --text-sm: 0.9375rem;
     --leading-sm: 1.375rem;
     --text-base: 1.0625rem;
     --leading-base: 1.625rem;
-    --text-xl: 1.25rem;
-    --text-2xl: 1.5rem;
-    --text-3xl: 1.875rem;
     @apply text-base;
   }
 

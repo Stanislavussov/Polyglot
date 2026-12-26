@@ -4,8 +4,9 @@
  * just less usual: a learner who is right and is told otherwise stops believing the test. The words around the gap are
  * simpler than what is asked, so a learner fails on that and on nothing else.
  *
- * Kinds: `w` a word, `c` a collocation, `p` a phrase or idiom, `g` grammar. Two thirds are not grammar on purpose: four
- * gaps on tenses alone read as a school exam and say little about the words a learner has (owner, 2026-12-25).
+ * Kinds: `w` a word, `c` a collocation, `p` a phrase or idiom, `g` grammar. Up to B1 two thirds are not grammar on
+ * purpose: gaps on tenses alone read as a school exam and say little about the words a learner has (owner, 2026-12-25).
+ * At B2 and C1 half are constructions, the hardest one last: with fewer, words alone passed C1 (owner, 2026-12-26).
  */
 import { CEFR_LEVELS, type CefrLevel } from "../../shared/cefr.js";
 
@@ -45,15 +46,15 @@ B1|g|If it ___ tomorrow, we'll stay at home.|rains|will rain|rained
 B2|w|The meeting was ___ until next week because the manager was ill.|postponed|dismissed|fulfilled
 B2|g|If I ___ about the meeting, I would have come.|had known|have known|would know
 B2|p|I'm not joking, and I'm not pulling your ___.|leg|arm|nose
-B2|w|He never admits he's wrong. He's so ___.|stubborn|generous|reliable
+B2|g|By the time we got there, the film ___ for half an hour.|had been running|has been running|is running
 B2|c|The new law will ___ into effect in May.|come|get|make
-B2|g|I'm not used to ___ up so early.|getting|get|got
-C1|w|The rule is so ___ that everyone understands it differently.|ambiguous|explicit|thorough
+B2|g|The brakes don't work. I must have the car ___ before the trip.|repaired|repair|to repair
+C1|w|His excuse wasn't very ___: nobody believed him.|plausible|gullible|eligible
 C1|g|Hardly ___ the house when it began to rain.|had we left|we had left|have we left
 C1|p|He often exaggerates, so take his stories with a pinch of ___.|salt|sugar|pepper
-C1|w|His excuse wasn't very ___: nobody believed him.|plausible|gullible|eligible
-C1|c|The company has to ___ with strict safety rules.|comply|obey|adhere
 C1|g|I'd rather you ___ anyone about this.|didn't tell|won't tell|to not tell
+C1|c|The company has to ___ with strict safety rules.|comply|obey|adhere
+C1|g|___ it not been for your help, we would have failed.|Had|If|Should
 `,
   de: `
 A1|w|Ich habe Hunger. Ich möchte etwas ___.|essen|lesen|tragen
@@ -75,17 +76,17 @@ B1|w|Die Schuhe sind mir zu klein. Ich möchte sie ___.|umtauschen|umziehen|umst
 B1|c|Wir müssen heute eine Entscheidung ___.|treffen|machen|geben
 B1|g|Ich interessiere mich ___ Musik.|für|an|über
 B2|w|Die Sitzung wurde auf nächste Woche ___.|verschoben|versäumt|verzichtet
-B2|g|___ es stark regnete, gingen wir spazieren.|Obwohl|Trotz|Trotzdem
+B2|g|Wenn du mich angerufen ___, wäre ich sofort gekommen.|hättest|hast|würdest
 B2|p|Viel Erfolg morgen, ich drücke dir die ___!|Daumen|Hände|Finger
-B2|w|Er gibt nie zu, dass er unrecht hat. Er ist sehr ___.|stur|großzügig|zuverlässig
+B2|g|Das ist der Kollege, ___ Frau bei uns im Büro arbeitet.|dessen|deren|der
 B2|c|Das neue Gesetz tritt im Mai in ___.|Kraft|Macht|Stärke
-B2|g|Je länger ich hier wohne, ___ besser gefällt es mir.|desto|als|so
-C1|w|Die Regel ist so ___ formuliert, dass jeder sie anders versteht.|missverständlich|eindeutig|anschaulich
+B2|g|Die gestern ___ Briefe liegen auf dem Tisch.|geschriebenen|schreibenden|geschrieben
+C1|w|Seine Ausrede war nicht ___: Niemand hat sie geglaubt.|glaubwürdig|gutgläubig|gläubig
 C1|g|Der Minister sagte, er ___ davon nichts gewusst.|habe|sei|werde
 C1|p|Er hat die Nachteile ___ genommen, ohne zu protestieren.|in Kauf|in Acht|zu Rate
-C1|w|Seine Ausrede war nicht ___: Niemand hat sie geglaubt.|glaubwürdig|gutgläubig|gläubig
-C1|c|Seine Aussage stellt das ganze Projekt ___ Frage.|in|zur|auf
-C1|g|Die Aufgabe ist bis morgen ___.|zu erledigen|erledigen|erledigend
+C1|g|Die bis morgen ___ Aufgaben sind alle schwer.|zu erledigenden|zu erledigen|erledigenden
+C1|c|Der Vorschlag ist auf Ablehnung ___.|gestoßen|gekommen|gefallen
+C1|g|So etwas hätte nie passieren ___.|dürfen|gedurft|durften
 `,
   fr: `
 A1|w|J'ai faim. Je veux ___ quelque chose.|manger|lire|porter
@@ -109,15 +110,15 @@ B1|g|C'est le livre ___ je t'ai parlé.|dont|que|où
 B2|w|La réunion a été ___ à la semaine prochaine.|reportée|rapportée|emportée
 B2|g|Si tu m'avais prévenu, je ___ venu.|serais|aurais|serai
 B2|p|Je n'ai pas encore décidé. La nuit porte ___.|conseil|secours|réponse
-B2|w|Il n'admet jamais qu'il a tort. Il est vraiment ___.|têtu|généreux|fiable
-B2|c|La nouvelle loi entrera en ___ au mois de mai.|vigueur|force|pouvoir
 B2|g|Bien qu'il ___ malade, il est allé travailler.|soit|est|était
-C1|w|La règle est si ___ que chacun la comprend autrement.|ambiguë|explicite|limpide
-C1|g|Quoi qu'il ___, nous partirons demain.|arrive|arrivera|arrivait
-C1|p|Ne vends pas la peau de l'___ avant de l'avoir tué.|ours|âne|agneau
+B2|c|La nouvelle loi entrera en ___ au mois de mai.|vigueur|force|pouvoir
+B2|g|C'est une décision à ___ je n'ai pas participé.|laquelle|qui|quelle
 C1|w|Son excuse n'était guère ___ : personne n'y a cru.|crédible|crédule|redevable
+C1|g|Il est parti sans que personne ne s'en ___.|aperçoive|aperçoit|apercevra
+C1|p|Ne vends pas la peau de l'___ avant de l'avoir tué.|ours|âne|agneau
+C1|g|Selon la presse, le ministre ___ déjà démissionné.|aurait|ait|serait
 C1|c|Ses paroles remettent tout le projet en ___.|cause|faute|compte
-C1|g|Je crains qu'il ne ___ trop tard.|soit|est|sera
+C1|g|C'est le collègue sur l'aide ___ je comptais le plus.|duquel|dont|lequel
 `,
   es: `
 A1|w|Tengo hambre. Quiero ___ algo.|comer|leer|llevar
@@ -141,15 +142,15 @@ B1|g|Llevo tres años ___ español.|estudiando|estudiar|estudiado
 B2|w|La reunión se ha ___ hasta la semana que viene.|aplazado|despedido|cumplido
 B2|g|Si lo ___ sabido, habría venido antes.|hubiera|había|habría
 B2|p|No me tomes el ___, que hablo en serio.|pelo|brazo|ojo
-B2|w|Nunca admite que se equivoca. Es muy ___.|terco|generoso|fiable
-B2|c|La nueva ley entrará en ___ en mayo.|vigor|fuerza|valor
 B2|g|Me pidió que le ___ dinero.|prestara|prestaba|prestaría
-C1|w|La norma es tan ___ que cada uno la entiende a su manera.|ambigua|explícita|tajante
+B2|c|La nueva ley entrará en ___ en mayo.|vigor|fuerza|valor
+B2|g|Se me ___ las llaves en casa.|olvidaron|olvidó|olvidé
+C1|w|Su excusa no era nada ___: nadie le creyó.|verosímil|crédula|susceptible
 C1|g|De ___ sabido, no habría dicho nada.|haberlo|habiéndolo|haya
 C1|p|Se fue por las ___ y no contestó a la pregunta.|ramas|hojas|raíces
-C1|w|Su excusa no era nada ___: nadie le creyó.|verosímil|crédula|susceptible
-C1|c|Sus palabras han ___ en entredicho todo el proyecto.|puesto|hecho|dado
 C1|g|No es que no ___ ir, es que no puedo.|quiera|querer|querré
+C1|c|Sus palabras han ___ en entredicho todo el proyecto.|puesto|hecho|dado
+C1|g|Me habría gustado que me lo ___ antes.|hubieras dicho|habrías dicho|has dicho
 `,
   it: `
 A1|w|Ho fame. Voglio ___ qualcosa.|mangiare|leggere|portare
@@ -173,15 +174,15 @@ B1|g|È la ragazza di ___ ti ho parlato.|cui|che|quale
 B2|w|La riunione è stata ___ alla settimana prossima.|rimandata|ricordata|rinunciata
 B2|g|Se me lo avessi detto, ___ venuto.|sarei|avrei|sarò
 B2|p|Non prendermi in ___, dico sul serio!|giro|gioco|aria
-B2|w|Non ammette mai di avere torto. È proprio ___.|testardo|generoso|affidabile
-B2|c|La nuova legge entrerà in ___ a maggio.|vigore|forza|potere
 B2|g|Benché ___ stanco, è uscito.|fosse|era|sarebbe
-C1|w|La norma è così ___ che ognuno la interpreta a modo suo.|ambigua|esplicita|inequivocabile
-C1|g|Se solo me l'___ detto prima!|avessi|abbia|avresti
-C1|p|Non menare il can per l'___: rispondi alla domanda!|aia|aria|orto
+B2|c|La nuova legge entrerà in ___ a maggio.|vigore|forza|potere
+B2|g|Mi aveva promesso che ___, ma non si è visto.|sarebbe venuto|verrebbe|venga
 C1|w|La sua scusa era poco ___: nessuno gli ha creduto.|credibile|credula|suscettibile
-C1|c|Bisogna ___ conto di tutti i dettagli.|tenere|prendere|mettere
+C1|g|___ la porta, si accorse di non avere le chiavi.|Chiusa|Chiuso|Chiudere
+C1|p|Non menare il can per l'___: rispondi alla domanda!|aia|aria|orto
 C1|g|___ io insista, lui dice sempre di no.|Per quanto|Dato che|Siccome
+C1|c|Le sue parole hanno ___ in discussione tutto il progetto.|messo|fatto|dato
+C1|g|Avrei preferito che tu me lo ___ subito.|dicessi|dica|diresti
 `,
   pt: `
 A1|w|Estou com fome. Quero ___ alguma coisa.|comer|ler|vestir
@@ -205,15 +206,15 @@ B1|g|Se eu tivesse tempo, ___ mais.|leria|lerei|leio
 B2|w|A reunião foi ___ para a semana que vem.|adiada|demitida|cumprida
 B2|g|Se eu ___ sabido, teria vindo antes.|tivesse|tinha|teria
 B2|p|Ele não apareceu e me deixou na ___.|mão|perna|cabeça
-B2|w|Ele nunca admite que está errado. É muito ___.|teimoso|generoso|confiável
-B2|c|A nova lei entra em ___ em maio.|vigor|força|poder
 B2|g|Quando você ___ em casa amanhã, me ligue.|chegar|chega|chegou
-C1|w|A norma é tão ___ que cada um a entende de um jeito.|ambígua|explícita|inequívoca
+B2|c|A nova lei entra em ___ em maio.|vigor|força|poder
+B2|g|Embora ___ cansado, ele foi trabalhar.|estivesse|estava|estaria
+C1|w|A desculpa dele não era nada ___: ninguém acreditou.|verossímil|crédula|suscetível
 C1|g|Por mais que eu ___, ele não muda de ideia.|insista|insistindo|insistirei
 C1|p|Ele só ficou enchendo ___ e não respondeu à pergunta.|linguiça|sopa|queijo
-C1|w|A desculpa dele não era nada ___: ninguém acreditou.|verossímil|crédula|suscetível
-C1|c|É preciso ___ em conta todos os detalhes.|levar|fazer|dar
 C1|g|É melhor vocês ___ agora, antes que seja tarde.|saírem|saiam|sairão
+C1|c|As palavras dele ___ em xeque todo o projeto.|puseram|fizeram|deram
+C1|g|___ a sua ajuda, não teríamos conseguido.|Não fosse|Não seja|Não seria
 `,
   ru: `
 A1|w|Я хочу есть. Давай купим ___.|хлеб|книгу|стул
@@ -235,17 +236,17 @@ B1|w|Ботинки мне малы. Я хочу их ___.|обменять|об
 B1|c|Сегодня нам нужно ___ решение.|принять|сделать|взять
 B1|g|Это дом, в ___ я вырос.|котором|который|которого
 B2|w|Собрание ___ на следующую неделю.|перенесли|перебили|пересадили
-B2|g|___ домой, он сразу лёг спать.|Придя|Пришедшего|Пришёл
+B2|g|___ домой, он сразу лёг спать.|Придя|Приходя|Пришёл
 B2|p|Я не шучу и не вожу тебя за ___.|нос|ухо|руку
-B2|w|Он никогда не признаёт, что неправ. Он очень ___.|упрямый|щедрый|надёжный
+B2|g|Письмо, ___ вчера, так и не дошло.|отправленное|отправившее|отправляемое
 B2|c|Новый закон ___ в силу в мае.|вступит|придёт|встанет
-B2|g|Билеты были ___ ещё вчера.|куплены|купили|купив
-C1|w|Правило сформулировано так ___, что каждый понимает его по-своему.|расплывчато|однозначно|наглядно
+B2|g|Мне ___ рассказать об этом: все уехали.|некому|никому|никого
+C1|w|Его отговорка была совсем не ___: никто не поверил.|правдоподобной|доверчивой|легковерной
 C1|g|Зря ты ему сказал: не ___ этого делать.|следовало|довелось|удалось
 C1|p|Он пропустил мои слова мимо ___.|ушей|глаз|рук
-C1|w|Его отговорка была совсем не ___: никто не поверил.|правдоподобной|доверчивой|легковерной
-C1|c|Его слова ___ под сомнение весь проект.|ставят|кладут|ведут
 C1|g|Он говорил так тихо, что я ___ расслышал его слова.|едва|чуть не|вряд ли
+C1|c|Его слова ___ под сомнение весь проект.|ставят|кладут|ведут
+C1|g|___ я об этом раньше, я бы не пришёл.|Знай|Знать|Зная
 `,
   uk: `
 A1|w|Я хочу їсти. Купімо ___.|хліб|книжку|стілець
@@ -267,17 +268,17 @@ B1|w|Черевики мені замалі. Я хочу їх ___.|обміня�
 B1|c|Сьогодні нам треба ___ рішення.|ухвалити|зробити|взяти
 B1|g|Це будинок, у ___ я виріс.|якому|який|якого
 B2|w|Збори ___ на наступний тиждень.|перенесли|перебили|пересадили
-B2|g|___ додому, він одразу ліг спати.|Прийшовши|Прийшов|Прийти
+B2|g|___ додому, він одразу ліг спати.|Прийшовши|Приходячи|Прийшов
 B2|p|Я не жартую і не воджу тебе за ___.|ніс|вухо|руку
-B2|w|Він ніколи не визнає, що помилився. Він дуже ___.|впертий|щедрий|надійний
+B2|g|Лист, ___ вчора, так і не дійшов.|надісланий|надіславши|надсилаючи
 B2|c|Новий закон набуде ___ у травні.|чинності|влади|уваги
-B2|g|Незважаючи ___ дощ, ми пішли гуляти.|на|від|до
-C1|w|Правило сформульоване так ___, що кожен розуміє його по-своєму.|розпливчасто|однозначно|наочно
+B2|g|Мені ___ про це розповісти: усі поїхали.|нікому|ніхто|нікого
+C1|w|Його відмовка була зовсім не ___: ніхто не повірив.|правдоподібною|довірливою|легковірною
 C1|g|Даремно ти йому сказав: не ___ цього робити.|слід було|довелося|вдалося
 C1|p|Він пропустив мої слова повз ___.|вуха|очі|руки
-C1|w|Його відмовка була зовсім не ___: ніхто не повірив.|правдоподібною|довірливою|легковірною
-C1|c|Його слова ___ під сумнів увесь проєкт.|ставлять|кладуть|ведуть
 C1|g|Він говорив так тихо, що я ___ розчув його слова.|ледве|мало не|навряд чи
+C1|c|Його слова ___ під сумнів увесь проєкт.|ставлять|кладуть|ведуть
+C1|g|Хоч ___ він старався, нічого не виходило.|як|що|хто
 `,
   cs: `
 A1|w|Mám hlad. Chci něco ___.|jíst|číst|nosit
@@ -301,15 +302,15 @@ B1|g|Těším se ___ víkend.|na|za|o
 B2|w|Schůzku jsme ___ na příští týden.|přesunuli|přerušili|přesvědčili
 B2|g|Kdybys mi to včera ___, přišel bych.|řekl|řekneš|říct
 B2|p|Nedělám si legraci, netahám tě za ___.|nos|ucho|ruku
-B2|w|Nikdy nepřizná, že nemá pravdu. Je hrozně ___.|tvrdohlavý|štědrý|spolehlivý
+B2|g|Nemám ___ psát, půjč mi pero.|čím|čeho|čemu
 B2|c|Nový zákon vstoupí v ___ v květnu.|platnost|sílu|moc
-B2|g|___ byl unavený, šel do práce.|Ačkoli|Navzdory|Přesto
-C1|w|Pravidlo je tak ___, že si ho každý vykládá po svém.|nejednoznačné|výstižné|srozumitelné
-C1|g|Projekt byl ukončen pro ___ peněz.|nedostatek|nedostatku|nedostatkem
-C1|p|Pustil to jedním ___ dovnitř a druhým ven.|uchem|okem|ústy
+B2|g|Dům, ___ střechu opravují, je prázdný.|jehož|jejíž|který
 C1|w|Jeho výmluva nebyla moc ___: nikdo mu nevěřil.|věrohodná|důvěřivá|svědomitá
-C1|c|Musíme ___ v úvahu všechny podrobnosti.|vzít|dát|položit
-C1|g|I ___ pršelo, koncert se uskuteční.|kdyby|aby|že
+C1|g|___ tebe, nezvládl bych to.|Nebýt|Nebyl|Nebude
+C1|p|Pustil to jedním ___ dovnitř a druhým ven.|uchem|okem|ústy
+C1|g|Odešel, aniž by ___.|se rozloučil|se nerozloučil|se rozloučit
+C1|c|Vláda musí ___ rázné kroky.|podniknout|pořídit|pronést
+C1|g|Hrad postavili před dvěma ___ lety.|sty|set|stě
 `,
   pl: `
 A1|w|Jestem głodny. Chcę coś ___.|zjeść|przeczytać|ubrać
@@ -331,17 +332,17 @@ B1|w|Te buty są na mnie za małe. Chcę je ___.|wymienić|przeprowadzić|odwoł
 B1|c|Dzisiaj musimy ___ decyzję.|podjąć|zrobić|wziąć
 B1|g|Interesuję się ___.|muzyką|muzykę|muzyki
 B2|w|Zebranie ___ na przyszły tydzień.|przełożono|przerwano|przekonano
-B2|g|___ był zmęczony, poszedł do pracy.|Chociaż|Pomimo|Jednak
+B2|g|Nie sądzę, ___ miał rację.|żeby|gdyby|jakby
 B2|p|Nie żartuję i nie nabijam cię w ___.|butelkę|szklankę|beczkę
-B2|w|Nigdy nie przyzna, że nie ma racji. Jest bardzo ___.|uparty|hojny|rzetelny
+B2|g|To kolega, ___ siostrę znam ze szkoły.|którego|którą|który
 B2|c|Nowa ustawa wejdzie w ___ w maju.|życie|siłę|moc
-B2|g|Im więcej czytam, ___ więcej rozumiem.|tym|niż|jak
-C1|w|Przepis jest tak ___, że każdy rozumie go inaczej.|niejasny|jednoznaczny|czytelny
-C1|g|Projekt zamknięto wobec ___ pieniędzy.|braku|brak|brakiem
-C1|p|Puścił moje słowa mimo ___.|uszu|oczu|rąk
+B2|g|List, ___ wczoraj, jeszcze nie doszedł.|wysłany|wysyłający|wysławszy
 C1|w|Jego wymówka nie była zbyt ___: nikt mu nie uwierzył.|wiarygodna|łatwowierna|sumienna
-C1|c|Trzeba ___ pod uwagę wszystkie szczegóły.|wziąć|dać|położyć
+C1|g|___ twoja pomoc, nie dalibyśmy rady.|Gdyby nie|Oby nie|Skoro nie
+C1|p|Puścił moje słowa mimo ___.|uszu|oczu|rąk
 C1|g|Niepotrzebnie mu to powiedziałeś: nie ___ tego robić.|trzeba było|udało się|dało się
+C1|c|Jego słowa ___ cały projekt pod znakiem zapytania.|stawiają|kładą|robią
+C1|g|Przyszła z ___ dzieci.|pięciorgiem|pięcioma|pięcioro
 `,
   kk: `
 A1|w|Қарным ашты. ___ жегім келеді.|Нан|Кітап|Орындық
@@ -364,16 +365,16 @@ B1|c|Бүгін біз шешім ___ керек.|қабылдауымыз|қо�
 B1|g|Кеше жаңбыр жауды, ___ біз үйде қалдық.|сондықтан|өйткені|себебі
 B2|w|Жиналыс келесі аптаға ___.|шегерілді|бұзылды|жеңілді
 B2|g|Егер сен айтқан ___, мен келер едім.|болсаң|болсам|болдың
-B2|p|Оның көңілі ___ тұр, ешкіммен сөйлескісі келмейді.|түсіп|өсіп|толып
-B2|w|Ол қателескенін ешқашан мойындамайды. Ол өте ___.|қыңыр|жомарт|мейірімді
-B2|c|Жаңа заң мамыр айында күшіне ___.|енеді|шығады|түседі
+B2|p|Оның көңіл күйі ___ тұр, ешкіммен сөйлескісі келмейді.|түсіп|өсіп|толып
 B2|g|Шаршағанына ___, ол жұмысқа кетті.|қарамастан|қарсы|дейін
-C1|w|Ереже өте ___ жазылған, әркім оны өзінше түсінеді.|бұлыңғыр|анық|айқын
-C1|g|Сен ___, біз ешқайда бармаймыз.|келмейінше|келген сайын|келгелі
-C1|p|Ол бәрін қас пен ___ арасында бітірді.|көздің|қолдың|сөздің
+B2|c|Жаңа заң мамыр айында күшіне ___.|енеді|шығады|түседі
+B2|g|Ол ертең ___ айтты.|келетінін|келетін|келгенді
 C1|w|Оның сылтауы ___ емес еді: оған ешкім сенбеді.|нанымды|сенгіш|аңғал
-C1|c|Ақша жетіспегендіктен жоба ___ қалды.|аяқсыз|қолсыз|тілсіз
+C1|g|Сен ___, біз ертең ешқайда бармаймыз.|келмейінше|келген сайын|келгелі
+C1|p|Ол бәрін қас пен ___ арасында бітірді.|көздің|қолдың|сөздің
 C1|g|Ол бәрін біле ___, үндемеді.|тұра|бере|ала
+C1|c|Ақша жетіспегендіктен жоба ___ қалды.|аяқсыз|қолсыз|тілсіз
+C1|g|Көмектесу ___ тұрсын, ол хабарласқан да жоқ.|былай|олай|бұлай
 `,
 };
 

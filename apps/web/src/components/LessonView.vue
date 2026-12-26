@@ -67,7 +67,7 @@
             <button type="button" class="card flex w-full min-w-0 items-center gap-3 !p-4 text-left state-layer" :disabled="opening === item.id" @click="open(item.id)">
               <LangFlag :code="item.lang" class="shrink-0" />
               <span class="min-w-0 flex-1">
-                <span class="block truncate text-base font-semibold">{{ formatDate(item.startedAt) }}</span>
+                <span class="block break-words text-base font-semibold">{{ formatDate(item.startedAt) }}</span>
                 <span v-if="item.mistakeCount > 0" class="block text-sm text-ink-muted">{{ t("web.talk.historyMistakes", { count: item.mistakeCount }) }}</span>
               </span>
               <ChevronRight class="size-5 shrink-0 text-ink-muted" aria-hidden="true" />

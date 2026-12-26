@@ -9,16 +9,16 @@ const config: Config = {
       borderRadius: { "3xl": "1.75rem" },
       // text-primary reads primary-text: the fill blue is too dark for text on the dark theme.
       textColor: { primary: { DEFAULT: "var(--color-primary-text)" } },
-      // The whole type scale: 17 captions, 19 body, 22 titles, 26/32 display; lg is deliberately unused.
-      // The sizes are variables of src/styles/tailwind.css, because a game being played has a smaller set (.game-type).
-      // xs is the navigation bar label (13, one up from M3's 12: five of them share a phone's width) and nothing else.
+      // The whole type scale: 16 captions, 18 body, 20 titles, 24/30 display; lg is deliberately unused.
+      // The two reading sizes are variables of src/styles/tailwind.css, because a game being played has a smaller set (.game-type).
+      // xs is M3's 12px navigation bar label and nothing else.
       fontSize: {
-        xs: ["0.8125rem", { lineHeight: "1rem" }],
+        xs: ["0.75rem", { lineHeight: "1rem" }],
         sm: ["var(--text-sm)", { lineHeight: "var(--leading-sm)" }],
         base: ["var(--text-base)", { lineHeight: "var(--leading-base)" }],
-        xl: ["var(--text-xl)", { lineHeight: "1.75rem" }],
-        "2xl": ["var(--text-2xl)", { lineHeight: "2rem" }],
-        "3xl": ["var(--text-3xl)", { lineHeight: "2.25rem" }],
+        xl: ["1.25rem", { lineHeight: "1.75rem" }],
+        "2xl": ["1.5rem", { lineHeight: "2rem" }],
+        "3xl": ["1.875rem", { lineHeight: "2.25rem" }],
       },
       colors: {
         canvas: "var(--color-canvas)",

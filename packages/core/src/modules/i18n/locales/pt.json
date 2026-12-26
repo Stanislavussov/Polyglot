@@ -1989,7 +1989,6 @@
   "web.path.level.mine": "Seu nível atual",
   "web.path.level.mineHint": "O plano leva um nível acima. Não tem certeza do nível? Faça o teste.",
   "web.path.level.change": "Mudar o nível ou a meta",
-  "web.path.goal": "Meta: {level}",
   "web.path.arrival": "Nesse ritmo, por volta de {date}",
   "web.path.change": "Nível, meta e ritmo",
   "web.path.changeShort": "Nível e tempo por dia",

@@ -22,7 +22,7 @@
         <DropdownMenuRadioGroup :model-value="code">
           <DropdownMenuRadioItem v-for="option in options" :key="option" :value="option" :class="MENU_ITEM" @select="pick(option)">
             <Shuffle v-if="option === ALL_LANGUAGES" class="size-4 shrink-0" aria-hidden="true" /><LangFlag v-else :code="option" />
-            <span class="min-w-0 flex-1 truncate">{{ nameOf(option) }}</span>
+            <span class="min-w-0 flex-1 break-words">{{ nameOf(option) }}</span>
             <Check :class="['size-4 shrink-0', option !== code && 'invisible']" aria-hidden="true" />
           </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>

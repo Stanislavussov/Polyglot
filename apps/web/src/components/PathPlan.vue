@@ -37,7 +37,6 @@
   <article class="card !py-2">
     <PathSummary :plan="plan" @pace="(minutes) => emit('save', { lang, minutes })" />
     <CardFold id="plan-steps" class="py-1" plain :icon="Mountain" :label="t('web.path.program', { level: plan.level })" :open="!current">
-      <p class="text-base text-ink-muted">{{ level.title }}.<template v-if="!plan.short"> {{ t("web.path.goal", { level: plan.goal }) }}</template></p>
       <button type="button" class="inline-flex min-h-11 items-center text-left text-base text-ink-muted underline underline-offset-4 hover:text-ink" @click="paceOpen = true">{{ t(plan.short ? "web.path.changeShort" : "web.path.level.change") }}</button>
       <template v-if="!current">
         <p role="status" class="mt-3 text-base font-semibold">{{ t("web.path.stepsDone") }}</p>

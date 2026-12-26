@@ -1989,7 +1989,6 @@
   "web.path.level.mine": "Vaše současná úroveň",
   "web.path.level.mineHint": "Plán vede o stupeň výš. Nejste si úrovní jistí? Udělejte si test.",
   "web.path.level.change": "Změnit úroveň nebo cíl",
-  "web.path.goal": "Cíl: {level}",
   "web.path.arrival": "Tímto tempem přibližně {date}",
   "web.path.change": "Úroveň, cíl a tempo",
   "web.path.changeShort": "Úroveň a čas na den",
