@@ -112,5 +112,5 @@ The owner put this aside on 2026-12-23 and lifted that the same day: **publish i
 3. Package: `pnpm --filter @polyglot/extension package` → `dist/polyglot-chrome.zip`.
 4. Everything for the store page is in `apps/extension/store/`. The owner uploads it from their developer account.
 5. After approval put the store link into `apps/web/src/lib/extension-store.ts`. Until then the website shows
-   no menu item and no install page. Add the release note in that change.
+   no menu item and no install page, and the landing page (since 2026-12-25) says "Coming soon". Add the release note in that change.
 6. Other stores (Firefox, Edge, Safari) come later.

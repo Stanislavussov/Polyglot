@@ -100,7 +100,8 @@ The tiles of the Games and Activities pages (`LearnTiles`) show a moment of each
 (`styles/picture.css`): dulled tones, paper and one gold accent, no toys or emoji, kids mode included. A new mode needs one. Games are drawn from the game's own parts, so they follow the game;
 the learner's monster is in both, small outside the games. Only the two painted in a canvas are photos, `public/games/run.webp` and
 `slope.webp`: a 16:9 picture of the stage with the texts hidden, muted by `.photo`,
-taken anew when its look changes.
+taken anew when its look changes. The landing page draws the same
+pictures, so a picture that loads a new file from `public/` needs a link to it in `apps/landing/public/` and a line in `deploy/Dockerfile.landing`.
 
 ## Type scale — the only allowed sizes
 

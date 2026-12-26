@@ -1,11 +1,14 @@
 ---
-import { MessageSquareQuote, MonitorPlay, Newspaper, WandSparkles } from "lucide-vue-next";
+import ActivityPicture from "../../../web/src/components/ActivityPicture.vue";
+import GamePicture from "../../../web/src/components/GamePicture.vue";
 import MonsterThinking from "../../../web/src/components/MonsterThinking.vue";
-import ShapeIcon from "../../../web/src/components/ShapeIcon.vue";
+import { EXTENSION_STORE_URL } from "../../../web/src/lib/extension-store";
 import BigMonster from "../components/BigMonster.astro";
 import Card from "../components/Card.astro";
+import ExtensionPicture from "../components/ExtensionPicture.astro";
 import Flag from "../components/Flag.astro";
 import HeroCard from "../components/HeroCard.astro";
+import PhotoPicture from "../components/PhotoPicture.astro";
 import SignInWith from "../components/SignInWith.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import { SITE_URL, TELEGRAM_URL, WEB_APP_URL } from "../links";
@@ -16,11 +19,23 @@ const steps = [
   { mood: "bike", hue: "green", title: "Meet them again", text: "Saved words come round for review. The ones you find hard come round more often." },
 ] as const;
 
-const sources = [
-  { icon: MonitorPlay, lobes: 8, hue: "red", title: "Videos", text: "Paste a YouTube link and learn the phrases from it." },
-  { icon: Newspaper, lobes: 4, hue: "blue", title: "Articles", text: "Take the useful words from anything you read online." },
-  { icon: WandSparkles, lobes: 12, hue: "violet", title: "Word picks", text: "Name a topic and get fresh words for it." },
-  { icon: MessageSquareQuote, lobes: 6, hue: "yellow", title: "Expressions", text: "Idioms and sayings native speakers use." },
+const activities = [
+  { page: "videos", title: "Videos", text: "Paste a YouTube link and learn the phrases from it." },
+  { page: "articles", title: "Articles", text: "Take the useful words from anything you read online." },
+  { page: "expressions", title: "Expressions", text: "Idioms and sayings native speakers use." },
+  { page: "pick", title: "Word picks", text: "Name a topic and get fresh words for it." },
+  { page: "grammar", title: "Grammar check", text: "Write a sentence, see what to fix and the rule behind it." },
+  { page: "mentor", title: "Mentor", text: "Ask anything about the language, in your own words." },
+] as const;
+
+// In the app's own order (GAMES in learn-modes.ts).
+const games = [
+  { page: "run", title: "Run by the phrase", text: "Run into the word that continues the English phrase." },
+  { page: "snake", title: "Word snake", text: "Swipe through the letters and build words." },
+  { page: "feed", title: "Feed the monster", text: "Catch the sweet with the right word before it lands." },
+  { page: "explain", title: "Explain it to the monster", text: "Describe a word in your own words, and the monster guesses it." },
+  { page: "slope", title: "Word slope", text: "Ride downhill and catch English words that go together." },
+  { page: "lock", title: "Crack the code", text: "Read the clues, find the only answer and open the lock." },
 ] as const;
 
 const languages = [
@@ -94,42 +109,65 @@ const structuredData = JSON.stringify({
     </ol>
   </section>
 
+  <section id="reading" class="section">
+    <h2 class="section-title">Stuck on a word? Ask right where you see it.</h2>
+    <p class="section-text">On a web page or on a menu, with no typing.</p>
+    <div class="mt-10 grid gap-4 lg:grid-cols-2">
+      <Card
+        id="extension"
+        title="Browser extension"
+        text="Select a word on the page you are reading and see what it means. One click saves it."
+      >
+        <ExtensionPicture />
+        <Fragment slot="after">
+          {
+            EXTENSION_STORE_URL ? (
+              <a href={EXTENSION_STORE_URL} class="btn-primary mt-5">Add to Chrome</a>
+            ) : (
+              <p class="mt-4 text-sm font-semibold">Coming soon to the Chrome Web Store.</p>
+            )
+          }
+        </Fragment>
+      </Card>
+      <Card
+        title="Text from a photo"
+        text="Snap a menu or a sign and read it in your language, right on the picture."
+      >
+        <PhotoPicture />
+      </Card>
+    </div>
+  </section>
+
   <section id="inside" class="section">
     <h2 class="section-title">Words from your life, not from a textbook.</h2>
     <p class="section-text">Learn from what you already watch, read and write.</p>
 
-    <div class="mt-10 grid gap-4 lg:grid-cols-2">
-      <Card hue="blue" title="Grammar check" text="Write a sentence, see what to fix and the rule behind it." mediaClass="grid grow items-center p-5 sm:min-h-64 sm:p-8">
-        <div class="rounded-2xl bg-surface p-5">
-          <p class="text-xl">
-            I <del class="text-danger decoration-2">am living</del> <ins class="font-semibold text-hue-green no-underline">have lived</ins> here since 2019.
-          </p>
-          <p class="mt-3 text-base text-ink-muted">It started in the past and is still true, so English uses the present perfect with “since”.</p>
-        </div>
-      </Card>
-
-      <Card hue="violet" title="Mentor" text="Ask anything about the language, in your own words." mediaClass="flex grow flex-col justify-center gap-3 p-5 sm:min-h-64 sm:p-8">
-        <p class="max-w-[85%] self-end rounded-2xl rounded-br-md bg-primary px-4 py-3 text-base text-primary-fg">
-          When is it <span lang="fr">depuis</span> and when <span lang="fr">pendant</span>?
-        </p>
-        <p class="max-w-[85%] self-start rounded-2xl rounded-bl-md bg-surface px-4 py-3 text-base">
-          <strong lang="fr">Depuis</strong> if it is still going on. <strong lang="fr">Pendant</strong> if it is over.
-        </p>
-      </Card>
-    </div>
-
-    <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {
-        sources.map((source) => (
-          <Card as="li" hue={source.hue} title={source.title} text={source.text} mediaClass="grid h-44 place-items-center">
-            <ShapeIcon hue={source.hue} lobes={source.lobes} class="size-28"><source.icon class="size-11" aria-hidden="true" /></ShapeIcon>
+        activities.map((activity) => (
+          <Card as="li" title={activity.title} text={activity.text}>
+            <ActivityPicture activity={activity.page} />
+          </Card>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section id="games" class="section">
+    <h2 class="section-title">Five free minutes? Play with your words.</h2>
+    <p class="section-text">Six games, and your saved words turn up in them too.</p>
+    <ul class="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+      {
+        games.map((game) => (
+          <Card as="li" compact title={game.title} text={game.text}>
+            <GamePicture game={game.page} />
           </Card>
         ))
       }
     </ul>
     <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-      <a href={WEB_APP_URL} class="btn-primary btn-large">Try them all for free</a>
-      <p class="max-w-sm text-sm text-ink-muted"><span class="font-semibold text-ink">No card needed.</span> All of these are open in your first week. After that, some need a paid plan.</p>
+      <a href={WEB_APP_URL} class="btn-primary btn-large">Try it all for free</a>
+      <p class="max-w-sm text-sm text-ink-muted"><span class="font-semibold text-ink">No card needed.</span> All of this is open in your first week. After that, some of it needs a paid plan.</p>
     </div>
   </section>
 
