@@ -22,7 +22,7 @@
         </SidebarTip>
       </div>
       <div class="min-h-0 flex-1 overflow-y-auto overflow-x-hidden"><NavList :page="page" :collapsed="collapsed" @navigate="navigate" /></div>
-      <UserMenu :active="page === 'extension' || page === 'promo'" :collapsed="collapsed" @navigate="navigate" />
+      <UserMenu :active="isMenuPage(page)" :collapsed="collapsed" @navigate="navigate" />
       <div
         class="group absolute inset-y-0 -right-1.5 z-20 w-3 cursor-col-resize"
         role="separator"
@@ -71,7 +71,7 @@
           </div>
           <!-- The dock's pages too: new learners looked for them here (owner, 2026-12-24). -->
           <div class="min-h-0 flex-1 overflow-y-auto"><NavList :page="page" @navigate="navigate" /></div>
-          <UserMenu :active="page === 'extension' || page === 'promo'" @navigate="navigate" @close="drawerOpen = false" />
+          <UserMenu :active="isMenuPage(page)" @navigate="navigate" @close="drawerOpen = false" />
         </DialogContent>
       </DialogPortal>
     </DialogRoot>
@@ -222,6 +222,7 @@ import FirstSteps from "./FirstSteps.vue";
 import FirstStepSheet from "./FirstStepSheet.vue";
 import ConnectExtensionView from "./ConnectExtensionView.vue";
 import DictionaryView from "./DictionaryView.vue";
+import DisclaimerView from "./DisclaimerView.vue";
 import ExpressionsView from "./ExpressionsView.vue";
 import GrammarCheckView from "./GrammarCheckView.vue";
 import HomeLink from "./HomeLink.vue";
@@ -314,6 +315,7 @@ const views = {
   ask: WordAskView,
   extension: ConnectExtensionView,
   promo: PromoView,
+  disclaimer: DisclaimerView,
   monster: MonsterView,
   friends: FriendsView,
   friend: FriendView,
@@ -321,6 +323,9 @@ const views = {
   path: PathView,
   pathHistory: PathHistoryView,
 } as const;
+
+/** The pages opened from the button at the foot of the menu, which is lit while one of them is open. */
+const isMenuPage = (name: PageName): boolean => ["extension", "promo", "disclaimer"].includes(name);
 
 function setTitle(target: PageName): void {
   document.title = `${t(PAGE_TITLE[target])} — Polyglot Monster`;

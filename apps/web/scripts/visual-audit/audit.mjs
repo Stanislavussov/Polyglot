@@ -110,6 +110,7 @@ export const PAGES = {
   send: "/dictionary/?sendTo=3",
   promo: "/promo/?code=SPRING",
   promoEntry: "/promo/",
+  disclaimer: "/disclaimer/",
   testlink: "/test/#audit",
 };
 

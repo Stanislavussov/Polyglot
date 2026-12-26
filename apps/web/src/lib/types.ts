@@ -561,6 +561,7 @@ export type PageName =
   | "ask"
   | "extension"
   | "promo"
+  | "disclaimer"
   | "monster"
   | "friends"
   | "friend"

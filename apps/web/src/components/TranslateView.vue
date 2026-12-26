@@ -1,5 +1,5 @@
 <template>
-  <section class="flex flex-1 flex-col">
+  <section>
     <!-- The page needs no visible title: the greeting and the box say what it is for. -->
     <h1 class="sr-only">{{ t("web.translate.title") }}</h1>
     <!-- One frame for all three modes: the action row, the greeting and then the box, so the box stays exactly where it
@@ -189,8 +189,6 @@
       <TranslateHistory :items="history" :key-of="wordKey" @open="openFromSheet" @forget="forget" @clear="clearHistory" />
     </BottomSheet>
     </template>
-    <!-- Last on the page and at the foot of a short one, so it is there to find without standing beside the answer. -->
-    <p class="mt-auto text-balance pt-10 text-center text-sm text-ink-muted">{{ t("web.translate.aiNote") }}</p>
   </section>
 </template>
 

@@ -40,6 +40,9 @@
           <DropdownMenuItem :class="menuItem" @select="report">
             <MessageSquarePlus class="size-4" aria-hidden="true" />{{ t("web.report.title") }}
           </DropdownMenuItem>
+          <DropdownMenuItem :class="menuItem" @select="emit('navigate', 'disclaimer')">
+            <Info class="size-4" aria-hidden="true" />{{ t("web.disclaimer.title") }}
+          </DropdownMenuItem>
           <DropdownMenuSeparator class="my-1 h-px bg-line" />
           <DropdownMenuItem :class="menuItem" @select="signOut">
             <LogOut class="size-4" aria-hidden="true" />{{ t("web.nav.signOut") }}
@@ -52,7 +55,7 @@
 
 <script setup lang="ts">
 import { signOut } from "../lib/sign-out";
-import { Download, Ellipsis, LogOut, MessageSquarePlus, Puzzle, TicketPercent } from "lucide-vue-next";
+import { Download, Ellipsis, Info, LogOut, MessageSquarePlus, Puzzle, TicketPercent } from "lucide-vue-next";
 import {
   DropdownMenuContent,
   DropdownMenuItem,

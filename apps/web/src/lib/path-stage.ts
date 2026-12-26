@@ -147,7 +147,17 @@ export function stageOfPage(plan: PathPlan, page: PageName): AwayTask | null {
   return page === "pick" && plan.tasks.some(({ id }) => id === "words") ? "words" : null;
 }
 
-const UNGUIDED: readonly PageName[] = ["welcome", "path", "progress", "settings", "plan", "promo", "extension", "kids"];
+const UNGUIDED: readonly PageName[] = [
+  "welcome",
+  "path",
+  "progress",
+  "settings",
+  "plan",
+  "promo",
+  "disclaimer",
+  "extension",
+  "kids",
+];
 
 /** Not over the Path itself, the account and paying, or a game, which takes the whole screen. */
 export function isGuided(page: PageName): boolean {

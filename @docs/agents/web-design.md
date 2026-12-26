@@ -396,9 +396,6 @@ frame in `TranslateView`: an action row (`min-h-11`: history on phones, "New top
 then on desktop the greeting while the mode is empty, then the box. So the box never moves when the
 mode changes; the visual audit checks this.
 
-The page ends with one muted line saying that answers come from AI and may be wrong (owner, 2026-12-26: there, but not
-prominent), at the foot of the screen when the page is short, in all three modes. The bot says the same in `/menu`. It stays out of cards and other pages.
-
 The row above the box holds the word of the day on its left (`WordOfDay`, translate mode only): one quiet line in a height that
 is always held, so it can arrive late. A tap opens a `BottomSheet` with the word, its
 translations, meaning, an example and Save.
@@ -459,7 +456,8 @@ other line, with no list unfolding under them; a game lights Games, any other mo
 
 The button at the foot (`UserMenu`) shows the name, the plan and three dots, with no caption saying "more" (owner, 2026-12-25;
 screen readers still hear it), and keeps only the rare things: the extension, installing the app,
-a promo code, feedback, signing out. Nothing but the plan's name stands in both.
+a promo code, feedback, the disclaimer, signing out. That answers come from AI and may be wrong is said on `/disclaimer/`, not
+on the working pages (owner, 2026-12-26); the bot says it in `/menu`. Nothing but the plan's name stands in both.
 
 The plan's name is never guessed: while `/api/me` is unknown both places leave it out, as "Free" there told a paying learner
 their plan was gone (2026-12-25). How it stays true to the plan page: `architecture.md` → Paid features.
