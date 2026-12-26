@@ -110,9 +110,7 @@ const DEFAULT_SETTINGS: UserLanguageSettings = {
   updatedAt: new Date("2026-01-01T00:00:00Z"),
 };
 
-const mockGetNotificationDefaults = vi.fn(() =>
-  Promise.resolve({ defaultTime: "19:00", defaultType: "srs", inactivityDays: 14, notificationTimesLimit: 12 }),
-);
+const mockGetNotificationDefaults = vi.fn(() => Promise.resolve({ defaultTime: "19:00" }));
 
 /**
  * The hand-built context, typed as a real `BotContext` with the five methods the
@@ -338,9 +336,6 @@ describe("handleSetNotifToggleCallback", () => {
     // value survives the merge and must not reach user data as written.
     mockGetNotificationDefaults.mockResolvedValueOnce({
       defaultTime: "not a time",
-      defaultType: "srs",
-      inactivityDays: 14,
-      notificationTimesLimit: 12,
     });
     mockUserRepository.getSettings.mockResolvedValue({ ...DEFAULT_SETTINGS, notificationTimes: [] });
     const ctx = createMockCtx("set:notif:toggle");

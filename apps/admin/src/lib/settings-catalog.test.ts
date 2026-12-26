@@ -1,15 +1,13 @@
 /**
  * Spec — the settings the panel explains.
  * 1. Every setting the API keeps has a name and an explanation, and nothing is explained that the API does not keep.
- * 2. A choice offers exactly the values the API takes.
- * 3. The address opens a tab, or one setting in it; an unknown one opens nothing.
+ * 2. The address opens a tab, or one setting in it; an unknown one opens nothing.
  */
 import {
   aiDefaultsSchema,
   dictionarySettingsSchema,
   motivationSettingsSchema,
   notificationSettingsSchema,
-  srsSettingsSchema,
   videoVocabularySettingsSchema,
 } from "@polyglot/admin-contracts";
 import { describe, expect, it } from "vitest";
@@ -25,7 +23,6 @@ describe("the settings' explanations", () => {
   it.each([
     ["ai-defaults", aiDefaultsSchema],
     ["notifications", notificationSettingsSchema],
-    ["srs", srsSettingsSchema],
     ["dictionary", dictionarySettingsSchema],
     ["video-vocabulary", videoVocabularySettingsSchema],
     ["motivation", motivationSettingsSchema],
@@ -35,11 +32,6 @@ describe("the settings' explanations", () => {
         .fields.map((field) => field.key)
         .sort(),
     ).toEqual(Object.keys(schema.shape).sort());
-  });
-
-  it("offer the values the API takes", () => {
-    const kinds = tab("notifications").fields.find(({ key }) => key === "defaultType")?.options;
-    expect(kinds?.map(({ value }) => value)).toEqual(notificationSettingsSchema.shape.defaultType.options);
   });
 
   it("have an address each", () => {

@@ -16,7 +16,6 @@ vi.mock("../repositories/system-settings.repository.js", () => ({
 }));
 vi.mock("../repositories/ai-model.repository.js", () => ({ aiModelRepository: {} }));
 vi.mock("../repositories/rate-limit-plan.repository.js", () => ({ rateLimitPlanRepository: {} }));
-vi.mock("../repositories/translation-preset.repository.js", () => ({ translationPresetRepository: {} }));
 
 import { AI_GENERATION_DEFAULTS, DEFAULT_CONVERSATION_CONFIG, DEFAULT_MOTIVATION_CONFIG } from "@polyglot/core";
 import { settingsAdapter } from "../settings-adapter.js";
@@ -78,18 +77,18 @@ describe("settingsAdapter.getAIGenerationDefaults — partial-blob merge", () =>
   });
 });
 
-describe("settingsAdapter.getSrsConfig — getWithFallback shallow-merge (non-ai blobs)", () => {
+describe("settingsAdapter.getVideoVocabularyConfig — getWithFallback shallow-merge (non-ai blobs)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   it("backfills a key missing from a partial blob", async () => {
-    mockGet.mockResolvedValueOnce({ minEaseFactor: 1.5 }); // defaultEaseFactor absent
+    mockGet.mockResolvedValueOnce({ minPhrases: 5 }); // maxPhrases absent
 
-    const srs = await settingsAdapter.getSrsConfig();
+    const video = await settingsAdapter.getVideoVocabularyConfig();
 
-    expect(srs.minEaseFactor).toBe(1.5); // stored value preserved
-    expect(srs.defaultEaseFactor).toBe(2.5); // backfilled from defaults
+    expect(video.minPhrases).toBe(5); // stored value preserved
+    expect(video.maxPhrases).toBe(40); // backfilled from defaults
   });
 });
 
@@ -110,15 +109,12 @@ describe("settingsAdapter.getNotificationDefaults", () => {
     expect(notifications.defaultTime).toBe("19:00");
   });
 
-  it("preserves an admin-set time and backfills the keys a legacy blob lacks", async () => {
-    mockGet.mockResolvedValueOnce({ defaultTime: "21:30" }); // written before the other three existed
+  it("preserves an admin-set time", async () => {
+    mockGet.mockResolvedValueOnce({ defaultTime: "21:30" });
 
     const notifications = await settingsAdapter.getNotificationDefaults();
 
     expect(notifications.defaultTime).toBe("21:30"); // admin choice wins over the default
-    expect(notifications.defaultType).toBe("srs");
-    expect(notifications.inactivityDays).toBe(14);
-    expect(notifications.notificationTimesLimit).toBe(12);
   });
 
   it("lets a present-but-invalid stored time through — canonicalization is the caller's job", async () => {
