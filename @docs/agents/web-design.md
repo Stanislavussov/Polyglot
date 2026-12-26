@@ -613,6 +613,9 @@ question or the day, then one floating button.
   mistakes once there are enough), so there is no list of modes.
 - **Saving a word is not learning it:** the day asks to answer the new words right, in the snake or the feed by turns
   (`stageHref`), which then deal them first. A game has no bar; opened from the plan, its last screen leads back to it.
+- **Once a week the AI looks at the progress** (`path-checkup.ts`): what works, what next, and at most two changes to the
+  plan, the load and the practice that leads. The page asks for it when the server says it is time and waits for nothing;
+  the card is there from the next day, with "keep the plan as it was" beside it. No number in it grades the learner.
 - **The plan says why it changed** in words ("fewer new words today: first let the saved ones settle"), never with a grade.
 
 - **The learner's topics run through all of it** (`lib/path-topics.ts`, core `learning-topics`): up to five, from the list or

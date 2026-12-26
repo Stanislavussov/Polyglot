@@ -15,6 +15,8 @@ import type {
   MistakeSource,
   MomentumEventKind,
   Monster,
+  PathCheckupAnswer,
+  PathCheckupNote,
   PlacementLevel,
   ProductEvent,
   ProductFeature,
@@ -1730,6 +1732,25 @@ export const learningPaths = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.lang] })],
+);
+
+/** A look at how the learner is doing, made by AI about once a week, and what it changes in the plan. One try a day. */
+export const pathCheckups = pgTable(
+  "path_checkups",
+  {
+    userId: integer("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    lang: text("lang").notNull(),
+    /** `YYYY-MM-DD` on the learner's calendar. */
+    day: text("day").notNull(),
+    /** Null while it is being made, and for good when it failed. */
+    note: jsonb("note").$type<PathCheckupNote>(),
+    /** `kept`: the learner left the plan as it was. Null until they have answered. */
+    answer: text("answer").$type<PathCheckupAnswer>(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.lang, t.day] })],
 );
 
 /** Lessons written beforehand (Task 102). Rows come by migration alone; `retired_at` takes one away, nothing is deleted. */

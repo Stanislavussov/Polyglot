@@ -4,11 +4,12 @@
  * 2. Of several quick taps the last one stays, whatever order the answers come in.
  * 3. A save that fails is taken back, and the page says so.
  * 4. The page opened next reads the plan only after a save made on the page before it, failed or not.
- * 5. A quiet refresh brings what changed elsewhere; one that fails or meets a newer tap leaves the page as it is.
+ * 5. What a look at the progress says goes away at the answer, and comes back when the answer could not be saved.
+ * 6. A quiet refresh brings what changed elsewhere; one that fails or meets a newer tap leaves the page as it is.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const api = vi.hoisted(() => ({ path: vi.fn(), savePath: vi.fn(), levelStep: vi.fn() }));
+const api = vi.hoisted(() => ({ path: vi.fn(), savePath: vi.fn(), answerCheckup: vi.fn(), levelStep: vi.fn() }));
 vi.mock("./api", () => ({ api }));
 
 import type { PathLanguage } from "./types";
@@ -23,6 +24,10 @@ const language = (steps: string[] = []): PathLanguage => ({
     minutes: 30,
     arrivals: [{ minutes: 30, at: "2028-01-01T00:00:00Z" }],
     tasks: [{ id: "practice", done: false, count: 0, target: 1 }],
+    eased: false,
+    checkup: null,
+    checkupDue: false,
+    practice: ["mentor"],
     level: "B1",
     steps: ["B1-1", "B1-2"].map((id) => ({ id, done: steps.includes(id), practice: ["mentor", "grammar"] })),
   },
@@ -102,5 +107,19 @@ describe("the plan on the page", () => {
     await usePath().load();
     expect(calls[0]).toBe("saved");
     expect(calls.at(-1)).toBe("read");
+  });
+
+  it("puts away what the look at the progress says, and back when that fails", async () => {
+    const told = language();
+    if (told.plan) told.plan.checkup = { day: "2026-12-25", good: "a", next: "b", changed: true };
+    api.path.mockResolvedValue({ languages: [told] });
+    api.answerCheckup.mockRejectedValue(new Error("offline"));
+    const path = usePath();
+    await path.load();
+    const saved = path.answerCheckup("en", "2026-12-25", "kept");
+    expect(path.languages.value?.[0]?.plan?.checkup).toBeNull();
+    await saved;
+    expect(path.failed.value).toBe(true);
+    expect(path.languages.value?.[0]?.plan?.checkup).toMatchObject({ day: "2026-12-25" });
   });
 });

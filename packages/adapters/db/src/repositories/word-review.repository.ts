@@ -1,7 +1,7 @@
 import type { AnswerDetails, AnsweredWord, PlayedGameWord, WordReviewRepository } from "@polyglot/core";
-import { and, desc, eq, gte, inArray, isNotNull, lt, max, ne } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNotNull, lt, max, ne, sql } from "drizzle-orm";
 import { getDb } from "../connection.js";
-import { wordReviewLog } from "../schema.js";
+import { vocabularyEntries, wordReviewLog } from "../schema.js";
 
 async function insert(
   userId: number,
@@ -57,6 +57,23 @@ export const wordReviewRepository: WordReviewRepository = {
         ),
       );
     return rows.flatMap((row) => row.entryId ?? []);
+  },
+
+  async countAnswers(userId, since, limit) {
+    const { entryId, rating, reviewedAt } = wordReviewLog;
+    const wrong = sql<number>`(count(*) filter (where ${rating} = 'again'))::int`;
+    return getDb()
+      .select({
+        word: vocabularyEntries.original,
+        right: sql<number>`(count(*) filter (where ${rating} <> 'again'))::int`,
+        wrong,
+      })
+      .from(wordReviewLog)
+      .innerJoin(vocabularyEntries, eq(entryId, vocabularyEntries.id))
+      .where(and(eq(wordReviewLog.userId, userId), gte(reviewedAt, since)))
+      .groupBy(vocabularyEntries.id, vocabularyEntries.original)
+      .orderBy(desc(wrong), vocabularyEntries.id)
+      .limit(limit);
   },
 
   async hasAnswer(userId: number, answerId: string): Promise<boolean> {

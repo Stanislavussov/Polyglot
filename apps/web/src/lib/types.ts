@@ -598,12 +598,19 @@ export interface PathPlan {
   tasks: { id: "review" | "words" | "learn" | "practice"; done: boolean; count: number; target: number }[];
   /** Fewer new words today: too many saved ones wait to be repeated. */
   eased: boolean;
+  /** What the last look at the progress says, until it is answered; `changed`: the plan differs because of it. */
+  checkup: { day: string; good: string; next: string; changed: boolean } | null;
+  /** Time for a new look. */
+  checkupDue: boolean;
   /** The ways to practise today, the best first. */
   practice: PathPractice[];
   /** The level the steps lead to. */
   level: GoalLevel;
   steps: { id: string; done: boolean; practice: PathPractice[] }[];
 }
+
+/** `kept`: the plan stays as it was. */
+export type CheckupAnswer = "ok" | "kept";
 
 export interface PathPatch {
   lang: string;

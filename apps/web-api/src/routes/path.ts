@@ -1,5 +1,7 @@
 import {
+  checkProgress,
   cleanTopics,
+  errorFields,
   hasPlacementTest,
   isLearningTopicId,
   learningPlans,
@@ -11,6 +13,7 @@ import {
   placementOpensAt,
   placementOptions,
   placementSummary,
+  resolveDefaultAIModel,
   type SupportedLang,
   takePlacement,
   type User,
@@ -26,6 +29,9 @@ const choiceBody = z.object({ on: z.boolean() });
 
 /** Longer lists and words are cut to what is kept, not refused: the page cuts them by the same rule. */
 const topicsBody = z.object({ topics: z.array(z.string().max(500)).max(50) });
+
+const checkupBody = z.object({ lang: z.string().max(8) });
+const checkupAnswerBody = checkupBody.extend({ day: z.string().max(10), answer: z.enum(["ok", "kept"]) });
 
 const planBody = z.object({
   lang: z.string().max(8),
@@ -91,6 +97,37 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
       ...(practicedToday === undefined ? {} : { practicedOn: practicedToday ? day : null }),
       ...(started === undefined ? {} : { startedOn: started ? day : null }),
     });
+    return pathOf(user, request.query);
+  });
+
+  // The page asks once the plan says it is time (`checkupDue`): no timer looks through the learners.
+  app.post("/api/path/checkup", async (request, reply) => {
+    const body = checkupBody.safeParse(request.body);
+    if (!body.success) return reply.status(400).send({ code: "invalid_request" });
+    const user = request.learner;
+    const { settings, lang: written } = await learnerSettings(services, user);
+    try {
+      const made = await checkProgress(services, user.id, body.data.lang, {
+        written,
+        timezone: learnerZone(settings?.timezone, request.query),
+        now: now(),
+        model: await resolveDefaultAIModel(services.settings, user.subscriptionPlan),
+      });
+      logEvent("path.checkup", { userId: user.id, lang: body.data.lang, made });
+    } catch (err) {
+      // The plan is whole without it, so the page is not told of a failure; the next try is tomorrow.
+      logEvent("path.checkup_failed", { userId: user.id, ...errorFields(err) }, "error");
+    }
+    return reply.status(204).send();
+  });
+
+  app.put("/api/path/checkup", async (request, reply) => {
+    const body = checkupAnswerBody.safeParse(request.body);
+    if (!body.success) return reply.status(400).send({ code: "invalid_request" });
+    const user = request.learner;
+    const { lang, day, answer } = body.data;
+    await services.learningPathRepository.updateCheckup(user.id, lang, day, { answer });
+    logEvent("path.checkup_answered", { userId: user.id, answer });
     return pathOf(user, request.query);
   });
 

@@ -2,6 +2,8 @@
  * What a learner does on the Path once the level is known (Task 100): where it leads, what to do today, and the steps to
  * the next level. The learner says when a step is theirs: "I can ..." statements are made to be judged by oneself.
  */
+
+import type { PathLoad } from "../../ports/learning-path.repository.js";
 import { CEFR_LEVELS, type CefrLevel } from "../../shared/cefr.js";
 import type { PlacementRange } from "../placement/placement.js";
 
@@ -98,6 +100,9 @@ const DAY_PLAN: Readonly<Record<PathMinutes, { cards: number; words: number; pra
   60: { cards: 40, words: 7, practice: true },
 };
 
+/** How much of the pace the day asks for. */
+const LOAD: Readonly<Record<PathLoad, number>> = { lighter: 0.5, same: 1, more: 1.5 };
+
 export interface PathDay {
   due: number;
   reviewed: number;
@@ -115,10 +120,12 @@ export function hasBacklog(minutes: PathMinutes, { due, reviewed }: Pick<PathDay
 }
 
 /** Up to four things for one day. What there is nothing for is left out, never asked for in vain. */
-export function dayTasks(minutes: PathMinutes, today: PathDay): PathTask[] {
+export function dayTasks(minutes: PathMinutes, today: PathDay, load: PathLoad = "same"): PathTask[] {
   const plan = DAY_PLAN[minutes];
-  const cards = Math.min(plan.cards, today.reviewed + today.due);
-  const words = hasBacklog(minutes, today) ? Math.ceil(plan.words / 2) : plan.words;
+  const backlog = hasBacklog(minutes, today);
+  const share = LOAD[backlog && load === "more" ? "same" : load];
+  const cards = Math.min(Math.ceil(plan.cards * share), today.reviewed + today.due);
+  const words = Math.ceil(plan.words * (backlog ? LOAD.lighter : share));
   const task = (id: PathTask["id"], count: number, target: number): PathTask => ({
     id,
     done: count >= target,
@@ -142,12 +149,26 @@ const MISTAKES_WORTH_A_PRACTICE = 5;
 /** The ways to practise today, the best first: what the learner has not done for the longest time leads. */
 export function practiceToday(
   step: PathStep,
-  { lastDone, dueMistakes }: { lastDone: ReadonlyMap<string, Date>; dueMistakes: number },
+  {
+    lastDone,
+    dueMistakes,
+    focus = null,
+    yesterday,
+  }: {
+    lastDone: ReadonlyMap<string, Date>;
+    dueMistakes: number;
+    /** What helps this learner most now. It leads every other day at most: one thing only is soon dull. */
+    focus?: PathPractice | null;
+    /** When yesterday began. */
+    yesterday: Date;
+  },
 ): PathPractice[] {
-  const ways: PathPractice[] = [
+  const ways = new Set<PathPractice>([
     ...step.practice,
     ...(dueMistakes >= MISTAKES_WORTH_A_PRACTICE ? (["mistakes"] as const) : []),
-  ];
+    ...(focus ? [focus] : []),
+  ]);
   const when = (way: PathPractice) => lastDone.get(way)?.getTime() ?? 0;
-  return ways.sort((a, b) => when(a) - when(b));
+  const first = (way: PathPractice) => way === focus && when(way) < yesterday.getTime();
+  return [...ways].sort((a, b) => Number(first(b)) - Number(first(a)) || when(a) - when(b));
 }

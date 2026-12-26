@@ -119,6 +119,8 @@ export const ROUTE_FEATURES: Record<string, RouteFeature | null> = {
   "GET /api/progress": visit("progress"),
   "GET /api/path": visit("path"),
   "PUT /api/path": within("path"),
+  "POST /api/path/checkup": within("path"),
+  "PUT /api/path/checkup": within("path"),
   "PUT /api/path/choice": within("path"),
   "PUT /api/path/topics": within("path"),
   "POST /api/path/level": within("path"),

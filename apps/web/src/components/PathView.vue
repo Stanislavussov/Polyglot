@@ -36,6 +36,7 @@
             :plan="current.plan"
             :opens-at="current.opensAt"
             @save="save"
+            @checkup="(day, answer) => answerCheckup(current?.lang ?? '', day, answer)"
             @reload="load"
             @test="testing = current.lang"
             @topics="openTopics"
@@ -52,6 +53,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
+import { api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { me } from "../lib/me-store";
 import { featureAccess } from "../lib/paid-features";
@@ -79,7 +81,7 @@ import ToggleChip from "./ToggleChip.vue";
 const props = defineProps<{ inSheet?: boolean }>();
 const emit = defineEmits<{ done: [] }>();
 
-const { languages, failed, load, refresh, save, beginner, levelFound } = usePath();
+const { languages, failed, load, refresh, save, answerCheckup, beginner, levelFound } = usePath();
 /** The plan is being tried out by a few; what was done is for everyone. */
 const open = computed(() => featureAccess("path") === "ok");
 const free = computed(() => me.value?.learnsByPath === false);
@@ -144,6 +146,9 @@ async function decide(on: boolean): Promise<void> {
 }
 
 refreshAfterWrites(refresh);
+
+// Nobody waits for it and nothing depends on it: what it finds is on the plan from tomorrow. The server lets one a day through.
+watch(() => current.value?.plan?.checkupDue && current.value.lang, (lang) => lang && void api.checkProgress(lang).catch(() => undefined));
 
 /** Chosen, with the level of this language still to be found. */
 const settingOut = computed(() => open.value && !asking.value && current.value !== null && !current.value.plan);

@@ -13,6 +13,7 @@ import type {
   AskFriendOutcome,
   CardDetailsPart,
   CardFrontFields,
+  CheckupAnswer,
   ClarificationOption,
   Dictionary,
   DictionaryFilterState,
@@ -456,6 +457,10 @@ export const api = {
   progress: () => request<Progress>("GET", "/progress"),
   path: () => request<{ languages: PathLanguage[] }>("GET", `/path${zoneQuery()}`),
   savePath: (patch: PathPatch) => request<{ languages: PathLanguage[] }>("PUT", `/path${zoneQuery()}`, patch),
+  /** Takes a while; what it finds is on the plan from tomorrow. */
+  checkProgress: (lang: string) => request<void>("POST", `/path/checkup${zoneQuery()}`, { lang }),
+  answerCheckup: (lang: string, day: string, answer: CheckupAnswer) =>
+    request<{ languages: PathLanguage[] }>("PUT", `/path/checkup${zoneQuery()}`, { lang, day, answer }),
   saveTopics: (topics: string[]) => request<void>("PUT", "/path/topics", { topics }),
   choosePath: (on: boolean) => request<void>("PUT", "/path/choice", { on }),
   /** `answers`: one character for each question so far, or "new" from someone who only begins. */

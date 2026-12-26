@@ -23,8 +23,18 @@
     </template>
   </ClimbCard>
 
+  <article v-if="plan.checkup" class="card" aria-labelledby="path-checkup">
+    <h2 id="path-checkup" class="text-xl font-bold">{{ t("web.path.checkup") }}</h2>
+    <p class="mt-2 break-words text-base">{{ plan.checkup.good }}</p>
+    <p class="mt-2 break-words text-base">{{ plan.checkup.next }}</p>
+    <div class="mt-4 flex flex-wrap gap-2">
+      <button type="button" class="btn-secondary max-sm:w-full" @click="answer('ok')">{{ t("web.path.checkup.ok") }}</button>
+      <button v-if="plan.checkup.changed" type="button" class="btn-secondary max-sm:w-full" @click="answer('kept')">{{ t("web.path.checkup.keep") }}</button>
+    </div>
+  </article>
+
   <article class="card" aria-labelledby="path-my-topics">
-    <h2 id="path-my-topics" class="text-xl font-bold">{{ t("web.path.topics.mine") }}</h2>
+    <h2 id="path-my-topics" tabindex="-1" class="outline-none text-xl font-bold">{{ t("web.path.topics.mine") }}</h2>
     <ul v-if="topic" class="mt-3 flex flex-wrap gap-2">
       <li v-for="item in myTopics" :key="item" class="max-w-full break-words rounded-xl bg-surface-muted px-4 py-2 text-base">{{ topicName(item) }}</li>
     </ul>
@@ -63,19 +73,19 @@
 
 <script setup lang="ts">
 import { Check, Circle, CircleCheck } from "lucide-vue-next";
-import { computed } from "vue";
+import { computed, nextTick } from "vue";
 import { markStep } from "../lib/first-steps";
 import { t } from "../lib/i18n";
 import { longDate } from "../lib/long-date";
 import { currentStep, practiceText, stageHref } from "../lib/path-stage";
 import { myTopics, topicName, topicsFrom } from "../lib/path-topics";
-import type { LevelSummary, PathPatch, PathPlan } from "../lib/types";
+import type { CheckupAnswer, LevelSummary, PathPatch, PathPlan } from "../lib/types";
 import CardFold from "./CardFold.vue";
 import ClimbCard from "./ClimbCard.vue";
 import PathPace from "./PathPace.vue";
 
 const props = defineProps<{ lang: string; level: LevelSummary; plan: PathPlan; opensAt: string | null }>();
-const emit = defineEmits<{ save: [patch: PathPatch]; reload: []; test: []; topics: []; leave: [] }>();
+const emit = defineEmits<{ save: [patch: PathPatch]; checkup: [day: string, answer: CheckupAnswer]; reload: []; test: []; topics: []; leave: [] }>();
 
 const nextTask = computed(() => props.plan.tasks.find(({ done }) => !done) ?? null);
 const underWay = computed(() => props.plan.started || props.plan.tasks.some(({ done }) => done));
@@ -88,6 +98,13 @@ function begin(): void {
   if (props.plan.started) return;
   markStep("planBegun");
   emit("save", { lang: props.lang, started: true });
+}
+
+/** The card goes with its buttons: the focus moves on to what takes its place. */
+async function answer(said: CheckupAnswer): Promise<void> {
+  if (props.plan.checkup) emit("checkup", props.plan.checkup.day, said);
+  await nextTick();
+  document.getElementById("path-my-topics")?.focus({ preventScroll: true });
 }
 
 function toggle(id: string): void {

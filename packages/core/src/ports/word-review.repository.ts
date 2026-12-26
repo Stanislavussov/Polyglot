@@ -34,5 +34,7 @@ export interface WordReviewRepository {
   findPlayedWords(userId: number, sessionTypes: readonly string[], limit: number): Promise<PlayedGameWord[]>;
   /** Dictionary words with at least one right answer in this time, each once. */
   findAnsweredRight(userId: number, from: Date, to: Date): Promise<number[]>;
+  /** Dictionary words answered since then, those missed most often first. */
+  countAnswers(userId: number, since: Date, limit: number): Promise<{ word: string; right: number; wrong: number }[]>;
   hasAnswer(userId: number, answerId: string): Promise<boolean>;
 }

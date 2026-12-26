@@ -89,13 +89,27 @@ describe("a day", () => {
     expect(hasBacklog(30, { due: 21, reviewed: 20 })).toBe(true);
     expect(hasBacklog(60, { due: 21, reviewed: 20 })).toBe(false);
   });
+
+  it("asks for less or more after a look at the progress, never for more on top of a backlog", () => {
+    const targets = (load: "lighter" | "more", due = 30) =>
+      dayTasks(30, { ...day, due }, load).map(({ id, target }) => `${id} ${target}`);
+    expect(targets("lighter")).toEqual(["review 10", "words 3", "learn 3", "practice 1"]);
+    expect(targets("more")).toEqual(["review 30", "words 8", "learn 8", "practice 1"]);
+    expect(targets("more", 90).slice(0, 2)).toEqual(["review 20", "words 3"]);
+  });
 });
 
 describe("the practice of the day", () => {
   const step = { id: "B1-1", practice: ["mentor", "grammar"] } as const;
   const on = (day: number) => new Date(Date.UTC(2026, 11, day));
-  const today = (done: [string, Date][], dueMistakes = 0) =>
-    practiceToday(step, { lastDone: new Map(done), dueMistakes });
+  const today = (done: [string, Date][], dueMistakes = 0, focus: "pick" | null = null) =>
+    practiceToday(step, { lastDone: new Map(done), dueMistakes, focus, yesterday: on(25) });
+
+  it("begins with what helps most now, though not two days running", () => {
+    expect(today([], 0, "pick")).toEqual(["pick", "mentor", "grammar"]);
+    expect(today([["pick", on(24)]], 0, "pick")[0]).toBe("pick");
+    expect(today([["pick", on(25)]], 0, "pick")).toEqual(["mentor", "grammar", "pick"]);
+  });
 
   it("starts with what was left aside the longest", () => {
     expect(today([])).toEqual(["mentor", "grammar"]);

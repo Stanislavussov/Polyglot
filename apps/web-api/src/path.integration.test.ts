@@ -9,25 +9,29 @@
  * - the learner says what they want to get better at, in our words or their own, and any device knows it;
  * - a saved word is not yet a learned one: the game opened from the plan asks it, and a right answer counts today;
  * - what was practised on other days gives way to what was not; what is practised today changes nothing today;
+ * - after some days of study the AI looks at the progress once, whatever pages ask; from the next day the plan says what it
+ *   found and is changed by it, until the learner wants it as it was; without the AI the plan stays whole;
  * - a day begun on one device goes on and ends on another, and is put away on both;
  * - the bot shows the result taken on the site: one set of rules, one result.
  */
 import {
   getLang,
+  learningPathRepository,
+  momentumRepository,
   placementRepository,
   productEventRepository,
   userRepository,
   vocabularyRepository,
 } from "@polyglot/adapter-db";
-import { placementSummary } from "@polyglot/core";
-import { describe, expect, it } from "vitest";
+import { type AIPort, placementSummary } from "@polyglot/core";
+import { describe, expect, it, vi } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
 import { callbackQueryUpdate } from "../../bot/src/test-helpers/integration/bot-harness.js";
 import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
 import { createWebHarness } from "./test-helpers/web-harness.js";
 
-async function setUp(audience: "admin" | "tester" | "product") {
-  const web = await createWebHarness();
+async function setUp(audience: "admin" | "tester" | "product", ai?: Partial<AIPort>) {
+  const web = await createWebHarness(ai ? { ai } : {});
   const telegramId = uniqueTelegramId();
   const userId = await arrangeOnboardedTranslator(telegramId, { nativeLang: "ru", learningLangs: ["en", "de"] });
   await userRepository.updateAudienceGroup(userId, audience);
@@ -229,6 +233,77 @@ describe("web level test", () => {
     expect(await practice()).toEqual(["mentor", "expressions"]);
     await opened("mentor", new Date());
     expect(await practice()).toEqual(["mentor", "expressions"]);
+  });
+
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const ago = (days: number) => new Date(Date.now() - days * DAY_MS);
+  const studiedOn = (userId: number, days: number) =>
+    momentumRepository.recordEvent({
+      userId,
+      kind: "review",
+      weight: 1,
+      occurredAt: ago(days),
+      dedupeKey: `checkup-test:${userId}:${days}`,
+    });
+  type Checked = {
+    languages: {
+      plan: { checkupDue: boolean; checkup: { day: string } | null; tasks: { id: string; target: number }[] } | null;
+    }[];
+  };
+
+  it("looks at the progress once and changes the plan from the next day, unless the learner minds", async () => {
+    const found = { good: "New words stay.", next: "Now use them in talk.", load: "lighter", focus: "mentor" };
+    const generateObject = vi.fn().mockResolvedValue(found);
+    const { call, userId } = await setUp("tester", { generateObject: generateObject as AIPort["generateObject"] });
+    await call("POST", "/api/path/level", { lang: "en", answers: "new" });
+    const read = (res: { body: unknown }) => (res.body as Checked).languages[0]?.plan;
+    const plan = async () => read(await call("GET", "/api/path?tz=UTC"));
+    const words = (now: Awaited<ReturnType<typeof plan>>) => now?.tasks.find(({ id }) => id === "words")?.target;
+    const look = () => call("POST", "/api/path/checkup?tz=UTC", { lang: "en" });
+
+    expect((await look()).status).toBe(204);
+    expect(generateObject).not.toHaveBeenCalled();
+    for (const days of [1, 3, 5]) await studiedOn(userId, days);
+    expect(await plan()).toMatchObject({ checkupDue: true, checkup: null });
+    await Promise.all([look(), look()]);
+    expect(generateObject).toHaveBeenCalledTimes(1);
+    expect(await plan()).toMatchObject({ checkupDue: false, checkup: null });
+    expect(words(await plan())).toBe(5);
+
+    const [made] = await learningPathRepository.checkups(userId, ago(1));
+    expect(made?.note).toMatchObject(found);
+    // The day after, without waiting for it: the same look, made yesterday.
+    const other = await setUp("tester");
+    await other.call("POST", "/api/path/level", { lang: "en", answers: "new" });
+    const yesterday = ago(1).toISOString().slice(0, 10);
+    await learningPathRepository.claimCheckup(other.userId, "en", yesterday, ago(1));
+    await learningPathRepository.updateCheckup(other.userId, "en", yesterday, { note: made?.note ?? null });
+    const next = read(await other.call("GET", "/api/path?tz=UTC"));
+    expect(next?.checkup).toEqual({ day: yesterday, good: found.good, next: found.next, changed: true });
+    expect(words(next)).toBe(3);
+
+    const answer = { lang: "en", day: yesterday, answer: "kept" };
+    const kept = read(await other.call("PUT", "/api/path/checkup?tz=UTC", answer));
+    expect(kept?.checkup).toBeNull();
+    expect(words(kept)).toBe(5);
+    expect((await other.call("PUT", "/api/path/checkup", { ...answer, answer: "no" })).status).toBe(400);
+  });
+
+  it("keeps the plan whole when the AI fails, and tries once a day", async () => {
+    const generateObject = vi.fn().mockRejectedValue(new Error("no answer"));
+    const { call, userId } = await setUp("tester", { generateObject });
+    await call("POST", "/api/path/level", { lang: "en", answers: "new" });
+    for (const days of [1, 3, 5]) await studiedOn(userId, days);
+    for (let asked = 0; asked < 2; asked++) {
+      expect((await call("POST", "/api/path/checkup?tz=UTC", { lang: "en" })).status).toBe(204);
+    }
+    expect(generateObject).toHaveBeenCalledTimes(1);
+    expect((await call("GET", "/api/path?tz=UTC")).body).toMatchObject({
+      languages: [{ plan: { checkupDue: false, checkup: null } }, {}],
+    });
+
+    const stranger = await setUp("product");
+    expect((await stranger.call("POST", "/api/path/checkup", { lang: "en" })).status).toBe(403);
   });
 
   it("keeps the topics the learner named, for any device", async () => {

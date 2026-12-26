@@ -2,7 +2,7 @@ import { ref } from "vue";
 import { api } from "./api";
 import { markStep } from "./first-steps";
 import { me } from "./me-store";
-import type { PathLanguage, PathPatch, PathPlan } from "./types";
+import type { CheckupAnswer, PathLanguage, PathPatch, PathPlan } from "./types";
 
 /** What a change does to the plan, so the page shows it before the server has answered. */
 export function patchedPlan(plan: PathPlan, patch: PathPatch): PathPlan {
@@ -52,16 +52,19 @@ export function usePath(known: PathLanguage[] | null = null) {
   }
 
   /** Shown as done at once, sent one after another; taken back with a message when a save fails. */
-  function save(patch: PathPatch): Promise<unknown> {
+  function change(
+    lang: string,
+    show: (plan: PathPlan) => PathPlan,
+    send: () => Promise<{ languages: PathLanguage[] }>,
+  ): Promise<unknown> {
     failed.value = false;
     languages.value =
-      languages.value?.map((item) =>
-        item.lang === patch.lang && item.plan ? { ...item, plan: patchedPlan(item.plan, patch) } : item,
-      ) ?? null;
+      languages.value?.map((item) => (item.lang === lang && item.plan ? { ...item, plan: show(item.plan) } : item)) ??
+      null;
     waiting++;
     saving = saving.then(async () => {
       try {
-        const answer = await api.savePath(patch);
+        const answer = await send();
         // An answer to an earlier tap must not undo the one after it.
         if (waiting === 1) languages.value = answer.languages;
       } catch {
@@ -74,6 +77,20 @@ export function usePath(known: PathLanguage[] | null = null) {
     });
     return saving;
   }
+
+  const save = (patch: PathPatch): Promise<unknown> =>
+    change(
+      patch.lang,
+      (plan) => patchedPlan(plan, patch),
+      () => api.savePath(patch),
+    );
+
+  const answerCheckup = (lang: string, day: string, answer: CheckupAnswer): Promise<unknown> =>
+    change(
+      lang,
+      (plan) => ({ ...plan, checkup: null }),
+      () => api.answerCheckup(lang, day, answer),
+    );
 
   async function beginner(lang: string): Promise<boolean> {
     failed.value = false;
@@ -93,5 +110,5 @@ export function usePath(known: PathLanguage[] | null = null) {
     await load();
   }
 
-  return { languages, failed, load, refresh, save, beginner, levelFound };
+  return { languages, failed, load, refresh, save, answerCheckup, beginner, levelFound };
 }

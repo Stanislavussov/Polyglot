@@ -196,6 +196,8 @@ export function fixtures(long, ui = "en") {
             { id: "practice", done: process.env.PATH_DONE === "1", count: process.env.PATH_DONE === "1" ? 1 : 0, target: 1 },
           ],
           eased: long,
+          checkupDue: false,
+          checkup: process.env.CHECKUP ? { day: "2026-12-25", good: long ? W.sentence : "Слова о работе уже держатся в памяти.", next: long ? W.sentence : "Чаще всего ускользают глаголы. На этой неделе новых слов будет меньше, а вперёд выйдут ваши ошибки.", changed: true } : null,
           practice: long ? ["mistakes", "mentor"] : ["mentor", "expressions"],
           level: "B1",
           steps: [
@@ -367,6 +369,8 @@ export function fixtures(long, ui = "en") {
         return { ...item, plan: { ...item.plan, minutes: minutes ?? item.plan.minutes, tasks, steps: ticked } };
       }),
     }),
+    "POST /path/checkup": {},
+    "PUT /path/checkup": () => ({ languages: path.languages.map((item) => (item.plan ? { ...item, plan: { ...item.plan, checkup: null } } : item)) }),
     "PUT /path/choice": {},
     "PUT /path/topics": {},
     "POST /path/level": ({ answers }) =>
