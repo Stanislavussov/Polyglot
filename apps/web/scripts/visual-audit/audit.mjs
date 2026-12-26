@@ -1581,7 +1581,7 @@ async function pathLangsWalk(page, shot) {
   await page.locator("#path-today").waitFor();
   await check("plan");
 
-  // A word saved in the learner's own language is asked for in the plan's one; the other stands below the grades.
+  // A word saved in the learner's own language is asked for in the plan's one; the other is folded below the grades.
   const { sourceLang, details } = card.detail;
   const [first] = details;
   const native = await page.evaluate(() => fetch("/api/settings").then((response) => response.json())).then((all) => all.nativeLang ?? all.settings?.nativeLang);
@@ -1591,6 +1591,8 @@ async function pathLangsWalk(page, shot) {
   await open("/review/?path=en.review");
   await page.locator("article.card .btn-primary").first().click();
   await page.locator(".rating-grades").waitFor();
+  if (await page.getByText("in-de", { exact: true }).isVisible()) throw new Error("another language than the plan's stands open on the card");
+  await openFolds(page);
   const order = await page.locator("article.card").evaluate((box) => {
     const at = (text) => [...box.querySelectorAll("*")].find((one) => one.children.length === 0 && one.textContent.trim() === text)?.getBoundingClientRect().top;
     return [at("in-en"), box.querySelector(".rating-anchor").getBoundingClientRect().top, at("in-de")];

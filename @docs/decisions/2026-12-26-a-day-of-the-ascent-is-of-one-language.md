@@ -20,7 +20,7 @@ the menu, or in the day of their own language.
 it, but nothing asks for them.
 
 - A card of the day asks for the plan's language alone. A word saved in the learner's own language used to be answered in every
-  language they study, the main one first; the others now stand below the grades.
+  language they study, the main one first; the others now wait folded below the grades.
 - After a finished day the random activity, and the game offered after it, open in the plan's language (`?lang=`, `inPlanLang`).
   A mode with nothing in that language does not come up. The learner's own choice in a game stays as it was.
 - Words picked from the menu begin in the plan's language, since the bar of the day counts them.

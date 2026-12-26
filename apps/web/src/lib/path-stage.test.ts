@@ -135,14 +135,6 @@ describe("the parts of a day", () => {
     expect(parts(["words", "learn"], [...all])[1]).toEqual(["new", "learn", true]);
   });
 
-  it("is half-way through the new words once they are saved", () => {
-    const shares = (done: string[]) =>
-      dayParts(plan(done, ["review", "words", "learn", "practice"])).map(({ share }) => share);
-    expect(shares([])).toEqual([0, 0, 0]);
-    expect(shares(["review", "words"])).toEqual([1, 0.5, 0]);
-    expect(shares(["words", "learn"])).toEqual([0, 1, 0]);
-  });
-
   it("leaves out what the day does not ask for", () => {
     expect(parts([], ["learn"])).toEqual([["new", "learn", false]]);
   });

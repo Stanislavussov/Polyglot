@@ -29,8 +29,6 @@ export interface DayPart {
   /** The stage of it to do next; with all done, its last one. */
   task: PathTask;
   done: boolean;
-  /** How much of it is done, from 0 to 1. Its stages weigh the same: ten words saved are half of ten new words. */
-  share: number;
 }
 
 /** The short names of the parts, one line on a phone in any language. */
@@ -56,10 +54,7 @@ export function dayParts(plan: PathPlan): DayPart[] {
   return (["review", "new", "practice"] as const).flatMap((id) => {
     const tasks = plan.tasks.filter((task) => partOf(task.id) === id);
     const task = tasks.find(({ done }) => !done) ?? tasks.at(-1);
-    const share = (one: PathTask) => (one.done ? 1 : Math.min(1, one.count / Math.max(1, one.target)));
-    return task
-      ? [{ id, task, done: task.done, share: tasks.reduce((sum, one) => sum + share(one), 0) / tasks.length }]
-      : [];
+    return task ? [{ id, task, done: task.done }] : [];
   });
 }
 

@@ -677,7 +677,7 @@ question or the day, then one floating button.
   under the names of the levels stays dark in all of them. The hill of a short route has the same sky (`ClimbSky`). See each with `NOW=` in the audit.
 - **One language from task to task** (owner, 2026-12-26): what a plan opens is in its language, the activity after a finished day
   included (`?lang=`, `inPlanLang` in `learn-modes.ts`). A new mode with a language to choose sets `takesLang` and reads `planLangIn`; one
-  written in some languages only names them in `langs`. On a card of the day the other languages stand below the grades.
+  written in some languages only names them in `langs`. On a card of the day the other languages wait folded below the grades.
 - **One set of words:** the Ascent is the whole, the *level* where the learner is, the *goal* the level they choose, a
   *step* one "I can", the *plan* what to do today. No "programme", "training" or "path" on the screen.
 - **The page is very simple** (owner, 2026-12-26: "clear, with no needless texts and elements"): the day with its one button,
@@ -704,7 +704,8 @@ question or the day, then one floating button.
   Every stage has its one button in the same place: among the new words it saves them, gets more while the plan wants more,
   then leads on. A task that is done is ticked and struck through (owner, 2026-12-26).
   The bar is one line in every language, no taller than its button (owner, 2026-12-26: a bubble of three lines was too fat):
-  the short name of the part, the count, the way on. Where it stands in the page and floats over nothing it has no fill.
+  the short name of the part, the count, the way on, and no marks for the parts of the day (owner, 2026-12-26: three little
+  bars before the name were not understood); how far the day is stands on the Ascent. Where it stands in the page and floats over nothing it has no fill.
 - **The history is a diary, not a report** (owner, 2026-12-26: "the results of everything done"): a card a day, a folded row for
   each thing done, its result inside, a scene with its whole talk (`SceneTalk`). A past day can be gone through again (owner: "restore the lesson,
   a snapshot of it"): its words as cards, its scene from the start. No totals and no charts. A row with nothing inside has no chevron (`PathHistoryRow`).

@@ -5,13 +5,6 @@
       <div class="skeleton h-5 w-48 rounded-lg" />
     </div>
     <template v-else>
-      <!-- How far the day is: a part fills up as it goes; new words are half-way once they are saved. -->
-      <span v-if="parts.length > 1" :class="['flex w-16 shrink-0 gap-1 max-[359px]:hidden', (!at || here?.done) && 'max-sm:hidden']" aria-hidden="true">
-        <span v-for="part in parts" :key="part.id" class="relative h-1 flex-1 overflow-hidden rounded-full">
-          <span class="absolute inset-0 bg-current opacity-25" />
-          <span class="absolute inset-y-0 left-0 rounded-full bg-current transition-[width]" :style="{ width: `${part.share * 100}%` }" />
-        </span>
-      </span>
       <!-- One line whatever the language: the page's own title says it whole, and so does the text for a screen reader. -->
       <p class="flex min-w-0 flex-1 gap-1.5 text-sm font-semibold" aria-live="polite">
         <span class="sr-only">{{ text }}<template v-if="here?.done"> – {{ t("web.path.done") }}</template></span>
@@ -42,7 +35,7 @@ import { isPlainClick } from "../lib/navigation";
 import { keptToday } from "../lib/kept-today";
 import { nextOnPage, pathNext, placeIn, rememberPlace } from "../lib/path-place";
 import { pathTitle } from "../lib/path-choice";
-import { type DayStage, dayParts, nextStage, PART_NAME, PATH_LANG_KEY, partOf, planInUse, stageDue, stageHref, stageOfPage } from "../lib/path-stage";
+import { type DayStage, nextStage, PART_NAME, PATH_LANG_KEY, partOf, planInUse, stageDue, stageHref, stageOfPage } from "../lib/path-stage";
 import { refreshAfterWrites } from "../lib/server-writes";
 import { toast } from "../lib/toast";
 import type { PageName, PathLanguage, PathPlan } from "../lib/types";
@@ -73,8 +66,6 @@ const here = computed(() => (at.value ? (plan.value?.tasks.find(({ id }) => id =
 const taskText = (task: PathPlan["tasks"][number]) => t(`web.path.task.${task.id}`, { count: task.count, target: task.target });
 
 const text = computed(() => (here.value ? taskText(here.value) : t(pathTitle.value)));
-
-const parts = computed(() => (plan.value ? dayParts(plan.value) : []));
 
 const nextTask = computed(() => plan.value && (at.value ? nextStage(plan.value, at.value) : due.value));
 const next = computed(() => {
