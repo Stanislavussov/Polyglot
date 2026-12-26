@@ -683,6 +683,7 @@ question or the day, then one floating button.
   Each part still to do is a link as well, in any order; a part done is only text (owner, 2026-12-26).
   One explicit action, no noise (owner, 2026-12-26): no arrows and no joining lines among the parts, no lines between the rows
   below, and nothing else to press beside the button. The words can be played from Games; every answer there counts for the day.
+  A finished day offers one thing more, drawn at random from what the learner may open (`lib/random-activity.ts`).
   A part done stays done: words that come due after the day's first answer wait for tomorrow (`countForDay`).
 - **One button leads through the day** (owner, 2026-12-26: "after a round it is not clear what to do next"). A stage has no
   rounds: it deals cards until the plan has its words, only the words the plan counts (`/review/next?learnt=1`,

@@ -1012,6 +1012,21 @@ async function partsLeadOn(page) {
   await page.locator("#path-today").waitFor();
 }
 
+/** The one button of a finished day opens something that begins by itself, and something else the next time. */
+async function randomLeadsOn(page) {
+  const button = page.locator(".climb-body > .btn-secondary");
+  const opened = [];
+  for (let n = 0; n < 2; n++) {
+    const href = await button.getAttribute("href");
+    opened.push(href);
+    await button.click();
+    await page.waitForURL((url) => url.href.endsWith(href));
+    await page.goto(`http://localhost:${PORT}${PAGES.path}`);
+    await page.locator("#path-today").waitFor();
+  }
+  if (opened[0] === opened[1]) throw new Error(`the random activity is ${opened[0]} twice running`);
+}
+
 /** The owner kept pressing a list that is only text: an empty ring reads as a radio button, a filled round shape as a button. */
 async function noFalseButtons(page) {
   const found = await page.locator("main li").evaluateAll((items) =>
@@ -1041,6 +1056,7 @@ async function pathWalk(page, shot) {
   await staysSimple(page);
   await check("today");
   await partsLeadOn(page);
+  if (process.env.PATH_DONE === "1") await randomLeadsOn(page);
   // The learner's own words are behind the picture, and nowhere else.
   const picture = page.locator(".climb-view > button");
   await picture.click();
