@@ -253,6 +253,10 @@ export interface ReviewDeck {
   dictionary?: number;
   unlearnt?: boolean;
   learnt?: boolean;
+  /** Of the day's plan: its words are of one language. */
+  lang?: string;
+  /** A day gone by on the Path, `YYYY-MM-DD`, in `lang`. */
+  day?: string;
 }
 
 export const api = {
@@ -492,14 +496,16 @@ export const api = {
     request<LevelStep>("POST", "/path/level", { lang: language, answers }),
   // `seen`: the words this session already showed, so the server neither repeats one nor runs forever.
   reviewNext: (seen: readonly number[], deck: ReviewDeck = {}) => {
-    const params = new URLSearchParams();
+    const params = new URLSearchParams(zoneQuery());
     if (seen.length > 0) params.set("seen", seen.join(","));
     if (deck.dictionary) params.set("dictionary", String(deck.dictionary));
     if (deck.unlearnt) params.set("unlearnt", "1");
     if (deck.learnt) params.set("learnt", "1");
+    if (deck.lang) params.set("lang", deck.lang);
+    if (deck.day) params.set("day", deck.day);
     return request<ReviewState>("GET", `/review/next?${params}`);
   },
   reviewCard: (entryId: number) => request<ReviewState>("GET", `/review/card/${entryId}`),
   rate: (entryId: number, rating: Rating, seen: readonly number[], deck: ReviewDeck = {}) =>
-    request<ReviewState>("POST", `/review/${entryId}`, { rating, seen, ...deck }),
+    request<ReviewState>("POST", `/review/${entryId}${zoneQuery()}`, { rating, seen, ...deck }),
 };

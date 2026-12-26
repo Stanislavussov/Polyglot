@@ -109,6 +109,8 @@ describe("useSnakeGame", () => {
     await planned.open();
     expect(server.snakeGame).toHaveBeenCalledTimes(2);
     expect(asked()).toBe("de");
+    // The words the day counts as repeated come first; away from the plan nothing asks for them.
+    expect(server.snakeGame.mock.calls.map(([body]) => body.learnt)).toEqual([undefined, true]);
     await planned.deal();
     expect(asked()).toBe("de");
     const later = visit();

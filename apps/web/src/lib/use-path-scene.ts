@@ -3,17 +3,7 @@ import { api } from "./api";
 import { haptic } from "./haptics";
 import { type MentorLimit, mentorRefusal } from "./mentor-refusal";
 import type { PaidFeatureEmits } from "./paid-features";
-import type { PathSkill, Phrase, ScenePlayed, SceneTurn } from "./types";
-
-export interface SceneLine {
-  role: "user" | "assistant";
-  content: string;
-  /** Of the other person's line: its translation. */
-  meaning?: string;
-  /** Of the learner's line: what to say better in it, and the aims it got done, by number. */
-  better?: SceneTurn["better"];
-  got?: number[];
-}
+import type { PathSkill, Phrase, SceneLine, ScenePlayed, SceneTurn } from "./types";
 
 interface Kept {
   of: string;
@@ -78,6 +68,7 @@ export function usePathScene(
     onDone({
       said: aims.value.map((aim) => aim ?? ""),
       better: lines.value.flatMap(({ better }) => better ?? []),
+      lines: lines.value.slice(-MAX_LINES),
     });
   }
 

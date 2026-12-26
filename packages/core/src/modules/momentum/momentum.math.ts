@@ -123,6 +123,12 @@ export function localDayBounds(timezone: string, at: Date): { start: Date; end: 
   return { start, end };
 }
 
+/** The same bounds for a day named by its key, `YYYY-MM-DD`. */
+export function localDayOf(timezone: string, key: string): { start: Date; end: Date } {
+  const [year = 0, month = 1, day = 1] = key.split("-").map(Number);
+  return { start: localMidnight(timezone, year, month, day), end: localMidnight(timezone, year, month, day + 1) };
+}
+
 /** UTC instant of local midnight opening `year-month-day`; `day` may overflow into the next month. */
 export function localMidnight(timezone: string, year: number, month: number, day: number): Date {
   return instantForLocalWallClock(timezone, Date.UTC(year, month - 1, day));

@@ -1999,6 +1999,7 @@
   "web.path.history.learnt": "Nauczone słowa: {n}",
   "web.path.history.empty": "W tym miesiącu nie było nauki.",
   "web.path.history.earlier": "Pokaż wcześniejsze",
+  "web.path.history.again": "Powtórz słowa",
   "web.path.settings": "Ustawienia planu",
   "web.path.reminders": "Przypomnienia o nauce",
   "web.path.remindersHint": "O pierwszej godzinie przyjdzie plan na dziś, o pozostałych słowa. To te same przypomnienia co w ustawieniach.",

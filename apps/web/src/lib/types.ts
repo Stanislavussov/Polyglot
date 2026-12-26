@@ -682,15 +682,26 @@ export interface SceneTurn {
   words: Phrase[];
 }
 
+export interface SceneLine {
+  role: "user" | "assistant";
+  content: string;
+  /** Of the other person's line: its translation. */
+  meaning?: string;
+  /** Of the learner's line: what to say better in it, and the aims it got done, by number. */
+  better?: SceneTurn["better"];
+  got?: number[];
+}
+
 /** A scene at its end: the learner's words for each aim, and what is better said another way. */
 export interface ScenePlayed {
   said: string[];
   better: { said: string; say: string }[];
+  lines: SceneLine[];
 }
 
 export type PathHistoryItem =
   | { kind: "level"; lang: string; title: string; text: string }
-  | { kind: "repeated" | "learnt" | "saved"; words: string[] }
+  | { kind: "repeated" | "learnt" | "saved"; lang: string; words: string[] }
   | {
       kind: "scene";
       lang: string;
@@ -698,6 +709,7 @@ export type PathHistoryItem =
       title: string;
       aims: { aim: string; said: string }[];
       better: ScenePlayed["better"];
+      lines: SceneLine[];
     }
   | { kind: "step"; lang: string; skill: string; title: string }
   | { kind: "week" | "month"; lang: string; text: string };

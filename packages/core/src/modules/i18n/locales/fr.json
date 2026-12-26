@@ -1999,6 +1999,7 @@
   "web.path.history.learnt": "Mots appris : {n}",
   "web.path.history.empty": "Rien n’a été fait ce mois-ci.",
   "web.path.history.earlier": "Afficher plus ancien",
+  "web.path.history.again": "Revoir les mots",
   "web.path.settings": "Réglages du plan",
   "web.path.reminders": "Rappels d’étude",
   "web.path.remindersHint": "À la première heure, vous recevez le plan du jour ; aux autres, des mots. Ce sont les mêmes rappels que dans les paramètres.",

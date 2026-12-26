@@ -13,7 +13,7 @@ import { takeInTurn } from "./turns.js";
 import { easeIn } from "./warm-up.js";
 
 export interface WordSnakeDeps extends TopicWordsDeps {
-  vocabularyRepository: Pick<VocabularyRepository, "findDueForSrs" | "findAheadForSrs">;
+  vocabularyRepository: Pick<VocabularyRepository, "findDueForSrs" | "findAheadForSrs" | "findDueLearnt">;
   userRepository: Pick<UserRepository, "getSettings" | "getLanguageLevels">;
   languageCache: Pick<LanguageCachePort, "getAllLangs">;
   wordReviewRepository: Pick<WordReviewRepository, "findPlayedWords">;
@@ -41,6 +41,8 @@ export interface SnakeRequest {
   againStarters?: readonly string[];
   /** One studied language, or `ALL_LANGUAGES`. Without it, the one with the most words. */
   language?: string;
+  /** The repeating of the day: due words of this language recalled before come first, since the day counts no others. */
+  learnt?: boolean;
 }
 
 /**
@@ -52,15 +54,18 @@ export async function startWordSnake(
   deps: WordSnakeDeps,
   userId: number,
   now: Date,
-  { seen = [], seenStarters = [], again = [], againStarters = [], language }: SnakeRequest = {},
+  { seen = [], seenStarters = [], again = [], againStarters = [], language, learnt = false }: SnakeRequest = {},
 ): Promise<SnakeSession | null> {
   const missed = new Set<number | string>([...again, ...againStarters]);
   const rows = (missed.size > 0 ? ROWS_WITH_MISSED : CANDIDATE_ROWS) + seen.length;
-  const [settings, levels, due, ahead, played] = await Promise.all([
+  const [settings, levels, due, ahead, ofDay, played] = await Promise.all([
     deps.userRepository.getSettings(userId),
     deps.userRepository.getLanguageLevels(userId),
     deps.vocabularyRepository.findDueForSrs(userId, now, rows),
     deps.vocabularyRepository.findAheadForSrs(userId, now, rows),
+    learnt
+      ? deps.vocabularyRepository.findDueLearnt(userId, now, rows, language === ALL_LANGUAGES ? undefined : language)
+      : [],
     playedBefore(deps.wordReviewRepository, userId),
   ]);
   const codes = new Map(deps.languageCache.getAllLangs().map((l) => [l.id, l.code]));
@@ -68,12 +73,12 @@ export async function startWordSnake(
     (code) => code !== settings?.nativeLang,
   );
   const seed = `${userId}:${now.toISOString().slice(0, 10)}`;
-  const dueEntries = new Set(due.map((card) => card.entryId));
+  const dueEntries = new Set([...ofDay, ...due].map((card) => card.entryId));
   const dealt = (items: readonly SnakeItem[]): SnakeItem[] =>
     easeIn(items).map((item) => ({ ...item, due: item.entryId !== null && dueEntries.has(item.entryId) }));
   const topicsFirst = await topicWordsFirst(deps, userId, settings, now);
   const candidates: SnakeCandidates = {
-    due: topicsFirst(due),
+    due: [...ofDay, ...topicsFirst(due)],
     ahead: topicsFirst(ahead),
     nativeLang: settings?.nativeLang,
     played,

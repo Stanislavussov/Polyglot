@@ -81,6 +81,19 @@ const planBody = z.object({
     .object({
       said: z.array(heard).length(SKILL_AIM_COUNT),
       better: z.array(z.object({ said: heard, say: heard })).max(MAX_SCENE_LINES),
+      /** The talk itself, to be read again in the history. */
+      lines: z
+        .array(
+          z.object({
+            role: z.enum(["user", "assistant"]),
+            content: z.string().max(4_000),
+            meaning: z.string().max(4_000).optional(),
+            better: z.object({ said: heard, say: heard }).nullish(),
+            got: z.array(z.number().int().min(0).max(SKILL_AIM_COUNT)).max(SKILL_AIM_COUNT).optional(),
+          }),
+        )
+        .max(MAX_SCENE_LINES)
+        .optional(),
     })
     .optional(),
   started: z.boolean().optional(),

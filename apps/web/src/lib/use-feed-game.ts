@@ -278,6 +278,7 @@ export function useFeedGame(stage: DayStage | null = null) {
         againStarters,
         ...(dealtFor ? { language: dealtFor } : {}),
         ...(stage?.task === "learn" ? { unlearnt: true } : {}),
+        ...(stage?.task === "review" ? { learnt: true } : {}),
         byEar: pickedEar.value,
       });
       game.value = dealt.game && createFeedSession(dealt.game.items, level.value, threeLives.value);

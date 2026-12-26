@@ -1,5 +1,5 @@
 import type { LearningPathRepository } from "../../ports/learning-path.repository.js";
-import type { PathDeedKept, PathJournalRepository } from "../../ports/path-journal.repository.js";
+import type { PathDeedKept, PathJournalRepository, SceneLineKept } from "../../ports/path-journal.repository.js";
 import type { PlacementRepository, PlacementResult } from "../../ports/placement.repository.js";
 import type { StudiedWords, VocabularyRepository } from "../../ports/vocabulary.repository.js";
 import type { SupportedLang } from "../i18n/types.js";
@@ -16,8 +16,8 @@ export interface PathHistoryDeps {
 
 export type PathHistoryItem =
   | { kind: "level"; lang: string; title: string; text: string }
-  /** Counted as the plan of a day counts them, over all languages. */
-  | { kind: "repeated" | "learnt" | "saved"; words: string[] }
+  /** Counted as the plan of a day counts them. */
+  | { kind: "repeated" | "learnt" | "saved"; lang: string; words: string[] }
   | {
       kind: "scene";
       lang: string;
@@ -25,6 +25,7 @@ export type PathHistoryItem =
       title: string;
       aims: { aim: string; said: string }[];
       better: { said: string; say: string }[];
+      lines: SceneLineKept[];
     }
   | { kind: "step"; lang: string; skill: string; title: string }
   | { kind: "week" | "month"; lang: string; text: string };
@@ -75,9 +76,15 @@ export async function pathHistory(
   const { start: firstDay } = localDayBounds(timezone, begun);
   const start = firstDay > opening ? firstDay : opening;
   const end = localMidnight(timezone, year, number + 1, 1);
+  const climbed = [...new Set(levels.map(({ lang }) => lang))];
   const [deeds, words, states] = await Promise.all([
     deps.pathJournalRepository.between(userId, start, end),
-    deps.vocabularyRepository.listStudied(userId, { start, end }),
+    Promise.all(
+      climbed.map(async (lang) => ({
+        lang,
+        studied: await deps.vocabularyRepository.listStudied(userId, { start, end }, lang),
+      })),
+    ),
     deps.learningPathRepository.list(userId),
   ]);
   const dayOf = (at: Date) => localDayKey(timezone, at);
@@ -88,7 +95,9 @@ export async function pathHistory(
   const days = new Map<string, PathHistoryItem[]>();
   const add = (day: string, item: PathHistoryItem) => days.set(day, [...(days.get(day) ?? []), item]);
   for (const result of taken) add(dayOf(result.takenAt), levelItem(result, interfaceLang));
-  for (const [day, item] of wordItems(words, dayOf)) add(day, item);
+  for (const { lang, studied } of words) {
+    for (const [day, item] of wordItems(lang, studied, dayOf)) add(day, item);
+  }
   for (const { lang, at, deed } of lastTicks(deeds, kept)) {
     const item = deedItem(lang, deed, interfaceLang);
     if (item) add(dayOf(at), item);
@@ -105,7 +114,11 @@ function levelItem(result: PlacementResult, interfaceLang: SupportedLang): PathH
 }
 
 /** By the rules of the day's plan: learnt on the day it was first recalled, repeated on any later day, once a day. */
-function wordItems({ saved, answered }: StudiedWords, dayOf: (at: Date) => string): [string, PathHistoryItem][] {
+function wordItems(
+  lang: string,
+  { saved, answered }: StudiedWords,
+  dayOf: (at: Date) => string,
+): [string, PathHistoryItem][] {
   const byDay = () => new Map<string, Set<string>>();
   const lists = { repeated: byDay(), learnt: byDay(), saved: byDay() };
   const put = (kind: keyof typeof lists, day: string, word: string) =>
@@ -117,7 +130,7 @@ function wordItems({ saved, answered }: StudiedWords, dayOf: (at: Date) => strin
   }
   for (const { word, at } of saved) put("saved", dayOf(at), word);
   return (["repeated", "saved", "learnt"] as const).flatMap((kind) =>
-    [...lists[kind]].map(([day, words]): [string, PathHistoryItem] => [day, { kind, words: [...words] }]),
+    [...lists[kind]].map(([day, words]): [string, PathHistoryItem] => [day, { kind, lang, words: [...words] }]),
   );
 }
 
@@ -139,5 +152,5 @@ function deedItem(lang: string, deed: PathDeedKept["deed"], interfaceLang: Suppo
   const { skill } = deed;
   if (deed.kind === "step") return { kind: "step", lang, skill, title: text.title };
   const aims = text.aims.flatMap((aim, index) => (deed.said[index] ? [{ aim, said: deed.said[index] }] : []));
-  return { kind: "scene", lang, skill, title: text.title, aims, better: deed.better };
+  return { kind: "scene", lang, skill, title: text.title, aims, better: deed.better, lines: deed.lines ?? [] };
 }
