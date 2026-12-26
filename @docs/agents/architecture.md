@@ -107,7 +107,8 @@ Behavioral invariants, not API surface — read source for signatures.
   host locks out everyone who has no other way in. **Off since 2026-12-25** (owner: they work badly),
   until somebody switches them on in the admin panel, All Features.
 - **An admin's test accounts** (`test-accounts.ts`, Settings on the site) are ordinary empty learners listed
-  in `test_accounts`. Switching re-signs the session with an `owner` claim, the only way back. They go by hand
+  in `test_accounts`. They keep the limits of their plan but also have what is open to testers (`triesOut` in
+  `resolveEntitlements`), so that what is being tried out can be walked through as a newcomer. Switching re-signs the session with an `owner` claim, the only way back. They go by hand
   or with the nightly sweep (`retention.wiring.ts`) once a day old, except one that holds a payment.
   The admin panel (Users) makes them too, each with a one-time link for any device: `<WEB_APP_ORIGIN>/test/#<token>`,
   one live link per account, an hour long. The panel has no bot token: the bot writes the link to the owner on the

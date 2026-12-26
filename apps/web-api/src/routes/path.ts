@@ -2,6 +2,7 @@ import {
   hasPlacementTest,
   learningPlans,
   localDayKey,
+  logEvent,
   PATH_MINUTES,
   PATH_STEP_IDS,
   type PlacementStep,
@@ -19,6 +20,8 @@ import { learnerSettings, learnerZone } from "./learn-shared.js";
 
 const levelBody = z.object({ lang: z.string().max(8), answers: z.string().max(32) });
 
+const choiceBody = z.object({ on: z.boolean() });
+
 const planBody = z.object({
   lang: z.string().max(8),
   minutes: z
@@ -31,6 +34,7 @@ const planBody = z.object({
     .max(PATH_STEP_IDS.length)
     .optional(),
   practicedToday: z.boolean().optional(),
+  started: z.boolean().optional(),
 });
 
 function toStep(step: PlacementStep, lang: SupportedLang) {
@@ -73,15 +77,24 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
     const body = planBody.safeParse(request.body);
     if (!body.success) return reply.status(400).send({ code: "invalid_request" });
     const user = request.learner;
-    const { lang, practicedToday, ...patch } = body.data;
+    const { lang, practicedToday, started, ...patch } = body.data;
     const { settings } = await learnerSettings(services, user);
     if (!settings?.learningLangs?.includes(lang)) return reply.status(400).send({ code: "invalid_request" });
     const day = localDayKey(learnerZone(settings.timezone, request.query), now());
     await services.learningPathRepository.save(user.id, lang, {
       ...patch,
       ...(practicedToday === undefined ? {} : { practicedOn: practicedToday ? day : null }),
+      ...(started === undefined ? {} : { startedOn: started ? day : null }),
     });
     return pathOf(user, request.query);
+  });
+
+  app.put("/api/path/choice", async (request, reply) => {
+    const body = choiceBody.safeParse(request.body);
+    if (!body.success) return reply.status(400).send({ code: "invalid_request" });
+    await services.userRepository.setLearnsByPath(request.learner.id, body.data.on);
+    logEvent("path.chosen", { userId: request.learner.id, on: body.data.on });
+    return reply.status(204).send();
   });
 
   app.post("/api/path/level", async (request, reply) => {

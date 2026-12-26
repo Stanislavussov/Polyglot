@@ -133,7 +133,7 @@
            set its question box at the foot of the screen even when the conversation is short. -->
       <div
         class="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-[calc(var(--dock-h)+var(--bar-room,0px)+1.5rem)] pt-6 sm:px-6 md:px-8 md:py-10"
-        :style="{ '--dock-h': `${dockHeight}px` }"
+        :style="{ '--dock-h': `${dockHeight + pathBarHeight}px`, '--bar-gap': pathBarHeight ? '0.5rem' : undefined }"
       >
         <!-- Folds away: the last step may be done right under it. -->
         <Transition name="collapse">
@@ -143,9 +143,9 @@
         </Transition>
         <!-- One invitation at a time: the first steps come first. -->
         <LevelOffer v-if="!stepsLeft.length && page === 'translate' && levelOffered" class="mb-6" @open="navigate('path')" @hide="hideLevelOffer" />
-        <PathBar v-if="pathStage" class="mb-6" :stage="pathStage" @go="follow" />
         <LockedPage v-if="closedPage" :id="closedPage" :title="t(PAGE_TITLE[page])" />
         <component :is="content" v-else :key="address" />
+        <PathBar v-if="pathStage || ((!me || followsPath) && isGuided(page))" :stage="pathStage" :page="page" @go="follow" />
       </div>
     </main>
     <MobileDock v-if="!onboarding" :page="page" @navigate="navigate" />
@@ -206,12 +206,13 @@ import { toast } from "../lib/toast";
 import { loadSettings, reminders, restoreSettings, settings } from "../lib/settings-store";
 import type { PageName } from "../lib/types";
 import { flushOutbox } from "../lib/outbox";
-import { pathStageIn } from "../lib/path-stage";
+import { followsPath } from "../lib/path-choice";
+import { isGuided, pathStageIn } from "../lib/path-stage";
 import { modeOfPage, practiceStep } from "../lib/practice-log";
 import { askForSignInSheet, endSecondWayOffer, secondWayOffer } from "../lib/second-way";
 import { topStripNews } from "../lib/top-strip";
 import { welcomeUrl } from "../lib/return-path";
-import { dockHeight } from "../lib/mobile-dock";
+import { dockHeight, pathBarHeight } from "../lib/mobile-dock";
 import BetaBar from "./BetaBar.vue";
 import FirstSteps from "./FirstSteps.vue";
 import FirstStepSheet from "./FirstStepSheet.vue";
@@ -402,7 +403,7 @@ const closedPage = computed(() => {
 });
 // Which stage of the Path this page was opened for: it stands in the address, so a reload and Back keep it.
 // Until the account has arrived too: a bar that came later would push the page down.
-const pathStage = computed(() => (!me.value || featureAccess("path") === "ok" ? pathStageIn(new URL(address.value, window.location.origin).search) : null));
+const pathStage = computed(() => (!me.value || followsPath.value ? pathStageIn(new URL(address.value, window.location.origin).search) : null));
 const onboarding = computed(() => page.value === "welcome");
 
 function show(target: PageName): void {

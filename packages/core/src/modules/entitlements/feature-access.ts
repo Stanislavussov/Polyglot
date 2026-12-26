@@ -1,6 +1,7 @@
 import { logger } from "../../logger.js";
 import type { FeatureAccessPort, FeatureAccessSubject } from "../../ports/feature-access.port.js";
 import type { SettingsPort } from "../../ports/settings.port.js";
+import type { TestAccountRepository } from "../../ports/test-account.repository.js";
 import type { AudienceGroup, SubscriptionPlan } from "../../ports/user.repository.js";
 import { isUnlimitedRole, resolveEntitlements } from "./entitlements.js";
 
@@ -17,6 +18,7 @@ export interface FeatureAccessDeps {
   settings: Pick<SettingsPort, "getPlanLimit" | "getPlanLimits" | "getFeatureGroups">;
   planFeatureAccess: PlanFeatureAccessReader;
   grants: FeatureGrantReader;
+  testAccounts: Pick<TestAccountRepository, "isTestAccount">;
 }
 
 /**
@@ -33,12 +35,13 @@ export function createFeatureAccess(deps: FeatureAccessDeps): FeatureAccessPort 
   ): Promise<ReadonlySet<string>> {
     // An internal role has everything already.
     const personal = userId !== undefined && !isUnlimitedRole(audienceGroup);
-    const [config, plans, groups, planFeatures, grants] = await Promise.all([
+    const [config, plans, groups, planFeatures, grants, triesOut] = await Promise.all([
       deps.settings.getPlanLimit(plan),
       deps.settings.getPlanLimits(),
       deps.settings.getFeatureGroups(),
       deps.planFeatureAccess.findFeaturesForPlan(plan),
       personal ? deps.grants.listOpenGrants(userId, new Date()) : [],
+      personal ? deps.testAccounts.isTestAccount(userId) : false,
     ]);
 
     // Fail closed: a missing config for a paid plan falls back to free (denying
@@ -55,6 +58,7 @@ export function createFeatureAccess(deps: FeatureAccessDeps): FeatureAccessPort 
       planFeatures: [...planFeatures, ...granted],
       groups,
       plans,
+      triesOut,
     }).features;
   }
 

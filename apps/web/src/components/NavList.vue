@@ -74,7 +74,11 @@ const MENU_LINE =
   "flex min-h-11 items-center gap-3 rounded-full px-3 text-sm font-semibold transition-colors md:min-h-12 md:[@media(max-height:850px)]:min-h-10";
 const MENU_LINE_IDLE = "text-sidebar-fg hover:bg-sidebar-hover";
 
-const groups = computed(() => menuGroups({ progress: me.value?.features.progress !== false, path: featureAccess("path") !== "off" }));
+const groups = computed(() => {
+  const progress = me.value?.features.progress !== false;
+  // Without the Path the line is Progress; where that is off, the Path stays, or there would be no way back to it.
+  return menuGroups({ progress, path: featureAccess("path") !== "off" && (me.value?.learnsByPath !== false || !progress) });
+});
 const menuId = useId();
 
 const newsOf = (page: PageName): number => (page === "friends" ? friendNews.value : 0);

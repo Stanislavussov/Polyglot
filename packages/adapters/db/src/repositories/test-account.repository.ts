@@ -25,6 +25,14 @@ export const testAccountRepository: TestAccountRepository = {
     });
   },
 
+  async isTestAccount(userId: number): Promise<boolean> {
+    const rows = await getDb()
+      .select({ id: testAccounts.userId })
+      .from(testAccounts)
+      .where(eq(testAccounts.userId, userId));
+    return rows.length > 0;
+  },
+
   async listForOwner(ownerId: number): Promise<TestAccount[]> {
     return getDb()
       .select({

@@ -182,6 +182,7 @@ export function fixtures(long, ui = "en") {
         opensAt: null,
         plan: {
           goal: "B2",
+          started: process.env.PATH_STARTED === "1",
           minutes: 30,
           arrivals: [
             { minutes: 10, at: "2033-07-23T00:00:00Z" },
@@ -270,7 +271,7 @@ export function fixtures(long, ui = "en") {
       ],
       mistakes: [{ id: 5, turnId: 2, fragment: "habe", correction: "bin", category: "tense", explanation: W.sentence, example: "Ich bin gegangen." }],
     },
-    "GET /me": { id: 1, firstSteps: process.env.FIRST_STEPS ? { setupDone: false, picked: false, levelTested: false, planBegun: false, ...(process.env.FIRST_STEPS === "1" ? {} : JSON.parse(process.env.FIRST_STEPS)) } : null, installOfferDue: true, username: W.user, plan: "free", planLabel: "Free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, newReactions: 1, dictionaryInvites: 1, newRewards: process.env.REWARDS ? ["fox", "team_squad"] : [], showsProgress: true, features: { progress: true }, offersLevelTest: Boolean(process.env.LEVEL), access: { rules: "ok", path: "ok", lesson: "ok", mistakes: "ok", talk: "ok", video: "ok", clarification: "ok", pronunciation: "ok", voiceInput: "ok", photoTranslate: "ok", mentor: "ok", etymology: "ok", ...(process.env.ACCESS ? JSON.parse(process.env.ACCESS) : {}) }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null },
+    "GET /me": { id: 1, firstSteps: process.env.FIRST_STEPS ? { setupDone: false, picked: false, levelTested: false, planBegun: false, ...(process.env.FIRST_STEPS === "1" ? {} : JSON.parse(process.env.FIRST_STEPS)) } : null, installOfferDue: true, username: W.user, plan: "free", planLabel: "Free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, newReactions: 1, dictionaryInvites: 1, newRewards: process.env.REWARDS ? ["fox", "team_squad"] : [], showsProgress: true, features: { progress: true }, offersLevelTest: Boolean(process.env.LEVEL), learnsByPath: process.env.PATH_CHOICE === "free" ? false : null, access: { rules: "ok", path: "ok", lesson: "ok", mistakes: "ok", talk: "ok", video: "ok", clarification: "ok", pronunciation: "ok", voiceInput: "ok", photoTranslate: "ok", mentor: "ok", etymology: "ok", ...(process.env.ACCESS ? JSON.parse(process.env.ACCESS) : {}) }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null },
     "GET /friends": { items: ["incoming", "friend", "friend", "outgoing"].map((state, i) => ({ id: i + 2, state, newWords: i === 1 ? 2 : 0, newReactions: i === 2 ? 3 : 0, nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : ["Bagel", "Brave Crab", "Bodrý Krab", "Fluffy Bagel"][i], monster: ["pear", "ghost", "round", "cube"].map((body) => ({ ...BUILT_MONSTER, body }))[i] })) },
     "GET /dictionary-invitations": { items: [{ sharedId: 1, name: long ? "W".repeat(32) : "Kitchen", icon: "🍳", words: long ? 500 : 12, admin: { nickname: long ? "W".repeat(20) : "Brave Crab", monster: BUILT_MONSTER } }] },
     "GET /rewards": { days: long ? 3 : 8, addedToday: !long, earned: long ? [] : ["fox", "owl", "team_squad", "study_torch", "study_compass"] },
@@ -363,6 +364,7 @@ export function fixtures(long, ui = "en") {
         return { ...item, plan: { ...item.plan, minutes: minutes ?? item.plan.minutes, tasks, steps: ticked } };
       }),
     }),
+    "PUT /path/choice": {},
     "POST /path/level": ({ answers }) =>
       answers.length >= 6
         ? { status: "done", title: "Вы между A2 и B1", text: W.sentence }

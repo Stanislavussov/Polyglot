@@ -259,6 +259,8 @@ export const userLanguageSettings = pgTable("user_language_settings", {
   limitDayEnd: timestamp("limit_day_end", { withTimezone: true }),
   /** Current bot mode. Accepted values are `USER_MODES` in `user-modes.ts` — the column is plain text, so that list is the only guard. */
   activeMode: text("active_mode").default("translate").notNull(),
+  /** Whether the learner studies by the Path; null until they choose. */
+  learnsByPath: boolean("learns_by_path"),
   /** Last explicitly selected source language code (nullable = auto-detect / never selected).
    *  Survives bot restarts; session is the primary source during a session. */
   lastSourceLang: text("last_source_lang"),
@@ -1721,6 +1723,8 @@ export const learningPaths = pgTable(
     steps: text("steps").array().default([]).notNull(),
     /** `YYYY-MM-DD` on the learner's calendar. */
     practicedOn: text("practiced_on"),
+    /** The local day the learner last set out on the plan; while it is today, the site leads through it. */
+    startedOn: text("started_on"),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.lang] })],

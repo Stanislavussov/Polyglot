@@ -6,6 +6,8 @@ import type { PageName } from "./types";
 // The text box lives at the top of the page, as in DeepL: a box docked over the keyboard needed the keyboard's height,
 // which iOS Chrome with Gboard misreports on the first focus of a visit, and four fixes built on it never held.
 export const dockHeight = ref(0);
+/** The bar of the Path that floats above the dock, with its gap; 0 where it stands in the page. */
+export const pathBarHeight = ref(0);
 
 // Games opens the page of all games, Activities a sheet of its modes: a new one never needs a tab of its own.
 export type QuickTarget = "translate" | "dictionary" | "review" | "games" | "learn";

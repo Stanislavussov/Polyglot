@@ -5,6 +5,8 @@
  * - the real level is its own fact: the goal level in the settings stays as it was;
  * - a language the learner does not learn, and answers that fit no test, are refused;
  * - after the test there is a plan: a goal, things for today and steps, and what the learner ticks is kept;
+ * - the learner chooses the Path or studies without it, and can change their mind: without it no level is asked;
+ * - a day begun on one device goes on and ends on another, and is put away on both;
  * - the bot shows the result taken on the site: one set of rules, one result.
  */
 import { placementRepository, userRepository } from "@polyglot/adapter-db";
@@ -21,7 +23,8 @@ async function setUp(audience: "admin" | "tester" | "product") {
   const userId = await arrangeOnboardedTranslator(telegramId, { nativeLang: "ru", learningLangs: ["en", "de"] });
   await userRepository.updateAudienceGroup(userId, audience);
   const { cookie } = await web.login(telegramId);
-  const call = (method: "GET" | "POST", url: string, payload?: unknown) => web.call(cookie, method, url, payload);
+  const call = (method: "GET" | "POST" | "PUT", url: string, payload?: unknown) =>
+    web.call(cookie, method, url, payload);
   return { web, telegramId, userId, call };
 }
 
@@ -30,6 +33,7 @@ describe("web level test", () => {
     const { call, userId } = await setUp("product");
     expect(await call("GET", "/api/path")).toMatchObject({ status: 403, body: { code: "feature_locked" } });
     expect((await call("POST", "/api/path/level", { lang: "en", answers: "new" })).status).toBe(403);
+    expect((await call("PUT", "/api/path/choice", { on: true })).status).toBe(403);
     expect((await call("GET", "/api/me")).body).toMatchObject({ offersLevelTest: false, access: { path: "off" } });
     expect(await placementRepository.latest(userId)).toEqual([]);
   });
@@ -114,6 +118,48 @@ describe("web level test", () => {
     ]) {
       expect((await call("PUT", "/api/path", payload)).status).toBe(400);
     }
+  });
+
+  it("is begun on one device and finished on another", async () => {
+    const { web, call: phone, telegramId } = await setUp("tester");
+    await phone("POST", "/api/path/level", { lang: "en", answers: "new" });
+    const { cookie } = await web.login(telegramId);
+    const computer = (method: "GET" | "PUT", url: string, payload?: unknown) => web.call(cookie, method, url, payload);
+    const plan = async (device: typeof computer) =>
+      ((await device("GET", "/api/path")).body as { languages: { plan: { tasks: { id: string }[] } }[] }).languages[0]
+        ?.plan;
+
+    expect(await plan(computer)).toMatchObject({ started: false });
+    await phone("PUT", "/api/path", { lang: "en", started: true });
+    expect(await plan(computer)).toMatchObject({ started: true });
+    await computer("PUT", "/api/path", { lang: "en", practicedToday: true });
+    const onPhone = await plan(phone);
+    expect(onPhone).toMatchObject({ started: true });
+    expect(onPhone?.tasks.find(({ id }) => id === "practice")).toMatchObject({ done: true });
+
+    await computer("PUT", "/api/path", { lang: "en", started: false });
+    expect(await plan(phone)).toMatchObject({ started: false });
+  });
+
+  it("is chosen or put away, and what was done on it stays", async () => {
+    const { call } = await setUp("tester");
+    const choose = async (on: unknown) => (await call("PUT", "/api/path/choice", { on })).status;
+    const me = async () => (await call("GET", "/api/me")).body;
+    expect(await me()).toMatchObject({ learnsByPath: null, firstSteps: { levelTested: false, planBegun: false } });
+
+    expect(await choose(false)).toBe(204);
+    expect(await me()).toMatchObject({
+      learnsByPath: false,
+      offersLevelTest: false,
+      firstSteps: { levelTested: null, planBegun: true },
+    });
+
+    expect(await choose(true)).toBe(204);
+    await call("POST", "/api/path/level", { lang: "en", answers: "new" });
+    await choose(false);
+    await choose(true);
+    expect(await me()).toMatchObject({ learnsByPath: true, firstSteps: { levelTested: true, planBegun: true } });
+    expect(await choose("yes")).toBe(400);
   });
 
   it("refuses what is no test of this learner", async () => {

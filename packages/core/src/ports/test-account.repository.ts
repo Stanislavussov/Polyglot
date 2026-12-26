@@ -29,6 +29,7 @@ export interface OwnedTestAccount extends TestAccount {
 export interface TestAccountRepository {
   /** A new, empty account that belongs to `ownerId`. */
   create(ownerId: number): Promise<User>;
+  isTestAccount(userId: number): Promise<boolean>;
   listForOwner(ownerId: number): Promise<TestAccount[]>;
   /** Every owner's, newest first. */
   listAll(now: Date): Promise<OwnedTestAccount[]>;

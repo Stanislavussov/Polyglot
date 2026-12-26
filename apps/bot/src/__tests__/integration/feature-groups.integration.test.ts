@@ -18,6 +18,7 @@ function withGroups(groups: Record<string, string>): BotHarness {
     settings: harness.services.settings,
     planFeatureAccess: planFeatureAccessRepository,
     grants: { listOpenGrants: async () => [] },
+    testAccounts: { isTestAccount: async () => false },
   });
   return harness;
 }
