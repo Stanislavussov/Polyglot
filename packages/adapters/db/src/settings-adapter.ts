@@ -27,6 +27,7 @@ import {
   DEFAULT_PHOTO_WORDS_CONFIG,
   DEFAULT_QUICK_LOOKUP_CONFIG,
   DEFAULT_WORD_EXPLAIN_CONFIG,
+  FALLBACK_TTS,
   parseAIGenerationDefaults,
   parseMotivationConfig,
   withSwitches,
@@ -44,19 +45,7 @@ import { translationPresetRepository } from "./repositories/translation-preset.r
  * translation down — a bad value here costs a toast on one button. So this
  * follows the `videoVocabulary.extractionModelId` precedent instead: a working
  * default in code, overridable by a `tts` row in `system_settings` without a
- * redeploy.
- *
- * Why this model and this format, both verified against the live API on
- * 2026-08-22 rather than taken from the model card:
- *   - `response_format: "mp3"` is non-negotiable — Telegram `sendVoice` takes mp3
- *     directly, so no ffmpeg. Gemini 3.1 Flash TTS, the obvious pick on language
- *     coverage, REJECTS mp3 outright ("only supports response_format=pcm") and
- *     would have failed on every call.
- *   - Grok Voice TTS returned valid `audio/mpeg` for all 11 supported learning
- *     languages (cs de en es fr it kk pl pt ru uk) in ~0.5-1s, Kazakh included,
- *     and auto-detects the language, so one voice serves every language. Most
- *     rivals lock voices to a locale (`de-DE-Klaus`, `en_paul_neutral`), which a
- *     single global default cannot use.
+ * redeploy. The model and why it was chosen: `FALLBACK_TTS` in core.
  */
 const DEFAULTS: {
   srs: SrsConfig;
@@ -76,7 +65,7 @@ const DEFAULTS: {
     maxPhrases: 40,
     extractionModelId: "google/gemini-3.1-flash-lite",
   },
-  tts: { enabled: true, modelId: "x-ai/grok-voice-tts-1.0", voice: "eve", maxChars: 200 },
+  tts: FALLBACK_TTS,
   // STT is ON by default, same posture as TTS above. Verified against the live API
   // on 2026-08-23: `POST /api/v1/audio/transcriptions` with a JSON body of
   // `{ model, input_audio: { data: <base64>, format: "ogg" } }` returns 200

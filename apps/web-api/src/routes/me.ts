@@ -52,9 +52,10 @@ export async function toMe(services: WebServices, user: User, { adminPanelUrl }:
     : null;
   const now = new Date();
   const canTestLevel = access.path === "ok";
-  const [steps, levels] = await Promise.all([
+  const [steps, levels, plans] = await Promise.all([
     firstSteps(services, user, access, now),
     canTestLevel ? services.placementRepository.latest(user.id) : [],
+    canTestLevel && firstStepsFor(user, now) ? services.learningPathRepository.list(user.id) : [],
   ]);
   return {
     id: user.id,
@@ -65,7 +66,12 @@ export async function toMe(services: WebServices, user: User, { adminPanelUrl }:
     onboarded: user.onboarded,
     interfaceLang,
     /** The short list for a newcomer; null when it has no reason to be there. */
-    firstSteps: steps && { ...steps, levelTested: canTestLevel ? levels.length > 0 : null },
+    firstSteps: steps && {
+      ...steps,
+      levelTested: canTestLevel ? levels.length > 0 : null,
+      // Nothing is stored of a plan until a stage of it is opened or its pace chosen.
+      planBegun: canTestLevel ? plans.length > 0 : null,
+    },
     /** Old enough an account to be offered the app. */
     installOfferDue: installOfferDue(user, now),
     // What the shell may offer: a menu item that only opened "not available" or a 403 is left out instead.

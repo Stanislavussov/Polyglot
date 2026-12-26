@@ -3,7 +3,7 @@
   <BottomSheet :open="step !== null" :panel-class="PANEL[shown]" @close="emit('close')" @close-auto-focus="returnToFirstSteps">
     <template #title>{{ t(STEP_LABEL[shown]) }}</template>
     <WelcomeView v-if="shown === 'setup'" in-sheet @done="emit('close')" />
-    <PathView v-else-if="shown === 'level'" in-sheet />
+    <PathView v-else-if="shown === 'level' || shown === 'plan'" in-sheet />
     <WordPickerView v-else-if="shown === 'pick'" in-sheet />
     <MonsterEditor v-else @saved="emit('close')" />
     <!-- Each brings its own floating bar; the cross closes. -->

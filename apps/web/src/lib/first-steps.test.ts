@@ -5,10 +5,10 @@ import type { Me } from "./types";
 
 const profile = { nickname: "Bagel", monster: DEFAULT_MONSTER };
 const ownProfile = { ...profile, monster: { ...DEFAULT_MONSTER, body: "ghost" as const } };
-const none = { setupDone: true, picked: false, levelTested: false };
+const none = { setupDone: true, picked: false, levelTested: false, planBegun: false };
 const unset = { enabled: true, times: [], timezone: "UTC" };
 const chosen = { enabled: true, times: ["19:00"], timezone: "Europe/Prague" };
-const all = { setupDone: true, picked: true, levelTested: true };
+const all = { setupDone: true, picked: true, levelTested: true, planBegun: true };
 
 // The module remembers the visit, so every test is a visit of its own.
 async function visit() {
@@ -33,13 +33,16 @@ describe("first steps", () => {
   it("lists things to do, and never installing the app", async () => {
     const { firstSteps } = await visit();
     const ids = (steps: typeof none) => firstSteps({ firstSteps: steps, profile }, unset).map(({ id }) => id);
-    expect(ids(none)).toEqual(["level", "reminders", "pick", "monster"]);
-    expect(ids({ ...none, setupDone: false })).toEqual(["setup", "level", "reminders", "pick", "monster"]);
+    expect(ids(none)).toEqual(["level", "plan", "reminders", "pick", "monster"]);
+    expect(ids({ ...none, setupDone: false })).toEqual(["setup", "level", "plan", "reminders", "pick", "monster"]);
   });
 
   it("leaves out what this learner cannot open", async () => {
     const { firstSteps } = await visit();
-    const steps = firstSteps({ firstSteps: { ...none, picked: null, levelTested: null }, profile }, unset);
+    const steps = firstSteps(
+      { firstSteps: { ...none, picked: null, levelTested: null, planBegun: null }, profile },
+      unset,
+    );
     expect(steps.map(({ id }) => id)).toEqual(["reminders", "monster"]);
   });
 

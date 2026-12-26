@@ -160,16 +160,16 @@ const FALLBACK_NOTIFICATIONS: NotificationDefaults = {
 };
 
 /**
- * TTS is on by default. Kept byte-identical to `DEFAULTS.tts` in the db adapter —
- * this copy is the last-resort fallback when the settings port itself is
- * unreachable, so the two disagreeing would mean the button silently changes
- * behaviour during a database blip. The model/format rationale (and why Gemini
- * TTS is not it) lives with that adapter constant.
+ * The one TTS default: the db adapter reads it for a missing `tts` row, and this service when the port is unreachable.
+ *
+ * Eleven v4 replaced Grok Voice, which the owner found less pleasant (2026-12-25). Probed live that day: it returns mp3,
+ * which Telegram `sendVoice` takes without ffmpeg (Gemini 3.8 TTS still refuses mp3), and one voice speaks all 11 learning
+ * languages, Kazakh included. It costs $80 per 1M characters against Grok's $15.
  */
 const FALLBACK_TTS: TtsConfig = {
   enabled: true,
-  modelId: "x-ai/grok-voice-tts-1.0",
-  voice: "eve",
+  modelId: "elevenlabs/eleven-v4",
+  voice: "sarah",
   maxChars: 200,
 };
 

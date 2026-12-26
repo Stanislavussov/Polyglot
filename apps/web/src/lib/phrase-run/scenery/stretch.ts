@@ -4,7 +4,7 @@ import { at, curved, Kit, type Random, SHAPE, seeded } from "./kit";
 import { isNature, type ScenePlace } from "./places";
 import { tree } from "./plants";
 import { SIGHTS, type Sight } from "./sights";
-import { houses, lamp, rails } from "./street";
+import { houses, lamp, paving } from "./street";
 
 /** Different stretches of one place before they repeat. */
 export const VARIANTS = 6;
@@ -70,7 +70,7 @@ function parkSide(kit: Kit, random: Random, side: number, country: Country): voi
 export function stretch(place: ScenePlace, variant: number): THREE.Mesh {
   const random = seeded(variant * 977 + place.id.charCodeAt(0) * 31 + place.id.charCodeAt(1));
   const kit = new Kit();
-  rails(kit, place);
+  paving(kit, place);
   if (isNature(place)) {
     for (const side of [-1, 1]) place.side(kit, random, side);
     return kit.mesh();
@@ -84,7 +84,7 @@ export function stretch(place: ScenePlace, variant: number): THREE.Mesh {
     lamp(kit, side, side > 0 ? 7 : 18);
   }
   if (variant !== 3) return kit.mesh();
-  // Far enough from the rails that a monster on the roof of a train never touches it.
+  // Far enough from the way that a monster on the top of a stack of books never touches it.
   kit.add(SHAPE.tube, "#dfe6ea", -8.8, 2.2, -3, 0.08, 4.4, 0.08);
   const mesh = kit.mesh();
   const flag = new THREE.Mesh(flagCloth, flagPaint(place.id));

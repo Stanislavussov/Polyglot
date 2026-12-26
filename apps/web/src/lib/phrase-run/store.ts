@@ -1,4 +1,5 @@
 import { RUN_LEVELS, RUN_TOPICS, type RunLevel, type RunTopic } from "@polyglot/core/run-phrases";
+import { type Bag, FIRST_BAG, TRAILS } from "./shop";
 
 /** How this learner runs. Kept on this device only. */
 export interface RunSettings {
@@ -14,7 +15,14 @@ export interface RunSettings {
   /** The most right words in one run, by level. */
   best: Partial<Record<RunLevel, number>>;
   taught: boolean;
-  trainTips: number;
+  stackTips: number;
+  /** How many more times to say that a known word can be dashed to. */
+  dashTips: number;
+  /** Coins to spend, from every run. */
+  coins: number;
+  bag: Bag;
+  /** How many of the trails are bought; the last one is worn. */
+  trail: number;
   /** Runs begun: each starts further along the way, so the views change. */
   runs: number;
   /** Phrases finished in earlier runs, the longest ago first. */
@@ -22,7 +30,8 @@ export interface RunSettings {
 }
 
 const KEY = "polyglot.run";
-export const TRAIN_TIPS = 4;
+export const STACK_TIPS = 4;
+const DASH_TIPS = 3;
 const FIRST: RunSettings = {
   level: null,
   skipped: [],
@@ -31,7 +40,11 @@ const FIRST: RunSettings = {
   sound: true,
   best: {},
   taught: false,
-  trainTips: TRAIN_TIPS,
+  stackTips: STACK_TIPS,
+  dashTips: DASH_TIPS,
+  coins: 0,
+  bag: FIRST_BAG,
+  trail: 0,
   runs: 0,
   met: [],
 };
@@ -42,6 +55,8 @@ export function loadRun(): RunSettings {
     const skipped = RUN_TOPICS.filter((topic) => saved.skipped.includes(topic));
     return {
       ...saved,
+      bag: { ...FIRST_BAG, ...saved.bag },
+      trail: Math.min(TRAILS.length, saved.trail),
       level: RUN_LEVELS.find((level) => level === saved.level) ?? FIRST.level,
       // Left with every topic off, the next visit opens with all of them, ready to run.
       skipped: skipped.length < RUN_TOPICS.length ? skipped : [],
