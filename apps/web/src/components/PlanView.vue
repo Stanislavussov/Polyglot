@@ -46,7 +46,11 @@
           </div>
           <p class="mt-1 min-h-6 text-sm text-ink-muted">{{ tagline(plan.name) }}</p>
 
-          <p class="mt-6 flex items-baseline gap-2">
+          <template v-if="offerOf(plan)">
+            <p class="mt-6 text-sm font-semibold text-primary">{{ offerDeadline(offerOf(plan)!.endsAt) }}</p>
+            <OfferPrice class="mt-1" :offer="offerOf(plan)!" :trial="info.current.trial" />
+          </template>
+          <p v-else class="mt-6 flex items-baseline gap-2">
             <span class="text-3xl font-extrabold">{{ priceText(plan.priceUsdCents) }}</span>
             <span v-if="plan.priceUsdCents" class="text-sm text-ink-muted">{{ t("web.plan.monthShort") }}</span>
           </p>
@@ -61,6 +65,9 @@
               @click="turnRenewalOn"
             >
               {{ t("web.plan.renewalTurnOn") }}
+            </button>
+            <button v-else-if="offerOf(plan)" type="button" class="btn-primary w-full" :disabled="buying !== null" @click="buy(plan.name, true)">
+              {{ offerButton(offerOf(plan)!) }}
             </button>
             <!-- A given plan is on sale to whoever holds it: the paid month starts where the gift ends. -->
             <button v-else-if="plan.current && (info.current.trial || !plan.buyable)" type="button" class="btn-secondary w-full" disabled>
@@ -153,7 +160,9 @@ import { longDate } from "../lib/long-date";
 import { me, refreshMe } from "../lib/me-store";
 import { openedIn, PAID_FEATURES, PLAN_ROWS } from "../lib/paid-features";
 import { giftNames } from "../lib/promo";
-import type { PlanInfo, PlanOffer, SettleOutcome } from "../lib/types";
+import type { PlanInfo, PlanOffer, SettleOutcome, WelcomeOffer } from "../lib/types";
+import { isOfferEnded, offerButton, offerDeadline } from "../lib/welcome-offer";
+import OfferPrice from "./OfferPrice.vue";
 import RenewalOffSheet from "./RenewalOffSheet.vue";
 
 const TAGLINES = new Set(["free", "plus", "pro"]);
@@ -224,14 +233,19 @@ async function turnRenewalOn(): Promise<void> {
   }
 }
 
-async function buy(plan: string): Promise<void> {
+const offerOf = (plan: PlanOffer): WelcomeOffer | null => (info.value?.offer?.plan === plan.name ? info.value.offer : null);
+
+async function buy(plan: string, offer = false): Promise<void> {
   buying.value = plan;
   try {
-    const { url } = await api.checkout(plan);
+    const { url } = await api.checkout(plan, offer);
     window.location.assign(url);
-  } catch {
+  } catch (error) {
     buying.value = null;
-    notice.value = { text: t("web.plan.checkoutFailed"), tone: "bad" };
+    const ended = isOfferEnded(error);
+    notice.value = { text: t(ended ? "web.offer.ended" : "web.plan.checkoutFailed"), tone: "bad" };
+    // The page now shows the price that will be charged.
+    if (ended) void loadPlan();
   }
 }
 

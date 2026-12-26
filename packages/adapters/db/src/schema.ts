@@ -586,8 +586,8 @@ export const onboardingDemoCards = pgTable(
 export type OnboardingDemoCard = typeof onboardingDemoCards.$inferSelect;
 export type NewOnboardingDemoCard = typeof onboardingDemoCards.$inferInsert;
 
-// The web onboarding's demo words, each with its whole card in every language we support, filled by a migration. Apart
-// from `onboarding_demo_cards`: the bot serves those for one native language, picked and reviewed on their own.
+// Read by nothing since the web onboarding plays games instead of showing a card (2026-12-26), only by the web-api that
+// runs while that release rolls out. Drop it in a later release, with `onboarding_demo_translations`.
 export const onboardingDemoWords = pgTable(
   "onboarding_demo_words",
   {
@@ -2154,6 +2154,8 @@ export const payments = pgTable(
     chargeId: text("charge_id").notNull(),
     amountMinor: integer("amount_minor").notNull(),
     currency: varchar("currency", { length: 3 }).notNull(),
+    /** What the next month costs when this one was sold for less; null = the same again. */
+    renewalAmountMinor: integer("renewal_amount_minor"),
     status: text("status").$type<"pending" | "paid" | "failed">().notNull(),
     subscriptionId: integer("subscription_id").references(() => subscriptions.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),

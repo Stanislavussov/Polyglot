@@ -7,7 +7,6 @@ import {
   learnerProfileRepository,
   lookupHistoryRepository,
   lookupSectionsRepository,
-  onboardingDemoWordRepository,
   passkeyRepository,
   pathJournalRepository,
   pushSubscriptionRepository,
@@ -113,7 +112,6 @@ export async function createWebHarness(
     lookupHistoryRepository,
     lookupSectionsRepository,
     wordOfDayRepository,
-    onboardingDemoWordRepository,
     // No test reaches the real encyclopedia; one that needs an article swaps this.
     encyclopedia: { find: async () => null } as EncyclopediaPort,
   });

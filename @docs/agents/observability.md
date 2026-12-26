@@ -50,7 +50,7 @@ retention is the control bounding it — check it before widening what is logged
 | Callbacks | `callback.stale` (`action`, `recovered`) — for every stale-state guard |
 | Vocabulary | `vocabulary.saved`, `.save_skipped`, `.save_failed`, `.details_failed` (`entryId`, `part`), `.removed`, `.restored` (`surface`: `card` \| `notification` \| `flashcard` \| `dictionary`) |
 | Dictionary | `dictionary.created`, `.renamed`, `.deleted`, `.entry_added`, `.entry_moved`, `.entry_removed`, `.searched`, `.translate_failed` |
-| Onboarding | `onboarding.started`, `.screen_rendered`, `.native_lang_selected`, `.learning_lang_confirmed`, `.languages_done`, `.completed`, `.demo_failed`, `.gate_redirected` (`kind`) |
+| Onboarding | `onboarding.started`, `.screen_rendered`, `.native_lang_selected`, `.learning_lang_confirmed`, `.languages_done`, `.completed`, `.demo_failed`, `.gate_redirected` (`kind`), on the web also `.words_dealt` (`words`), `.word_saved` (`entryId`), `.offer_shown` (`plan`) |
 | Settings | `settings.native_lang_changed`, `.interface_lang_changed`, `.learning_lang_added`/`_removed`, `.notifications_toggled`, `.notification_*_changed`, `.timezone_changed` |
 | Words between friends (web) | `shared_word.sent`, `shared_word.link_made`, `shared_word.taken` (from a link), `shared_word.saved`, `shared_word.translate_failed` |
 | Shared dictionaries | `shared_dictionary.invited`, `.joined`, `.person_removed`, `.delivery_failed`, `.reward_earned` (`userId`, `rewards`), `.reward_failed` |

@@ -1,3 +1,5 @@
+// The stored shape of `onboarding_demo_words`, which nothing reads any more; leaves together with the table.
+
 /** What a demo word's card says in one language. */
 export interface DemoWordText {
   text: string;
@@ -23,18 +25,4 @@ export interface DemoWordContent {
   senses: DemoWordSense[];
   /** Every supported language but the word's own. */
   langs: Record<string, DemoWordText>;
-}
-
-/** A demo word of the web onboarding with its whole card written ahead, so the learner never waits for the AI. */
-export interface OnboardingDemoWord {
-  sourceLang: string;
-  headword: string;
-  emoji: string;
-  inputType: "word" | "phrase";
-  content: DemoWordContent;
-}
-
-export interface OnboardingDemoWordRepository {
-  /** In the order they are shown within a language. */
-  listByLangs(sourceLangs: readonly string[]): Promise<OnboardingDemoWord[]>;
 }

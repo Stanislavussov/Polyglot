@@ -10,7 +10,6 @@ import type {
   LoginVerifier,
   LookupHistoryRepository,
   LookupSectionsRepository,
-  OnboardingDemoWordRepository,
   PasskeyRepository,
   PathJournalRepository,
   PushSubscriptionRepository,
@@ -92,7 +91,6 @@ export type WebServices = Pick<
   /** Web-only: the prepared words shown above the translate box. */
   wordOfDayRepository: WordOfDayRepository;
   /** Web-only: the onboarding's demo words, translated ahead of time. */
-  onboardingDemoWordRepository: OnboardingDemoWordRepository;
   /** Web-only: how a learner arranged the extension's card. */
   lookupSectionsRepository: LookupSectionsRepository;
   /** Web-only: words looked up in the extension, for learners who keep them in their account. */

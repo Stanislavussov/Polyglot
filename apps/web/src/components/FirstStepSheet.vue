@@ -24,7 +24,11 @@ import WordPickerView from "./WordPickerView.vue";
 
 type SheetStep = Exclude<FirstStepId, "reminders">;
 
-const PANEL: Partial<Record<SheetStep, string>> = { monster: "lg:max-w-4xl" };
+const PANEL: Partial<Record<SheetStep, string>> = {
+  monster: "lg:max-w-4xl",
+  // A phone on its side: the games need the height that the page behind would show.
+  setup: "[@media(max-height:480px)]:sm:!max-h-[96dvh]",
+};
 
 const props = defineProps<{ step: SheetStep | null }>();
 const emit = defineEmits<{ close: [] }>();

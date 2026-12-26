@@ -225,6 +225,7 @@ checked is named in the reply. A bug the owner finds on a device becomes a row h
 | Phone on its side, 320px phone | The list inside scrolls and its first item can be tapped | `pickerScenarios` with `VIEWS=all` |
 | Search or filter inside it | The field does not move while the results change | `pickerScenarios` |
 | Pick an item; press Escape | It closes and the choice shows; Escape leaves the sheet under it open | `iconsWalk` |
+| Drag something down inside the sheet (a sweet, a line over letters) | Only that moves; the sheet is not pulled shut | `stepsWalk` |
 
 The emoji picker passes them in both its places: `VIEWS=all PAGES=icons,words pnpm --filter @polyglot/web visual`.
 An iPhone's keyboard covers the page **without resizing it**: `innerHeight`, `dvh` and `position: fixed` do not notice.
@@ -340,8 +341,8 @@ How a word lands (`ConnotationNote`) is a muted line with a small amber icon, ne
 </WordCard>
 ```
 
-The translate card is `TranslateCard`, on the Translate page and in the onboarding demo (`WelcomeDemo`): the page owns the
-word, `useWordExplore`, `useCardDetails` and `useCardSave`, the card draws them all. A new action goes into the card, so both have it.
+The translate card is `TranslateCard`: the page owns the word, `useWordExplore`, `useCardDetails` and `useCardSave`, the
+card draws them all. A new action goes into the card.
 
 The translate card ends with a quiet "Customize" text button that opens the card template (`CardTemplateSheet`, the
 same `TemplateChoices` as in Settings). A part turned off leaves the card at once; one the card was made without needs
@@ -391,7 +392,8 @@ A new setting is a new row, never a new card on the page.
 The reminders (`NotificationSheet`, the same sheet from Settings and from the first steps) save each change as it is made and
 end with **Done**, not Close (owner, 2026-12-25): "Close" left people unsure whether anything was saved. They come through the bot,
 so the row and the first step are only for a learner with Telegram (`reminders` in `settings-store.ts`, `remindersOffered` in core).
-`GoalLevels` (the level to reach, one select per learned language, saved at once) is shared by its row and by the welcome steps.
+`GoalLevels` (the level to reach, one select per learned language, saved at once) stands in its row; the welcome steps ask the same in
+words (`LEVEL_ANSWERS`), as few newcomers can name their level in letters.
 
 ## Text input (`ComposerCard`)
 

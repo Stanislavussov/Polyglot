@@ -14,6 +14,8 @@ export interface User {
   onboarded: boolean;
   isActive: boolean;
   createdAt: Date;
+  /** When onboarding was finished; null before that, and for accounts older than the column. */
+  onboardedAt?: Date | null;
 }
 
 /**
