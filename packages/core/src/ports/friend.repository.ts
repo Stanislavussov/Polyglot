@@ -20,6 +20,8 @@ export interface FriendRecord extends Friendship, LearnerProfile {
 export interface Inviter extends LearnerProfile {
   userId: number;
   wordLink: { id: number; word: WordToShare } | null;
+  /** The link calls to climb together, and its owner did make one that does. */
+  climb: boolean;
 }
 
 export interface FriendRepository {
@@ -38,8 +40,11 @@ export interface FriendRepository {
     otherId: number,
     decide: (current: Friendship | null, unanswered: number) => Friendship | null,
   ): Promise<void>;
-  /** The learner's working link, kept until `expiresAt`; `newToken` is used only when they have none. */
-  keepInvite(userId: number, newToken: string, expiresAt: Date, now: Date): Promise<string>;
+  /**
+   * The learner's working link, kept until `expiresAt`; `newToken` is used only when they have none. `climb`: they mean to
+   * climb with whoever takes it; stays true as long as the link lives.
+   */
+  keepInvite(userId: number, newToken: string, expiresAt: Date, now: Date, climb?: boolean): Promise<string>;
   findInviter(token: string, now: Date): Promise<Inviter | null>;
   /** Closes every link of theirs, the ones with a word too: any of them makes friends. */
   dropInvites(userId: number): Promise<void>;

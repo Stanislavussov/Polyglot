@@ -101,6 +101,7 @@ export const PAGES = {
   steps: "/translate/",
   friends: "/friends/",
   invite: "/friends/?invite=w.audit",
+  climbInvite: "/friends/?invite=c.audit",
   words: "/friends/words/?with=3",
   friend: "/friends/profile/?with=3",
   share: "/dictionary/",
@@ -1000,6 +1001,7 @@ async function pathWalk(page, shot) {
   await page.keyboard.press("Escape");
   await page.locator("[role=dialog]").waitFor({ state: "detached" });
   if (["review", "learn"].includes(process.env.PATH_NEXT)) await playForTheDay(page);
+  await climbTogetherWalk(page, check);
   await openPlanRow(page, 0);
   await openPlanRow(page, 2);
   // Another time a day plans the day anew, at the tap and right under it.
@@ -1007,6 +1009,15 @@ async function pathWalk(page, shot) {
   const planned = pace.locator("xpath=following-sibling::div").locator("li").first();
   await pace.locator("button").last().click();
   if (!(await planned.textContent()).includes("40")) throw new Error("the day was not planned anew for the new time");
+  // The reminders of the day's plan are set here too; which words come at the other times is not asked.
+  const reminders = await openPlanRow(page, 3);
+  const enabled = reminders.locator("[role=switch]");
+  await enabled.waitFor();
+  if (await page.locator("#notif-type").count()) throw new Error("the Ascent asks which words to send");
+  await check("reminders");
+  await enabled.click();
+  await page.locator("#study-tz").waitFor({ state: "detached", timeout: 1000 });
+  await reminders.locator("> summary").click();
   const topics = await openPlanRow(page, 1);
   await check("plan");
   await topics.locator("button").click();
@@ -1053,6 +1064,37 @@ async function pathWalk(page, shot) {
   await page.locator("article details[open] .btn-secondary").click();
   await page.locator("[role=progressbar]").waitFor();
   return states;
+}
+
+/** A friend is asked, shown as asked at once, and the learner goes on alone. The answers are held back: nothing may wait for them. */
+async function climbTogetherWalk(page, check) {
+  const card = page.locator("[aria-labelledby=path-together]");
+  await card.locator("> .btn-secondary").click();
+  const sheet = page.locator("[role=dialog]");
+  const ask = sheet.locator("li button");
+  await ask.waitFor();
+  await check("together_sheet");
+  let answer;
+  const held = new Promise((resolve) => {
+    answer = resolve;
+  });
+  await page.route("**/api/path/together/7", async (route) => {
+    await held;
+    await route.fallback();
+  });
+  await ask.click();
+  if ((await ask.getAttribute("aria-disabled")) !== "true") throw new Error("a friend is not shown as asked at once");
+  answer();
+  await page.keyboard.press("Escape");
+  await sheet.waitFor({ state: "detached" });
+  await page.waitForFunction(() => document.querySelectorAll("[aria-labelledby=path-together] li").length === 1);
+  await check("together_asked");
+  await card.locator("li button").click();
+  await page.locator("[role=menuitem]").click();
+  await card.locator("li").waitFor({ state: "detached" });
+  await page.waitForTimeout(300);
+  if (!(await page.locator("#path-together").evaluate((heading) => heading === document.activeElement))) throw new Error("the focus is lost after going on alone");
+  await check("together_none");
 }
 
 /** A skill played from its first line to the end, then the way on: a reload, the next skill, the browser's Back, the Path. */

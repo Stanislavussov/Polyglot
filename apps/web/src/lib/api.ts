@@ -1,5 +1,6 @@
 import type {
   AuthenticationResponseJSON,
+  Companion,
   PublicKeyCredentialCreationOptionsJSON,
   PublicKeyCredentialRequestOptionsJSON,
   RegistrationResponseJSON,
@@ -298,10 +299,9 @@ export const api = {
   rewardsSeen: () => request<void>("POST", "/rewards/seen"),
   friends: () => request<{ items: FriendInList[] }>("GET", "/friends"),
   friendCounts: () =>
-    request<Pick<Me, "friendRequests" | "newWords" | "newReactions" | "dictionaryInvites" | "newRewards">>(
-      "GET",
-      "/friends/counts",
-    ),
+    request<
+      Pick<Me, "friendRequests" | "newWords" | "newReactions" | "dictionaryInvites" | "climbAsks" | "newRewards">
+    >("GET", "/friends/counts"),
   askFriend: (nickname: string) =>
     request<{ outcome: AskFriendOutcome; items: FriendInList[] }>("POST", "/friends", { nickname }),
   answerFriend: (id: number, accept: boolean) =>
@@ -472,6 +472,12 @@ export const api = {
     request<SceneTurn>("POST", "/path/scene", body),
   pathAdvice: (language: string) =>
     request<{ languages: PathLanguage[] }>("POST", `/path/advice${zoneQuery()}`, { lang: language }),
+  climbTogether: () => request<{ companions: Companion[] }>("GET", "/path/together"),
+  friendsToClimb: () => request<{ friends: (LearnerProfile & { id: number })[] }>("GET", "/path/together/friends"),
+  answerClimb: (friendId: number, yes: boolean) =>
+    request<{ companions: Companion[] }>("PUT", `/path/together/${friendId}`, { yes }),
+  climbAlone: (friendId: number) => request<{ companions: Companion[] }>("DELETE", `/path/together/${friendId}`),
+  climbLink: () => request<{ token: string }>("POST", "/path/together/link"),
   savePathWord: (language: string, text: string) =>
     request<{ entryId: number }>("POST", "/path/words", { lang: language, text }),
   saveTopics: (topics: string[]) => request<void>("PUT", "/path/topics", { topics }),

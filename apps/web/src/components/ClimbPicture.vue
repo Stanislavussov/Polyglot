@@ -18,6 +18,11 @@
       <g :transform="`translate(${markOf(flag).join(' ')})`">
         <path d="M0 0V-22" class="pole" /><path d="M0-22L15-17L0-11z" class="cloth" />
       </g>
+      <g v-for="{ companion, foot, face } in climbers" :key="companion.id">
+        <path :d="`M${foot.join(' ')}L${face.join(' ')}`" class="stem" />
+        <circle :cx="face[0]" :cy="face[1]" r="8.5" class="face" />
+        <MonsterFigure :monster="companion.monster" face="smile" :x="face[0] - 6" :y="face[1] - 6.5" width="12" height="13" />
+      </g>
       <g v-if="here" :transform="`translate(${here.at.join(' ')})`">
         <template v-if="night"><path d="M-11 3L0-13L11 3z" class="tent" /><path d="M-4 3L0-6L4 3z" class="lamp" /></template>
         <template v-else><circle r="9" class="halo" /><circle r="4.6" class="you" /></template>
@@ -31,10 +36,12 @@ import { computed } from "vue";
 import { CLIMB_MARKS, CLIMB_ROUTE, climbPosition, markOf } from "../lib/climb";
 import { GOAL_LEVELS } from "../lib/learning-langs";
 import { pathSkills } from "../lib/path-stage";
+import type { Climber } from "../lib/climb-together";
 import type { PathPlan } from "../lib/types";
+import MonsterFigure from "./MonsterFigure.vue";
 
 /** Without a plan nobody knows yet where the learner stands, so only the way itself is drawn. */
-const props = defineProps<{ plan?: PathPlan | null; night?: boolean }>();
+const props = defineProps<{ plan?: PathPlan | null; night?: boolean; climbers?: Climber[] }>();
 
 const STARS = [[24, 22], [98, 16], [126, 30], [164, 12], [206, 24], [238, 8], [304, 14]] as const;
 
@@ -132,6 +139,15 @@ const isPassed = (level: PathPlan["level"]): boolean =>
 .you {
   stroke: var(--light);
   stroke-width: 2;
+}
+.stem {
+  stroke: var(--light);
+  stroke-width: 1.2;
+}
+.face {
+  fill: var(--paper);
+  stroke: var(--light);
+  stroke-width: 1.2;
 }
 .halo {
   fill: color-mix(in srgb, var(--gold) 35%, transparent);

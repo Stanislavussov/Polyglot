@@ -309,9 +309,28 @@ export function fixtures(long, ui = "en") {
     },
     "POST /friends/3/words/seen": { newWords: 0, newReactions: 0 },
     "POST /friends/invite": { token: "audit" },
+    "GET /path/together": {
+      companions: ["asks", "together", "together", "asked"].map((state, i) => ({
+        id: i + 2,
+        state,
+        nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : ["Brave Crab", "Quiet Fox", "Old Owl", "Red Lynx"][i],
+        monster: { ...BUILT_MONSTER, ...(i % 2 ? { body: "ghost" } : {}) },
+        climb: state === "together" ? { studiedToday: i === 1, places: [{ lang: i === 1 ? "en" : "de", level: "B1", stepsDone: i * 2, steps: 18 }] } : null,
+      })),
+    },
+    "PUT /path/together/7": {
+      companions: [{ id: 7, state: "asked", nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Calm Bear", monster: BUILT_MONSTER, climb: null }],
+    },
+    "DELETE /path/together/7": { companions: [] },
+    "GET /path/together/friends": { friends: [{ id: 7, nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Calm Bear", monster: BUILT_MONSTER }] },
+    "POST /path/together/link": { token: "c.audit" },
     "POST /friends/invite/word": { token: "w.audit", word: { original: W.word, sourceLang: "de", emoji: "🏰", meanings: [{ lang: "ru", text: W.tr }] } },
-    // One canned answer per address, so the link with a word stands for both.
-    "POST /friends/invite/open": { status: "open", inviter: { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Brave Crab", monster: { ...BUILT_MONSTER, body: "ghost" } }, word: { original: W.word, sourceLang: "de", emoji: "🏰", meanings: [{ lang: "ru", text: W.tr }, { lang: "cs", text: W.word }] } },
+    "POST /friends/invite/open": ({ token }) => ({
+      status: "open",
+      inviter: { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Brave Crab", monster: { ...BUILT_MONSTER, body: "ghost" } },
+      climb: token.startsWith("c."),
+      word: token.startsWith("c.") ? null : { original: W.word, sourceLang: "de", emoji: "🏰", meanings: [{ lang: "ru", text: W.tr }, { lang: "cs", text: W.word }] },
+    }),
     "POST /promo/check": { status: "open", features: long ? ["etymology", "clarification", "pronunciation", "voiceInput", "mentor"] : ["etymology"], days: 60 },
     "POST /promo/activate": { status: "granted", features: ["etymology"], expiresAt: "2027-02-21T00:00:00Z" },
     "GET /settings": settings,

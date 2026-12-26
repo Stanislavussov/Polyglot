@@ -1,6 +1,7 @@
 import { createHash, createHmac } from "node:crypto";
 import {
   articleVocabularyRepository,
+  climbCompanionRepository,
   extensionConnectionRepository,
   friendRepository,
   learnerProfileRepository,
@@ -86,7 +87,7 @@ export async function createWebHarness(
   };
   const friendNews = createFriendNews();
   const social = withFriendNews(
-    { friendRepository, sharedWordRepository, sharedDictionaryRepository, rewardRepository },
+    { friendRepository, sharedWordRepository, sharedDictionaryRepository, rewardRepository, climbCompanionRepository },
     friendNews,
   );
   // The same object, not a spread copy: tests swap services on `web.bot.services` after start.

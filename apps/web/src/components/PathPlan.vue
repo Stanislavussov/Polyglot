@@ -1,6 +1,6 @@
 <template>
   <!-- Today first, with one button; under it the way it is a part of. -->
-  <ClimbCard :plan="plan" :night="!nextTask" aria-labelledby="path-today">
+  <ClimbCard :plan="plan" :night="!nextTask" :climbers="climbersOn(lang, companions ?? [])" aria-labelledby="path-today">
     <template #over><PathNote :note="plan.note" @save="(note) => emit('save', { lang, note })" /></template>
     <h2 id="path-today" tabindex="-1" class="text-2xl font-semibold outline-none">{{ t("web.path.today") }}</h2>
     <ol class="mt-4 space-y-4">
@@ -28,6 +28,7 @@
   </ClimbCard>
 
   <PathSummary :plan="plan" @pace="(minutes) => emit('save', { lang, minutes })" />
+  <PathTogether :lang="lang" />
 
   <!-- What is looked up now and then, folded: today is what the page is for. -->
   <article class="card divide-y divide-line !py-2">
@@ -52,6 +53,9 @@
       <PathPace class="pt-2" :lang="lang" :plan="plan" @save="emit('save', $event)" @reload="emit('reload')" />
       <button type="button" class="btn-secondary mt-5" @click="emit('leave')">{{ t("web.path.choice.free") }}</button>
     </CardFold>
+    <CardFold v-if="reminders" v-model:open="remindersOpen" class="py-1" plain :icon="Bell" :label="t('web.path.reminders')">
+      <NotificationForm v-if="remindersOpen" study class="pt-1" />
+    </CardFold>
     <CardFold class="py-1" plain :icon="ListChecks" :label="t('web.path.testAbout')" :open="!current">
       <p class="text-base text-ink-muted">{{ t("web.path.level.scope") }}</p>
       <p v-if="opensAt" class="mt-2 text-base text-ink-muted">{{ t("web.path.level.wait", { date: longDate(opensAt) }) }}</p>
@@ -62,25 +66,30 @@
 
 <script setup lang="ts">
 import { currentSkill } from "@polyglot/core/current-skill";
-import { CircleCheck, Flag, ListChecks, Mountain, Tags } from "lucide-vue-next";
-import { computed } from "vue";
+import { Bell, CircleCheck, Flag, ListChecks, Mountain, Tags } from "lucide-vue-next";
+import { computed, ref } from "vue";
+import { climbersOn, companions } from "../lib/climb-together";
 import { t } from "../lib/i18n";
 import { longDate } from "../lib/long-date";
 import { featureAccess } from "../lib/paid-features";
 import { placeIn } from "../lib/path-place";
 import { dayParts, gameOf, PART_NAME, partOf, skillOfDay, stageDue, stageHref } from "../lib/path-stage";
 import { myTopics, topicName } from "../lib/path-topics";
+import { reminders } from "../lib/settings-store";
 import type { LevelSummary, PathPatch, PathPlan } from "../lib/types";
 import CardFold from "./CardFold.vue";
 import ClimbCard from "./ClimbCard.vue";
+import NotificationForm from "./NotificationForm.vue";
 import PathNote from "./PathNote.vue";
 import PathPace from "./PathPace.vue";
 import PathSkillRow from "./PathSkillRow.vue";
 import PathSummary from "./PathSummary.vue";
+import PathTogether from "./PathTogether.vue";
 
 const props = defineProps<{ lang: string; level: LevelSummary; plan: PathPlan; opensAt: string | null }>();
 const emit = defineEmits<{ save: [patch: PathPatch]; reload: []; test: []; topics: []; leave: []; open: [event: MouseEvent, id: string]; play: [] }>();
 
+const remindersOpen = ref(false);
 const place = computed(() => placeIn(props.lang));
 const parts = computed(() => dayParts(props.plan));
 /** Where the learner left off; else the first thing still to do. */

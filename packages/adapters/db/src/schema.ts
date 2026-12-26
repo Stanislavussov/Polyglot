@@ -896,8 +896,26 @@ export const friendInvites = pgTable("friend_invites", {
     .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
   token: text("token").notNull().unique(),
+  /** They have shared it as a call to climb together: without this a guest could make it one by the address alone. */
+  climb: boolean("climb").default(false).notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
+
+/** What a learner answered about climbing with a friend; the two see each other once both rows say yes. */
+export const climbCompanions = pgTable(
+  "climb_companions",
+  {
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    friendId: integer("friend_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    yes: boolean("yes").notNull(),
+    answeredAt: timestamp("answered_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.friendId] }), index("climb_companions_friend_idx").on(t.friendId)],
+);
 
 /** A link that brings one word, for a person who is not a friend yet; taking the word makes them friends. */
 export const wordLinks = pgTable(

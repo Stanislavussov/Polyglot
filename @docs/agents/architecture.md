@@ -323,6 +323,17 @@ Behavioral invariants, not API surface — read source for signatures.
 - **A reaction never writes to Telegram** (owner, 2026-12-25): it only adds to the count on the menu and the friend's row,
   until the word's sender opens the history (`shared_words.reaction_new_at`).
 
+### Climbing together — `packages/core/src/modules/climb-together`
+
+Two friends see each other's place on the Ascent once both have said yes (`climb_companions`: one row for each answer).
+
+- `companionState` is the only rule of who sees what; a place is read only for "together". A no looks like no answer yet.
+- The end of the friendship deletes both answers in the same transaction (`friendRepository.change`), so becoming friends
+  anew does not bring the climb back.
+- A link is the learner's ordinary invite under the prefix `c.`. It counts as its owner's yes only if they did make such a
+  link (`friend_invites.climb`): the address alone proves nothing. The guest's yes is the button, never the visit.
+- Only a friend with the feature `path` can be asked; without it the link is an invitation to be friends.
+
 ### Words between friends — `packages/core/src/modules/shared-words`
 
 - A sent word (`shared_words`) is a copy: later edits of the sender's entry do not rewrite the history. The browser names an

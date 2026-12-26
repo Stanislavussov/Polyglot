@@ -34,6 +34,8 @@ export interface Me {
   newReactions: number;
   /** Shared dictionaries that wait for this learner's yes. */
   dictionaryInvites: number;
+  /** Friends who ask to climb together. */
+  climbAsks: number;
   /** Rewards the learner has not been told about. */
   newRewards: RewardId[];
   /** What the shell may offer this learner. */
@@ -116,8 +118,17 @@ export type LinkWord = Pick<HistoryWord, "original" | "sourceLang" | "emoji" | "
 
 /** What a friend's link opens, before and after the learner accepts it. */
 export type FriendInviteAnswer =
-  | { status: "open" | "own"; inviter: LearnerProfile; word: LinkWord | null }
-  | { status: "friends"; friendId: number; inviter: LearnerProfile; word: LinkWord | null }
+  | { status: "open" | "own"; inviter: LearnerProfile; word: LinkWord | null; climb: boolean }
+  | {
+      status: "friends";
+      friendId: number;
+      inviter: LearnerProfile;
+      word: LinkWord | null;
+      /** The link calls to climb together. */
+      climb: boolean;
+      /** Only after the yes: whether they do; false when one of the two has no room left. */
+      climbs?: boolean;
+    }
   | { status: "expired" };
 
 /** Words looked up in the extension, kept in the account by choice. Newest first. */
@@ -587,6 +598,22 @@ export interface PathLanguage {
   opensAt: string | null;
   /** Null until the level is known. */
   plan: PathPlan | null;
+}
+
+/** Where a friend stands on the climb of one language. */
+export interface ClimbPlace {
+  lang: string;
+  level: GoalLevel;
+  stepsDone: number;
+  steps: number;
+}
+
+export interface Companion extends LearnerProfile {
+  id: number;
+  /** "asks" waits for this learner, "asked" for the friend. */
+  state: "together" | "asks" | "asked";
+  /** Null until both have said yes. */
+  climb: { places: ClimbPlace[]; studiedToday: boolean } | null;
 }
 
 export interface PathTask {

@@ -630,7 +630,7 @@ question or the day, then one floating button.
 - **One set of words:** the Ascent is the whole, the *level* where the learner is, the *goal* the level they choose, a
   *step* one "I can", the *plan* what to do today. No "programme", "training" or "path" on the screen.
 - **Today comes first,** and all else is one card of folded rows: the steps to the next level, the topics, the goal and
-  the pace, the test. The day has at most three parts (`dayParts`): repeating, new words (saving them, then learning them),
+  the pace, the reminders, the test. The day has at most three parts (`dayParts`): repeating, new words (saving them, then learning them),
   the scene of the current step (`PathScene`). Only the one to do now has its count beside it. So there is no list of modes.
   Under the button one quiet link does the words to repeat or to learn in a game instead (`gameOf` in `lib/path-stage.ts`):
   the snake to repeat, "Feed the monster" to learn, in the language of the plan and under the same `?path=`.
@@ -651,6 +651,12 @@ question or the day, then one floating button.
 - **Left half-way, it goes on from there.** The device remembers for the day the stage and the scene (`lib/path-place.ts`),
   the cards shown and the words picked (`lib/kept-today.ts`); "Continue" in the bar and on the plan leads back to them.
   On another device the day goes on from its first open stage.
+- **Friends climb together** (core `climb-together`, `PathTogether`; owner, 2026-12-26). Their faces stand on the ridge where
+  they are (`climbersOn` keeps them apart), and the card under the plan says the same in words. Nobody is shown before both
+  have said yes, and what each will see is written beside the yes (`web.climb.sees`), on the plan, on Friends and on the
+  page of a link. A no is not told to the other. The friends are read together with the plan, or their card would push it down.
+- **The reminders are set here too** (owner, 2026-12-26): a folded row with `NotificationForm study`, the times, the time zone
+  and the channel. It is the one schedule of Settings, not a second; which words come at the other times is left to Settings.
 - **The week and the month are summed up in words** (core `learning-path/advice.ts`, `PathSummary`; owner, 2026-12-26). Once
   each in their own time at most the model says what was done and what comes next; with both there, two chips choose. The
   week also corrects the plan: up to three steps first, and another pace on a button. No figure, no mark, no message while
