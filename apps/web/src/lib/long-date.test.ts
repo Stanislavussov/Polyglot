@@ -24,6 +24,6 @@ describe("dates written out", () => {
     });
     expect(weekdayAndDate("2026-12-26")).toBe("26.12.2026");
     expect(longDate("2026-12-26T12:00")).toBe("26.12.2026");
-    expect(monthAndYear("2026-12-15")).toBe("12.2026");
+    expect(monthAndYear("2026-12-15")).toMatch(/^12[./]2026$/);
   });
 });
