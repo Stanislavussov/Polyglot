@@ -20,6 +20,8 @@ export interface SavedFeed {
   /** The language picked before a game, or "all"; empty until the learner picks one. */
   language: string;
   calm: boolean;
+  /** The third miss ends the level; off until the learner turns it on. */
+  threeLives: boolean;
 }
 
 export const feedWordKey = ({ lang, starterId, entryId }: FeedItem): string => `${lang}-${starterId ?? entryId}`;
@@ -37,6 +39,7 @@ export const NOTHING_SAVED: SavedFeed = {
   stars: 0,
   language: "",
   calm: false,
+  threeLives: false,
 };
 
 export function loadFeed(): SavedFeed {

@@ -5,10 +5,12 @@
  * - The learner's own due words come first; ready-made words fill the rest.
  * - A ready-made word met in the game can be saved, and then comes back as the learner's own.
  * - A fed word is scheduled later, a missed one comes back tomorrow and opens the next game.
+ * - Running out of time on a word not due yet is only written down: its schedule stands, and it still opens the next
+ *   game. A wrong pick of the same word brings it back tomorrow.
  * - A word saved from one studied language into another is asked for by its native meaning, in the picked language.
  * - Nobody can grade another learner's words; no session, no game.
  */
-import { languageRepository, vocabularyRepository } from "@polyglot/adapter-db";
+import { getDb, languageRepository, vocabularyRepository, wordReviewLog } from "@polyglot/adapter-db";
 import type { FeedSession } from "@polyglot/core";
 import { describe, expect, it } from "vitest";
 import { uniqueTelegramId } from "../../test-helpers/integration/id-factory.js";
@@ -24,7 +26,13 @@ async function langId(code: string): Promise<number> {
   return lang.id;
 }
 
-async function seedDueWord(userId: number, original: string, text: string): Promise<number> {
+/** By default due since yesterday. */
+async function seedWord(
+  userId: number,
+  original: string,
+  text: string,
+  { interval, dueIn } = { interval: 6, dueIn: -1 },
+): Promise<number> {
   const entry = await vocabularyRepository.create(userId, {
     original,
     sourceLangId: await langId("de"),
@@ -34,8 +42,8 @@ async function seedDueWord(userId: number, original: string, text: string): Prom
   for (const translation of entry.translations)
     await vocabularyRepository.updateSrsState(translation.id, {
       easeFactor: 2.5,
-      interval: 6,
-      dueDate: new Date(Date.now() - DAY_MS),
+      interval,
+      dueDate: new Date(Date.now() + dueIn * DAY_MS),
       reviewCount: 2,
     });
   return entry.id;
@@ -45,6 +53,10 @@ async function dueInDays(userId: number, entryId: number): Promise<number> {
   const card = await vocabularyRepository.findEntrySrsCard(userId, entryId);
   return Math.round(((card?.srsDueDate?.getTime() ?? 0) - Date.now()) / DAY_MS);
 }
+
+/** Few rows in a test database: filtered here, so the app needs no query library of its own. */
+const answersOf = async (userId: number) =>
+  (await getDb().select().from(wordReviewLog)).filter((row) => row.userId === userId).sort((a, b) => a.id - b.id);
 
 describe("feed the monster (integration)", () => {
   // @business Words met in a game can be kept, and then the game plays the learner's own dictionary.
@@ -65,8 +77,8 @@ describe("feed the monster (integration)", () => {
   it("plays due words first and moves their schedule by the result", async () => {
     const harness = await createWebHarness();
     const userId = await arrangeWebLearner(uniqueTelegramId());
-    const fed = await seedDueWord(userId, "Baum", "дерево");
-    const missed = await seedDueWord(userId, "Tisch", "стол");
+    const fed = await seedWord(userId, "Baum", "дерево");
+    const missed = await seedWord(userId, "Tisch", "стол");
     const browser = harness.as(userId);
 
     const own = gameOf(await browser.post("/api/games/feed"))?.items.slice(0, 2);
@@ -80,6 +92,32 @@ describe("feed the monster (integration)", () => {
 
     const next = gameOf(await browser.post("/api/games/feed", { seen: [fed, missed], again: [missed] }));
     expect(next?.items[0]).toMatchObject({ entryId: missed, due: false });
+  });
+
+  // @business A word known for weeks is not forgotten because one sweet fell too fast.
+  it("only writes down a late answer to a word not due, and grades a wrong pick of it", async () => {
+    const harness = await createWebHarness();
+    const userId = await arrangeWebLearner(uniqueTelegramId());
+    const known = await seedWord(userId, "Baum", "дерево", { interval: 38, dueIn: 30 });
+    const browser = harness.as(userId);
+    const path = `/api/games/feed/words/${known}`;
+    const srs = async () => (await vocabularyRepository.findEntrySrsRows(userId, known))[0];
+
+    expect(gameOf(await browser.post("/api/games/feed"))?.items[0]).toMatchObject({ entryId: known, due: false });
+    const before = await srs();
+    expect((await browser.post(path, { result: "missed", practice: true, lang: "de" })).status).toBe(204);
+    expect(await srs()).toEqual(before);
+    expect(await dueInDays(userId, known)).toBe(30);
+    expect(await answersOf(userId)).toMatchObject([
+      { entryId: known, sessionType: "feed", rating: "again", given: null },
+    ]);
+    const next = gameOf(await browser.post("/api/games/feed", { seen: [known], again: [known] }));
+    expect(next?.items[0]).toMatchObject({ entryId: known, due: false });
+
+    const wrong = { result: "missed", practice: false, given: "Tisch", lang: "de" };
+    expect((await browser.post(path, wrong)).status).toBe(204);
+    expect(await dueInDays(userId, known)).toBe(1);
+    expect(await answersOf(userId)).toHaveLength(2);
   });
 
   it("asks in the native language, in the picked one or in all of them", async () => {
@@ -113,7 +151,7 @@ describe("feed the monster (integration)", () => {
     const harness = await createWebHarness();
     const owner = await arrangeWebLearner(uniqueTelegramId());
     const stranger = await arrangeWebLearner(uniqueTelegramId());
-    const word = await seedDueWord(owner, "Baum", "дерево");
+    const word = await seedWord(owner, "Baum", "дерево");
     const path = `/api/games/feed/words/${word}`;
 
     expect((await harness.as(stranger).post(path, { result: "fed" })).status).toBe(404);

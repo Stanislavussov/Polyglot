@@ -2,15 +2,21 @@
  * Spec — one visit to "Feed the monster", around the engine's own rules (tested in packages/core):
  *
  * 1. The game waits for "Play"; a right word leaves by itself, a missed one waits for the learner.
- * 2. Every answer reaches the server: a right one to a word not due as practice, a miss with what was picked instead,
- *    a ready-made word under its own name.
+ * 2. Every answer reaches the server: a right or a late one to a word not due as practice, since neither shows that the
+ *    word was forgotten, a wrong pick with what was picked instead, a ready-made word under its own name.
+ *    A word is graded once a game: after that, what it is answered on its return is practice too.
  * 3. A result the server did not take is kept, said out loud and sent again.
  * 4. Ready-made words that were met and not saved are offered on the next visit; saved ones are not.
- * 5. Missed words are asked for first in the next game, on another day too; feeding one takes it off the list.
+ * 5. Missed words are asked for first in the next game, on another day too; feeding one there takes it off the list,
+ *    feeding it on its return in the same game does not. After the game such a word is one row, a missed one.
  * 6. Saving several words keeps those saved before a failure and tries only the rest again.
  * 7. Nothing can be played while the game is paused.
  * 8. The game is in the main language until another choice; the choice is kept and deals a new game on Play.
  * 9. A passed level opens the next one at once and adds its stars; a failed one is played again. Both are kept.
+ * 10. Three misses end nothing until the learner turns three lives on; the choice is kept, and what a device saved
+ *     before there was one still works.
+ * 11. The asked word is prepared when its order comes and said once answered, right or missed, never the wrong option.
+ *     Sound is unlocked inside the tap that starts the game, and stops on leaving and when it is turned off.
  */
 import { createFeedSession, type FeedItem } from "@polyglot/core/word-feed";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -21,9 +27,12 @@ const request = vi.hoisted(() => vi.fn());
 vi.mock("./api", async (original) => ({ ...(await original<typeof import("./api")>()), request }));
 vi.mock("./learn-api", () => ({ learnApi: server }));
 vi.mock("./haptics", () => ({ haptic: () => undefined }));
+const voice = vi.hoisted(() => ({ unlock: vi.fn(), prepare: vi.fn(), say: vi.fn(), stop: vi.fn() }));
+vi.mock("./game-voice", () => ({ useGameVoice: () => voice }));
 
 const { settings } = await import("./settings-store");
 const { useFeedGame } = await import("./use-feed-game");
+const { gameVoiceOn } = await import("./word-game-settings");
 
 const word = (over: Partial<FeedItem>): FeedItem => ({
   entryId: null,
@@ -77,6 +86,8 @@ beforeEach(() => {
   });
   server.feedGame.mockReset().mockImplementation(async () => ({ game: deal(), audio: "ok" }));
   request.mockReset().mockResolvedValue(undefined);
+  gameVoiceOn.value = true;
+  for (const call of Object.values(voice)) call.mockReset();
   server.snakeSaveStarter
     .mockReset()
     .mockImplementation(async (id: string) => ({ entryId: id === "tree" ? 101 : 102 }));
@@ -115,6 +126,35 @@ describe("useFeedGame", () => {
       ["words/12", { result: "fed", practice: true, lang: "de" }],
       ["starters/played", { result: "missed", practice: false, given: "wrong", id: "tree", language: "de" }],
       ["starters/played", { result: "missed", practice: false, id: "house", language: "de" }],
+    ]);
+  });
+
+  it("only records a late answer to a word not due, and grades a wrong pick and any miss of a due word", async () => {
+    server.feedGame.mockImplementation(async () => ({
+      game: createFeedSession([
+        word({ entryId: 11, due: true }),
+        ...[12, 13, 14, 15].map((entryId) => word({ entryId })),
+      ]),
+      audio: "ok",
+    }));
+    const game = await visit();
+    game.start();
+    // All five are missed; on their return they are fed, late, wrong after a late one, and wrong twice.
+    for (const choice of [null, null, null, 1, 1, 0, null, 1, 1]) {
+      game.play(choice);
+      game.goOn();
+    }
+    await settle();
+    expect(sent("/games/feed/words/").map(([id, { result, practice }]) => [id, result, practice])).toEqual([
+      ["11", "missed", false],
+      ["12", "missed", true],
+      ["13", "missed", true],
+      ["14", "missed", false],
+      ["15", "missed", false],
+      ["11", "fed", true],
+      ["12", "missed", true],
+      ["13", "missed", false],
+      ["14", "missed", true],
     ]);
   });
 
@@ -182,6 +222,27 @@ describe("useFeedGame", () => {
     });
   });
 
+  it("keeps a word missed and fed on its return for the next game, and shows it once, as missed", async () => {
+    server.feedGame.mockImplementation(async () => ({
+      game: createFeedSession([word({ entryId: 11 }), word({ entryId: 12 }), word({ entryId: 13 })]),
+      audio: "ok",
+    }));
+    const game = await visit();
+    game.start();
+    for (const choice of [1, 1, 1, 0]) {
+      game.play(choice);
+      game.goOn();
+    }
+    expect(game.phase.value).toBe("done");
+    expect(game.played.value.map(({ item, result }) => [item.entryId, result])).toEqual([
+      [11, "missed"],
+      [12, "missed"],
+      [13, "missed"],
+    ]);
+    await visit();
+    expect(server.feedGame).toHaveBeenLastCalledWith(expect.objectContaining({ again: [12, 13, 11] }));
+  });
+
   it("saves the rest when saving several words failed halfway", async () => {
     const game = await visit();
     game.start();
@@ -231,6 +292,7 @@ describe("useFeedGame", () => {
     expect([game.level.value, game.stars.value]).toEqual([2, 2]);
 
     const next = await visit();
+    next.threeLives.value = true;
     await next.start();
     expect(next.game.value?.level).toBe(2);
     for (let i = 0; i < 3; i++) {
@@ -241,5 +303,62 @@ describe("useFeedGame", () => {
     expect([next.level.value, next.stars.value]).toEqual([2, 2]);
     await next.again();
     expect(next.game.value?.level).toBe(2);
+  });
+
+  it("goes on after three misses unless three lives were turned on, and keeps that choice", async () => {
+    // What a device kept before there was a choice.
+    localStorage.setItem("polyglot.feed", JSON.stringify({ level: 3, stars: 7, calm: true }));
+    const miss = (game: Awaited<ReturnType<typeof visit>>) => {
+      game.start();
+      for (let i = 0; i < 3; i++) {
+        game.play(1);
+        game.goOn();
+      }
+      return game.phase.value;
+    };
+    const game = await visit();
+    expect([game.level.value, game.stars.value, game.calm.value, game.threeLives.value]).toEqual([3, 7, true, false]);
+    expect(miss(game)).toBe("playing");
+    game.threeLives.value = true;
+    await nextTick();
+    const next = await visit();
+    expect(next.threeLives.value).toBe(true);
+    expect(miss(next)).toBe("done");
+  });
+
+  it("says the asked word after every answer, prepared with its order", async () => {
+    const game = await visit();
+    expect(voice.unlock).not.toHaveBeenCalled();
+    game.start();
+    // Before anything is awaited: a promise later iOS no longer counts it as the tap.
+    expect(voice.unlock).toHaveBeenCalledTimes(1);
+    await nextTick();
+    expect(voice.prepare).toHaveBeenLastCalledWith(expect.objectContaining({ entryId: 11 }));
+    expect(voice.say).not.toHaveBeenCalled();
+    game.play(1);
+    expect(voice.say).toHaveBeenLastCalledWith(expect.objectContaining({ entryId: 11, answer: "right" }));
+    game.goOn();
+    await nextTick();
+    expect(voice.prepare).toHaveBeenLastCalledWith(expect.objectContaining({ entryId: 12 }));
+    game.play(null);
+    expect(voice.say).toHaveBeenLastCalledWith(expect.objectContaining({ entryId: 12 }));
+    game.goOn();
+    game.play(0);
+    expect(voice.say).toHaveBeenLastCalledWith(expect.objectContaining({ starterId: "tree" }));
+    expect(voice.say).toHaveBeenCalledTimes(3);
+    voice.stop.mockClear();
+    await game.open();
+    expect(voice.stop).toHaveBeenCalledTimes(1);
+  });
+
+  it("falls silent the moment sound is turned off, and unlocks it in the press that turns it on", async () => {
+    const game = await visit();
+    game.start();
+    voice.stop.mockClear();
+    gameVoiceOn.value = false;
+    expect(voice.stop).toHaveBeenCalledTimes(1);
+    gameVoiceOn.value = true;
+    expect(voice.unlock).toHaveBeenCalledTimes(2);
+    expect(voice.prepare).toHaveBeenLastCalledWith(expect.objectContaining({ entryId: 11 }));
   });
 });

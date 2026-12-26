@@ -1527,6 +1527,7 @@
   "web.feed.wrongLang": "To je jiný jazyk: {language}. Správně: {answer}",
   "web.feed.late": "Pozdě. Správně: {answer}",
   "web.feed.lives": "Zbývá životů: {count}",
+  "web.feed.starsLeft": "Hvězdy, které ještě můžete získat: {count}",
   "web.feed.pause": "Pauza",
   "web.feed.paused": "Pauza",
   "web.feed.resume": "Pokračovat",

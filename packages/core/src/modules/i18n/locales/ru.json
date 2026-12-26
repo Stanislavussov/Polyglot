@@ -1527,6 +1527,7 @@
   "web.feed.wrongLang": "Это другой язык: {language}. Правильно: {answer}",
   "web.feed.late": "Не успели. Правильно: {answer}",
   "web.feed.lives": "Осталось жизней: {count}",
+  "web.feed.starsLeft": "Ещё можно получить звёзд: {count}",
   "web.feed.pause": "Пауза",
   "web.feed.paused": "Пауза",
   "web.feed.resume": "Продолжить",

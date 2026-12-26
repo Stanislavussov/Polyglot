@@ -484,7 +484,8 @@ drop on the monster, a flick down; let go elsewhere, it floats back. Digits answ
 A race against time always has a way out: "No hurry" and `prefers-reduced-motion` both keep the sweets still. The
 game is played inside its card on every screen, never full screen (owner, 2026-12-24: only kids mode covers the screen);
 the stage takes the height left between header and dock. A level is passed when the monster is full (`goal` in the
-engine); level and stars are kept on the device. The timer never runs in a hidden tab or behind an open menu.
+engine); a miss costs a star, never the game, unless the learner turned "Three lives" on before it: then hearts stand in place of the stars.
+The asked word is said after every answer, right or missed, and nothing waits for it. Level and stars are kept on the device. The timer never runs in a hidden tab or behind an open menu.
 Every other game shares `GameLanguage` (the language badge opens the choice), `GameWord` (a played word opens its card: sound,
 translation, save), `GameHistory` (a fold under the game with every word played on this device, up to 200) and `WordGameSettings` (whether that card shows the translation at once).
 "Explain it to the monster" (`ExplainView`) is an ordinary card: the word, the monster with its speech bubble (the only status
