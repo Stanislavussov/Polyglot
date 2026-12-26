@@ -102,18 +102,8 @@ watch(known, (now) => {
 
 export const openSteps = computed(() => (hidden.value ? [] : (known.value?.steps ?? [])));
 
-// The visit that ends the list, done or put away, does not put another request in its place.
-const listSeen = ref(false);
-watch(
-  openSteps,
-  (steps) => {
-    if (steps.length > 0) listSeen.value = true;
-  },
-  { immediate: true, flush: "sync" },
-);
-
 /** The app is offered to someone who already uses the site: some days in, and with the first steps behind them. */
-export const installOfferDue = computed(() => known.value?.installDue === true && !listSeen.value);
+export const installOfferDue = computed(() => known.value?.installDue === true && openSteps.value.length === 0);
 
 /** Ticks a step the moment it is done; the server finds it out by itself. */
 export function markStep(step: "picked" | "levelTested" | "planBegun"): void {

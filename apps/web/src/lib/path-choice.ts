@@ -1,6 +1,7 @@
 import { computed } from "vue";
 import { api } from "./api";
 import { t } from "./i18n";
+import { keptToday } from "./kept-today";
 import { me, refreshMe } from "./me-store";
 import { PAGE_TITLE } from "./pages";
 import { featureAccess } from "./paid-features";
@@ -27,6 +28,14 @@ export const followsPath = computed(() =>
 /** What the plan's page is called: a learner without the Ascent never reads of it. */
 export const pathTitle = computed(() => (hasAscent.value ? "web.learn.hub.path.title" : "web.short.title"));
 export const pageTitle = (page: PageName): string => (page === "path" ? pathTitle.value : PAGE_TITLE[page]);
+
+/** A short route was chosen and its length was not. The level may have to be found in between: a reload does not lose the choice. */
+export const shortKept = keptToday<true>("web.path.short");
+
+/** From an invitation to a short route: its page asks at once what the route needs, and nothing is chosen until the length is. */
+export function startShort(): void {
+  shortKept.write(true);
+}
 
 let sending: Promise<unknown> = Promise.resolve();
 let latest = 0;

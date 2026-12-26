@@ -17,7 +17,7 @@
       />
     </template>
     <template v-else>
-      <h1 v-if="!inSheet" class="page-title">{{ t(open && !free ? pathTitle : "web.nav.progress") }}</h1>
+      <h1 v-if="!inSheet" class="page-title">{{ t(open && (!free || shortOpen) ? pathTitle : "web.nav.progress") }}</h1>
 
       <LevelTest v-if="testing" :key="testing" :lang="testing" :in-sheet="inSheet" @done="show(testing)" @close="testing = null" />
       <template v-else>
@@ -76,7 +76,7 @@
           </template>
         </template>
         <!-- For whoever has no plan here; with one, the figures and rewards are a page away and the day stands alone. -->
-        <DoneSoFar v-if="me && !inSheet && (!open || free)" />
+        <DoneSoFar v-if="me && !inSheet && (!open || (free && !shortOpen))" />
       </template>
     </template>
   </section>
@@ -89,11 +89,10 @@ import { openAddress } from "../lib/came-from";
 import { companions, loadCompanions } from "../lib/climb-together";
 import { markStep } from "../lib/first-steps";
 import { t } from "../lib/i18n";
-import { keptToday } from "../lib/kept-today";
 import { me } from "../lib/me-store";
 import { isPlainClick } from "../lib/navigation";
 import { refreshAfterWrites } from "../lib/server-writes";
-import { choosePath, hasAscent, hasPlan as open, pathTitle, type StudyWay } from "../lib/path-choice";
+import { choosePath, hasAscent, hasPlan as open, pathTitle, shortKept, type StudyWay } from "../lib/path-choice";
 import { rememberPlace } from "../lib/path-place";
 import { nextStage, PATH_LANG_KEY, pathSkills, skillAfter, skillHref, stageHref } from "../lib/path-stage";
 import { myTopics } from "../lib/path-topics";
@@ -126,7 +125,7 @@ const { languages, failed, load, refresh, save, askAdvice, beginner, levelFound 
 const free = computed(() => me.value?.learnsByPath === false);
 /** Whoever studies freely finds the way back here; the others are asked once. A plan in use is an answer too. */
 const asking = computed(() => {
-  if (!open.value || !me.value) return false;
+  if (!open.value || !me.value || shortOpen.value) return false;
   if (typeof me.value.learnsByPath === "boolean") return free.value;
   if (props.inSheet && me.value.firstSteps?.planBegun === false) return true;
   return languages.value !== null && languages.value.length > 0 && !languages.value.some(({ plan }) => plan);
@@ -138,8 +137,7 @@ const arrived = ref(false);
 const topicsOpen = ref(false);
 /** The learner thinks again how to study. */
 const changing = ref(false);
-/** A short route was chosen and its length was not. The level may have to be found in between: a reload does not lose the choice. */
-const shortKept = keptToday<true>("web.path.short");
+/** A short route was chosen and its length was not. */
 const shortOpen = ref(shortKept.read() === true);
 const saving = ref(false);
 const chosen = ref(localStorage.getItem(PATH_LANG_KEY));

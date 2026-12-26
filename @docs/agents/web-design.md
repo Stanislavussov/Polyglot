@@ -24,7 +24,7 @@ simple, minimal, large — "broad strokes", sized like the Google Store
    `LangBadge` for a language label, `.card`, `.btn-primary`, `.btn-secondary`, `.field`,
    `.page-title` (every page's `h1`, no exceptions — the loading page draws it too), `BackLink` above a
    sub-page's title (it leads to where the learner came from, `lib/came-from.ts`; its `href` is only for a page opened
-   directly, and an address is opened in place with `openAddress`, never a bare `pushState`), `LibraryRow` for a saved video or article, `TopStrip`, `BottomSheet`,
+   directly, and an address is opened in place with `openAddress`, never a bare `pushState`), `LibraryRow` for a saved video or article, `BannerLine`, `BottomSheet`,
    `DaysBar` for days towards a reward, `RewardShelf` for the rewards (emblems, not cartoons:
    `AGENTS.md` rule 10).
 6. **Appear and leave smoothly.** A block that comes or goes above other content (a banner, the
@@ -41,12 +41,23 @@ simple, minimal, large — "broad strokes", sized like the Google Store
    day's plan, `PathBar` goes with them over the site (`lib/path-stage.ts`; not over the Path itself, the account, paying
    and the games) until the day is done or they put it away. A skill of the Path is a screen of the same page
    (`/path/?lang=en&skill=B2.2.1`, `PathScene`): the scene and its three aims, then the talk under them. No monster beside page titles.
-8. **The strip above the page is silent by default.** It shows only news, decided by `lib/top-strip.ts`:
-   a reward just earned (`TopStrip`, any page, once), once after signing up with a passkey the advice
-   to add a second way to sign in (`lib/second-way.ts`, Translate only), or the install offer (`InstallBanner`, Translate only). No standing goals or progress there.
-   Above it, while the site is in beta, `BetaBar` stands on every page but onboarding and cannot be closed (owner,
-   2026-12-24): it opens the feedback form (`ReportSheet`) in place. The sign-in page only says "beta", with no link:
-   the form needs an account.
+8. **One banner at a time** (owner, 2026-12-26). Whatever asks for attention above a page goes through `SiteBanner`, in one
+   place under the header; `lib/banner.ts` holds the order and says who has it. A new one is a line in that list, never a
+   block of its own on a page.
+   1. **Needed now**, on any page: no internet, a new version.
+   2. **News, told once:** reminders moved to the app, a reward just earned (any page but Progress and the Path); on
+      Translate only, reminders offered to the installed app and the second way to sign in (`lib/second-way.ts`).
+   3. **Invitations**, on the start page only: the first steps (among friends too), the short route (`RouteOffer`), installing
+      the app. One a visit: once it is answered, no other takes its place until the next visit. The route and the app, passed by
+      on three days, rest for a week, and the next one gets its turn.
+   4. **Nothing to say:** `BetaBar`, on every page but the onboarding while the site is in beta. It cannot be closed (owner,
+      2026-12-24) and only gives its place up while something else stands there. It opens the feedback form (`ReportSheet`)
+      in place. The sign-in page only says "beta", with no link: the form needs an account.
+
+   The first two and the beta line are one line of one size (`BannerLine`), so changing places moves nothing; an invitation is a
+   card, low enough on a phone to leave the page's own box on the first screen. The loading page keeps the room of the last
+   visit's banner (`lib/banner-memory.ts`). Not counted: the bar of a test account and `PathBar`, which are tools.
+   `PAGES=banners` of the visual audit walks through them all. Why: `@docs/decisions/2026-12-26-one-banner-at-a-time.md`.
 
 ## Colour
 
@@ -704,7 +715,7 @@ browser first. A browser with its own install window gets that window instead.
 It is offered on the Translate page by `InstallBanner`, one pill as wide as its words: the app's icon, "Install
 the app" and a cross. Never during onboarding, in an account's first three days, or on a visit that still had "First steps"
 open: the learner first finds out what the site is for. "Not now" waits a week, "Don't show again",
-finishing or installing stop it. Settings → Install the app opens the guide any time.
+finishing or installing stop it; passed by on three days, it rests for a week (One banner at a time). Settings → Install the app opens the guide any time.
 Where the app is known to be installed, both the banner and the Settings row are gone: inside the app itself, and in Chrome
 and Edge, which answer `getInstalledRelatedApps` (the manifest's `related_applications`; its `id` is production's address,
 so on a computer the dev site does not recognise itself). Safari never tells, so there the banner stops only once answered.

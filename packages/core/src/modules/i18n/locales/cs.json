@@ -1914,6 +1914,8 @@
   "web.path.other": "Učit se jinak",
   "web.short.title": "Krátká trasa",
   "web.short.text": "7, 14 nebo 30 dní s jasným koncem. Dobrý začátek, pokud je pro vás jazyk nový.",
+  "web.short.hook": "Začněte 7 dny",
+  "web.short.hookText": "Krok denně, i úplně od nuly.",
   "web.short.howLong": "Na kolik dní?",
   "web.short.rule": "Počítají se jen dny, kdy jste se učili. Vynechaný den nic nebere.",
   "web.short.days": "{n} dní",

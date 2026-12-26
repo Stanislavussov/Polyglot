@@ -1914,6 +1914,8 @@
   "web.path.other": "Anders lernen",
   "web.short.title": "Kurze Route",
   "web.short.text": "7, 14 oder 30 Tage mit klarem Ende. Ein guter Anfang, wenn die Sprache neu für Sie ist.",
+  "web.short.hook": "Einstieg in 7 Tagen",
+  "web.short.hookText": "Ein Schritt pro Tag, auch ganz ohne Vorkenntnisse.",
   "web.short.howLong": "Für wie viele Tage?",
   "web.short.rule": "Es zählen nur die Tage, an denen Sie lernen. Ein ausgelassener Tag kostet nichts.",
   "web.short.days": "{n} Tage",

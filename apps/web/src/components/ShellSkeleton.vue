@@ -31,8 +31,9 @@
     </header>
 
     <main class="min-w-0 flex-1" :aria-hidden="placeholder ? undefined : 'true'">
-      <!-- The beta bar's place; its text needs the learner's language, which is not loaded yet. -->
-      <div v-if="!onboarding" class="h-11 bg-primary-soft" aria-hidden="true" />
+      <!-- The place of the banner; its text needs the learner's language, which is not loaded yet. The inline script in
+           BaseLayout gives it the height of the last visit. -->
+      <div v-if="!onboarding" class="early-banner" aria-hidden="true" />
       <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 md:px-8 md:py-10">
         <!-- Same line as the page's own title; the inline script in BaseLayout fills it before the app loads. -->
         <h1 :class="placeholder ? 'sr-only' : 'page-title'" data-early-title>{{ title || "\u00a0" }}</h1>
@@ -119,6 +120,11 @@ const navWidths = [["60%", "72%", "52%", "38%", "58%"], ["55%", "48%", "66%"], [
 </script>
 
 <style scoped>
+.early-banner {
+  height: var(--banner-h, 2.75rem);
+  background: var(--banner-bg, var(--color-primary-soft));
+}
+
 .skeleton,
 .skeleton-dark {
   background: linear-gradient(

@@ -106,6 +106,8 @@ export const PAGES = {
   card: "/extension/",
   monster: "/monster/",
   steps: "/translate/",
+  // Everything that asks for attention above a page, due at once: one at a time, in the order of lib/banner.ts.
+  banners: "/translate/",
   friends: "/friends/",
   invite: "/friends/?invite=w.audit",
   climbInvite: "/friends/?invite=c.audit",
@@ -1792,6 +1794,89 @@ async function asNewcomer(context) {
   });
 }
 
+/** Everything is due at once: one banner stands at a time, and an invitation answered leaves its place empty until the next visit. */
+async function bannersWalk(page, shot) {
+  const check = stageChecker(page, (name) => shot(name, false));
+  const due = { newRewards: ["fox", "team_squad"], firstSteps: { setupDone: true, picked: false, levelTested: false, planBegun: false }, offersLevelTest: true, installOfferDue: true, learnsByPath: null };
+  await page.route(ME, async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), ...due } });
+  });
+  await page.route("**/api/rewards/seen", (route) => {
+    due.newRewards = [];
+    return route.fulfill({ status: 204 });
+  });
+  const banner = page.locator("[data-banner]");
+  const stands = async (id) => {
+    await page
+      .waitForFunction((name) => document.querySelector("[data-banner]")?.dataset.banner === name, id, { timeout: 5000 })
+      .catch(async () => Promise.reject(new Error(`no ${id} but ${await banner.first().getAttribute("data-banner")}`)));
+    await page.waitForTimeout(400);
+    const all = await banner.evaluateAll((boxes) => boxes.map((box) => box.dataset.banner));
+    if (all.length !== 1 || all[0] !== id) throw new Error(`not one banner but ${all.join(", ")}`);
+    await check(id);
+  };
+  const close = async () => {
+    await banner.locator("button[aria-label]").last().click();
+    if (!(await page.evaluate(() => document.activeElement === document.querySelector("main")))) throw new Error("the focus was lost with the banner");
+  };
+  const visit = async () => {
+    await page.reload();
+    await settle(page);
+    // Chrome's own install window, which the engine here never offers.
+    await page.evaluate(() => dispatchEvent(new Event("beforeinstallprompt", { cancelable: true })));
+  };
+  await page.evaluate(() => {
+    for (const key of ["web.banner.seen", "web.firstSteps.hidden", "web.levelOffer.hidden"]) localStorage.removeItem(key);
+    localStorage.setItem("web.secondWay", "1");
+  });
+  await visit();
+  await stands("reward");
+  await page.context().setOffline(true);
+  await stands("offline");
+  await page.context().setOffline(false);
+  await stands("reward");
+  await close();
+  await stands("second-way");
+  await close();
+  await stands("steps");
+  // An older account has no first steps: the invitation to a route is the first one it gets.
+  due.firstSteps = null;
+  await visit();
+  // This visit drew the steps it remembered: nothing jumps into their place once the answer says there are none.
+  await stands("beta");
+  await visit();
+  await stands("route");
+  await close();
+  await stands("beta");
+  await visit();
+  await stands("install");
+  await close();
+  await stands("beta");
+  // Passed by on three days, it rests.
+  due.offersLevelTest = true;
+  await page.evaluate(() => {
+    localStorage.removeItem("web.levelOffer.hidden");
+    localStorage.setItem("web.banner.seen", JSON.stringify({ route: { days: 3, at: Date.now() - 864e5 } }));
+  });
+  await visit();
+  await stands("beta");
+  await page.evaluate(() => localStorage.setItem("web.banner.seen", JSON.stringify({ route: { days: 3, at: Date.now() - 8 * 864e5 } })));
+  await visit();
+  await stands("route");
+  // Its button is the answer: the page asks what a route needs, and nothing is chosen by a tap on a banner.
+  let chosen = false;
+  await page.route("**/api/path/choice", (route) => {
+    chosen = true;
+    return route.fulfill({ status: 204 });
+  });
+  await banner.locator("a").click();
+  await page.locator(HAS_ASCENT ? "h1" : "#path-short, #path-where").first().waitFor();
+  if (chosen) throw new Error("opening the invitation chose a route");
+  await check("opened");
+  return check.stages;
+}
+
 /** Every step opens in a sheet over the page: closing it brings the learner back, and what was done is ticked. */
 async function stepsWalk(page, shot) {
   const check = stageChecker(page, (name) => shot(name, false));
@@ -2464,6 +2549,7 @@ async function audit() {
           rulesLesson: lessonWalk,
           memes: memesWalk,
           steps: stepsWalk,
+          banners: bannersWalk,
           settings: levelsWalk,
           welcome: welcomeWalk,
         };

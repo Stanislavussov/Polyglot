@@ -1914,6 +1914,8 @@
   "web.path.other": "Study another way",
   "web.short.title": "Short route",
   "web.short.text": "7, 14 or 30 days with a clear end. A good start if the language is new to you.",
+  "web.short.hook": "Start with 7 days",
+  "web.short.hookText": "One step a day, even from zero.",
   "web.short.howLong": "For how many days?",
   "web.short.rule": "Only the days you study count. A day missed takes nothing away.",
   "web.short.days": "{n} days",

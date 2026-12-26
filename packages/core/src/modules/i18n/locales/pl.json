@@ -1914,6 +1914,8 @@
   "web.path.other": "Uczyć się inaczej",
   "web.short.title": "Krótka trasa",
   "web.short.text": "7, 14 lub 30 dni z jasnym końcem. Dobry początek, jeśli język jest dla Ciebie nowy.",
+  "web.short.hook": "Zacznij od 7 dni",
+  "web.short.hookText": "Jeden krok dziennie, nawet od zera.",
   "web.short.howLong": "Na ile dni?",
   "web.short.rule": "Liczą się tylko dni, w których się uczysz. Opuszczony dzień niczego nie odbiera.",
   "web.short.days": "{n} dni",

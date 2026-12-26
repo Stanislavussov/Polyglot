@@ -1,6 +1,6 @@
 <template>
   <!-- As wide as its words: one pill that installs, with its cross inside. -->
-  <div class="mx-auto flex max-w-6xl px-4 pt-3 sm:px-6 md:px-8">
+  <div class="flex">
     <div class="flex min-w-0 items-center rounded-3xl bg-surface p-1">
       <button
         type="button"

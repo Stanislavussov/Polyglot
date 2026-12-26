@@ -1914,6 +1914,8 @@
   "web.path.other": "Estudiar de otra forma",
   "web.short.title": "Ruta corta",
   "web.short.text": "7, 14 o 30 días con un final claro. Un buen comienzo si el idioma es nuevo para ti.",
+  "web.short.hook": "Empieza con 7 días",
+  "web.short.hookText": "Un paso al día, incluso desde cero.",
   "web.short.howLong": "¿Para cuántos días?",
   "web.short.rule": "Solo cuentan los días en que estudias. Un día sin estudiar no te quita nada.",
   "web.short.days": "{n} días",

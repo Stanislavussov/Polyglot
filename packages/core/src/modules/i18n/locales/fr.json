@@ -1914,6 +1914,8 @@
   "web.path.other": "Apprendre autrement",
   "web.short.title": "Court itinéraire",
   "web.short.text": "7, 14 ou 30 jours avec une fin claire. Un bon début si la langue est nouvelle pour vous.",
+  "web.short.hook": "Commencez par 7 jours",
+  "web.short.hookText": "Une étape par jour, même en partant de zéro.",
   "web.short.howLong": "Pour combien de jours ?",
   "web.short.rule": "Seuls comptent les jours où vous étudiez. Un jour manqué n'enlève rien.",
   "web.short.days": "{n} jours",
