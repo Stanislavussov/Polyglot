@@ -45,6 +45,32 @@ beforeEach(() => {
   api.pathScene.mockResolvedValue(turn());
 });
 
+describe("a scene with a shelf", () => {
+  const thing = { color: "blue", size: "small", label: "", inside: "" };
+  const shelf = { yours: "", gone: "", things: [thing, thing, thing] };
+  const lost: PathSkill = { ...skill, id: "A1.2.2", shelf };
+
+  it("sends which thing is the learner's, keeps what is left over a reload, and gives another one the next time", async () => {
+    const scene = play(lost);
+    const mine = scene.mine.value;
+    expect([0, 1, 2]).toContain(mine);
+    await scene.begin();
+    expect(api.pathScene).toHaveBeenLastCalledWith(expect.objectContaining({ mine }));
+    expect(scene.left.value).toEqual([0, 1, 2]);
+    api.pathScene.mockResolvedValue(turn({ left: [1] }));
+    await scene.say("It is blue");
+    const again = play(lost);
+    expect([again.mine.value, again.left.value]).toEqual([mine, [1]]);
+    api.pathScene.mockRejectedValueOnce(new Error("offline"));
+    await again.begin();
+    expect([again.mine.value, again.left.value]).toEqual([mine, [1]]);
+    api.pathScene.mockResolvedValue(turn({ left: [0, 1, 2] }));
+    await again.begin();
+    expect(again.mine.value).not.toBe(mine);
+    expect(again.left.value).toEqual([0, 1, 2]);
+  });
+});
+
 describe("a scene of the Path", () => {
   it("is opened by the other person and shows the learner's line at once", async () => {
     const scene = play();

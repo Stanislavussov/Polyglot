@@ -6,11 +6,30 @@
  * 4. An interface language without texts of its own reads English.
  * 5. What an aim has the learner ask or find out, the character's brief holds back in so many words.
  * 6. What was ticked while a level was four broad steps still counts, and an unknown id is passed over.
+ * 7. Things alike on a shelf: only the whole description tells one from the others, and each word of it has a name.
  */
 import { describe, expect, it } from "vitest";
 import { CEFR_LEVELS } from "../../../shared/cefr.js";
 import { doneSkills, findSkill, PATH_SKILL_IDS, pathStages, skillTextLang } from "./map.js";
+import { type ShelfTrait, stillFitting } from "./shelf.js";
 import { SKILL_TEXT_LANGS } from "./types.js";
+
+/** Were colour and size enough, or what is inside alone, the learner would be done before they had described it. */
+it("tells the things of a shelf apart only by the whole description", () => {
+  const shelves = PATH_SKILL_IDS.flatMap((id) => findSkill(id)?.skill.shelf ?? []);
+  expect(shelves.length).toBeGreaterThan(0);
+  for (const { things, text } of shelves) {
+    for (const [index, thing] of things.entries()) {
+      const as = (...traits: ShelfTrait[]) =>
+        stillFitting(things, Object.fromEntries(traits.map((trait) => [trait, { value: thing[trait], said: "" }])));
+      expect(as("color", "size", "inside")).toEqual([index]);
+      expect(as("color", "size").length).toBeGreaterThan(1);
+      expect(as("inside").length).toBeGreaterThan(1);
+      for (const lang of SKILL_TEXT_LANGS)
+        for (const word of Object.values(thing)) expect(text[lang].names[word], `${lang} ${word}`).toBeTruthy();
+    }
+  }
+});
 
 describe("the map of skills", () => {
   it.each([

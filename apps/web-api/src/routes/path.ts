@@ -128,6 +128,7 @@ const sceneBody = z.object({
     .max(MAX_SCENE_LINES)
     .refine((lines) => lines.at(-1)?.role !== "assistant"),
   done: z.array(z.boolean()).length(SKILL_AIM_COUNT),
+  mine: z.number().int().min(0).optional(),
 });
 
 function toStep(step: PlacementStep, lang: SupportedLang) {
@@ -222,9 +223,10 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
     async (request, reply) => {
       const body = sceneBody.safeParse(request.body);
       const found = body.success ? findSkill(body.data.skill) : null;
-      if (!body.success || !found) return reply.status(400).send({ code: "invalid_request" });
+      if (!body.success || !found || (body.data.mine ?? 0) >= (found.skill.shelf?.things.length ?? 1))
+        return reply.status(400).send({ code: "invalid_request" });
       const user = request.learner;
-      const { lang: learnt, lines, done } = body.data;
+      const { lang: learnt, lines, done, mine } = body.data;
       const { settings, lang } = await learnerSettings(services, user);
       if (!settings?.learningLangs?.includes(learnt)) return reply.status(400).send({ code: "invalid_request" });
       const credits = await openMentorCall(services, user, reply);
@@ -233,7 +235,15 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
         const { model, fallbackModel } = await resolveMentorModels(services, user.id, user.subscriptionPlan);
         const day = localDayKey(learnerZone(settings.timezone, request.query), now());
         const turn = await playScene(
-          { ...found, lang: learnt, interfaceLang: lang, lines, done, topic: topicOfDay(topicsInUse(settings), day) },
+          {
+            ...found,
+            lang: learnt,
+            interfaceLang: lang,
+            lines,
+            done,
+            mine,
+            topic: topicOfDay(topicsInUse(settings), day),
+          },
           (prompt, schema, id, options) => services.ai.generateObject(prompt, schema, id, options),
           model,
           {

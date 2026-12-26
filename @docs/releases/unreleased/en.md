@@ -304,3 +304,4 @@
 - Any word on the website can now be translated on the spot: tap it in a lesson's text or select it anywhere, and its meaning and Save appear beside it, on a phone and on a computer.
 - Grammar exercises now accept a fuller answer too: you can write "I was crossing" where "was crossing" would do.
 - The level test now also tells you which is ahead: your words or your grammar.
+- A new scene, the lost property office: describe your backpack, and the others leave the shelf until only yours is left.

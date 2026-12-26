@@ -15,6 +15,7 @@
  * BROWSER=webkit runs the same in Safari's engine, the one behind every browser on an iPhone or iPad.
  * VIEWS=all takes every screen of @docs/agents/web-design.md, "Every screen and platform", instead of the four.
  *
+ * PATH_SHELF=1 has the learner at A1, for the page pathShelf (the lost property office).
  * PATH_STARTED=1 has the day's plan under way, so its bar leads over every page.
  * TOPICS=1 has the learner's topics chosen.
  * NOW=2026-07-15T21:00 stops the clock of the page at that time (menus that wait for a moment do not open then): the sky of the Ascent follows the hour and the season.
@@ -70,6 +71,8 @@ export const PAGES = {
   path: "/path/",
   // One skill of the Path; with LENS=long the page has the texts of C1.
   pathScene: "/path/",
+  // Needs PATH_SHELF=1, which has the learner at A1, where the lost property office is.
+  pathShelf: "/path/?lang=en&skill=A1.2.2",
   pathHistory: "/path/history/",
   pathPastDay: "/review/?day=2026-12-24&lang=de",
   pathStage: "/review/?path=en.review",
@@ -1239,6 +1242,36 @@ async function pathSceneWalk(page, shot) {
   await ending.waitFor();
   await page.locator("main section > a[href='/path/']").click();
   await page.locator("#path-today").waitFor();
+  return check.stages;
+}
+
+/** Described in the talk, the backpacks that are not the learner's fade out until one is left, in sight beside the answer box. */
+async function pathShelfWalk(page, shot) {
+  const check = stageChecker(page, shot);
+  const shelf = page.locator("section ul.grid-cols-6 > li");
+  const left = () => shelf.locator("svg:not(.grayscale)").count();
+  await shelf.first().waitFor();
+  await check("shelf");
+  await page.locator(".page-action .btn-primary").click();
+  const box = page.locator("#scene-answer");
+  const lines = page.locator("ul[data-talk] > li");
+  await lines.locator("[lang=en]").first().waitFor();
+  for (const [index, [line, expected]] of [["I lost my backpack", 6], ["It is blue and small", 2], ["There is an umbrella inside", 1]].entries()) {
+    await box.fill(line);
+    await box.press("Enter");
+    await lines.nth(index * 2 + 2).locator("[lang=en]").first().waitFor();
+    await page.waitForTimeout(900);
+    if ((await left()) !== expected) throw new Error(`${await left()} backpacks fit after "${line}", not ${expected}`);
+    if (index === 1) {
+      const seen = await shelf.first().evaluate((item) => item.getBoundingClientRect().top >= 0 && item.getBoundingClientRect().bottom <= innerHeight);
+      if (!seen) throw new Error("the shelf is out of sight after an answer");
+      await check("two-left");
+      await page.reload();
+      await shelf.first().waitFor();
+      if ((await left()) !== expected) throw new Error("a reload put the backpacks back");
+    }
+  }
+  await check("one-left");
   return check.stages;
 }
 
@@ -2769,6 +2802,7 @@ async function audit() {
           pick: pickWalk,
           path: pathWalk,
           pathScene: pathSceneWalk,
+          pathShelf: pathShelfWalk,
           pathHistory: pathHistoryWalk,
           pathStage: pathStageWalk,
           pathDay: pathDayWalk,

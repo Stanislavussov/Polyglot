@@ -1,3 +1,4 @@
+import { BACKPACKS } from "./shelf.js";
 import { type PathStage, skill } from "./types.js";
 
 export const A1_STAGES: readonly PathStage[] = [
@@ -85,20 +86,23 @@ export const A1_STAGES: readonly PathStage[] = [
           ["Назовите двух людей на фото", "Скажите что-нибудь об одном из них", "Спросите о её семье"],
         ],
       ),
-      skill(
-        "A1.2.2",
-        "a clerk at a lost property office. There are three backpacks, all much like the one the learner describes; asks for colour, size and what is inside, and never names them first.",
-        [
-          "Describe a thing and say whose it is",
-          "You left your backpack on the train. The lost property office has three that look alike.",
-          ["Say what you are looking for", "Describe it: colour, size", "Say what is inside"],
-        ],
-        [
-          "Описать вещь и сказать, чья она",
-          "Вы забыли рюкзак в поезде. В бюро находок лежат три похожих.",
-          ["Скажите, что вы ищете", "Опишите вещь: цвет, размер", "Скажите, что внутри"],
-        ],
-      ),
+      {
+        ...skill(
+          "A1.2.2",
+          "a clerk at a lost property office. Six backpacks much like each other were handed in today; asks for colour, size and what is inside, and never names them first.",
+          [
+            "Describe a thing and say whose it is",
+            "You left your backpack on the train. The lost property office has six that look alike.",
+            ["Say what you are looking for", "Describe it: colour, size", "Say what is inside"],
+          ],
+          [
+            "Описать вещь и сказать, чья она",
+            "Вы забыли рюкзак в поезде. В бюро находок лежат шесть похожих.",
+            ["Скажите, что вы ищете", "Опишите вещь: цвет, размер", "Скажите, что внутри"],
+          ],
+        ),
+        shelf: BACKPACKS,
+      },
       skill(
         "A1.2.3",
         "a guest who has just come into the learner's flat for a week and cannot find anything.",

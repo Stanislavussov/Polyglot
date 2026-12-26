@@ -701,6 +701,14 @@ export interface PathSkill {
   scene: string;
   aims: string[];
   done: boolean;
+  shelf?: SceneShelf;
+}
+
+/** Things alike, one of them the learner's: what they tell of it leaves fewer and fewer. */
+export interface SceneShelf {
+  yours: string;
+  gone: string;
+  things: { color: string; size: string; label: string; inside: string }[];
 }
 
 export interface Phrase {
@@ -717,6 +725,8 @@ export interface SceneTurn {
   better: { said: string; say: string } | null;
   hints: Phrase[];
   words: Phrase[];
+  /** Of a scene with a shelf: the numbers of the things that still fit. */
+  left?: number[];
 }
 
 export interface SceneLine {

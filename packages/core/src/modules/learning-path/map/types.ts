@@ -1,3 +1,5 @@
+import type { Shelf } from "./shelf.js";
+
 /** Scenes are written by hand in these languages; every other interface language reads the English text. */
 export const SKILL_TEXT_LANGS = ["en", "ru"] as const;
 export type SkillTextLang = (typeof SKILL_TEXT_LANGS)[number];
@@ -23,6 +25,8 @@ export interface PathSkill {
    */
   partner: string;
   text: Readonly<Record<SkillTextLang, SkillText>>;
+  /** The scene is about finding the learner's own thing among those alike. */
+  shelf?: Shelf;
 }
 
 export interface PathStage {

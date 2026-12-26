@@ -24,6 +24,7 @@ import {
   pathGoal,
 } from "./learning-path.js";
 import { doneSkills, findSkill, pathStages, skillTextLang } from "./map/map.js";
+import { type ShelfView, shelfView } from "./map/shelf.js";
 import type { SkillText } from "./map/types.js";
 import { isShortPlan, type ShortPlanDay, type ShortPlanDays, shortPlanDay } from "./short-plan.js";
 
@@ -39,7 +40,7 @@ export interface LearningPathDeps {
 export interface PlannedStage {
   id: string;
   title: string;
-  skills: (SkillText & { id: string; done: boolean })[];
+  skills: (SkillText & { id: string; done: boolean; shelf?: ShelfView })[];
 }
 
 export interface ShortRoute extends ShortPlanDay {
@@ -147,7 +148,12 @@ export async function learningPlans(
       stages: pathStages(level).map(({ id, title, skills }) => ({
         id,
         title: title[textLang],
-        skills: skills.map((skill) => ({ id: skill.id, ...skill.text[textLang], done: done.has(skill.id) })),
+        skills: skills.map(({ id: skillId, text, shelf }) => ({
+          id: skillId,
+          ...text[textLang],
+          done: done.has(skillId),
+          ...(shelf && { shelf: shelfView(shelf, textLang) }),
+        })),
       })),
       advice: freshSummary("week", { said: state?.advice ?? null, saidAt: saidAt.week }, plannedAt, now),
       month: freshSummary("month", { said: state?.month ?? null, saidAt: saidAt.month }, plannedAt, now)?.text ?? null,

@@ -4,7 +4,7 @@
  * Keys are "METHOD /path" without the /api prefix; a page that calls something missing gets a 404 and the
  * audit prints MISSING, so add the answer here when a page grows a new request.
  */
-import { pathStages, skillTextLang } from "@polyglot/core";
+import { findSkill, pathStages, shelfView, skillTextLang } from "@polyglot/core";
 import { createFeedSession } from "@polyglot/core/word-feed";
 import { createSnakeSession } from "@polyglot/core/word-snake";
 import fs from "node:fs";
@@ -214,10 +214,10 @@ export function fixtures(long, ui = "en") {
           summariesDue: [],
           short: null,
           // The real texts: C1 has the longest ones.
-          stages: pathStages(level).map((stage, at) => ({
+          stages: pathStages(process.env.PATH_SHELF ? "A1" : level).map((stage, at) => ({
             id: stage.id,
             title: stage.title[texts],
-            skills: stage.skills.map(({ id, text }, index) => ({ id, ...text[texts], done: at === 0 && index < 2 })),
+            skills: stage.skills.map(({ id, text, shelf }, index) => ({ id, ...text[texts], done: at === 0 && index < 2, ...(shelf && { shelf: shelfView(shelf, texts) }) })),
           })),
         },
       },
@@ -427,12 +427,16 @@ export function fixtures(long, ui = "en") {
       }),
     }),
     // Every line of the learner gets one more aim done.
-    "POST /path/scene": ({ lines }) => {
+    // With a shelf, the first line tells nothing of the thing, the second its looks, the third what is inside.
+    "POST /path/scene": ({ lines, skill, mine }) => {
+      const things = findSkill(skill)?.skill.shelf?.things ?? [];
+      const like = [() => true, () => true, ({ color, size }) => color === things[mine].color && size === things[mine].size, (thing) => thing === things[mine]];
       const said = lines.filter(({ role }) => role === "user").map(({ content }) => content);
       return {
         reply: long ? W.sentence : "I'm sorry to hear that. What exactly is wrong with your room?",
         meaning: long ? W.sentence : "Мне очень жаль. Что именно не так с вашим номером?",
         aims: [0, 1, 2].map((index) => said[index] ?? null),
+        ...(things.length > 0 && { left: things.flatMap((thing, index) => (like[Math.min(said.length, 3)](thing) ? [index] : [])) }),
         better: said.length === 1 ? { said: long ? W.sentence : "is not work", say: long ? W.sentence : "isn't working" } : null,
         hints: [
           { text: long ? W.sentence : "The heating isn't working.", meaning: long ? W.sentence : "Отопление не работает." },

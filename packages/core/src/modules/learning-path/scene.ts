@@ -9,6 +9,7 @@ import { NOT_A_MISTAKE_RULE } from "../grammar-check/not-a-mistake.prompt.js";
 import { getLanguageName } from "../i18n/language-registry.js";
 import { topicBrief } from "../learning-topics/learning-topics.js";
 import { skillTextLang } from "./map/map.js";
+import { SHELF_TRAITS, type Shelf, stillFitting, type Told } from "./map/shelf.js";
 import { type PathSkill, SKILL_AIM_COUNT } from "./map/types.js";
 
 export interface SceneLine {
@@ -46,6 +47,19 @@ export const sceneTurnSchema = z.object({
   words: z.array(phrase).describe("Two or three words or set phrases of the scene worth keeping, in dictionary form"),
 });
 
+const told = z
+  .array(
+    z.object({
+      trait: z.enum(SHELF_TRAITS),
+      value: z.string().describe("The English word of the list that the learner's words mean"),
+      said: z.string().describe("The learner's own words for it, copied exactly"),
+    }),
+  )
+  .describe("What the learner has told about their thing in all their lines, the latest word on each trait");
+
+/** `told` stands before the reply, as the other judgements do. */
+export const shelfTurnSchema = z.object({ told, ...sceneTurnSchema.shape });
+
 export interface SceneTurn {
   reply: string;
   meaning: string;
@@ -55,6 +69,8 @@ export interface SceneTurn {
   hints: { text: string; meaning: string }[];
   /** For the dictionary, which takes no whole sentences. */
   words: { text: string; meaning: string }[];
+  /** With a shelf: the numbers of the things that still fit what the learner told. */
+  left?: number[];
 }
 
 export interface SceneInput {
@@ -69,6 +85,8 @@ export interface SceneInput {
   done?: readonly boolean[];
   /** What the learner wants to talk about today (`topicOfDay`). */
   topic?: string | null;
+  /** With a shelf: the number of the learner's own thing. Pages loaded before there was one send none, and play without. */
+  mine?: number;
 }
 
 const HOW_TO_SPEAK: Readonly<Record<CefrLevel, string>> = {
@@ -80,7 +98,30 @@ const HOW_TO_SPEAK: Readonly<Record<CefrLevel, string>> = {
   C2: "Speak exactly as you would to another native speaker, with nothing made easier.",
 };
 
-export function buildScenePrompt({ skill, level, lang, interfaceLang, lines, done = [], topic }: SceneInput): string {
+/** The model never hears which thing is the learner's: it could not keep it to itself. */
+function shelfRules({ things }: Shelf, language: string): string {
+  const values = SHELF_TRAITS.map(
+    (trait) => `${trait}: ${[...new Set(things.map((thing) => thing[trait]))].join(", ")}`,
+  );
+  return `
+The learner's thing is one of these. You see them all and may look inside; the learner knows only their own:
+${things.map(({ color, size, inside }, index) => `${index + 1}. ${color}, ${size}, inside: ${inside}`).join("\n")}
+
+told: for each trait the learner has told in ${language}, one item. Allowed values: ${values.join("; ")}. Leave a trait out while it is not told, or when what they said is none of its values. Never guess, and never take a trait from your own lines.
+In your reply go by what still fits everything told: while several do, say that there is more than one like that and ask about a trait not told yet, without naming its values; when none does, say that there is none like that; when one is left, hand it over.
+`;
+}
+
+export function buildScenePrompt({
+  skill,
+  level,
+  lang,
+  interfaceLang,
+  lines,
+  done = [],
+  topic,
+  mine,
+}: SceneInput): string {
   const language = getLanguageName(lang);
   const own = getLanguageName(interfaceLang);
   const { scene, aims } = skill.text.en;
@@ -106,7 +147,7 @@ You are: ${skill.partner}
 The scene, as told to the learner: ${scene}${asRead}
 The learner has three aims:
 ${aims.map((aim, index) => `${index + 1}. ${aim}`).join("\n")}
-${progress}${interest}
+${progress}${interest}${skill.shelf && mine !== undefined ? shelfRules(skill.shelf, language) : ""}
 
 reply:
 - Always in ${language}, whatever is quoted in English above. ${HOW_TO_SPEAK[level]} If the learner's own lines are clearly easier or harder than that, go one step their way, no further.
@@ -148,13 +189,41 @@ const plain = (text: string) =>
 const fold = (text: string) => plain(text.normalize("NFD").replace(/\p{M}/gu, ""));
 
 /** What the model says was said counts only when it was: it is generous, and an aim ticked for nothing teaches nothing. */
+function proven(claimed: string | null | undefined, lines: readonly SceneLine[]): string | null {
+  const quote = claimed?.trim();
+  const words = quote ? plain(quote) : "";
+  const said = lines.some(({ role, content }) => role === "user" && ` ${plain(content)} `.includes(` ${words} `));
+  return quote && words !== "" && said ? quote : null;
+}
+
 export function provenAims(claimed: readonly (string | null)[], lines: readonly SceneLine[]): (string | null)[] {
-  const said = lines.filter(({ role }) => role === "user").map(({ content }) => ` ${plain(content)} `);
-  return Array.from({ length: SKILL_AIM_COUNT }, (_, index) => {
-    const quote = claimed[index]?.trim();
-    const words = quote ? plain(quote) : "";
-    return quote && words !== "" && said.some((line) => line.includes(` ${words} `)) ? quote : null;
-  });
+  return Array.from({ length: SKILL_AIM_COUNT }, (_, index) => proven(claimed[index], lines));
+}
+
+/** The aims about the thing are done by telling the truth of it, which the page knows and the model does not. */
+function onShelf(
+  { things, traitsOfAim }: Shelf,
+  mine: number,
+  claimed: z.infer<typeof told>,
+  aims: readonly (string | null)[],
+  lines: readonly SceneLine[],
+): Pick<SceneTurn, "aims" | "left"> {
+  const heard: Told = {};
+  for (const { trait, value, said } of claimed) {
+    const quote = proven(said, lines);
+    if (quote && things.some((thing) => thing[trait] === value)) heard[trait] = { value, said: quote };
+  }
+  return {
+    left: stillFitting(things, heard),
+    aims: aims.map((aim, index) => {
+      const traits = traitsOfAim[index];
+      if (!traits) return aim;
+      const quotes = traits.flatMap((trait) =>
+        heard[trait]?.value === things[mine]?.[trait] ? (heard[trait]?.said ?? []) : [],
+      );
+      return quotes.length === traits.length ? (aim ?? [...new Set(quotes)].join(", ")) : null;
+    }),
+  };
 }
 
 /** The model also "translates" lines already in the language, with a word or two changed: those are no other language. */
@@ -170,12 +239,14 @@ export async function playScene(
   model: string,
   options?: GenerateOptions,
 ): Promise<SceneTurn> {
-  const { inOwnWords, better, aims, reply, meaning, hints, words } = await generateObject(
-    buildScenePrompt(input),
-    sceneTurnSchema,
-    model,
-    options,
-  );
+  const { mine } = input;
+  const shelf = mine === undefined ? undefined : input.skill.shelf;
+  const prompt = buildScenePrompt(input);
+  const answer = shelf
+    ? await generateObject(prompt, shelfTurnSchema, model, options)
+    : { told: [], ...(await generateObject(prompt, sceneTurnSchema, model, options)) };
+  const { inOwnWords, better, reply, meaning, hints, words } = answer;
+  const aims = provenAims(answer.aims, input.lines);
   // Kept in the browser and sent back, a blank line would make every later request a bad one.
   if (!reply.trim()) throw new Error("The scene got an empty reply");
   const last = input.lines.at(-1);
@@ -187,7 +258,7 @@ export async function playScene(
   return {
     reply: reply.trim(),
     meaning: meaning.trim(),
-    aims: provenAims(aims, input.lines),
+    ...(shelf && mine !== undefined ? onShelf(shelf, mine, answer.told, aims, input.lines) : { aims }),
     better: wrong ? better : null,
     hints: [...wanted, ...hints].slice(0, 2),
     words: words.slice(0, 3),

@@ -482,7 +482,7 @@ export const api = {
   },
   savePath: (patch: PathPatch) =>
     request<{ languages: PathLanguage[] }>("PUT", `/path${zoneQuery()}`, patch, { keepalive: true }),
-  pathScene: (body: { lang: string; skill: string; lines: MentorTurn[]; done: boolean[] }) =>
+  pathScene: (body: { lang: string; skill: string; lines: MentorTurn[]; done: boolean[]; mine?: number }) =>
     request<SceneTurn>("POST", "/path/scene", body),
   pathAdvice: (language: string) =>
     request<{ languages: PathLanguage[] }>("POST", `/path/advice${zoneQuery()}`, { lang: language }),

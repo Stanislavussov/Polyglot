@@ -688,6 +688,10 @@ question or the day, then one floating button.
   The result says in words whether words or grammar are ahead (core `placementLean`), never a figure. "Grammar" (`RulesView`) offers the
   test beside the next topic while the level is unknown, picks the topic nearest to the level (`nextLesson`), one level lower when the
   words are ahead, and says so when only harder topics are written. In a scene the partner goes one step towards how the learner writes.
+- **A scene may have a shelf** (the lost property office, `A1.2.2`; the owner asked for livelier formats at the start of the way, 2026-12-26):
+  six things alike in sight above the answer box, the learner's own described beside them in their language. What they tell of it in the
+  talk fades out the ones it is not true of; core (`map/shelf.ts`) decides that and the aims, not the model, and another thing is theirs
+  each time. Audit: `PATH_SHELF=1 PAGES=pathShelf`.
 - **Everyone has the short route, testers alone the Ascent** (owner, 2026-12-26): without it the page, the menu, the bar and the tab say
   "Short route" (`pathTitle`), the Ascent is named nowhere, and the main button at the end is another route. Until such a learner sets out,
   the menu says Progress and no bar stands over the site. A new text about the plan is read as both of them would: `ACCESS='{"path":"off"}'` in the audit.
