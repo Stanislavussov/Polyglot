@@ -4,9 +4,9 @@
     <article class="card">
       <p class="text-base">{{ skill.scene }}</p>
       <h2 id="scene-aims" class="mt-5 text-xl font-bold">{{ t("web.path.scene.aims") }}</h2>
-      <ul class="mt-2 space-y-1" aria-labelledby="scene-aims">
-        <li v-for="(aim, index) in skill.aims" :key="aim" class="flex min-h-11 items-center gap-3 text-base">
-          <component :is="scene.aims.value[index] ? CircleCheck : Circle" :class="['size-6 shrink-0', scene.aims.value[index] ? 'text-primary' : 'text-control-line']" aria-hidden="true" />
+      <ul class="mt-3 space-y-2" aria-labelledby="scene-aims">
+        <li v-for="(aim, index) in skill.aims" :key="aim" class="flex items-start gap-2 text-base">
+          <StepMark :done="Boolean(scene.aims.value[index])" />
           <span class="min-w-0"><span :class="scene.aims.value[index] && 'text-ink-muted line-through'">{{ aim }}</span><span v-if="scene.aims.value[index]" class="sr-only"> – {{ t("web.path.done") }}</span></span>
         </li>
       </ul>
@@ -99,7 +99,7 @@
 </template>
 
 <script setup lang="ts">
-import { Circle, CircleCheck, Lightbulb, RotateCcw } from "lucide-vue-next";
+import { CircleCheck, Lightbulb, RotateCcw } from "lucide-vue-next";
 import { computed, nextTick, onMounted, reactive, ref, useTemplateRef } from "vue";
 import { api } from "../lib/api";
 import { t } from "../lib/i18n";
@@ -114,6 +114,7 @@ import CardFold from "./CardFold.vue";
 import ComposerCard from "./ComposerCard.vue";
 import MentorNotice from "./MentorNotice.vue";
 import PaidBadge from "./PaidBadge.vue";
+import StepMark from "./StepMark.vue";
 import SuggestedWord from "./SuggestedWord.vue";
 import ThinkingPulse from "./ThinkingPulse.vue";
 import ToggleChip from "./ToggleChip.vue";

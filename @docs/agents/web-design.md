@@ -201,6 +201,7 @@ checked is named in the reply. A bug the owner finds on a device becomes a row h
 | With a day of the Path under way, open the page and scroll it | The Path's bar, the page's own buttons, the dock and the header never overlap (`PATH_STARTED=1`, `watchClashes` in the audit) |
 | Go through a day of the Path by its buttons alone, leaving it half-way in every stage | Each screen has one way on; coming back continues with the same card, words or scene (`pathDayWalk`) |
 | Open it from two other pages, then directly by its address, and press the link above the title | It names and opens the page the learner came from, as they left it; opened directly, the section above (`BackLink`; `rulesWalk`, `pathStageWalk`, `came-from.test.ts`) |
+| Look for anything round, outlined or filled that does nothing when pressed | There is none: text that only informs is plain (`noFalseButtons` on the Path) |
 | Slow network, then offline | A loading state, then an error with a way to retry; nothing typed is lost |
 
 **Every popover, menu and sheet**
@@ -641,6 +642,9 @@ question or the day, then one floating button.
   page has the button and the bar steps aside (`nextOnPage`).
   Every stage has its one button in the same place: among the new words it saves them, gets more while the plan wants more,
   then leads on. A task that is done is ticked and struck through (owner, 2026-12-26).
+- **A list that is only text looks like text** (owner, 2026-12-26: "round things you want to press"). The parts of the day, the
+  steps, the three aims of a scene and the topics have no rings, filled discs or pills: `StepMark` puts a plain number or a small dot
+  before the line and a bare tick once it is done. A row that does open something says so with its chevron.
   The bar is one line in every language, no taller than its button (owner, 2026-12-26: a bubble of three lines was too fat):
   the short name of the part, the count, the way on. Where it stands in the page and floats over nothing it has no fill.
 - **Another time a day plans the day anew** (owner, 2026-12-26), at the tap: the tasks for every pace come with the plan

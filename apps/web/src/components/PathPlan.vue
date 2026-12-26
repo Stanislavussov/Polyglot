@@ -3,12 +3,10 @@
   <ClimbCard :plan="plan" :night="!nextTask" aria-labelledby="path-today">
     <template #over><PathNote :note="plan.note" @save="(note) => emit('save', { lang, note })" /></template>
     <h2 id="path-today" tabindex="-1" class="text-2xl font-semibold outline-none">{{ t("web.path.today") }}</h2>
-    <ol class="mt-4 space-y-4">
+    <ol class="mt-4 space-y-3">
       <li v-for="(part, index) in parts" :key="part.id" class="flex items-start gap-3 text-base" :aria-current="part.id === nowPart ? 'step' : undefined">
-        <span :class="['grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold', part.done ? 'text-primary' : part.id === nowPart ? 'bg-primary text-primary-fg' : 'bg-surface-muted text-ink-muted']" aria-hidden="true">
-          <CircleCheck v-if="part.done" class="size-6" /><template v-else>{{ index + 1 }}</template>
-        </span>
-        <span class="min-w-0 pt-1">
+        <StepMark :done="part.done"><span :class="part.id === nowPart ? 'font-semibold' : 'text-ink-muted'">{{ index + 1 }}</span></StepMark>
+        <span class="min-w-0">
           <span :class="part.done ? 'text-ink-muted' : part.id === nowPart && 'font-semibold'"><span :class="part.done && 'line-through'">{{ t(PART_NAME[part.id]) }}</span><span v-if="part.done" class="sr-only"> – {{ t("web.path.done") }}</span></span>
           <!-- Only of the one to do now: four counts at once said nothing about where to begin. -->
           <span v-if="part.id === nowPart && nextTask" class="block break-words text-sm text-ink-muted">{{ part.id === "practice" ? ofDay?.title : t(`web.path.task.${nextTask.id}`, { count: nextTask.count, target: nextTask.target }) }}</span>
@@ -48,8 +46,8 @@
       </section>
     </CardFold>
     <CardFold class="py-1" plain :icon="Tags" :label="t('web.path.topics.mine')">
-      <ul v-if="myTopics.length > 0" class="flex flex-wrap gap-2">
-        <li v-for="item in myTopics" :key="item" class="max-w-full break-words rounded-xl bg-surface-muted px-4 py-2 text-base">{{ topicName(item) }}</li>
+      <ul v-if="myTopics.length > 0" class="list-disc space-y-1 pl-5 text-base marker:text-control-line">
+        <li v-for="item in myTopics" :key="item" class="break-words">{{ topicName(item) }}</li>
       </ul>
       <p v-else class="text-base text-ink-muted">{{ t("web.path.topics.invite") }}</p>
       <button type="button" class="btn-secondary mt-4" @click="emit('topics')">{{ t(myTopics.length > 0 ? "web.path.topics.change" : "web.path.topics.choose") }}</button>
@@ -68,7 +66,7 @@
 
 <script setup lang="ts">
 import { currentSkill } from "@polyglot/core/current-skill";
-import { CircleCheck, Flag, ListChecks, Mountain, Tags } from "lucide-vue-next";
+import { Flag, ListChecks, Mountain, Tags } from "lucide-vue-next";
 import { computed } from "vue";
 import { t } from "../lib/i18n";
 import { longDate } from "../lib/long-date";
@@ -82,6 +80,7 @@ import ClimbCard from "./ClimbCard.vue";
 import PathNote from "./PathNote.vue";
 import PathPace from "./PathPace.vue";
 import PathSkillRow from "./PathSkillRow.vue";
+import StepMark from "./StepMark.vue";
 
 const props = defineProps<{ lang: string; level: LevelSummary; plan: PathPlan; opensAt: string | null }>();
 const emit = defineEmits<{ save: [patch: PathPatch]; reload: []; test: []; topics: []; leave: []; open: [event: MouseEvent, id: string]; play: [] }>();
