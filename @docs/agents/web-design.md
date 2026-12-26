@@ -28,6 +28,9 @@ simple, minimal, large — "broad strokes", sized like the Google Store
    from `lucide-vue-next`; language flags only through `LangFlag` / `LangBadge`.
 4. **Nothing jumps.** Opening a setting, saving, or reloading a card must not shift the
    layout. Settings open in a popover or sheet, never as an inline block that pushes content.
+   **No sheet over a sheet where it can be avoided** (owner, 2026-12-26): a list that only leads on to sheets unfolds in the
+   page (`CardFold`) or is a page of its own, and each of its lines opens one sheet. From inside a sheet, close it first or
+   change its content. A menu, a select or a question that confirms a deletion may stand over a sheet.
 5. **Same thing, same look.** Reuse the shared component instead of restyling in place:
    `LangBadge` for a language label, `.card`, `.btn-primary`, `.btn-secondary`, `.field`,
    `.page-title` (every page's `h1`, no exceptions — the loading page draws it too), `BackLink` above a
@@ -241,7 +244,7 @@ checked is named in the reply. A bug the owner finds on a device becomes a row h
 | Open it by finger | The keyboard does not come up until a field is tapped | `pickerScenarios` |
 | Phone on its side, 320px phone | The list inside scrolls and its first item can be tapped | `pickerScenarios` with `VIEWS=all` |
 | Search or filter inside it | The field does not move while the results change | `pickerScenarios` |
-| Open a sheet from a sheet (the plan's settings), close each by Escape or its button | Only the top one closes, the focus returns to its row, the page under them has not moved | `pathWalk` |
+| Open a sheet from a row of the page (the plan's settings), close it by Escape or its button | It is the only sheet open, the focus returns to its row, the page under it has not moved | `pathWalk` |
 | Pick an item; press Escape | It closes and the choice shows; Escape leaves the sheet under it open | `iconsWalk` |
 | Open each first step on a phone and a computer | Nothing is cut off while the screen beside the sheet is free (`sheet-tall`) | `stepsWalk` |
 | Drag something down inside the sheet (a sweet, a line over letters) | Only that moves; the sheet is not pulled shut | `stepsWalk` |
@@ -688,8 +691,8 @@ question or the day, then one floating button.
   the history, the plan's settings (level, goal and pace; topics; reminders). Only a friend waiting for an answer
   opens a row by itself. Something new goes inside a row, never into a card of its own; `staysSimple` in the audit counts.
   The figures and the achievements are on `/progress/` (`ProgressView`), one tap from the history.
-- **The plan's settings open in sheets** (`PathSettings`; owner, 2026-12-26: folds within folds were bulky): the row opens a short
-  list, and each line of it its own sheet: level, goal and pace; topics (`TopicPicker`, the same as on the way in); reminders. The
+- **The plan's settings open in sheets** (`PathSettings`; owner, 2026-12-26: folds within folds were bulky): the row unfolds a short
+  list, and each line of it opens its own sheet, one at a time: level, goal and pace; topics (`TopicPicker`, the same as on the way in); reminders. The
   page under them does not move. A refused save is told in a toast, since the sheet hides the page's own message.
 - **The level is the learner's to say** (`PathLevel`; owner, 2026-12-26: "I skipped the test and stand at A1, but I want C1"). Level, test,
   goal and pace are one sheet of the settings; a link among the steps, where one looks for it, opens that sheet at once.

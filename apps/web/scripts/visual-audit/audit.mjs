@@ -997,12 +997,13 @@ async function openPlanRow(page, id) {
   return row;
 }
 
-/** One of the plan's settings, in its sheet over the list of them. */
+/** One of the plan's settings: its line in the unfolded list, then its sheet, the only one open. */
 async function openPlanSetting(page, id) {
-  if (!(await page.locator(`#plan-${id}`).count())) await page.locator("#plan-settings > button").click();
+  await openPlanRow(page, "settings");
   await page.locator(`#plan-${id} > button`).click();
   const sheet = page.locator("[role=dialog]").last();
   await sheet.locator(".btn-primary").waitFor();
+  if ((await page.locator("[role=dialog]").count()) !== 1) throw new Error("a sheet of the plan's settings lies over another");
   return sheet;
 }
 
@@ -1123,12 +1124,12 @@ async function pathWalk(page, shot) {
   if (named.postDataJSON().level !== null) throw new Error("the level chosen was not sent");
   await closeTopSheet(page, "#plan-steps > div > button", () => page.keyboard.press("Escape"));
   await page.locator("#plan-steps > summary").click();
-  // The settings are sheets over the page: nothing on it moves (owner, 2026-12-26: open in the page they were bulky).
-  await page.locator("#plan-settings > button").scrollIntoViewIfNeeded();
-  const before = await place();
-  await page.locator("#plan-settings > button").click();
-  await page.locator("#plan-pace").waitFor();
+  // Only the short list unfolds on the page; each setting is one sheet over it, and nothing moves (owner, 2026-12-26).
+  await openPlanRow(page, "settings");
+  await page.locator("#plan-settings").scrollIntoViewIfNeeded();
   await check("settings");
+  await page.locator("#plan-pace > button").scrollIntoViewIfNeeded();
+  const before = await place();
   // Another time a day plans the day anew, at the tap and right under it.
   await openPlanSetting(page, "pace");
   if (`${await place()}` !== `${before}`) throw new Error("the page moved under its settings");
@@ -1163,7 +1164,7 @@ async function pathWalk(page, shot) {
   await openPlanSetting(page, "topics");
   if (!(await chosen.allTextContents()).some((name) => name.trim() === "Chess") || (await chosen.count()) !== 5) throw new Error("the topic typed was lost with the sheet");
   await closeTopSheet(page, "#plan-topics > button", () => page.keyboard.press("Escape"));
-  await closeTopSheet(page, "#plan-settings > button", () => page.keyboard.press("Escape"));
+  await page.locator("#plan-settings > summary").click();
   const done = () => page.locator("[role=progressbar]").getAttribute("aria-valuenow");
   await page.locator(".filter-chip").nth(1).click();
   await page.locator("#path-where").waitFor();
