@@ -6,7 +6,7 @@ interface Props {
 
 const { country, class: className = "size-5" } = Astro.props;
 
-const FLAGS = import.meta.glob<string>("../../node_modules/flag-icons/flags/1x1/{gb,ru,cz,de,fr,es,it,pt,ua,pl,kz}.svg", {
+const FLAGS = import.meta.glob<string>("../../node_modules/flag-icons/flags/1x1/{gb,ru,cz,de,fr,es,it,pt,ua,pl,kz,tr}.svg", {
   query: "?url",
   import: "default",
   eager: true,

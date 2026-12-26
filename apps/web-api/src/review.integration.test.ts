@@ -149,6 +149,16 @@ describe("web review card voice-over", () => {
     await web.app.inject({ method: "GET", url: `/api/dictionary/${entry.id}/audio/cs`, headers: { cookie } });
     expect(generateSpeech).toHaveBeenCalledTimes(1);
 
+    // The browser asks whether its copy is current: yes for this voice, no for a tag of another one.
+    const ask = (tag: string) =>
+      web.app.inject({
+        method: "GET",
+        url: `/api/dictionary/${entry.id}/audio/cs`,
+        headers: { cookie, "if-none-match": tag },
+      });
+    expect((await ask(String(played.headers.etag))).statusCode).toBe(304);
+    expect((await ask('"another-voice"')).statusCode).toBe(200);
+
     const native = await web.app.inject({
       method: "GET",
       url: `/api/dictionary/${entry.id}/audio/en`,

@@ -1,4 +1,6 @@
 ---
+import { BookmarkPlus } from "lucide-vue-next";
+import { WEB_APP_URL } from "../links";
 import BigMonster from "./BigMonster.astro";
 import Flag from "./Flag.astro";
 
@@ -7,46 +9,49 @@ const samples = [
     word: "spill the tea",
     emoji: "🫖",
     country: "gb",
+    code: "en",
     lang: "English",
-    tag: "idiom, slang",
+    synonyms: ["dish the dirt", "gossip"],
     meaning: "to share the gossip",
     translations: [
-      { country: "de", lang: "Deutsch", text: "aus dem Nähkästchen plaudern" },
-      { country: "es", lang: "Español", text: "contar el chisme" },
-      { country: "ru", lang: "Русский", text: "рассказать сплетни" },
+      { country: "de", code: "de", lang: "Deutsch", text: "aus dem Nähkästchen plaudern" },
+      { country: "es", code: "es", lang: "Español", text: "contar el chisme" },
+      { country: "ru", code: "ru", lang: "Русский", text: "рассказать сплетни" },
     ],
   },
   {
     word: "Feierabend",
     emoji: "🌇",
     country: "de",
+    code: "de",
     lang: "Deutsch",
-    tag: "noun, everyday",
+    synonyms: ["Dienstschluss", "Arbeitsschluss"],
     meaning: "the free time after work is done",
     translations: [
-      { country: "gb", lang: "English", text: "end of the working day" },
-      { country: "cz", lang: "Čeština", text: "konec pracovní doby" },
-      { country: "ru", lang: "Русский", text: "конец рабочего дня" },
+      { country: "gb", code: "en", lang: "English", text: "end of the working day" },
+      { country: "cz", code: "cs", lang: "Čeština", text: "konec pracovní doby" },
+      { country: "ru", code: "ru", lang: "Русский", text: "конец рабочего дня" },
     ],
   },
   {
     word: "sobremesa",
     emoji: "☕",
     country: "es",
+    code: "es",
     lang: "Español",
-    tag: "noun, everyday",
+    synonyms: ["tertulia", "charla"],
     meaning: "the long talk at the table after a meal",
     translations: [
-      { country: "gb", lang: "English", text: "after-dinner conversation" },
-      { country: "de", lang: "Deutsch", text: "Tischgespräch nach dem Essen" },
-      { country: "it", lang: "Italiano", text: "chiacchiere dopo pranzo" },
+      { country: "gb", code: "en", lang: "English", text: "after-dinner conversation" },
+      { country: "de", code: "de", lang: "Deutsch", text: "Tischgespräch nach dem Essen" },
+      { country: "it", code: "it", lang: "Italiano", text: "chiacchiere dopo pranzo" },
     ],
   },
 ];
 ---
 
 <div class="relative mx-auto w-full max-w-md lg:mr-0 lg:max-w-[30rem]" data-hero>
-  <BigMonster class="mx-auto -mb-[10%] block w-[48%] sm:-mb-[14%] sm:w-[68%]" />
+  <BigMonster class="mx-auto -mb-[10%] block w-[48%] sm:-mb-[12%] sm:w-[58%]" />
 
   <div class="relative">
     <!-- Paws over the card's edge. -->
@@ -58,23 +63,29 @@ const samples = [
       {
         samples.map((sample, index) => (
           <div class:list={["col-start-1 row-start-1 min-w-0 transition-opacity duration-300", index > 0 && "invisible opacity-0"]} data-sample>
-            <p class="flex items-center gap-2 text-sm font-medium">
-              <Flag country={sample.country} />
-              {sample.lang}
-              <span class="font-normal italic text-ink-muted">{sample.tag}</span>
+            <!-- The app's word card (TranslateCard), without the buttons that need an account. Save leads to the app. -->
+            <div class="flex min-h-9 items-center justify-between gap-2">
+              <p class="flex min-w-0 items-center gap-2 text-sm font-medium"><Flag country={sample.country} />{sample.lang}</p>
+              <a href={WEB_APP_URL} class="btn-card shrink-0 !bg-primary !text-primary-fg" aria-label={`Save “${sample.word}” in the app`}>
+                <BookmarkPlus class="size-4 shrink-0" stroke-width="2.5" aria-hidden="true" />Save
+              </a>
+            </div>
+            <p class="mt-2 flex items-start gap-3 font-display text-2xl font-bold leading-8 tracking-tight">
+              <span aria-hidden="true">{sample.emoji}</span><span class="min-w-0" lang={sample.code}>{sample.word}</span>
             </p>
-            <p class="mt-2 font-display text-3xl font-extrabold tracking-tight">
-              <span aria-hidden="true">{sample.emoji}</span> {sample.word}
-            </p>
-            <p class="mt-1 text-base text-ink-muted">{sample.meaning}</p>
-            <ul class="mt-4 space-y-1">
+            <p class="word-label mt-2">Synonyms</p>
+            <ul class="flex flex-wrap gap-2" lang={sample.code}>
+              {sample.synonyms.map((synonym) => <li class="word-chip">{synonym}</li>)}
+            </ul>
+            <p class="mt-3 text-base"><span class="font-semibold text-ink-muted">Meaning:</span> {sample.meaning}</p>
+            <ul class="mt-4 divide-y divide-line rounded-2xl bg-surface-muted px-4">
               {sample.translations.map((line) => (
-                <li class="rounded-md bg-surface-muted px-4 py-3 first:rounded-t-2xl last:rounded-b-2xl">
-                  <span class="flex items-center gap-2 text-sm text-ink-muted">
+                <li class="py-2.5">
+                  <span class="flex items-center gap-2 text-sm font-medium">
                     <Flag country={line.country} />
                     {line.lang}
                   </span>
-                  <span class="mt-0.5 block text-xl font-semibold text-primary">{line.text}</span>
+                  <span class="mt-0.5 block text-xl font-semibold text-primary" lang={line.code}>{line.text}</span>
                 </li>
               ))}
             </ul>

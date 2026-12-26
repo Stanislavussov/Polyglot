@@ -551,6 +551,7 @@ export type {
   SynthesizedSpeech,
 } from "./modules/tts/pronunciation.service.js";
 export { hashTtsText, normalizeTtsText, playPronunciation } from "./modules/tts/pronunciation.service.js";
+export { readSpeechFormat, type SpeechFormat, speechModelUrl } from "./modules/tts/speech-format.js";
 export type {
   ExampleInput,
   ValidateInput,
