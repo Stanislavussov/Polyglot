@@ -663,6 +663,15 @@ export const vocabularyRepository = {
     return result[0]?.value ?? 0;
   },
 
+  async countAddedBetween(userId: number, from: Date, to: Date): Promise<number> {
+    const { createdAt, isActive } = vocabularyEntries;
+    const [row] = await getDb()
+      .select({ value: count() })
+      .from(vocabularyEntries)
+      .where(and(eq(vocabularyEntries.userId, userId), eq(isActive, true), gte(createdAt, from), lt(createdAt, to)));
+    return row?.value ?? 0;
+  },
+
   /**
    * Find SRS-due translation cards for a user.
    * SRS state is per translation row, so a single vocabulary entry can appear

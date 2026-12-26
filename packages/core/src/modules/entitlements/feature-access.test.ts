@@ -53,7 +53,7 @@ const PLAN_FEATURES: Record<string, string[]> = {
   pro: ["grammarBreakdown", "etymology", "grammarDetail", "clarification", "pronunciation"],
 };
 
-function makeAccess(grants: { features: string[] }[] = []) {
+function makeAccess(grants: { features: string[] }[] = [], testAccount = false) {
   const getPlanLimit = vi.fn(async (plan: string) => PLAN_CONFIGS[plan] ?? null);
   const findFeaturesForPlan = vi.fn(async (plan: string) => PLAN_FEATURES[plan] ?? []);
   const listOpenGrants = vi.fn(async () => grants);
@@ -65,6 +65,7 @@ function makeAccess(grants: { features: string[] }[] = []) {
     },
     planFeatureAccess: { findFeaturesForPlan },
     grants: { listOpenGrants },
+    testAccounts: { isTestAccount: async () => testAccount },
   });
   return { access, getPlanLimit, findFeaturesForPlan, listOpenGrants };
 }
@@ -129,6 +130,15 @@ describe("createFeatureAccess", () => {
     const { access } = makeAccess([{ features: ["lesson"] }]);
     const features = await access.listFeatures({ id: 7, audienceGroup: "product", subscriptionPlan: "free" });
     expect(features.has("lesson")).toBe(false);
+  });
+
+  it("opens to a test account what testers try out, with nothing sold and nothing kept to admins", async () => {
+    const { access } = makeAccess([], true);
+    const features = await access.listFeatures({ id: 7, audienceGroup: "product", subscriptionPlan: "free" });
+    for (const id of ["path", "lesson", "mistakes", "rules"]) expect(features.has(id)).toBe(true);
+    expect(features.has("talk")).toBe(false);
+    expect(sold(features)).toEqual([]);
+    expect((await access.listPlanFeatures("free")).has("path")).toBe(false);
   });
 
   it("does not count personal access as part of the plan itself", async () => {

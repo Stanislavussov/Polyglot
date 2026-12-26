@@ -9,6 +9,7 @@ export function patchedPlan(plan: PathPlan, patch: PathPatch): PathPlan {
   return {
     ...plan,
     minutes: patch.minutes ?? plan.minutes,
+    started: patch.started ?? plan.started,
     steps: plan.steps.map((step) => ({ ...step, done: patch.steps?.includes(step.id) ?? step.done })),
     tasks: plan.tasks.map((task) =>
       task.id === "practice" && patch.practicedToday !== undefined
@@ -21,16 +22,9 @@ export function patchedPlan(plan: PathPlan, patch: PathPatch): PathPlan {
 // One queue for every place that shows the plan: the page opened next must not read it before the last save has landed.
 let saving: Promise<unknown> = Promise.resolve();
 
-/** The first stage opened from the plan ticks the newcomer's step; an empty patch is enough for the server to know it. */
-export function planBegun(lang: string): void {
-  if (me.value?.firstSteps?.planBegun !== false) return;
-  markStep("planBegun");
-  // Lost on the way, the step only stays in the list: the next stage opened says it again.
-  void api.savePath({ lang }).catch(() => undefined);
-}
-
-export function usePath() {
-  const languages = ref<PathLanguage[] | null>(null);
+/** `known`: what to show until the server has answered. */
+export function usePath(known: PathLanguage[] | null = null) {
+  const languages = ref<PathLanguage[] | null>(known);
   const failed = ref(false);
   let waiting = 0;
 
@@ -46,6 +40,15 @@ export function usePath() {
     } catch {
       failed.value = true;
     }
+  }
+
+  /** Without a word when it fails: what is on the page still stands. */
+  async function refresh(): Promise<void> {
+    if (!languages.value) return;
+    await saving;
+    const fresh = await api.path().catch(() => null);
+    // A tap made meanwhile is newer than this answer.
+    if (fresh && waiting === 0) languages.value = fresh.languages;
   }
 
   /** Shown as done at once, sent one after another; taken back with a message when a save fails. */
@@ -90,5 +93,5 @@ export function usePath() {
     await load();
   }
 
-  return { languages, failed, load, save, beginner, levelFound };
+  return { languages, failed, load, refresh, save, beginner, levelFound };
 }

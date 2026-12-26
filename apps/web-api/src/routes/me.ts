@@ -51,7 +51,9 @@ export async function toMe(services: WebServices, user: User, { adminPanelUrl }:
     ? await ensureLearnerProfile(services.learnerProfileRepository, user.id, interfaceLang, Math.random)
     : null;
   const now = new Date();
-  const canTestLevel = access.path === "ok";
+  const learnsByPath = settings?.learnsByPath ?? null;
+  // The level is asked for the Path: whoever studies without it is not asked.
+  const canTestLevel = access.path === "ok" && learnsByPath !== false;
   const [steps, levels, plans] = await Promise.all([
     firstSteps(services, user, access, now),
     canTestLevel ? services.placementRepository.latest(user.id) : [],
@@ -69,8 +71,8 @@ export async function toMe(services: WebServices, user: User, { adminPanelUrl }:
     firstSteps: steps && {
       ...steps,
       levelTested: canTestLevel ? levels.length > 0 : null,
-      // Nothing is stored of a plan until a stage of it is opened or its pace chosen.
-      planBegun: canTestLevel ? plans.length > 0 : null,
+      // Chosen, or already followed: a plan is stored once a stage of it is opened or its pace set.
+      planBegun: access.path === "ok" ? learnsByPath !== null || plans.length > 0 : null,
     },
     /** Old enough an account to be offered the app. */
     installOfferDue: installOfferDue(user, now),
@@ -82,6 +84,8 @@ export async function toMe(services: WebServices, user: User, { adminPanelUrl }:
     access,
     /** The start page invites to the level test until it is taken once. */
     offersLevelTest: canTestLevel && levels.length === 0,
+    /** Studies by the Path or without it; null until they choose. */
+    learnsByPath,
     /** Nickname and monster; null until onboarding is done. */
     profile,
     /** Whether friends may see how this learner is doing. */

@@ -49,10 +49,16 @@ async function setUp({ perDay = 10, group = "tester" as "tester" | "product", op
       ...(opened && { getFeatureGroups: async () => ({ memes: "free" }) }),
     });
     const grants = { listOpenGrants: async () => [] };
+    const testAccounts = { isTestAccount: async () => false };
     return {
       ai: { ...base.ai, ...cards, generateObject },
       settings,
-      featureAccess: createFeatureAccess({ settings, planFeatureAccess: planFeatureAccessRepository, grants }),
+      featureAccess: createFeatureAccess({
+        settings,
+        planFeatureAccess: planFeatureAccessRepository,
+        grants,
+        testAccounts,
+      }),
     };
   });
   const userId = await arrangeWebLearner(uniqueTelegramId(), { learningLangs: ["en"] });

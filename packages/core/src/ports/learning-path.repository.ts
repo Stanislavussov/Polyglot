@@ -6,6 +6,8 @@ export interface LearningPathState {
   steps: string[];
   /** The learner's local day of the last practice they ticked. */
   practicedOn: string | null;
+  /** The local day the learner last set out on the plan. */
+  startedOn: string | null;
 }
 
 export interface LearningPathRepository {

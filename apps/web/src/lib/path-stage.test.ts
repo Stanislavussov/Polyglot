@@ -4,14 +4,16 @@
  * 2. An address nobody made here is no stage.
  * 3. The next stage is the first one after this that is still to do; after the last there is none, back to the Path.
  * 4. Practice opens only what this learner may open; with nothing open it is collecting words.
+ * 5. A page of the plan opened from the menu is its stage too; the plan followed is of the language last looked at.
+ * 6. Nothing leads over the Path itself, the account, paying or a game.
  */
 import { describe, expect, it, vi } from "vitest";
 
 const access = vi.hoisted(() => ({ closed: [] as string[] }));
 vi.mock("./paid-features", () => ({ featureAccess: (id: string) => (access.closed.includes(id) ? "off" : "ok") }));
 
-import { nextStage, pathStageIn, practiceModes, stageHref } from "./path-stage";
-import type { PathPlan } from "./types";
+import { isGuided, nextStage, pathStageIn, planInUse, practiceModes, stageHref, stageOfPage } from "./path-stage";
+import type { PathLanguage, PathPlan } from "./types";
 
 const plan = (
   done: string[] = [],
@@ -73,5 +75,34 @@ describe("where a step is trained", () => {
     access.closed = ["expressions", "mentor"];
     expect(practiceModes(plan()).map(({ page }) => page)).toEqual(["pick"]);
     access.closed = [];
+  });
+
+  it("knows a stage by its page", () => {
+    access.closed = [];
+    expect(stageOfPage(plan(), "review")).toBe("review");
+    expect(stageOfPage(plan(), "pick")).toBe("words");
+    expect(stageOfPage(plan(), "expressions")).toBe("practice");
+    expect(stageOfPage(plan([], ["review", "words"]), "expressions")).toBeNull();
+    expect(stageOfPage(plan(), "translate")).toBeNull();
+  });
+
+  it("follows the language last looked at, else the first with a plan", () => {
+    const item = (lang: string, planned: boolean): PathLanguage => ({
+      lang,
+      level: null,
+      opensAt: null,
+      plan: planned ? plan() : null,
+    });
+    const languages = [item("de", false), item("en", true), item("cs", true)];
+    expect(planInUse(languages, "cs")?.lang).toBe("cs");
+    expect(planInUse(languages, "de")?.lang).toBe("en");
+    expect(planInUse([item("de", false)], null)).toBeNull();
+  });
+
+  it("leaves the Path, the account and the games alone", () => {
+    for (const page of ["translate", "dictionary", "review", "mentor", "learn"] as const)
+      expect(isGuided(page)).toBe(true);
+    for (const page of ["path", "plan", "settings", "snake", "games", "kids"] as const)
+      expect(isGuided(page)).toBe(false);
   });
 });

@@ -168,6 +168,13 @@ export const userRepository = {
     return rows[0] ?? null;
   },
 
+  async setLearnsByPath(userId: number, on: boolean): Promise<void> {
+    await getDb()
+      .update(userLanguageSettings)
+      .set({ learnsByPath: on, updatedAt: new Date() })
+      .where(eq(userLanguageSettings.userId, userId));
+  },
+
   /** Get user language settings by user ID. */
   async getSettings(userId: number): Promise<UserLanguageSettings | null> {
     const db = getDb();

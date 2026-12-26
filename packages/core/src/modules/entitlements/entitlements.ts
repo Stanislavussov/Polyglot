@@ -8,7 +8,7 @@ import {
   type PlanPrice,
   planReaches,
 } from "./feature-groups.js";
-import { ADMIN_GROUP, defaultGroup, GROUPED_FEATURE_IDS, isGroupedFeatureId } from "./paid-features.js";
+import { ADMIN_GROUP, defaultGroup, GROUPED_FEATURE_IDS, isGroupedFeatureId, TESTER_GROUP } from "./paid-features.js";
 
 /**
  * Entitlements resolver — the single source of truth for "what can this user do".
@@ -100,6 +100,8 @@ export interface ResolveEntitlementsInput {
   planFeatures: string[];
   /** Who each feature starts with, as set in the admin panel. */
   groups?: FeatureGroups;
+  /** An admin's test account: a learner with the limits of their plan, who also has what testers are trying out. */
+  triesOut?: boolean;
   /** Every plan with its price: what "Plus and up" means. */
   plans?: readonly PlanPrice[];
 }
@@ -143,6 +145,7 @@ export function resolveEntitlements(input: ResolveEntitlementsInput): Entitlemen
       const group = groups[key] ?? defaultGroup(key);
       return !isRoleGroup(group) && planReaches(plans, input.plan, group);
     }),
+    ...(input.triesOut ? ALL_FEATURES.filter((key) => groupOf(groups, key) === TESTER_GROUP) : []),
   ]);
 
   return {

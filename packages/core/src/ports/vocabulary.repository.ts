@@ -227,6 +227,8 @@ export interface VocabularyRepository {
   countEntriesBySrsLevel(userId: number): Promise<EntrySrsLevel[]>;
   /** Words (entries) with at least one row matching `findDueForSrs`'s predicate. */
   countDueForSrs(userId: number, now: Date, dictionaryId?: number): Promise<number>;
+  /** Words that came into the dictionary in this time, from anywhere, and are still there. */
+  countAddedBetween(userId: number, from: Date, to: Date): Promise<number>;
   updateSrsState(translationId: number, state: UpdateSrsStateInput): Promise<void>;
   /** Live SRS rows of one owned entry — a rating grades the word, so every language row is rescheduled. */
   findEntrySrsRows(userId: number, entryId: number): Promise<EntrySrsRow[]>;

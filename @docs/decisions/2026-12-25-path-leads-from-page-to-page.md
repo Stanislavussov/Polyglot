@@ -1,5 +1,7 @@
 # The Path leads from page to page through the day's plan
 
+**Changed:** where the bar stands and when it goes, by `2026-12-26-path-bar-goes-over-the-site.md`.
+
 **Decision:** Each stage of the day has an address: `/review/?path=en.review`, `/learn/pick/?path=en.words`, a mode of the
 current step with `?path=en.practice`. A page opened by it shows one bar above its title (`PathBar`): the link to the
 next stage still to do, "Practice done" on the last one, then back to the Path. Any other link drops the bar.

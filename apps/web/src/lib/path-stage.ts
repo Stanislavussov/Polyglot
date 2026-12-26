@@ -1,6 +1,6 @@
-import { type LearnMode, modeOf } from "./learn-modes";
+import { isGamesPage, type LearnMode, modeOf } from "./learn-modes";
 import { featureAccess } from "./paid-features";
-import type { PathPlan } from "./types";
+import type { PageName, PathLanguage, PathPlan } from "./types";
 
 type PathTask = PathPlan["tasks"][number];
 
@@ -9,6 +9,9 @@ export interface PathStage {
   lang: string;
   task: PathTask["id"];
 }
+
+/** Which language's plan this device looked at last. */
+export const PATH_LANG_KEY = "web.path.lang";
 
 const STAGE = /^([a-z]{2,8})\.(review|words|practice)$/;
 
@@ -42,4 +45,30 @@ export function stageHref(lang: string, plan: PathPlan, task: PathTask["id"]): s
 export function nextStage(plan: PathPlan, current: PathTask["id"]): PathTask | null {
   const here = plan.tasks.findIndex(({ id }) => id === current);
   return plan.tasks.slice(here + 1).find(({ done }) => !done) ?? null;
+}
+
+/** The plan followed away from the Path: of the language last looked at there, else the first that has one. */
+export function planInUse(languages: PathLanguage[], chosen: string | null): { lang: string; plan: PathPlan } | null {
+  const planned = languages.flatMap(({ lang, plan }) => (plan ? [{ lang, plan }] : []));
+  return planned.find(({ lang }) => lang === chosen) ?? planned[0] ?? null;
+}
+
+/** The stage a page serves when it was opened past the Path, from the menu. */
+export function stageOfPage(plan: PathPlan, page: PageName): PathTask["id"] | null {
+  const id =
+    page === "review"
+      ? "review"
+      : page === "pick"
+        ? "words"
+        : practiceModes(plan).some((mode) => mode.page === page)
+          ? "practice"
+          : null;
+  return plan.tasks.some((task) => task.id === id) ? id : null;
+}
+
+const UNGUIDED: readonly PageName[] = ["welcome", "path", "progress", "settings", "plan", "promo", "extension", "kids"];
+
+/** Not over the Path itself, the account and paying, or a game, which takes the whole screen. */
+export function isGuided(page: PageName): boolean {
+  return !UNGUIDED.includes(page) && !isGamesPage(page);
 }

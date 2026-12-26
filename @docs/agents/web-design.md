@@ -36,8 +36,9 @@ simple, minimal, large — "broad strokes", sized like the Google Store
    Captions that repeat the title, the placeholder or the button are left out; counters and rare actions wait
    until they matter (Remove on a review card shows after the answer, the visit's tally at the end of the round);
    detail folds under a `CardFold` (the Path). The Path and Progress are one page (`PathView`): the plan (`PathPlan`)
-   only for whom `path` is open, what was done (`DoneSoFar`: three figures, achievements) for everyone. A page opened from the day's plan has `PathBar` above its title, the one
-   link to the next stage (`lib/path-stage.ts`). No monster beside page titles.
+   only for whom `path` is open, what was done (`DoneSoFar`: three figures, achievements) for everyone. Once the learner has set out on the
+   day's plan, `PathBar` goes with them over the site (`lib/path-stage.ts`; not over the Path itself, the account, paying
+   and the games) until the day is done or they put it away. No monster beside page titles.
 8. **The strip above the page is silent by default.** It shows only news, decided by `lib/top-strip.ts`:
    a reward just earned (`TopStrip`, any page, once), once after signing up with a passkey the advice
    to add a second way to sign in (`lib/second-way.ts`, Translate only), or the install offer (`InstallBanner`, Translate only). No standing goals or progress there.
@@ -195,6 +196,7 @@ checked is named in the reply. A bug the owner finds on a device becomes a row h
 | Go through it by Tab, Enter, Escape | Every control is reached, Escape closes only the top layer, focus returns |
 | Longest language, a 30-letter word, an empty list | Nothing cut off, overlapping or jumping |
 | On a phone, look for the main action without scrolling, then scroll to the end | It floats above the quick buttons and covers nothing at the end (`bars` in the audit) |
+| With a day of the Path under way, open the page and scroll it | The Path's bar, the page's own buttons, the dock and the header never overlap (`PATH_STARTED=1`, `watchClashes` in the audit) |
 | Open it from two other pages, then directly by its address, and press the link above the title | It names and opens the page the learner came from, as they left it; opened directly, the section above (`BackLink`; `rulesWalk`, `pathStageWalk`, `came-from.test.ts`) |
 | Slow network, then offline | A loading state, then an error with a way to retry; nothing typed is lost |
 
@@ -589,8 +591,10 @@ A new provider gets the same `.provider-btn`, never a coloured button of its own
 A banner as wide as the page, on the soft primary fill, with a count badge of the steps still to do (owner, 2026-12-25:
 more visible than one quiet button). It opens the list in a sheet; the list never stands on the page itself.
 The steps are the level test and what we do not know yet, not a tour (owner, 2026-12-25): the skipped setup, the test,
-the plan of the day (both only for whom `path` is open), the reminders with the time zone
-(`NotificationSheet`, for a learner with Telegram), a set of words, the monster. The plan is ticked by the first stage opened from it.
+the choice of the Path (both only for whom `path` is open), the reminders with the time zone
+(`NotificationSheet`, for a learner with Telegram), a set of words, the monster. The choice (`PathChoice`) is between following the Path and studying freely, and is ticked by either answer. Without the
+Path nothing asks for the level test and the menu has Progress, where the way back to the Path stands; the plan itself has
+"Study freely" under its goal and time.
 
 Every step opens over the page the learner is on, in a sheet (`FirstStepSheet`), so closing it brings them back (owner,
 2026-12-25); none leads to another page. The sheet shows the step's own page with `in-sheet`, which leaves out what the sheet

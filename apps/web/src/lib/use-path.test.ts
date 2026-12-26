@@ -4,16 +4,15 @@
  * 2. Of several quick taps the last one stays, whatever order the answers come in.
  * 3. A save that fails is taken back, and the page says so.
  * 4. The page opened next reads the plan only after a save made on the page before it, failed or not.
- * 5. The first stage opened ticks the newcomer's step, once; who has no such step sends nothing.
+ * 5. A quiet refresh brings what changed elsewhere; one that fails or meets a newer tap leaves the page as it is.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const api = vi.hoisted(() => ({ path: vi.fn(), savePath: vi.fn(), levelStep: vi.fn() }));
 vi.mock("./api", () => ({ api }));
 
-import { me } from "./me-store";
-import type { Me, PathLanguage } from "./types";
-import { planBegun, usePath } from "./use-path";
+import type { PathLanguage } from "./types";
+import { usePath } from "./use-path";
 
 const language = (steps: string[] = []): PathLanguage => ({
   lang: "en",
@@ -61,6 +60,33 @@ describe("the plan on the page", () => {
     expect(path.failed.value).toBe(true);
   });
 
+  it("refreshes without a word, and never over a newer tap", async () => {
+    api.path.mockResolvedValueOnce({ languages: [language()] });
+    const path = usePath();
+    await path.load();
+    api.path.mockResolvedValueOnce({ languages: [language(["B1-1"])] });
+    await path.refresh();
+    expect(done(path)).toEqual(["B1-1"]);
+
+    api.path.mockRejectedValueOnce(new Error("offline"));
+    await path.refresh();
+    expect(path.failed.value).toBe(false);
+    expect(done(path)).toEqual(["B1-1"]);
+
+    let answer = (_: unknown): void => {};
+    api.path.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    let stored = (_: unknown): void => {};
+    api.savePath.mockReturnValue(new Promise((resolve) => (stored = resolve)));
+    const late = path.refresh();
+    await vi.waitFor(() => expect(api.path).toHaveBeenCalledTimes(4));
+    const save = path.save({ lang: "en", steps: ["B1-1", "B1-2"] });
+    answer({ languages: [language()] });
+    await late;
+    expect(done(path)).toEqual(["B1-1", "B1-2"]);
+    stored({ languages: [language(["B1-1", "B1-2"])] });
+    await save;
+  });
+
   it.each([
     ["lands", async () => ({ languages: [language()] })],
     ["fails", async () => Promise.reject(new Error("offline"))],
@@ -76,22 +102,5 @@ describe("the plan on the page", () => {
     await usePath().load();
     expect(calls[0]).toBe("saved");
     expect(calls.at(-1)).toBe("read");
-  });
-
-  it("tells the server once that the plan has begun", () => {
-    api.savePath.mockResolvedValue({ languages: [] });
-    for (const firstSteps of [null, { setupDone: true, picked: true, levelTested: true, planBegun: null }]) {
-      me.value = { profile: null, firstSteps } as Me;
-      planBegun("en");
-    }
-    expect(api.savePath).not.toHaveBeenCalled();
-    me.value = {
-      profile: null,
-      firstSteps: { setupDone: true, picked: true, levelTested: true, planBegun: false },
-    } as Me;
-    planBegun("en");
-    planBegun("en");
-    expect(api.savePath.mock.calls).toEqual([[{ lang: "en" }]]);
-    expect(me.value.firstSteps?.planBegun).toBe(true);
   });
 });
