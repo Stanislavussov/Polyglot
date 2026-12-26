@@ -15,7 +15,10 @@ The owner asked to describe the service in full and protect it legally. The old 
 ## Based on
 
 - The product: read from the code. Numbers an admin can change are not in the text.
-- The law: Czech and EU rules as known from secondary sources and web search. The law's own text was not opened.
+- The Civil Code, read on zakonyprolidi.cz on 2026-12-26: § 1826a (the order button names the duty to pay), § 1827
+  (order confirmation and the terms in text form), § 1830 and § 1832 (withdrawal, money back in 14 days), § 2389q
+  (changes of a digital service), § 2898 (a consumer's right to compensation cannot be limited in advance).
+- The rest, such as the EU AI Act and data protection, from secondary sources and general knowledge.
 
 ## Promises the text makes, which people have to keep
 
@@ -25,4 +28,6 @@ notice of an important change of the terms; 30 days' notice before closing the s
 ## Breaks if
 
 A new feature works in a way the page does not describe, or a new company receives data: update the terms and the
-privacy policy in the same change. The withdrawal button for online contracts is not built.
+privacy policy in the same change. Not built: the withdrawal button (§ 1830a; epravo.cz
+reports it for 2027-01-01, not yet passed when the articles were written; fine up to 5 million CZK), and the email with
+the order and the terms (§ 1827).
