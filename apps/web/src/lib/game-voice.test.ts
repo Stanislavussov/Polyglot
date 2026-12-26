@@ -6,6 +6,8 @@
  * 3. Nothing is asked for or heard with the sound off, or on a plan without pronunciation.
  * 4. Turned off in the middle of a word, the voice stops at once; turned on, it is unlocked inside that very press.
  * 5. A word that fails to load is silent, breaks nothing and is tried again next time.
+ * 6. Where the word is the question, the caller learns when it starts and that it was heard to its end, or that it was
+ *    not heard: sound off, no such plan, a failed load, a sound the browser refused, another word said instead.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -21,13 +23,25 @@ import { createGameVoice, useGameVoice } from "./game-voice";
 import type { AudioAccess } from "./types";
 import { gameVoiceOn } from "./word-game-settings";
 
+const player: { blocked: boolean; end: () => void } = { blocked: false, end: () => undefined };
 class FakeAudio {
   src = "";
+  paused = true;
+  onended: (() => void) | null = null;
+  onpause: (() => void) | null = null;
   async play() {
+    if (player.blocked) throw new DOMException("no tap", "NotAllowedError");
     heard.push(this.src);
+    this.paused = false;
+    player.end = () => {
+      this.paused = true;
+      this.onended?.();
+    };
   }
   pause() {
     heard.push("stopped");
+    this.paused = true;
+    this.onpause?.();
   }
 }
 
@@ -37,6 +51,7 @@ const voice = (access: AudioAccess = "ok") => createGameVoice(() => access);
 
 beforeEach(() => {
   heard.length = 0;
+  player.blocked = false;
   gameVoiceOn.value = true;
   vi.stubGlobal("Audio", FakeAudio);
   vi.spyOn(URL, "createObjectURL").mockImplementation((made) => (made as unknown as { name: string }).name);
@@ -100,5 +115,39 @@ describe("game voice", () => {
     expect(heard).toEqual([]);
     await game.say(word(1));
     expect(heard).toEqual(["entry-1"]);
+  });
+
+  it("tells when an asked word starts and when it was heard to its end", async () => {
+    const steps: string[] = [];
+    const told = voice()
+      .hear(word(1), () => steps.push("starts"))
+      .then((whole) => steps.push(`heard: ${whole}`));
+    await vi.waitFor(() => expect(steps).toEqual(["starts"]));
+    player.end();
+    await told;
+    expect(steps).toEqual(["starts", "heard: true"]);
+  });
+
+  it("tells that an asked word was not heard", async () => {
+    const starts = vi.fn();
+    expect(await voice("locked").hear(word(1), starts)).toBe(false);
+    audio.mockRejectedValueOnce(new Error("offline"));
+    const game = voice();
+    expect(await game.hear(word(1), starts)).toBe(false);
+    player.blocked = true;
+    expect(await game.hear(word(1), starts)).toBe(false);
+    player.blocked = false;
+    gameVoiceOn.value = false;
+    expect(await game.hear(word(1), starts)).toBe(false);
+    expect(starts).not.toHaveBeenCalled();
+  });
+
+  it("does not count a word cut short by another one as heard", async () => {
+    const game = voice();
+    const starts = vi.fn();
+    const cut = game.hear(word(1), starts);
+    await vi.waitFor(() => expect(starts).toHaveBeenCalled());
+    await game.say(word(2));
+    expect(await cut).toBe(false);
   });
 });

@@ -17,6 +17,12 @@
  *     before there was one still works.
  * 11. The asked word is prepared when its order comes and said once answered, right or missed, never the wrong option.
  *     Sound is unlocked inside the tap that starts the game, and stops on leaving.
+ * 12. By ear is a choice made before the game and kept; on a plan without pronunciation the game is read, as before.
+ *     The word is said as its order comes. Until it sounds nothing is answered, until it is over no time runs. After a
+ *     right answer it is not repeated, after a miss it is.
+ * 13. A word that cannot be heard (no sound, a failed or a slow load) is shown in writing and the game goes on. It can be
+ *     asked for again at any moment, which turns the sound on. A pause cuts the word short and going on repeats it.
+ * 14. What was picked instead goes to the server as a word of the studied language, by ear too.
  */
 import { createFeedSession, type FeedItem } from "@polyglot/core/word-feed";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -27,7 +33,7 @@ const request = vi.hoisted(() => vi.fn());
 vi.mock("./api", async (original) => ({ ...(await original<typeof import("./api")>()), request }));
 vi.mock("./learn-api", () => ({ learnApi: server }));
 vi.mock("./haptics", () => ({ haptic: () => undefined }));
-const voice = vi.hoisted(() => ({ unlock: vi.fn(), prepare: vi.fn(), say: vi.fn(), stop: vi.fn() }));
+const voice = vi.hoisted(() => ({ unlock: vi.fn(), prepare: vi.fn(), say: vi.fn(), hear: vi.fn(), stop: vi.fn() }));
 vi.mock("./game-voice", () => ({ useGameVoice: () => voice }));
 
 const { settings } = await import("./settings-store");
@@ -208,6 +214,7 @@ describe("useFeedGame", () => {
       again: [11],
       againStarters: [],
       language: "de",
+      byEar: false,
     });
     later.start();
     later.play(0);
@@ -219,6 +226,7 @@ describe("useFeedGame", () => {
       again: [],
       againStarters: [],
       language: "de",
+      byEar: false,
     });
   });
 
@@ -360,5 +368,158 @@ describe("useFeedGame", () => {
     gameVoiceOn.value = true;
     await nextTick();
     expect(voice.prepare).toHaveBeenLastCalledWith(expect.objectContaining({ entryId: 11 }));
+  });
+
+  describe("by ear", () => {
+    /** What the monster is doing with each word it was told to say: `starts` and `over` come when a test says so. */
+    let said: { entryId: number | null; starts: () => void; over: (whole: boolean) => void }[] = [];
+    const heardWord = (over: Partial<FeedItem>) =>
+      word({
+        byEar: true,
+        options: ["верно", "мимо", "не то"].map((text, i) => ({
+          text,
+          meaning: ["right", "wrong", "other"][i] ?? "",
+          lang: "ru",
+        })),
+        ...over,
+      });
+    const step = () => vi.advanceTimersByTimeAsync(0);
+
+    beforeEach(() => {
+      said = [];
+      voice.hear.mockImplementation(
+        ({ entryId }: FeedItem, starts: () => void) =>
+          new Promise<boolean>((over) => said.push({ entryId, starts, over })),
+      );
+      server.feedGame.mockImplementation(async ({ byEar }: { byEar: boolean }) => ({
+        game: createFeedSession(
+          [11, 12, 13, 14].map((entryId) => (byEar ? heardWord({ entryId }) : word({ entryId }))),
+        ),
+        audio: "ok",
+      }));
+    });
+    async function listen() {
+      const game = await visit();
+      game.pickWay(true);
+      await game.start();
+      await step();
+      return game;
+    }
+
+    it("is off until it is picked, then deals words to hear, and is remembered", async () => {
+      const game = await visit();
+      expect(game.byEar.value).toBe(false);
+      expect(server.feedGame).toHaveBeenLastCalledWith(expect.objectContaining({ byEar: false }));
+      game.pickWay(true);
+      await game.start();
+      expect(server.feedGame).toHaveBeenLastCalledWith(expect.objectContaining({ byEar: true }));
+      expect(game.view.value?.item.byEar).toBe(true);
+
+      const next = await visit();
+      expect(next.byEar.value).toBe(true);
+      server.feedGame.mockClear();
+      await next.start();
+      expect(server.feedGame).not.toHaveBeenCalled();
+    });
+
+    it("is read on a plan without pronunciation, whatever was picked before", async () => {
+      server.feedGame.mockImplementation(async () => ({ game: deal(), audio: "locked" }));
+      const game = await visit();
+      game.pickWay(true);
+      expect(game.byEar.value).toBe(false);
+      server.feedGame.mockClear();
+      await game.start();
+      expect(server.feedGame).not.toHaveBeenCalled();
+      expect(game.phase.value).toBe("playing");
+      expect(voice.hear).not.toHaveBeenCalled();
+      expect(game.speech.value).toBe("said");
+    });
+
+    it("takes no answer before the word sounds and holds the time until it is over", async () => {
+      const game = await listen();
+      expect(said.map(({ entryId }) => entryId)).toEqual([11]);
+      expect(voice.prepare).toHaveBeenCalledWith(expect.objectContaining({ entryId: 12 }));
+      expect(game.speech.value).toBe("coming");
+      game.play(0);
+      expect(game.view.value?.tone).toBe("play");
+      said[0]?.starts();
+      expect(game.speech.value).toBe("speaking");
+      said[0]?.over(true);
+      await step();
+      expect([game.speech.value, game.written.value]).toEqual(["said", false]);
+      game.play(0);
+      expect(game.view.value?.tone).toBe("fed");
+      expect(voice.say).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(2500);
+      expect(said.map(({ entryId }) => entryId)).toEqual([11, 12]);
+    });
+
+    it("can be answered while the word still sounds, and repeats it after a miss", async () => {
+      const game = await listen();
+      said[0]?.starts();
+      game.play(1);
+      expect(game.view.value?.tone).toBe("missed");
+      expect(voice.say).toHaveBeenLastCalledWith(expect.objectContaining({ entryId: 11 }));
+      await settle();
+      expect(sent("/games/feed/words/")).toEqual([
+        ["11", { result: "missed", practice: false, given: "wrong", lang: "de" }],
+      ]);
+    });
+
+    it("shows the word in writing when it cannot be heard, and goes on", async () => {
+      const game = await listen();
+      said[0]?.over(false);
+      await step();
+      expect([game.speech.value, game.written.value]).toEqual(["said", true]);
+      game.play(0);
+      expect(game.view.value?.tone).toBe("fed");
+      await vi.advanceTimersByTimeAsync(2500);
+      expect([game.speech.value, game.written.value]).toEqual(["coming", false]);
+      // Still on its way on a slow network: written meanwhile, and heard when it comes.
+      await vi.advanceTimersByTimeAsync(5000);
+      expect([game.speech.value, game.written.value]).toEqual(["said", true]);
+      said[1]?.starts();
+      expect(game.speech.value).toBe("speaking");
+    });
+
+    it("writes the words while the sound is off and says them again once asked to", async () => {
+      const game = await listen();
+      said[0]?.starts();
+      gameVoiceOn.value = false;
+      await step();
+      expect([game.speech.value, game.written.value]).toEqual(["said", true]);
+      game.repeat();
+      await step();
+      expect(gameVoiceOn.value).toBe(true);
+      expect(said.map(({ entryId }) => entryId)).toEqual([11, 11]);
+      game.repeat();
+      expect(said).toHaveLength(3);
+      game.play(1);
+      voice.say.mockClear();
+      game.repeat();
+      expect(voice.say).toHaveBeenCalledTimes(1);
+    });
+
+    it("turns the sound on for whoever picks it", async () => {
+      const game = await visit();
+      gameVoiceOn.value = false;
+      game.pickWay(true);
+      expect(gameVoiceOn.value).toBe(true);
+    });
+
+    it("falls silent in a pause and says the word anew after it", async () => {
+      const game = await listen();
+      said[0]?.starts();
+      voice.stop.mockClear();
+      game.paused.value = true;
+      await step();
+      expect(voice.stop).toHaveBeenCalledTimes(1);
+      said[0]?.over(false);
+      await step();
+      expect(game.written.value).toBe(false);
+      game.paused.value = false;
+      await step();
+      expect(said).toHaveLength(2);
+    });
   });
 });

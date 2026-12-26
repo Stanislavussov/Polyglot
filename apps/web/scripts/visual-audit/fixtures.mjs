@@ -473,7 +473,8 @@ export function fixtures(long, ui = "en") {
               ? [W.word, W.tr2, `${W.word} 2`, `${W.tr2} 2`].map((text) => ({ text, meaning: W.sentence }))
               : [{ text: "fed up", meaning: "сыт по горло" }, { text: "exactly", meaning: "именно" }],
           },
-    "POST /games/feed": {
+    // By ear the options are what the words mean, the same words in another language left out.
+    "POST /games/feed": ({ byEar }) => ({
       audio: "ok",
       game: createFeedSession(
         [
@@ -485,10 +486,15 @@ export function fixtures(long, ui = "en") {
         ].map(({ traps, ...item }, i) => {
           const options = traps.map(([text, lang, meaning]) => ({ text, lang, meaning }));
           options.splice(i % 3, 0, { text: item.answer, lang: "de", meaning: item.clue });
-          return { ...item, lang: "de", options, right: i % 3 };
+          if (!byEar) return { ...item, lang: "de", options, right: i % 3 };
+          // A sweet holds at most 24 letters, no word of them over 11.
+          const others = [["окно", "das Fenster"], ["бабушка", "die Großmutter"], ["дом", "das Haus"]];
+          const texts = long ? ["неприятный", "добрый вечер, коллега", "расписание"] : others.map(([text], n) => (n === i % 3 ? item.clue : text));
+          const meanings = texts.map((text, n) => ({ text, meaning: n === i % 3 ? item.answer : others[n][1], lang: "ru" }));
+          return { ...item, lang: "de", byEar, options: meanings, right: i % 3 };
         }),
       ),
-    },
+    }),
     "POST /games/explain": {
       audio: "ok",
       game: {

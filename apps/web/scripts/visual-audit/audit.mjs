@@ -517,11 +517,11 @@ function feedStageChecks() {
   return problems;
 }
 
-/** Starts "Feed the monster", then answers wrong, which brings the longest message and the button that goes on. */
+/** Starts "Feed the monster", then answers wrong, which brings the longest message and the button that goes on; then the same by ear. */
 async function feedWalk(page, shot) {
   const problems = [];
-  const check = async (state) => {
-    for (const problem of await page.evaluate(feedStageChecks)) problems.push(`${state}: ${problem}`);
+  const check = async (state, playing = true) => {
+    for (const problem of playing ? await page.evaluate(feedStageChecks) : []) problems.push(`${state}: ${problem}`);
     await shot(state, false);
   };
   await page.locator("section .btn-primary").first().click();
@@ -533,7 +533,66 @@ async function feedWalk(page, shot) {
   await page.locator(".playing .next").waitFor();
   await page.waitForTimeout(400);
   await check("missed");
+  await page.locator(".playing .status button").first().click();
+  problems.push(...(await feedByEar(page, check)));
   return problems;
+}
+
+/** The same game by ear: the first word sounds, the second cannot be loaded and is shown in writing. */
+async function feedByEar(page, check) {
+  const problems = [];
+  let asked = 0;
+  await page.route(/\/audio/, (route) =>
+    asked++ === 0 ? route.fulfill({ contentType: "audio/wav", body: silence(1.5) }) : route.fulfill({ status: 502, body: "{}" }),
+  );
+  const ways = page.locator("section .filter-chip:has(svg.lucide-headphones)");
+  await ways.waitFor();
+  await ways.click();
+  if ((await ways.getAttribute("aria-pressed")) !== "true") problems.push("by ear: the choice is not shown as made");
+  await check("way", false);
+  await page.locator("section .btn-primary").first().click();
+  await page.locator(".playing .sweet").first().waitFor();
+  const height = () => page.locator(".playing .sweet").first().evaluate((el) => el.getBoundingClientRect().top);
+  await page.waitForTimeout(500);
+  const start = await height();
+  await check("ear");
+  const answer = await page.locator(".playing [lang=de]").count();
+  if (answer > 0) problems.push("by ear: the word is in writing before it was answered");
+  if (Math.abs((await height()) - start) > 1) problems.push("by ear: the sweets fall while the word is being said");
+  await page.waitForTimeout(2500);
+  // A low stage with long words has no way down to speak of.
+  const room = await page.locator(".playing .stage").evaluate((el) => el.clientHeight);
+  if (room >= 290 && (await height()) - start < 1) problems.push("by ear: the sweets do not fall after the word was said");
+  await page.keyboard.press("Digit2");
+  await page.locator(".playing .next").waitFor();
+  await page.waitForTimeout(400);
+  await check("ear-missed");
+  await page.keyboard.press("Enter");
+  await page.locator(".playing [lang=de]").waitFor();
+  await page.waitForTimeout(400);
+  await check("ear-written");
+  await page.keyboard.press("Tab");
+  if (!(await page.evaluate(() => document.activeElement.matches(".playing button[aria-busy]")))) problems.push("by ear: Tab does not lead from the order to the button that repeats it");
+  return problems;
+}
+
+/** So many seconds of a WAV with nothing in it. */
+function silence(seconds) {
+  const rate = 8000;
+  const wav = Buffer.alloc(44 + rate * seconds, 128);
+  wav.write("RIFF", 0);
+  wav.writeUInt32LE(36 + rate * seconds, 4);
+  wav.write("WAVEfmt ", 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(rate, 24);
+  wav.writeUInt32LE(rate, 28);
+  wav.writeUInt16LE(1, 32);
+  wav.writeUInt16LE(8, 34);
+  wav.write("data", 36);
+  wav.writeUInt32LE(rate * seconds, 40);
+  return wav;
 }
 
 /** The run's stage in the page: it fits between header and dock, and no word on it is cut off. */

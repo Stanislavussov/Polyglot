@@ -54,6 +54,8 @@ const props = defineProps<{
   paused: boolean;
   /** The sweets stand still and wait: no race against time. */
   calm: boolean;
+  /** The monster is saying its word: no time runs, but a word known at once can be answered at once. */
+  speaking: boolean;
 }>();
 const emit = defineEmits<{ play: [choice: number | null] }>();
 
@@ -117,7 +119,7 @@ let sizes: ResizeObserver | undefined;
 
 const size = computed(() => 0.85 + props.fullness * 0.4);
 const mood = computed(() =>
-  (props.view.tone === "missed" ? "yuck" : props.view.tone === "fed" || over.value ? "open" : "smile"));
+  (props.view.tone === "missed" ? "yuck" : props.view.tone === "fed" || over.value || props.speaking ? "open" : "smile"));
 
 const candy = (i: number) => `var(--color-candy-${CANDIES[(props.view.index + i) % CANDIES.length]})`;
 
@@ -250,7 +252,7 @@ function hang(): void {
   measure();
 }
 
-const still = () => props.calm || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const still = () => props.calm || props.speaking || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function tick(now: number): void {
   // A tab that slept hands over one huge step; the sweets must not land in it.

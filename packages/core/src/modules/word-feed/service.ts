@@ -8,8 +8,9 @@ import { playedBefore } from "../word-snake/played.js";
 import type { WordSnakeDeps } from "../word-snake/service.js";
 import { ALL_LANGUAGES } from "../word-snake/session.js";
 import { takeInTurn } from "../word-snake/turns.js";
-import { type FeedWord, fitsFeed, withOptions, withoutNotes } from "./options.js";
+import { type FeedWord, fitsFeed, sweetMeaning, withMeanings, withOptions, withoutNotes } from "./options.js";
 import { createFeedSession, type FeedOption, type FeedSession } from "./session.js";
+import { soundKey } from "./sounds.js";
 
 export type WordFeedDeps = WordSnakeDeps;
 
@@ -28,6 +29,8 @@ export interface FeedRequest {
   /** Missed in an earlier game: they come first, whatever their schedule. */
   again?: readonly number[];
   againStarters?: readonly string[];
+  /** The word is said and its meaning is picked. The caller asks for it only when the learner can hear words. */
+  byEar?: boolean;
 }
 
 /** The card's text in each language the learner studies, for the entry it belongs to. */
@@ -68,6 +71,28 @@ function otherRightAnswers(cards: readonly SrsDueVocabularyCard[]): Map<number, 
   return found;
 }
 
+const heard = (text: string, lang: string): string => `${lang}:${soundKey(text, lang)}`;
+
+/** A game takes one of the learner's two cards "Bank"; heard, the word means what the other card says as well. */
+function meaningsBySound(
+  cards: readonly SrsDueVocabularyCard[],
+  clues: ReadonlyMap<number, string> | null,
+  codeOf: (id: number) => string | undefined,
+): Map<string, string[]> {
+  const found = new Map<string, string[]>();
+  for (const card of cards) {
+    const sides = [
+      { text: card.original, lang: codeOf(card.sourceLangId) },
+      { text: card.text, lang: codeOf(card.targetLangId) },
+    ];
+    for (const { text, lang } of sides) {
+      const key = heard(withoutNotes(text), lang ?? "");
+      found.set(key, [...(found.get(key) ?? []), clues?.get(card.entryId) ?? ""]);
+    }
+  }
+  return found;
+}
+
 /**
  * A game in one language the learner studies, or in all of them: their own words, due first, then ready-made words of their level
  * while the dictionary is small. Null when there is nothing to play with.
@@ -76,7 +101,7 @@ export async function startWordFeed(
   deps: WordFeedDeps,
   userId: number,
   now: Date,
-  { seen = [], seenStarters = [], again = [], againStarters = [], language: asked }: FeedRequest = {},
+  { seen = [], seenStarters = [], again = [], againStarters = [], language: asked, byEar }: FeedRequest = {},
 ): Promise<FeedSession | null> {
   const rows = CANDIDATE_ROWS + seen.length;
   const [settings, levels, due, ahead, played] = await Promise.all([
@@ -93,6 +118,7 @@ export async function startWordFeed(
   const single = studied.find((code) => code === asked) ?? studied[0];
   const learningLangs = asked === ALL_LANGUAGES || !single ? studied : [single];
   const learning = new Set(learningLangs);
+  const earLang = byEar ? nativeLang : undefined;
 
   const missed = new Set(again);
   const missedStarters = new Set(againStarters);
@@ -124,7 +150,10 @@ export async function startWordFeed(
         learningLangs,
         levels,
         languageCodeOf: codeOf,
-        fits: (item) => fitsFeed(withoutNotes(item.answer)),
+        fits: ({ entryId, answer, clue }) =>
+          earLang
+            ? Array.from(answer).length <= MAX_CLUE_LETTERS && sweetMeaning(clues?.get(entryId ?? -1) ?? clue) !== null
+            : fitsFeed(withoutNotes(answer)),
         startersFor: (code, level) => {
           const words = shuffled(starterWords(level, code, nativeLang ?? ""), rng);
           return words.sort((a, b) => Number(missedStarters.has(b.id)) - Number(missedStarters.has(a.id)));
@@ -155,8 +184,12 @@ export async function startWordFeed(
   };
   const pool = perLanguage.flat();
   const alsoRight = otherRightAnswers(cards);
+  const heardAs = meaningsBySound(earLang ? cards : [], clues, codeOf);
   const items = takeInTurn(perLanguage, FEED_ITEMS_PER_GAME).flatMap(
-    (word) => withOptions(word, elsewhere(word), pool, rng, alsoRight.get(word.entryId ?? -1)) ?? [],
+    (word) =>
+      (earLang
+        ? withMeanings(word, earLang, pool, rng, alsoRight, heardAs.get(heard(word.answer, word.lang)) ?? [])
+        : withOptions(word, elsewhere(word), pool, rng, alsoRight.get(word.entryId ?? -1))) ?? [],
   );
   return items.length > 0 ? createFeedSession(items) : null;
 }
