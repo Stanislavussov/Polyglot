@@ -1,4 +1,4 @@
-import { onScopeDispose, watch } from "vue";
+import { onScopeDispose, type Ref, watch } from "vue";
 import { api } from "./api";
 import type { AudioAccess } from "./types";
 import { gameVoiceOn } from "./word-game-settings";
@@ -33,7 +33,7 @@ function fetchWord({ entryId, starterId, lang }: SpokenWord): Promise<Blob> {
 }
 
 /** Says a word of a game. Silent when the learner turned it off or the plan has no pronunciation. */
-export function createGameVoice(access: () => AudioAccess): GameVoice {
+export function createGameVoice(access: () => AudioAccess, on: Ref<boolean> = gameVoiceOn): GameVoice {
   const audio = new Audio();
   const urls = new Map<string, Promise<string | null>>();
   let turn = 0;
@@ -46,7 +46,7 @@ export function createGameVoice(access: () => AudioAccess): GameVoice {
     return turn;
   }
 
-  const allowed = () => gameVoiceOn.value && access() === "ok";
+  const allowed = () => on.value && access() === "ok";
   const load = (word: SpokenWord): Promise<string | null> => {
     const key = keyOf(word);
     const known = urls.get(key);
@@ -104,10 +104,11 @@ export function createGameVoice(access: () => AudioAccess): GameVoice {
   };
 }
 
-export function useGameVoice(access: () => AudioAccess): GameVoice {
-  const voice = createGameVoice(access);
+/** `on`: the switch all word games share, unless the place has one of its own. */
+export function useGameVoice(access: () => AudioAccess, on: Ref<boolean> = gameVoiceOn): GameVoice {
+  const voice = createGameVoice(access, on);
   // At once, still inside the press: later iOS would not let the words after it sound.
-  watch(gameVoiceOn, (on) => (on ? voice.unlock() : voice.stop()), { flush: "sync" });
+  watch(on, (sounds) => (sounds ? voice.unlock() : voice.stop()), { flush: "sync" });
   onScopeDispose(() => voice.stop());
   return voice;
 }

@@ -148,7 +148,9 @@ moves under the word.
 
 - No horizontal scroll at any width. Which screens to check: "Every screen and platform" below.
 - Tap targets at least 44px high (`min-h-11`) on phones.
-- Phone sheets open to at most `75dvh` so the close control stays in thumb reach.
+- A sheet is as long as its content, up to `85dvh` on phones and `75dvh` from `sm` up, so the close control stays in thumb reach.
+  One that holds a whole page (`FirstStepSheet`) takes `sheet-tall`: it grows until only a rim of the page behind is left.
+  What inside a sheet depends on its height counts from `--sheet-gap`, never from a copy of these numbers.
 - One width for every page (owner, 2026-12-23): `AppShell` sets it and centres it. A page's own `<section>` never narrows it
   with `max-w-*`: the page then stands crooked, to the left of the others.
 - Page content aligns left like every other page; do not center one page alone.
@@ -239,6 +241,7 @@ checked is named in the reply. A bug the owner finds on a device becomes a row h
 | Phone on its side, 320px phone | The list inside scrolls and its first item can be tapped | `pickerScenarios` with `VIEWS=all` |
 | Search or filter inside it | The field does not move while the results change | `pickerScenarios` |
 | Pick an item; press Escape | It closes and the choice shows; Escape leaves the sheet under it open | `iconsWalk` |
+| Open each first step on a phone and a computer | Nothing is cut off while the screen beside the sheet is free (`sheet-tall`) | `stepsWalk` |
 | Drag something down inside the sheet (a sweet, a line over letters) | Only that moves; the sheet is not pulled shut | `stepsWalk` |
 
 The emoji picker passes them in both its places: `VIEWS=all PAGES=icons,words pnpm --filter @polyglot/web visual`.
@@ -544,6 +547,8 @@ trains, a pencil and a ruler as barriers, the monster's head on the coins. The m
 the way belong only to the languages being learned, shown by one small flag and no names, and alternate with nature, so nobody takes
 the flag for the language of the answer. One press up is enough for everything: a short jump, or a high one when a stack of books is next in the lane (owner, 2026-12-24); the first run teaches each
 movement while time waits. The time to choose a word is the same however fast the run gets, and longer in a calm run: the game teaches words, not reactions (owner, 2026-12-24). A sound button stays in sight for the whole run and silences everything in one press (owner, 2026-12-24). Before a run the learner ticks what to practise in one field (`AppChecks`; owner, 2026-12-24), each topic with an example under its name. The mode shows only to those who learn English, the one language it has phrases in.
+In onboarding it is three phrases with the lessons (`WelcomeRun`, `short` in `phrase-run/run.ts`). **The games of onboarding are silent until the learner turns the sound on** (owner,
+2026-12-26), by a switch of their own (`soundOn` in `use-welcome.ts`) that leaves the setting of the games outside alone.
 "Word slope" is seen from the side, at sunset, and never asks to pick one of several words: that read as a second run (owner,
 2026-12-24). There is one hero, the skier (owner, 2026-12-24). They hold one word and slide on by themselves; the only move is a
 jump, which catches the word that comes, and letting it go by is the other answer. Caught words trail behind as lanterns; a wrong
@@ -686,6 +691,7 @@ question or the day, then one floating button.
   Each part still to do is a link as well, in any order; a part done is only text (owner, 2026-12-26).
   One explicit action, no noise (owner, 2026-12-26): no arrows and no joining lines among the parts, no lines between the rows
   below, and nothing else to press beside the button. The words can be played from Games; every answer there counts for the day.
+  A finished day offers one thing more, drawn at random from what the learner may open (`lib/random-activity.ts`).
   A part done stays done: words that come due after the day's first answer wait for tomorrow (`countForDay`).
 - **One button leads through the day** (owner, 2026-12-26: "after a round it is not clear what to do next"). A stage has no
   rounds: it deals cards until the plan has its words, only the words the plan counts (`/review/next?learnt=1`,

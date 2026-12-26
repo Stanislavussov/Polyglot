@@ -1,11 +1,10 @@
 import type { GoalLevel } from "./types";
 
-export type WelcomeStep = "languages" | "level" | "feed" | "snake" | "done";
+export type WelcomeStep = "languages" | "level" | "feed" | "snake" | "run" | "done";
 
-const NUMBERED: readonly WelcomeStep[] = ["languages", "level", "feed", "snake"];
-export const WELCOME_STEP_COUNT = NUMBERED.length;
-
-export const stepNumber = (step: WelcomeStep): number => NUMBERED.indexOf(step) + 1;
+/** The numbered steps. `run`: only English has phrases to run by. */
+export const welcomeSteps = (run: boolean): readonly WelcomeStep[] =>
+  run ? ["languages", "level", "feed", "snake", "run"] : ["languages", "level", "feed", "snake"];
 
 /** Said in words a newcomer knows: few can name their level in letters. */
 export const LEVEL_ANSWERS: readonly { level: GoalLevel; label: string }[] = [

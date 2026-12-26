@@ -19,7 +19,7 @@
         <!-- A shorter bar on a phone, so the count beside it stays on one line next to two buttons. -->
         <StepProgress class="min-w-0 max-sm:[&>div]:w-20" :current="index + 1" :total="game.items.length" />
         <div class="flex shrink-0 items-center gap-1">
-          <GameVoiceSwitch :access="audio" />
+          <GameVoiceSwitch v-model="gameVoiceOn" :access="audio" />
           <GameLanguage compact :code="game.languageCode" @pick="playInLanguage" />
         </div>
       </div>
@@ -146,6 +146,7 @@ import { learnApi } from "../lib/learn-api";
 import { practiceStep } from "../lib/practice-log";
 import { useExplainGame } from "../lib/use-explain-game";
 import { useSaves } from "../lib/use-saves";
+import { gameVoiceOn } from "../lib/word-game-settings";
 import BackLink from "./BackLink.vue";
 import ComposerCard from "./ComposerCard.vue";
 import GameLanguage from "./GameLanguage.vue";

@@ -29,7 +29,7 @@
     </template>
     <template v-else>
       <p role="status" class="mt-4 text-base font-semibold">{{ t("web.path.todayDone") }}</p>
-      <a :href="stageHref(lang, plan, more)" class="btn-secondary mt-4" @click="more === 'practice' && openScene($event)">{{ t("web.path.more") }}</a>
+      <a :href="random" class="btn-secondary mt-4" @click="openRandom">{{ t("web.path.random") }}</a>
     </template>
   </ClimbCard>
 
@@ -86,11 +86,13 @@ import { Bell, ChevronRight, Flag, History, Mountain, SlidersHorizontal, Tags } 
 import { computed, nextTick, ref } from "vue";
 import { climbersOn, companions } from "../lib/climb-together";
 import { t } from "../lib/i18n";
+import { featureAccess } from "../lib/paid-features";
 import { hasAscent } from "../lib/path-choice";
 import { TASK_ICON } from "../lib/path-icons";
 import { placeIn } from "../lib/path-place";
 import { type DayPart, dayParts, PART_NAME, partOf, skillOfDay, stageDue, stageHref, TASK_ACTION } from "../lib/path-stage";
 import { myTopics, topicName } from "../lib/path-topics";
+import { lastRandom, randomActivity } from "../lib/random-activity";
 import { reminders } from "../lib/settings-store";
 import type { PathLanguage, PathPatch, PathPlan } from "../lib/types";
 import CardFold from "./CardFold.vue";
@@ -130,8 +132,17 @@ const nowPart = computed(() => nextTask.value && partOf(nextTask.value.id));
 const taskOf = (part: DayPart) => (part.id === nowPart.value && nextTask.value ? nextTask.value.id : part.task.id);
 const current = computed(() => currentSkill(props.plan));
 const ofDay = computed(() => skillOfDay(props.plan, place.value?.skill));
-/** A day without a scene is the day of someone whose plan has none to play. */
-const more = computed(() => (props.plan.tasks.some(({ id }) => id === "practice") ? "practice" : "words"));
+/** The scene is one of them, unless the plan has none to play. */
+const scene = computed(() => (props.plan.tasks.some(({ id }) => id === "practice") ? stageHref(props.lang, props.plan, "practice", place.value?.skill) : null));
+// Drawn once a visit: the address must not change under the finger. The next visit draws another.
+const chance = Math.random();
+const last = lastRandom.read();
+const random = computed(() => randomActivity({ lang: props.lang, scene: scene.value, access: featureAccess, last }, chance));
+
+function openRandom(event: MouseEvent): void {
+  lastRandom.write(random.value);
+  if (random.value === scene.value) openScene(event);
+}
 
 function openScene(event: MouseEvent): void {
   if (ofDay.value) emit("open", event, ofDay.value.id);

@@ -9,6 +9,9 @@
         </div>
       </div>
       <FeedWordList v-if="met.length > 0" class="mt-2" :words="met.map((item) => ({ item }))" :audio="words.audio.value" :state-of="words.stateOf" :pending="words.pending.value" :failed="words.failed.value" @change="words.changeWord" />
+      <div v-if="phrases.missed.length + phrases.right.length > 0" class="mt-4 space-y-4">
+        <GamePhrases game="run" :missed="phrases.missed" :right="phrases.right" @listen="emit('listen', $event)" />
+      </div>
       <p v-if="ending.trial" class="mt-4 flex items-start gap-3 rounded-2xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-fg">
         <Gift class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
         <span>{{ t("web.welcome.trial", ending.trial) }}</span>
@@ -44,21 +47,25 @@ import { t } from "../lib/i18n";
 import { PAID_FEATURES } from "../lib/paid-features";
 import type { WelcomeEnding } from "../lib/types";
 import type { useFirstWords } from "../lib/use-first-words";
+import type { PlayedPhrase } from "../lib/use-game-phrases";
 import { offerButton, offerDeadline } from "../lib/welcome-offer";
 import FeedMonster from "./FeedMonster.vue";
 import FeedWordList from "./FeedWordList.vue";
+import GamePhrases from "./GamePhrases.vue";
 import OfferPrice from "./OfferPrice.vue";
 
 const props = defineProps<{
   ending: WelcomeEnding;
   words: ReturnType<typeof useFirstWords>;
+  /** Met in the short run: unlike the words they are not kept by themselves. */
+  phrases: { missed: readonly PlayedPhrase[]; right: readonly PlayedPhrase[] };
   next: string;
   inSheet?: boolean;
   busy: boolean;
   offerEnded: boolean;
   buyFailed: boolean;
 }>();
-const emit = defineEmits<{ buy: []; done: [] }>();
+const emit = defineEmits<{ buy: []; done: []; listen: [phraseId: string] }>();
 
 const met = computed(() => props.words.met.value);
 const goOnClass = computed(() => (props.ending.offer ? "btn-secondary" : "btn-primary"));

@@ -7,7 +7,7 @@ import {
   playFeed,
 } from "@polyglot/core/word-feed";
 import { type SnakeSession, snakeItemLang } from "@polyglot/core/word-snake";
-import { computed, onScopeDispose, ref, shallowRef, watch } from "vue";
+import { computed, onScopeDispose, type Ref, ref, shallowRef, watch } from "vue";
 import { api } from "./api";
 import { feedWordKey } from "./feed-store";
 import { useGameVoice } from "./game-voice";
@@ -17,7 +17,6 @@ import type { AudioAccess, FirstWords } from "./types";
 import type { FeedView } from "./use-feed-game";
 import { useGameWords } from "./use-game-words";
 import { type BoardView, useSnakeBoard } from "./use-snake-board";
-import { gameVoiceOn } from "./word-game-settings";
 
 const FED_MS = 950;
 
@@ -26,7 +25,7 @@ const FED_MS = 950;
  * own. Nothing is sent to the learner's review: a word seen a minute ago says nothing about knowing it. Every word met
  * goes to the dictionary by itself, shown as kept at once.
  */
-export function useFirstWords() {
+export function useFirstWords(soundOn: Ref<boolean>) {
   const feed = shallowRef<FeedSession | null>(null);
   const snake = shallowRef<SnakeSession | null>(null);
   const audio = ref<AudioAccess>("off");
@@ -39,7 +38,7 @@ export function useFirstWords() {
   let saving: Promise<unknown> = Promise.resolve();
   let voiceAwake = false;
 
-  const voice = useGameVoice(() => audio.value);
+  const voice = useGameVoice(() => audio.value, soundOn);
   const words = useGameWords(
     null,
     (starterId, lang, entryId) => {
@@ -71,7 +70,7 @@ export function useFirstWords() {
   const snakeView = computed<BoardView | null>((last) => board.view.value ?? last ?? null);
   const snakeOver = computed(() => snake.value !== null && board.view.value === null);
 
-  watch([playing, gameVoiceOn], () => {
+  watch([playing, soundOn], () => {
     if (playing.value) voice.prepare(playing.value.item);
   });
 
@@ -86,7 +85,7 @@ export function useFirstWords() {
 
   /** For the first touch with the sound on: iOS lets later words sound only from an element started by a finger. */
   function wakeVoice(): void {
-    if (voiceAwake || !gameVoiceOn.value || audio.value !== "ok") return;
+    if (voiceAwake || !soundOn.value || audio.value !== "ok") return;
     voiceAwake = true;
     voice.unlock();
   }

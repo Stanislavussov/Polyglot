@@ -42,6 +42,8 @@ const PORT = Number(process.env.PORT ?? 4399);
 const UI = process.env.UI ?? "en";
 /** Everyone but testers has the short route alone. */
 const HAS_ASCENT = JSON.parse(process.env.ACCESS ?? "{}").path !== "off";
+/** The first visit takes the native language from the device; never English, which has a step of its own for its learners. */
+const NEWCOMER = UI === "en" ? "ru" : UI;
 const list = (name, fallback) => (process.env[name] ?? fallback).split(",").filter(Boolean);
 
 // Small and large phones upright and on their side, a tablet's split view, iPad mini, iPad and iPad Pro both ways, computers.
@@ -672,9 +674,11 @@ function silence(seconds) {
 function runStageChecks() {
   const problems = [];
   const stage = document.querySelector(".stage").getBoundingClientRect();
+  // In a sheet its own edges count: the header and the dock lie under it.
+  const sheet = document.querySelector(".stage").closest(".sheet")?.querySelector(".overflow-y-auto").getBoundingClientRect();
   const bar = (selector) => [...document.querySelectorAll(selector)].map((el) => el.getBoundingClientRect()).find((box) => box.height > 0);
-  const top = bar("header")?.bottom ?? 0;
-  const bottom = bar(".shadow-dock")?.top ?? innerHeight;
+  const top = sheet?.top ?? bar("header")?.bottom ?? 0;
+  const bottom = sheet?.bottom ?? bar(".shadow-dock")?.top ?? innerHeight;
   if (stage.top < top - 1) problems.push(`${Math.round(top - stage.top)}px of the game is under the header`);
   if (stage.bottom > bottom + 1) problems.push(`${Math.round(stage.bottom - bottom)}px of the game is under the dock or off the screen`);
   const hud = document.querySelector(".stage .hud");
@@ -1012,6 +1016,21 @@ async function partsLeadOn(page) {
   await page.locator("#path-today").waitFor();
 }
 
+/** The one button of a finished day opens something that begins by itself, and something else the next time. */
+async function randomLeadsOn(page) {
+  const button = page.locator(".climb-body > .btn-secondary");
+  const opened = [];
+  for (let n = 0; n < 2; n++) {
+    const href = await button.getAttribute("href");
+    opened.push(href);
+    await button.click();
+    await page.waitForURL((url) => url.href.endsWith(href));
+    await page.goto(`http://localhost:${PORT}${PAGES.path}`);
+    await page.locator("#path-today").waitFor();
+  }
+  if (opened[0] === opened[1]) throw new Error(`the random activity is ${opened[0]} twice running`);
+}
+
 /** The owner kept pressing a list that is only text: an empty ring reads as a radio button, a filled round shape as a button. */
 async function noFalseButtons(page) {
   const found = await page.locator("main li").evaluateAll((items) =>
@@ -1041,6 +1060,7 @@ async function pathWalk(page, shot) {
   await staysSimple(page);
   await check("today");
   await partsLeadOn(page);
+  if (process.env.PATH_DONE === "1") await randomLeadsOn(page);
   // The learner's own words are behind the picture, and nowhere else.
   const picture = page.locator(".climb-view > button");
   await picture.click();
@@ -1907,11 +1927,22 @@ async function bannersWalk(page, shot) {
   return check.stages;
 }
 
+/** The stages of `stepsWalk` in the sheet of a step, which is as long as its content while the screen has room. */
+const STEP_SHEETS = new Set(["sheet", "pick", "choice", "where", "level", "level_done", "topics", "length", "plan", "setup", "setup_snake", "setup_run", "setup_done"]);
+
 /** Every step opens in a sheet over the page: closing it brings the learner back, and what was done is ticked. */
 async function stepsWalk(page, shot) {
-  const check = stageChecker(page, (name) => shot(name, false));
   const steps = page.locator("#first-steps");
   const sheet = page.locator("[role=dialog]");
+  const check = stageChecker(page, async (name) => {
+    await shot(name, false);
+    if (!STEP_SHEETS.has(name)) return;
+    const { hidden, spare } = await sheet.evaluate((panel) => {
+      const body = panel.querySelector(".overflow-y-auto");
+      return { hidden: body.scrollHeight - body.clientHeight, spare: innerHeight - panel.offsetHeight };
+    });
+    if (hidden > 1 && spare > 64) throw new Error(`steps: ${hidden}px of "${name}" are cut off in the sheet with ${spare}px of the screen free`);
+  });
   const open = async () => {
     await steps.click();
     await sheet.locator("li button").last().click();
@@ -2066,6 +2097,10 @@ async function stepsWalk(page, shot) {
       await check("setup_snake");
     }
   }
+  await openShortRun(page, () => check("setup_run"));
+  for (const problem of await page.evaluate(runStageChecks)) throw new Error(`steps: the run: ${problem}`);
+  await shot("setup_running", false);
+  await sheet.locator("button.underline").click();
   await sheet.locator("#welcome-offer").waitFor();
   await check("setup_done");
   await back(sheet.locator(".page-action .btn-secondary"), "the setup");
@@ -2440,7 +2475,29 @@ async function levelsWalk(page, shot) {
   return check.stages;
 }
 
-/** The whole first visit: languages, level, a miss and a hint in the two games, the words kept, the offer, and the same offer among the plans. */
+/** The step of the short run, from its button to the first phrase. */
+async function openShortRun(page, look) {
+  const start = page.locator(".welcome .page-action .btn-primary");
+  await page.waitForFunction(() => document.activeElement?.matches(".welcome h2[data-heading]") && document.querySelector(".welcome .page-action .btn-primary"));
+  await page.waitForTimeout(400);
+  await look();
+  await start.click();
+  // Software rendering is slow, hence the long waits.
+  await page.locator(".stage .hud").waitFor({ timeout: 60_000 });
+  if ((await page.locator(".stage [role=switch]").getAttribute("aria-checked")) !== "false") throw new Error("the short run makes sounds nobody asked for");
+}
+
+/** Plays the short run to its end: up and down in turn do for every lesson and at every gate. */
+async function finishShortRun(page) {
+  const stage = page.locator(".stage");
+  for (let turn = 0; turn < 600 && (await stage.count()); turn++) {
+    await page.keyboard.press(turn % 2 ? "ArrowDown" : "ArrowUp");
+    await page.waitForTimeout(250);
+  }
+  if (await stage.count()) throw new Error("welcome: the short run does not end");
+}
+
+/** The whole first visit: languages, level, a miss and a hint in the first two games, a short run, the words kept, the offer, and the same offer among the plans. */
 async function welcomeWalk(page, shot) {
   const check = stageChecker(page, shot);
   const onHeading = async (state) => {
@@ -2459,12 +2516,16 @@ async function welcomeWalk(page, shot) {
   for (let left = await picked.count(); left > 0; left--) await picked.first().click();
   if (!(await next.isDisabled())) throw new Error("welcome: goes on with no language picked");
   await page.locator(".choice", { hasText: "Deutsch" }).or(page.locator(".choice").nth(1)).first().click();
+  await page.locator(".choice", { hasText: "English" }).click();
   await next.click();
   await onHeading("level");
   await check("level");
   await page.locator(".choice").first().click();
+  await page.waitForTimeout(600);
+  await page.locator(".choice").first().click();
   await page.locator(".stage .sweet").first().waitFor();
   await onHeading("feed");
+  if ((await page.locator(".welcome [role=switch]").getAttribute("aria-checked")) !== "false") throw new Error("welcome: the games make sounds nobody asked for");
   await page.waitForTimeout(500);
   await look("feed");
   // All of the game fits: a finger on the stage never scrolls the page.
@@ -2497,18 +2558,24 @@ async function welcomeWalk(page, shot) {
     if (word === 0) await check("snake_solved");
     await page.waitForTimeout(1300);
   }
+  await openShortRun(page, () => check("run"));
+  await look("running");
+  for (const problem of await page.evaluate(runStageChecks)) throw new Error(`welcome: the run: ${problem}`);
+  // To its end on a phone and a computer; the rest skip it.
+  if (["390x844", "1440x900"].includes(`${page.viewportSize().width}x${page.viewportSize().height}`)) await finishShortRun(page);
+  else await page.locator("button.underline").click();
   await page.locator("#welcome-offer").waitFor();
   await onHeading("end");
   await check("end");
-  if ((await page.locator("section ul.divide-y > li").count()) !== 3) throw new Error("welcome: not every word met is listed at the end");
+  if ((await page.locator("section ul.divide-y").first().locator("> li").count()) !== 3) throw new Error("welcome: not every word met is listed at the end");
   // Both ways on are in sight and of one size of target.
   const ways = await page.locator(".page-action > *").evaluateAll((all) => all.map((way) => way.getBoundingClientRect().height));
   if (ways.length !== 2 || ways.some((height) => height < 44)) throw new Error("welcome: going on without paying is not a button beside the other");
-  await page.locator("section ul.divide-y button").first().click();
+  await page.locator("section ul.divide-y").first().locator("button").first().click();
   await page.locator(".menu .btn-icon-danger").click();
   await check("word_open");
   await page.keyboard.press("Escape");
-  await page.locator("section ul.divide-y .btn-card").waitFor();
+  await page.locator("section ul.divide-y").first().locator(".btn-card").waitFor();
   await check("word_removed");
   await offerOnPlans(page, check);
   return check.stages;
@@ -2580,7 +2647,7 @@ async function audit() {
       const [width, height] = view.split("x").map(Number);
       const phone = width < 768;
       const tag = `${name}_${view}_${theme}_${length}`;
-      const context = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, colorScheme: theme, serviceWorkers: "block" });
+      const context = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, colorScheme: theme, serviceWorkers: "block", ...(name === "welcome" || name === "steps" ? { locale: NEWCOMER } : {}) });
       await context.addInitScript(watchShifts);
       await context.addInitScript(watchJumps);
       await context.addInitScript(watchClashes);

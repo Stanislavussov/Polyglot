@@ -74,6 +74,8 @@ export interface RunEngineOptions {
   calm: boolean;
   /** The first run: one lesson per movement, and time waits for each. */
   teach: boolean;
+  /** Three phrases, a first look at the game. */
+  short?: boolean;
   threeLives: boolean;
   /** How many more times to say that a stack can be jumped on. */
   stackTips: number;
@@ -158,9 +160,9 @@ export class RunEngine {
     private readonly hero: Hero,
     private readonly world: World,
   ) {
-    const { phrases, calm, teach, threeLives, stackTips, dashTips, spare, shield, start, met, missed, canvas } =
+    const { phrases, calm, teach, short, threeLives, stackTips, dashTips, spare, shield, start, met, missed, canvas } =
       options;
-    const rules = { calm, teach, threeLives, met, missed, spare, shield };
+    const rules = { calm, teach, short, threeLives, met, missed, spare, shield };
     this.run = new Run(phrases, { ...rules, on: (event) => this.on(event) });
     this.lessonsLeft = teach ? LESSONS : 0;
     this.stackTips = stackTips;

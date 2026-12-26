@@ -86,11 +86,11 @@ async function next(): Promise<void> {
 }
 /* The rest of a sheet: its title, the row of steps, the edges. */
 :global(.sheet .feed-game) {
-  height: clamp(20rem, calc(85svh - 13rem), 36rem);
+  height: clamp(20rem, calc(100svh - var(--sheet-gap) - 13rem), 42rem);
 }
 @media (min-width: 640px) {
   :global(.sheet .feed-game) {
-    height: clamp(20rem, calc(75svh - 12rem), 36rem);
+    height: clamp(20rem, calc(100svh - var(--sheet-gap) - 12rem), 42rem);
   }
 }
 @media (max-width: 767px) {
@@ -111,7 +111,7 @@ async function next(): Promise<void> {
     margin: 0;
   }
   :global(.sheet .feed-game) {
-    height: max(11rem, calc(96svh - 11.5rem));
+    height: max(11rem, calc(100svh - var(--sheet-gap) - 11.5rem));
     padding-block: 0;
   }
 }
