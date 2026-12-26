@@ -210,6 +210,7 @@ export function fixtures(long, ui = "en") {
           note: process.env.PATH_NOTE ? (long ? `${W.sentence} ${W.sentence}` : "I want to watch films without subtitles.") : null,
           month: long ? `${W.sentence} ${W.sentence} ${W.sentence}` : "This month you practised telling stories and explaining the way. The past tense came back more than once: \u201cI went yesterday\u201d.",
           summariesDue: [],
+          short: null,
           // The real texts: C1 has the longest ones.
           stages: pathStages(level).map((stage, at) => ({
             id: stage.id,
@@ -414,12 +415,12 @@ export function fixtures(long, ui = "en") {
     "POST /translate/etymology": { etymology: W.sentence },
     ...grammarFixtures(long, ui),
     "GET /path": path,
-    "PUT /path": ({ skill, minutes, practicedToday, note }) => ({
+    "PUT /path": ({ skill, minutes, practicedToday, note, short }) => ({
       languages: path.languages.map((item) => {
         if (!item.plan) return item;
         const tasks = (minutes ? dayAt(minutes) : item.plan.tasks).map((task) => (task.id === "practice" && practicedToday ? { ...task, done: true, count: 1 } : task));
         const stages = item.plan.stages.map((stage) => ({ ...stage, skills: stage.skills.map((one) => (one.id === skill?.id ? { ...one, done: skill.done } : one)) }));
-        return { ...item, plan: { ...item.plan, minutes: minutes ?? item.plan.minutes, note: note ?? item.plan.note, tasks, stages } };
+        return { ...item, plan: { ...item.plan, minutes: minutes ?? item.plan.minutes, note: note ?? item.plan.note, short: short ? { days: short, day: 1, over: false, practised: [] } : null, tasks, stages } };
       }),
     }),
     // Every line of the learner gets one more aim done.

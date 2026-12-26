@@ -1,6 +1,7 @@
 import {
   learningPathRepository,
   notificationDeliveryRepository,
+  pathJournalRepository,
   placementRepository,
   progressRepository,
   userRepository,
@@ -74,7 +75,14 @@ export async function findStudyCall(
   }
   const lang = isSupported(settings.interfaceLang) ? settings.interfaceLang : "en";
   const call = await studyCall(
-    { learningPathRepository, placementRepository, progressRepository, userRepository, vocabularyRepository },
+    {
+      learningPathRepository,
+      pathJournalRepository,
+      placementRepository,
+      progressRepository,
+      userRepository,
+      vocabularyRepository,
+    },
     userId,
     { ...settings, timezone, interfaceLang: lang },
     { scenes: features.has(FEATURE_KEYS.mentor), now },

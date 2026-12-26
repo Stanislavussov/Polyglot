@@ -32,6 +32,7 @@ import {
   playScene,
   recordAiUsage,
   resolveMentorModels,
+  SHORT_PLAN_DAYS,
   SKILL_AIM_COUNT,
   type SummarySpan,
   type SupportedLang,
@@ -94,6 +95,8 @@ const planBody = z.object({
   started: z.boolean().optional(),
   /** Empty takes it away. The page stops at the same length, so a longer one is cut, not refused. */
   note: z.string().max(5_000).optional(),
+  /** Sets out on a short route from today, or back to the Ascent itself. */
+  short: z.literal(SHORT_PLAN_DAYS).nullable().optional(),
 });
 
 const historyQuery = z.object({ month: z.string().refine(isMonthKey).optional() });
@@ -170,17 +173,22 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
     const body = planBody.safeParse(request.body);
     if (!body.success) return reply.status(400).send({ code: "invalid_request" });
     const user = request.learner;
-    const { lang, practicedToday, started, minutes, skill, note, scene } = body.data;
+    const { lang, practicedToday, started, minutes, skill, note, scene, short } = body.data;
     const { settings } = await learnerSettings(services, user);
     if (!settings?.learningLangs?.includes(lang)) return reply.status(400).send({ code: "invalid_request" });
     const day = localDayKey(learnerZone(settings.timezone, request.query), now());
+    // Another length half-way keeps the days walked; after the end a new route begins today.
+    const walking = short ? (await pathOf(user, request.query)).languages.find((item) => item.lang === lang) : null;
+    const goesOn = walking?.plan?.short?.over === false;
     await services.learningPathRepository.save(user.id, lang, {
       ...(minutes === undefined ? {} : { minutes }),
       ...(skill ? { steps: await tickSkill(services.learningPathRepository, user.id, lang, skill) } : {}),
       ...(practicedToday === undefined ? {} : { practicedOn: practicedToday ? day : null }),
       ...(started === undefined ? {} : { startedOn: started ? day : null }),
       ...(note === undefined ? {} : { note: note.trim().slice(0, PATH_NOTE_LENGTH) || null }),
+      ...(short === undefined ? {} : { shortDays: short, ...(goesOn ? {} : { shortFrom: short && day }) }),
     });
+    if (short !== undefined) logEvent("path.short_chosen", { userId: user.id, lang, days: short });
     if (skill?.done) {
       const deed: PathDeed = scene ? { kind: "scene", skill: skill.id, ...scene } : { kind: "step", skill: skill.id };
       await services.pathJournalRepository.add(user.id, lang, deed);

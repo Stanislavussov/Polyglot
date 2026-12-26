@@ -1,6 +1,7 @@
 import {
   eligiblePresetLangs,
   errorFields,
+  findSkill,
   generateWordPickSet,
   levelAhead,
   logEvent,
@@ -9,6 +10,7 @@ import {
   rotateTopics,
   type SupportedLang,
   savePickedItem,
+  sceneAngle,
   topicAngle,
   topicsInUse,
   type WordPickAngle,
@@ -27,6 +29,8 @@ const setBody = z.union([
   z.object({ presetId: z.number().int().positive(), lang: setLang }),
   /** One of the learner's own, as it is stored. */
   z.object({ topic: z.string().min(1).max(200), lang: setLang }),
+  /** A skill of the Ascent: the words for its scene. */
+  z.object({ skill: z.string().max(16), lang: setLang }),
 ]);
 const idParam = z.object({ id: z.coerce.number().int().positive() });
 
@@ -103,9 +107,17 @@ export function wordPickerRoutes(app: FastifyInstance, services: WebServices): v
     const learningLangs = settings?.learningLangs ?? [];
     let angle: WordPickAngle;
     let langs = learningLangs;
-    if ("topic" in wanted) {
+    let level: string | undefined;
+    if ("skill" in wanted) {
+      const found = findSkill(wanted.skill);
+      if (!found) return reply.status(404).send({ code: "preset_gone" });
+      angle = sceneAngle(found.skill, lang);
+      level = found.level;
+    } else if ("topic" in wanted) {
       if (!topicsInUse(settings).includes(wanted.topic)) return reply.status(404).send({ code: "preset_gone" });
       angle = topicAngle(wanted.topic, lang);
+      // A topic of the Ascent is taken up at the level found there, not at the goal it leads to.
+      level = await levelAhead(services, user.id, wanted.lang);
     } else {
       const preset = await services.wordPickerPresetRepository.findById(wanted.presetId);
       if (!preset?.isActive) return reply.status(404).send({ code: "preset_gone" });
@@ -122,8 +134,7 @@ export function wordPickerRoutes(app: FastifyInstance, services: WebServices): v
       plan: user.subscriptionPlan,
       angle,
       langCode: wanted.lang,
-      // A topic of the Ascent is taken up at the level found there, not at the goal it leads to.
-      level: "topic" in wanted ? await levelAhead(services, user.id, wanted.lang) : undefined,
+      level,
       creditCost,
     });
     if (outcome.status === "failed") {

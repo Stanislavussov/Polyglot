@@ -1,7 +1,7 @@
 <template>
-  <!-- Where to and how fast. A choice is saved at once. -->
+  <!-- Where to and how fast; on a short route only how fast. A choice is saved at once. -->
   <div class="space-y-5">
-    <GoalLevels v-model:saving="goalSaving" :only="lang" :from="plan.level" />
+    <GoalLevels v-if="!plan.short" v-model:saving="goalSaving" :only="lang" :from="plan.level" />
     <div>
       <p id="path-minutes" class="mb-2 text-sm font-medium">{{ t("web.path.minutes") }}</p>
       <div class="flex flex-wrap gap-2" role="group" aria-labelledby="path-minutes">
@@ -10,7 +10,7 @@
         </ToggleChip>
       </div>
       <div class="mt-3" aria-live="polite">
-        <p class="text-sm text-ink-muted">{{ t("web.path.arrival", { date: arrival }) }}</p>
+        <p v-if="!plan.short" class="text-sm text-ink-muted">{{ t("web.path.arrival", { date: arrival }) }}</p>
         <!-- What the choice changes, right under it: the day itself may be a screen away. -->
         <p class="mt-3 text-sm font-medium">{{ t("web.path.today") }}</p>
         <ul class="mt-1 space-y-1">

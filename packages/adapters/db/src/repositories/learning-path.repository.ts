@@ -5,9 +5,23 @@ import { learningPaths } from "../schema.js";
 
 export const learningPathRepository: LearningPathRepository = {
   async list(userId) {
-    const { lang, minutes, steps, practicedOn, startedOn, advisedAt, advice, monthAt, month, note } = learningPaths;
+    const { lang, minutes, steps, practicedOn, startedOn, advisedAt, advice, monthAt, month } = learningPaths;
+    const { note, shortDays, shortFrom } = learningPaths;
     return getDb()
-      .select({ lang, minutes, steps, practicedOn, startedOn, advisedAt, advice, monthAt, month, note })
+      .select({
+        lang,
+        minutes,
+        steps,
+        practicedOn,
+        startedOn,
+        advisedAt,
+        advice,
+        monthAt,
+        month,
+        note,
+        shortDays,
+        shortFrom,
+      })
       .from(learningPaths)
       .where(eq(learningPaths.userId, userId));
   },

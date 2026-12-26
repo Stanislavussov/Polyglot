@@ -21,7 +21,10 @@
 
       <LevelTest v-if="testing" :key="testing" :lang="testing" :in-sheet="inSheet" @done="show(testing)" @close="testing = null" />
       <template v-else>
-        <PathChoice v-if="asking" :declined="free" @choose="decide" />
+        <template v-if="asking || changing">
+          <BackLink v-if="!asking" inside href="/path/" :label="t('web.learn.hub.path.title')" @click.prevent="stay" />
+          <PathChoice :declined="free" @choose="decide" />
+        </template>
         <template v-else-if="open">
           <p v-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
           <button v-if="failed && !languages" type="button" class="btn-secondary" @click="load">{{ t("web.common.retry") }}</button>
@@ -30,12 +33,17 @@
           </div>
           <p v-else-if="!current" class="card text-base text-ink-muted">{{ t("web.path.level.none") }}</p>
           <template v-else>
-            <div v-if="languages.length > 1 && !arrived && !topicsOpen" class="flex flex-wrap gap-2">
+            <div v-if="languages.length > 1 && !arrived && !topicsOpen && !shortOpen" class="flex flex-wrap gap-2">
               <ToggleChip v-for="item in languages" :key="item.lang" :pressed="item.lang === current.lang" @click="choose(item.lang)">
                 <LangFlag :code="item.lang" />{{ languageName(item.lang) }}
               </ToggleChip>
             </div>
             <PathTopics v-if="topicsOpen" :setting-out="arrived" @next="openPlan" />
+            <template v-else-if="shortOpen && current.plan">
+              <BackLink inside href="/path/" :label="t('web.path.choice.title')" @click.prevent="chooseWay" />
+              <PathShort :key="current.lang" :plan="current.plan" @choose="walk" />
+            </template>
+            <PathShortOver v-else-if="current.plan?.short?.over" :plan="current.plan" @ascent="decide('ascent')" @again="openShort" />
             <PathResult
               v-else-if="arrived && current.level && current.plan"
               :in-sheet="inSheet"
@@ -57,11 +65,14 @@
               @reload="load"
               @test="testing = current.lang"
               @topics="openTopics"
-              @leave="decide(false)"
+              @leave="chooseWay"
               @play="setOut(current)"
               @open="go"
             />
-            <PathStart v-else :busy="saving" @test="testing = current.lang" @beginner="begin(current.lang)" />
+            <template v-else>
+              <BackLink inside href="/path/" :label="t('web.path.choice.title')" @click.prevent="chooseWay" />
+              <PathStart :busy="saving" @test="testing = current.lang" @beginner="begin(current.lang)" />
+            </template>
           </template>
         </template>
         <!-- For whoever has no plan here; with one, the figures and rewards are a page away and the day stands alone. -->
@@ -72,16 +83,18 @@
 </template>
 
 <script setup lang="ts">
+import type { ShortPlanDays } from "@polyglot/core/short-plan";
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { openAddress } from "../lib/came-from";
 import { companions, loadCompanions } from "../lib/climb-together";
 import { markStep } from "../lib/first-steps";
 import { t } from "../lib/i18n";
+import { keptToday } from "../lib/kept-today";
 import { me } from "../lib/me-store";
 import { isPlainClick } from "../lib/navigation";
 import { featureAccess } from "../lib/paid-features";
 import { refreshAfterWrites } from "../lib/server-writes";
-import { choosePath } from "../lib/path-choice";
+import { choosePath, type StudyWay } from "../lib/path-choice";
 import { rememberPlace } from "../lib/path-place";
 import { nextStage, PATH_LANG_KEY, pathSkills, skillAfter, skillHref, stageHref } from "../lib/path-stage";
 import { myTopics } from "../lib/path-topics";
@@ -96,13 +109,15 @@ import PathChoice from "./PathChoice.vue";
 import PathPlan from "./PathPlan.vue";
 import PathResult from "./PathResult.vue";
 import PathScene from "./PathScene.vue";
+import PathShort from "./PathShort.vue";
+import PathShortOver from "./PathShortOver.vue";
 import PathStart from "./PathStart.vue";
 import PathTopics from "./PathTopics.vue";
 import ToggleChip from "./ToggleChip.vue";
 
 /**
- * The way in is one: how to study, where the learner stands, the level found with the goal and the pace, the topics, the plan. What
- * is known already is not asked again.
+ * The way in is one: how to study, where the learner stands, the level found with the goal and the pace, the topics, the plan. A short
+ * route asks less: how to study, where the learner stands, for how many days. What is known already is not asked again.
  * `inSheet`: one of the first steps, over the page the learner is on; the sheet has the title.
  */
 const props = defineProps<{ inSheet?: boolean }>();
@@ -124,6 +139,11 @@ const testing = ref<string | null>(null);
 /** The level was found a moment ago. */
 const arrived = ref(false);
 const topicsOpen = ref(false);
+/** The learner thinks again how to study. */
+const changing = ref(false);
+/** A short route was chosen and its length was not. The level may have to be found in between: a reload does not lose the choice. */
+const shortKept = keptToday<true>("web.path.short");
+const shortOpen = ref(shortKept.read() === true);
 const saving = ref(false);
 const chosen = ref(localStorage.getItem(PATH_LANG_KEY));
 const current = computed(() => languages.value?.find(({ lang }) => lang === chosen.value) ?? languages.value?.[0] ?? null);
@@ -198,8 +218,8 @@ async function show(lang: string): Promise<void> {
   await levelFound();
   choose(lang);
   testing.value = null;
-  arrived.value = true;
-  await turnTo("path-level");
+  arrived.value = !shortOpen.value;
+  await turnTo(shortOpen.value ? "path-short" : "path-level");
 }
 
 function openTopics(): Promise<void> {
@@ -226,10 +246,41 @@ async function begin(lang: string): Promise<void> {
   saving.value = false;
 }
 
-async function decide(on: boolean): Promise<void> {
-  void choosePath(on);
-  if (!on && props.inSheet) return emit("done");
-  await turnTo();
+async function decide(way: StudyWay): Promise<void> {
+  void choosePath(way !== "free");
+  changing.value = false;
+  shortOpen.value = way === "short";
+  shortKept.write(way === "short" && !current.value?.plan ? true : null);
+  if (way === "free" && props.inSheet) return emit("done");
+  // From a short route to the Ascent: its goal and pace were never asked.
+  if (way === "ascent" && current.value?.plan?.short) {
+    void save({ lang: current.value.lang, short: null });
+    arrived.value = true;
+  }
+  await turnTo(way === "short" ? "path-short" : arrived.value ? "path-level" : undefined);
+}
+
+function chooseWay(): Promise<void> {
+  shortOpen.value = false;
+  changing.value = true;
+  return turnTo("path-choice");
+}
+
+function stay(): Promise<void> {
+  changing.value = false;
+  return turnTo("path-today");
+}
+
+function openShort(): Promise<void> {
+  shortOpen.value = true;
+  return turnTo("path-short");
+}
+
+function walk(days: ShortPlanDays): Promise<void> {
+  if (current.value) void save({ lang: current.value.lang, short: days });
+  shortOpen.value = false;
+  shortKept.write(null);
+  return openPlan();
 }
 
 refreshAfterWrites(refresh);

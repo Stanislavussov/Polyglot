@@ -1,5 +1,5 @@
 {
-  "id": "c6dde47b-15eb-4432-9304-b4c356065ac9",
+  "id": "5c64b068-252f-4c76-88df-d2c773545877",
   "prevId": "2f37700f-a368-4e1c-8eca-d6b436696d81",
   "version": "7",
   "dialect": "postgresql",
@@ -2466,6 +2466,18 @@
           "primaryKey": false,
           "notNull": false
         },
+        "short_days": {
+          "name": "short_days",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "short_from": {
+          "name": "short_from",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp with time zone",
@@ -3609,12 +3621,6 @@
           "type": "varchar(3)",
           "primaryKey": false,
           "notNull": true
-        },
-        "renewal_amount_minor": {
-          "name": "renewal_amount_minor",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
         },
         "status": {
           "name": "status",

@@ -1,29 +1,30 @@
 <template>
+  <!-- One question, so equal tiles; each says what it is for. -->
   <ClimbCard aria-labelledby="path-choice">
-    <h2 id="path-choice" class="text-2xl font-semibold">{{ t("web.path.choice.title") }}</h2>
-    <ol class="mt-4 space-y-3">
-      <li v-for="(part, index) in PARTS" :key="part" class="flex items-center gap-3 text-base font-semibold">
-        <span class="grid size-8 shrink-0 place-items-center rounded-full bg-primary-soft text-primary-soft-fg" aria-hidden="true">{{ index + 1 }}</span>
-        <span class="min-w-0">{{ t(`web.path.choice.${part}`) }}</span>
-      </li>
-    </ol>
-    <template v-if="!declined">
-      <p class="mt-5 text-base text-ink-muted">{{ t("web.path.choice.text") }}</p>
-      <button type="button" class="btn-secondary mt-3" @click="emit('choose', false)">{{ t("web.path.choice.free") }}</button>
-    </template>
-    <div class="page-action mt-6 flex">
-      <button type="button" class="btn-primary" @click="emit('choose', true)">{{ t("web.path.choice.follow") }}</button>
+    <h2 id="path-choice" tabindex="-1" class="text-2xl font-semibold outline-none">{{ t("web.path.choice.title") }}</h2>
+    <div class="mt-4 grid gap-3">
+      <button v-for="{ way, title, text } in ways" :key="way" type="button" class="choice !p-4" @click="emit('choose', way)">
+        <span class="min-w-0"><span class="block text-base font-semibold">{{ t(title) }}</span><span class="mt-1 block text-base text-ink-muted">{{ t(text) }}</span></span>
+      </button>
     </div>
   </ClimbCard>
 </template>
 
 <script setup lang="ts">
+import { computed } from "vue";
 import { t } from "../lib/i18n";
+import type { StudyWay } from "../lib/path-choice";
 import ClimbCard from "./ClimbCard.vue";
 
-const PARTS = ["level", "goal", "day"] as const;
+const WAYS: readonly { way: StudyWay; title: string; text: string }[] = [
+  { way: "ascent", title: "web.learn.hub.path.title", text: "web.learn.hub.path.desc" },
+  { way: "short", title: "web.short.title", text: "web.short.text" },
+  { way: "free", title: "web.path.choice.free", text: "web.path.choice.freeText" },
+];
 
-/** `declined`: the learner studies without the Ascent already, so only the way back is offered. */
-defineProps<{ declined: boolean }>();
-const emit = defineEmits<{ choose: [on: boolean] }>();
+/** `declined`: the learner studies freely already, so only the ways back are offered. */
+const props = defineProps<{ declined: boolean }>();
+const emit = defineEmits<{ choose: [way: StudyWay] }>();
+
+const ways = computed(() => WAYS.filter(({ way }) => way !== "free" || !props.declined));
 </script>

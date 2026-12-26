@@ -59,6 +59,8 @@ function read(
             monthAt: null,
             month: null,
             note: null,
+            shortDays: null,
+            shortFrom: null,
           },
         ],
       },

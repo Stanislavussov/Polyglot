@@ -32,7 +32,8 @@ export async function studyCall(
     (code) => learningLangs.includes(code) && plans.has(code),
   );
   const plan = lang && plans.get(lang);
-  if (!plan) return null;
+  // A short route walked to its end asks for nothing more until the learner says what comes next.
+  if (!plan || plan.short?.over) return null;
   const tasks = plan.tasks.filter(({ done }) => !done);
   if (tasks.length === 0) return null;
   const scene = tasks.some(({ id }) => id === "practice") ? (currentSkill(plan)?.title ?? null) : null;
