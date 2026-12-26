@@ -1568,6 +1568,8 @@
   "web.games.title": "Jeux de mots",
   "web.games.showTranslation": "Afficher la traduction tout de suite",
   "web.games.showTranslationHint": "Pour les mots que vous ouvrez dans un jeu. Désactivez pour retrouver d’abord le sens par vous-même.",
+  "web.games.threeLives": "Trois vies",
+  "web.games.threeLivesHint": "La troisième erreur met fin à la partie. Sans elles, vous jouez toujours jusqu’au bout.",
   "web.games.language": "Langue du jeu",
   "web.games.openWord": "Ouvrir le mot : {word}",
   "web.games.reveal": "Afficher la traduction",

@@ -1568,6 +1568,8 @@
   "web.games.title": "Wortspiele",
   "web.games.showTranslation": "Übersetzung sofort zeigen",
   "web.games.showTranslationHint": "Für Wörter, die du im Spiel öffnest. Schalte es aus, um dich zuerst selbst an die Bedeutung zu erinnern.",
+  "web.games.threeLives": "Drei Leben",
+  "web.games.threeLivesHint": "Der dritte Fehler beendet das Spiel. Ausgeschaltet spielst du immer bis zum Ende.",
   "web.games.language": "Sprache des Spiels",
   "web.games.openWord": "Wort öffnen: {word}",
   "web.games.reveal": "Übersetzung zeigen",

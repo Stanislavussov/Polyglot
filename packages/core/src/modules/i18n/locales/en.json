@@ -1568,6 +1568,8 @@
   "web.games.title": "Word games",
   "web.games.showTranslation": "Show the translation right away",
   "web.games.showTranslationHint": "For words you open in a game. Turn it off to recall the meaning yourself first.",
+  "web.games.threeLives": "Three lives",
+  "web.games.threeLivesHint": "The third mistake ends the game. Off: you always play to the end.",
   "web.games.language": "Game language",
   "web.games.openWord": "Open the word: {word}",
   "web.games.reveal": "Show translation",

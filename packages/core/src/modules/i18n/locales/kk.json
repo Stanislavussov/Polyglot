@@ -1568,6 +1568,8 @@
   "web.games.title": "Сөз ойындары",
   "web.games.showTranslation": "Аударманы бірден көрсету",
   "web.games.showTranslationHint": "Ойында ашылған сөздерге арналған. Алдымен мағынасын өзіңіз еске түсіргіңіз келсе, өшіріңіз.",
+  "web.games.threeLives": "Үш өмір",
+  "web.games.threeLivesHint": "Үшінші қате ойынды аяқтайды. Онсыз әрқашан соңына дейін ойнайсыз.",
   "web.games.language": "Ойын тілі",
   "web.games.openWord": "Сөзді ашу: {word}",
   "web.games.reveal": "Аударманы көрсету",

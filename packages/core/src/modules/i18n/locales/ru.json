@@ -1568,6 +1568,8 @@
   "web.games.title": "Игры со словами",
   "web.games.showTranslation": "Сразу показывать перевод",
   "web.games.showTranslationHint": "Для слов, которые вы открываете в игре. Выключите, чтобы сначала вспомнить значение самостоятельно.",
+  "web.games.threeLives": "Три жизни",
+  "web.games.threeLivesHint": "Третья ошибка заканчивает игру. Без этого вы всегда играете до конца.",
   "web.games.language": "Язык игры",
   "web.games.openWord": "Открыть слово: {word}",
   "web.games.reveal": "Показать перевод",

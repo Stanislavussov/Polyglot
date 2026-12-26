@@ -1568,6 +1568,8 @@
   "web.games.title": "Gry słowne",
   "web.games.showTranslation": "Od razu pokazuj tłumaczenie",
   "web.games.showTranslationHint": "Dotyczy słów otwieranych w grze. Wyłącz, aby najpierw samodzielnie przypomnieć sobie znaczenie.",
+  "web.games.threeLives": "Trzy życia",
+  "web.games.threeLivesHint": "Trzeci błąd kończy grę. Bez nich zawsze grasz do końca.",
   "web.games.language": "Język gry",
   "web.games.openWord": "Otwórz słowo: {word}",
   "web.games.reveal": "Pokaż tłumaczenie",

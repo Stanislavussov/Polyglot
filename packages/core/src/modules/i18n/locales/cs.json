@@ -1568,6 +1568,8 @@
   "web.games.title": "Slovní hry",
   "web.games.showTranslation": "Hned zobrazit překlad",
   "web.games.showTranslationHint": "Pro slova, která ve hře otevřete. Vypněte, pokud si chcete význam nejdřív vybavit sami.",
+  "web.games.threeLives": "Tři životy",
+  "web.games.threeLivesHint": "Třetí chyba hru ukončí. Bez nich hrajete vždy až do konce.",
   "web.games.language": "Jazyk hry",
   "web.games.openWord": "Otevřít slovo: {word}",
   "web.games.reveal": "Zobrazit překlad",
