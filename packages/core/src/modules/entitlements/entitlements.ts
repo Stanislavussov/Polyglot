@@ -45,7 +45,7 @@ export const FEATURE_KEYS = {
   lock: "lock",
   pick: "pick",
   expressions: "expressions",
-  /** English slang and idioms in memes with the learner's monster. */
+  /** Real memes that the learner describes in English. */
   memes: "memes",
   videos: "videos",
   articles: "articles",
