@@ -205,10 +205,10 @@ export function createComgateSandbox(config: SandboxConfig): ComgateSandbox {
 
   function refund(input: Record<string, unknown>): { code: number; message: string } {
     const tx = typeof input.transId === "string" ? transactions.get(input.transId) : undefined;
-    if (tx?.status !== "PAID") return { code: 1400, message: "Payment not found" };
+    if (tx?.status !== "PAID") return { code: tx ? 1401 : 1400, message: "Payment not found or not paid" };
     if (faults.refunds === "refused") return { code: 1399, message: "Not enough funds" };
     if (typeof input.amount !== "number" || input.amount <= 0 || tx.refunded + input.amount > tx.price) {
-      return { code: 1309, message: "Invalid amount" };
+      return { code: 1402, message: "Refund amount higher than allowed" };
     }
     tx.refunded += input.amount;
     log(`refund of ${tx.transId} ${input.amount}`);

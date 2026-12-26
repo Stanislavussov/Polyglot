@@ -6,8 +6,8 @@
  * at the end of the period it already has.
  */
 import type { RenewableSubscription } from "@polyglot/core";
-import { describe, expect, it } from "vitest";
-import { mockPaymentAdapter, purchasePaymentPort, renewalPaymentPort } from "./payment.js";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { createSalesFollowUp, mockPaymentAdapter, purchasePaymentPort, renewalPaymentPort } from "./payment.js";
 
 const SUBSCRIPTION: RenewableSubscription = {
   id: 1,
@@ -35,6 +35,22 @@ describe("purchasePaymentPort", () => {
     "enabled",
   ])("keeps buying closed for MOCK_PAYMENTS=%j", (value) => {
     expect(purchasePaymentPort(value)).toBeUndefined();
+  });
+});
+
+describe("createSalesFollowUp", () => {
+  it("runs twice an hour at most, however often it is called, and survives a failure", async () => {
+    vi.useFakeTimers({ now: NOW });
+    onTestFinished(() => void vi.useRealTimers());
+    const finishOpenWork = vi.fn(async () => {}).mockRejectedValueOnce(new Error("database is down"));
+    const followUp = createSalesFollowUp({ finishOpenWork });
+
+    await followUp();
+    await followUp();
+    expect(finishOpenWork).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(30 * 60 * 1000);
+    await followUp();
+    expect(finishOpenWork).toHaveBeenCalledTimes(2);
   });
 });
 

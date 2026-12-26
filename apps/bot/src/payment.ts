@@ -85,10 +85,17 @@ function cardSales(
   });
 }
 
-/** Refunds the gateway did not accept and letters that did not go out, tried again whenever the database is awake. */
-export function createSalesFollowUp(env = process.env): () => Promise<void> {
-  const sales = cardSales(env, settingsAdapter);
+/** A refund can stay refused for days, until a person tops the shop's balance up: no need to ask every minute. */
+const FOLLOW_UP_EVERY_MS = 30 * 60 * 1000;
+
+/** Refunds the gateway did not accept and letters that did not go out, tried again while the database is awake. */
+export function createSalesFollowUp(
+  sales: Pick<HostedSales, "finishOpenWork"> | null = cardSales(process.env, settingsAdapter),
+): () => Promise<void> {
+  let nextAt = 0;
   return async () => {
+    if (Date.now() < nextAt) return;
+    nextAt = Date.now() + FOLLOW_UP_EVERY_MS;
     try {
       await sales?.finishOpenWork();
     } catch (error) {
