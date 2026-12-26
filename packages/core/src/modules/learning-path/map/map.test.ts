@@ -4,7 +4,8 @@
  * 2. A skill is stored by its id, so the id names its level and stage and stands where it says.
  * 3. Every scene has all its texts in every language it is written in, short enough for a phone.
  * 4. An interface language without texts of its own reads English.
- * 5. What was ticked while a level was four broad steps still counts, and an unknown id is passed over.
+ * 5. What an aim has the learner ask or find out, the character's brief holds back in so many words.
+ * 6. What was ticked while a level was four broad steps still counts, and an unknown id is passed over.
  */
 import { describe, expect, it } from "vitest";
 import { CEFR_LEVELS } from "../../../shared/cefr.js";
@@ -48,6 +49,19 @@ describe("the map of skills", () => {
         expect(/[а-яё]/i.test(title + scene + aims.join("")), `${id} ${lang}`).toBe(lang === "ru");
       }
     }
+  });
+
+  it("holds back what the learner is to ask", () => {
+    // "Ask them to repeat" and "ask for the bill" are requests: there is nothing to give away.
+    const asks = /^(Ask (about|how|what|when|where|whether|the price)|Find out)|and ask theirs/;
+    const givesAway = PATH_SKILL_IDS.flatMap((id) => {
+      const { skill } = findSkill(id) ?? {};
+      const asked = skill?.text.en.aims.filter((aim) => asks.test(aim)) ?? [];
+      return asked.length > 0 && !/\b(only (when|if|once)|until asked|does not bring)\b/.test(skill?.partner ?? "")
+        ? [`${id}: ${asked.join("; ")}`]
+        : [];
+    });
+    expect(givesAway).toEqual([]);
   });
 
   it("reads English where a language has no texts", () => {

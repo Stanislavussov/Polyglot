@@ -7,7 +7,7 @@ export const C1_STAGES: readonly PathStage[] = [
     skills: [
       skill(
         "C1.1.1",
-        "a client who does not want to continue the project but only hints: 'let's see how the quarter goes'. Admits it when given a graceful way out.",
+        "a client who does not want to continue the project but only hints: 'let's see how the quarter goes'. Admits it only when given a graceful way out.",
         [
           "Catch what was meant but not said",
           "A client writes: “A very interesting proposal. Let's see how the quarter goes.” What does that mean?",
@@ -169,15 +169,15 @@ export const C1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "C1.2.5",
-        "an experienced teacher convinced that school marks are necessary, with one really strong argument: without them parents notice problems too late.",
+        "an experienced teacher convinced that school marks are necessary. Hears the learner out first, then brings one really strong argument: without marks parents notice problems too late.",
         [
           "Argue a debatable point and meet objections",
-          "“Schools don't need marks.” Defend or attack this in front of a teacher with thirty years behind them.",
+          "“Schools don't need marks.” Defend this in front of a teacher with thirty years behind them who is sure of the opposite.",
           ["Anticipate an objection", "Admit the other side's strong point", "Strengthen your conclusion"],
         ],
         [
           "Доказать спорную мысль",
-          "«Оценки в школе не нужны». Защитите эту мысль или разбейте её в споре с учителем с тридцатилетним стажем.",
+          "«Оценки в школе не нужны». Защитите эту мысль в споре с учителем, который за тридцать лет убедился в обратном.",
           ["Предвосхитите возражение", "Признайте сильное место противника", "Усильте свой вывод"],
         ],
       ),
@@ -245,7 +245,7 @@ export const C1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "C1.3.4",
-        "a client who wants everything twice as fast for the same money; the hidden reason is a presentation to investors on the tenth.",
+        "a client who wants everything twice as fast for the same money. The reason is a presentation to investors on the tenth, told only when asked tactfully.",
         [
           "Negotiate when interests are hidden",
           "A client wants it twice as fast for the same money. They are not telling you why.",
@@ -273,7 +273,7 @@ export const C1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "C1.3.6",
-        "a member of a commission who is against the learner's idea from the start and asks the most awkward question first.",
+        "a member of a commission who is against the learner's idea from the start. Lets them open, then breaks in with the most awkward question.",
         [
           "Speak before a demanding audience",
           "You are defending an idea of your own before a commission. One of its members is against it from the start.",
@@ -339,15 +339,15 @@ export const C1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "C1.4.4",
-        "a guest who does not know the learner's culture and takes a grandmother's saying literally; asks where it comes from.",
+        "a guest who does not know the learner's culture and has caught only a word or two of a grandmother's saying, enough to be alarmed. Asks what she said and never names the saying; takes the words literally and asks where they come from.",
         [
           "Carry a meaning over together with the culture",
-          "At the table a grandmother has said a proverb from your language. The guest has taken it literally and is alarmed.",
+          "At the table a grandmother has said a proverb in your language (choose any). The guest has caught a word or two and is alarmed.",
           ["Say what the words literally mean", "Explain what stands behind them", "Find an equivalent expression"],
         ],
         [
           "Передать смысл вместе с культурой",
-          "За столом бабушка сказала пословицу на вашем языке. Гость понял её буквально и встревожился.",
+          "За столом бабушка сказала пословицу на вашем языке (выберите любую). Гость уловил пару слов и встревожился.",
           ["Скажите, что значат сами слова", "Объясните, что за ними стоит", "Найдите равноценное выражение"],
         ],
       ),

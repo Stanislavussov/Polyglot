@@ -7,6 +7,8 @@
  * 5. An empty reply is a failure, not a turn.
  *    The learner's topic colours the details and changes neither the situation nor the aims.
  * 6. A line in another language is not corrected: how to say it comes back as the first phrase to say.
+ * 7. The character leaves the aims to the learner: told "ask their name", they must not have heard it already.
+ * 8. The character is the person the learner reads about, in the learner's language too.
  */
 import { describe, expect, it } from "vitest";
 import type { GenerateObjectFn } from "../../ports/ai.port.js";
@@ -43,6 +45,21 @@ describe("the prompt", () => {
     expect(prompt).not.toContain("open it with your first line");
     expect(buildScenePrompt({ ...input, lines: [] })).toContain("open it with your first line");
   });
+});
+
+it("leaves to the learner what they are to ask and suggest", () => {
+  const prompt = buildScenePrompt(input);
+  expect(prompt).toContain("Never do an open aim for the learner");
+  expect(prompt).toContain("Never a question your lines have already answered");
+});
+
+it("plays the person the learner reads about in their own language", () => {
+  const { ru } = found.skill.text;
+  expect(buildScenePrompt(input)).toContain("The learner reads it in Russian");
+  expect(buildScenePrompt(input)).toContain(ru.scene);
+  // German has no texts of its own: its reader sees the English ones, already in the prompt.
+  for (const interfaceLang of ["en", "de"])
+    expect(buildScenePrompt({ ...input, interfaceLang })).not.toContain("The learner reads it in");
 });
 
 it("takes the details from what the learner likes", () => {

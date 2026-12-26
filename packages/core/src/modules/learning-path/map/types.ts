@@ -17,7 +17,10 @@ export interface SkillText {
 export interface PathSkill {
   /** `B2.2.1`: stored with a learner, so never renumbered or given to another skill. */
   id: string;
-  /** For the model only: who it plays, what it knows and what it holds back. */
+  /**
+   * For the model only: who it plays, what it knows and what it holds back. Whatever an aim has the learner ask, find
+   * out or suggest is held back here in so many words: told "called Alex", the model said so before it could be asked.
+   */
   partner: string;
   text: Readonly<Record<SkillTextLang, SkillText>>;
 }

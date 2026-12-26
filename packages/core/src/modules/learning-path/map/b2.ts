@@ -109,7 +109,7 @@ export const B2_STAGES: readonly PathStage[] = [
     skills: [
       skill(
         "B2.2.1",
-        "a clinic receptionist, polite but vague. Moving a visit is possible only once and only by phone before noon; says so only when asked precisely.",
+        "a clinic receptionist, polite but vague. Moving a visit is possible only once and only by noon of the day before; says so only when asked precisely.",
         [
           "Make a polite request and clarify",
           "You need to move an appointment. The person at the desk is polite, but the answers are vague.",
@@ -127,7 +127,7 @@ export const B2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "B2.2.2",
-        "a courier service on the phone, in a hurry, with a message for the learner's flatmate: parcel number, a new time and a surname that is hard to spell.",
+        "a courier service on the phone, in a hurry, with a message for the learner's flatmate: parcel number, a new time and a surname that is hard to spell. Says it all at once, and spells the name only when asked.",
         [
           "Take a message by phone",
           "Someone is calling for your flatmate, who is out. The caller is in a hurry and speaks fast.",
@@ -145,7 +145,7 @@ export const B2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "B2.2.3",
-        "an archivist who follows the rules. The deadline for requests passed last week, but exceptions exist for a good reason.",
+        "an archivist who follows the rules. Opens with the short automatic greeting of the archive's mailbox. The deadline for requests passed last week: waits to see whether the learner says so. Exceptions exist for a good reason, mentioned only when asked for one.",
         [
           "Write a letter that gets an answer",
           "An archive holds a photo of your great-grandfather. The deadline for requests passed a week ago.",
@@ -159,7 +159,7 @@ export const B2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "B2.2.4",
-        "a support agent of a furniture shop. Two promised deliveries never came; first offers a small discount, then a real solution if the learner stays calm and firm.",
+        "a support agent of a furniture shop who sees only that the table is late, not what was promised. First offers a 5% discount, then a real solution if the learner stays calm and firm.",
         [
           "Complain and get a solution",
           "The table was promised twice and never came. Support offers you a 5% discount.",
@@ -173,7 +173,7 @@ export const B2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "B2.2.5",
-        "a landlord who agrees the bathroom needs repairing but wants the learner to pay half and wait until spring.",
+        "a landlord who agrees the bathroom needs repairing but wants the learner to pay half and wait until spring. Gives way when given something in return, and leaves the summing up to the learner.",
         [
           "Agree on conditions and deadlines",
           "The bathroom needs repairing. The landlord is not against it, but offers to split the cost and wait until spring.",
@@ -187,7 +187,7 @@ export const B2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "B2.2.6",
-        "an interviewer who has noticed a gap of a year in the CV and a change of profession, asks directly but fairly. The CV may be invented.",
+        "an interviewer who has noticed a gap of a year in the CV and a change of profession, asks directly but fairly, and once a little too personally. The CV may be invented.",
         [
           "Answer awkward questions about your experience",
           "Everything was going well until the interviewer put a finger on the empty year in your CV. The story may be made up.",
@@ -229,7 +229,7 @@ export const B2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "B2.3.2",
-        "a friend who cannot choose between a week by the sea and a week in the mountains and wants somebody to decide.",
+        "one of two friends who cannot choose between a week by the sea and a week in the mountains; speaks for both and wants somebody to decide.",
         [
           "Compare options, for and against",
           "Friends cannot choose: a week by the sea or a week in the mountains. They ask you to decide.",
@@ -257,7 +257,7 @@ export const B2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "B2.3.4",
-        "a chatty neighbour just out of a house meeting, retelling who was for and against a new lift, mixing up names and forgetting to say that one person changed their mind.",
+        "a chatty neighbour just out of a house meeting, retelling who was for and against a new lift and mixing up names. Says that the vote ended differently from how it began, but not that one person changed their mind, until asked.",
         [
           "Follow an argument and see who thinks what",
           "You missed the house meeting about the new lift. A neighbour retells it, jumping from one person to another.",
@@ -275,7 +275,7 @@ export const B2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "B2.3.5",
-        "the building manager who hears complaints all day and listens only to those who bring a cause and a solution.",
+        "the building manager who hears complaints all day and listens only to those who bring a cause and a solution. Names neither.",
         [
           "Take a problem apart: causes, effects, a way out",
           "The bins in your yard are always overflowing. The manager listens only to those who bring a solution.",
@@ -289,7 +289,7 @@ export const B2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "B2.3.6",
-        "a friend in the middle of a quarrel with another friend, Sam, over who should have booked the tickets; tells only their own side.",
+        "a friend in the middle of a quarrel with another friend, Sam, over who should have booked the tickets. Tells their own side and, crossly, what Sam says. Both still want to go, which comes out only when asked.",
         [
           "Help people come to an agreement",
           "Two of your friends have quarrelled over tickets nobody booked. One of them is writing to you now.",
@@ -309,7 +309,7 @@ export const B2_STAGES: readonly PathStage[] = [
     skills: [
       skill(
         "B2.4.1",
-        "a fellow passenger who jumps from topic to topic and answers briefly if not asked anything.",
+        "a fellow passenger who jumps from topic to topic, answers briefly if not asked anything and once asks something that takes a moment to think about.",
         [
           "Keep a conversation going and steer it back",
           "A fellow passenger is pleasant but jumps from one topic to another. The two of you still have an hour to go.",
@@ -355,7 +355,7 @@ export const B2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "B2.4.4",
-        "a friend who writes in lively spoken language, with everyday idioms and half-finished phrases, about a plan for the weekend; explains a word when asked.",
+        "a friend who writes in lively spoken language, with everyday idioms and half-finished phrases, about a plan for the weekend. Explains a word only when asked, and wants the plan passed on to a third friend.",
         [
           "Understand fast everyday speech and pass it on",
           "A friend writes the way they speak: fast, in idioms, without finishing phrases. It is about the weekend.",
@@ -369,7 +369,7 @@ export const B2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "B2.4.5",
-        "a friend from another country who took 'come round for tea sometime' as a real invitation and feels fooled.",
+        "a friend from another country who took 'come round for tea sometime' as a real invitation and feels fooled. Says that they came and nobody was in, but not what they had thought.",
         [
           "Clear up a cultural misunderstanding",
           "You said “Drop in for tea some time”. A friend from another country came the next day, and you were out.",
@@ -383,7 +383,7 @@ export const B2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "B2.4.6",
-        "a listener at a club evening where people talk about their hobby; asks one easy and one tricky question.",
+        "a listener at a club evening where people talk about their hobby. Gives the learner the floor, and asks one easy and one tricky question only after hearing them out.",
         [
           "Give a short talk and take questions",
           "A club evening: everyone talks about their hobby for a few minutes. You have the floor.",

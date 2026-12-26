@@ -8,6 +8,7 @@ import type { CefrLevel } from "../../shared/cefr.js";
 import { NOT_A_MISTAKE_RULE } from "../grammar-check/not-a-mistake.prompt.js";
 import { getLanguageName } from "../i18n/language-registry.js";
 import { topicBrief } from "../learning-topics/learning-topics.js";
+import { skillTextLang } from "./map/map.js";
 import { type PathSkill, SKILL_AIM_COUNT } from "./map/types.js";
 
 export interface SceneLine {
@@ -83,6 +84,12 @@ export function buildScenePrompt({ skill, level, lang, interfaceLang, lines, don
   const language = getLanguageName(lang);
   const own = getLanguageName(interfaceLang);
   const { scene, aims } = skill.text.en;
+  const read = skill.text[skillTextLang(interfaceLang)];
+  // English says "a friend" where the learner reads «подруга», and the character then spoke of himself as a man.
+  const asRead =
+    read === skill.text.en
+      ? ""
+      : `\nThe learner reads it in ${own}, and you are of the gender it gives you: ${read.scene}`;
   const transcript = lines
     .map(({ role, content }) => `${role === "user" ? "LEARNER" : "YOU"}: ${JSON.stringify(content)}`)
     .join("\n");
@@ -96,7 +103,7 @@ export function buildScenePrompt({ skill, level, lang, interfaceLang, lines, don
   return `You play a character in a short scene, so that a learner can practise ${language} at CEFR level ${level}.
 
 You are: ${skill.partner}
-The scene, as told to the learner: ${scene}
+The scene, as told to the learner: ${scene}${asRead}
 The learner has three aims:
 ${aims.map((aim, index) => `${index + 1}. ${aim}`).join("\n")}
 ${progress}${interest}
@@ -105,18 +112,19 @@ reply:
 - Always in ${language}, whatever is quoted in English above. ${HOW_TO_SPEAK[level]}
 - Stay in character and in the scene. Never name the aims, teach, praise or correct.
 - Move the scene on with every line, and never ask again what you have asked. Bring it to the point where an aim still open is the natural next thing to say: when only a goodbye is left, you have to go.
+- Never do an open aim for the learner. What they are to ask or find out, you do not tell before they ask, not even in passing: your name, a price, a time, how you feel. What they are to suggest, admit, check or sum up, you do not say first. Give them a reason to say it, and answer in full once they have.
 - React to what the learner really said. If you did not understand it, or it is not in ${language}, say so in character.
 - Once all three aims are done, end the scene naturally.
 - ${lines.length === 0 ? "The scene has not begun: open it with your first line." : "Answer the learner's last message."}
 
-aims: exactly three items. An aim is done only by the learner's own lines in ${language}, never by yours. Form does not matter here: broken language that does the job counts. Aims may be done in any order, and one line may do several.
+aims: exactly three items. An aim is done only by the learner's own lines in ${language}, never by yours. Form does not matter here: broken language that does the job counts. Aims may be done in any order, and one line may do several. An aim with two parts is done when both are. If a line of yours has already told what an aim asks for, the learner need not ask it: the rest of the aim, or their answer to that line, is enough.
 
 inOwnWords: null when the learner's last message is in ${language}, even in broken ${language}.
 
 better: read the learner's last message word by word: verb forms, word order, how a verb joins the next one, words that do not exist or do not go together. "say" keeps the learner's meaning and mends only the form; it never answers, adds or changes what was said. Ignore punctuation, capital letters and missing accents. null when the message is correct.
 ${NOT_A_MISTAKE_RULE}
 
-hints: two short, different phrases in ${language} at level ${level} that the learner could say next to get an aim done that is still open. Write "…" in place of a name or a fact only the learner knows.
+hints: two short, different phrases in ${language} at level ${level} that the learner could say next to get an aim done that is still open. Never a question your lines have already answered. Write "…" in place of a name or a fact only the learner knows.
 
 words: two or three words or short set phrases from your reply or the hints that are useful at level ${level}, in dictionary form. Never a whole sentence, a name or a number.
 

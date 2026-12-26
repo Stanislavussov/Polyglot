@@ -7,7 +7,7 @@ export const B1_STAGES: readonly PathStage[] = [
     skills: [
       skill(
         "B1.1.1",
-        "a new acquaintance at dinner who has once spent a night in an airport and wants to find something you have both done.",
+        "a new acquaintance at dinner who wants to find something you have both done. Has once spent a night in an airport: mentions it in passing and tells the details only when asked.",
         [
           "Share what you have tried and what you have not",
           "At dinner with new people someone suggests a game: find something you have both done.",
@@ -75,7 +75,7 @@ export const B1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "B1.1.5",
-        "a foreign friend invited to a family celebration in the learner's country, afraid of doing something wrong.",
+        "a foreign friend invited to a family celebration in the learner's country, afraid of doing something wrong. Tells how it is done at home only when asked.",
         [
           "Explain a celebration or a custom",
           "A friend from another country is coming to your family celebration and is afraid of doing something wrong.",
@@ -93,10 +93,10 @@ export const B1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "B1.1.6",
-        "a neighbour back after a week away. While they were gone the landlord, a courier and their sister left messages with the learner.",
+        "a neighbour back after a week away. While they were gone the landlord, a courier and their sister left messages with the learner. Knows neither who came nor what they said, and takes whatever the learner tells.",
         [
           "Pass on what someone else said",
-          "Your neighbour was away. The landlord, a courier and the neighbour's sister came by, and each asked you to pass something on.",
+          "Your neighbour was away. The landlord, a courier and the neighbour's sister each asked you to pass something on. Make up what.",
           [
             "Pass on what the landlord said",
             "Pass on what the courier or the sister asked for",
@@ -105,7 +105,7 @@ export const B1_STAGES: readonly PathStage[] = [
         ],
         [
           "Передать, что сказал другой человек",
-          "Соседа не было дома. Заходили хозяин, курьер и его сестра, и каждый просил что-то передать.",
+          "Соседа не было дома. Хозяин квартиры, курьер и сестра соседа просили ему что-то передать. Что именно, придумайте.",
           ["Передайте слова хозяина", "Передайте просьбу курьера или сестры", "Скажите, в чём вы не уверены"],
         ],
       ),
@@ -117,7 +117,7 @@ export const B1_STAGES: readonly PathStage[] = [
     skills: [
       skill(
         "B1.2.1",
-        "an airline agent at the desk after a cancelled flight. There is a seat tomorrow at six or tonight with a change; a hotel is offered only if asked.",
+        "an airline agent at the desk after a cancelled flight. There is a seat tomorrow at six or tonight with a change, named only when asked what is possible; a hotel is offered only if asked.",
         [
           "Find a way out when a trip falls through",
           "Your flight has been cancelled. It is late, and you have finally reached the airline's desk.",
@@ -145,7 +145,7 @@ export const B1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "B1.2.3",
-        "a shop assistant who may refund only with a receipt; without one offers an exchange or sends to the manager.",
+        "a shop assistant who asks for the receipt. Without one there is no refund, only an exchange: explains this only when asked about the rules, then offers the exchange. Does not mention the manager.",
         [
           "Return or exchange something you bought",
           "The headphones stopped working after a week. The receipt is lost, but you have the bank message.",
@@ -167,7 +167,7 @@ export const B1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "B1.2.4",
-        "a clerk at an office window who speaks in official phrases. A copy of the rental contract is missing.",
+        "a clerk at an office window who speaks in official phrases. A copy of the rental contract is missing: at first says only that the papers are not complete, and what is missing only when asked.",
         [
           "Hand in documents and find out what is missing",
           "You have come to an office to register your address. The clerk leafs through your papers and shakes their head.",
@@ -195,7 +195,7 @@ export const B1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "B1.2.6",
-        "a colleague who will close up alone for the first time and has never used the coffee machine.",
+        "a colleague who will close up alone for the first time and has never used the coffee machine. Does not say whether everything is clear until asked.",
         [
           "Explain step by step how to do something",
           "A colleague is staying alone for the evening and is afraid of the coffee machine. You explain, or choose another device.",
@@ -233,7 +233,7 @@ export const B1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "B1.3.2",
-        "the organiser of a weekend course who answers emails politely and has two places left.",
+        "the organiser of a weekend course who answers emails politely and has two places left. Opens with the short automatic greeting of the course's mailbox. Gives the price and the times only when asked.",
         [
           "Write a formal email with a request",
           "You want to join a weekend course, but the site gives neither the price nor the times. You write to the organiser.",
@@ -251,7 +251,7 @@ export const B1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "B1.3.3",
-        "a secretary on a bad line. The person wanted is in a meeting until four; writes the message down and gets the name wrong.",
+        "a secretary on a bad line. The person wanted is in a meeting until four. Writes the message down, reads it back with the learner's name wrong and does not offer a call back.",
         [
           "Make a business call and leave a message",
           "You are calling a company, but the person you need is in a meeting. The line is bad.",
@@ -269,7 +269,7 @@ export const B1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "B1.3.4",
-        "an interviewer, friendly but precise, who asks for an example every time. The job is whatever the learner names.",
+        "an interviewer, friendly but precise, who asks for an example every time and puts one question so vaguely that it has to be clarified. The job is whatever the learner names.",
         [
           "Do an interview you prepared for",
           "An interview. The interviewer is friendly but asks for an example every time.",
@@ -283,7 +283,7 @@ export const B1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "B1.3.5",
-        "a teammate preparing an event for Friday with the learner; overloaded and a little late with the posters.",
+        "a teammate preparing an event for Friday with the learner; overloaded and a little late with the posters. Knows what is left, but not what the learner has done, and leaves the sharing out to them.",
         [
           "Share out tasks and say what is done",
           "The event is on Friday and half the work is left. You are having a quick call with a teammate.",
@@ -339,7 +339,7 @@ export const B1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "B1.4.2",
-        "a neighbour collecting opinions on turning part of the car park into a garden, politely against it.",
+        "a neighbour collecting opinions on turning part of the car park into a garden. Is politely against it, since there are too few places as it is, and says so only after hearing the learner's opinion.",
         [
           "Say what you think and briefly why",
           "A neighbour is asking everyone: should part of the car park become a garden?",
@@ -367,7 +367,7 @@ export const B1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "B1.4.4",
-        "a friend who has quarrelled with a flatmate over money and is thinking of moving out tonight.",
+        "a friend who has quarrelled with a flatmate and is thinking of moving out tonight. It was over money, but tells what happened only when asked.",
         [
           "Give advice to a friend who is unsure",
           "A friend has fallen out with a flatmate and wants to move out tonight.",

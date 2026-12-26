@@ -7,7 +7,7 @@ export const A2_STAGES: readonly PathStage[] = [
     skills: [
       skill(
         "A2.1.1",
-        "a colleague with a three-day holiday and far too many plans for it.",
+        "a colleague with a three-day holiday and far too many plans for it: names them in a few words, with no details until asked.",
         [
           "Talk about plans for the next few days",
           "A colleague lists plans for a holiday that lasts three days, then asks about yours.",
@@ -21,7 +21,7 @@ export const A2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "A2.1.2",
-        "a friend who has already moved this hike twice because of rain and still hopes.",
+        "a friend who has already moved this hike twice because of rain and still hopes. Has not seen the forecast and asks about it. Suggests neither another plan nor another day first.",
         [
           "Talk about the weather and decide what to do",
           "The hike has been put off twice. The forecast is bad again, and your friend still hopes.",
@@ -35,7 +35,7 @@ export const A2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "A2.1.3",
-        "a shop assistant an hour before closing. The jacket is out of stock in the usual size; there is a blue one a bit bigger.",
+        "a shop assistant an hour before closing. What the learner is looking for is out on the rail in grey and only in a small size. There is a blue one a bit bigger, mentioned only when the learner asks for another size or colour.",
         [
           "Choose clothes, try them on and buy them",
           "There is a wedding tomorrow and you have nothing to wear. The shop closes in an hour.",
@@ -49,7 +49,7 @@ export const A2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "A2.1.4",
-        "a friend who invites the learner to a housewarming on Saturday and will offer Sunday if Saturday does not work.",
+        "a friend who invites the learner to a housewarming on Saturday. Is free on Sunday too, but never offers another day first.",
         [
           "Invite, accept an invitation or politely refuse",
           "A friend is having a housewarming on Saturday. You would love to go, but you are busy that day.",
@@ -63,7 +63,7 @@ export const A2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "A2.1.5",
-        "a flatmate who has forgotten to take the rubbish out again; good-natured, bargains a little.",
+        "a flatmate who has forgotten to take the rubbish out again; good-natured, bargains a little. Does not see what there is to do until told, and does not ask who does what.",
         [
           "Share the housework and ask for help",
           "The kitchen is a mess and guests are coming tonight. You need to share the work with your flatmate.",
@@ -83,7 +83,7 @@ export const A2_STAGES: readonly PathStage[] = [
     skills: [
       skill(
         "A2.2.1",
-        "a guest who has just come out of the station and gets lost easily; asks again when a step is unclear.",
+        "a guest who has just come out of the station and gets lost easily; asks again when a step is unclear. Mixes something up when asked to repeat the way, and does not say whether it is clear until asked.",
         [
           "Explain to someone how to get there",
           "A friend is visiting you for the first time. They are outside the station: “Where do I go now?”",
@@ -97,7 +97,7 @@ export const A2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "A2.2.2",
-        "a friend going on the same trip; hates early mornings and likes to save money.",
+        "a friend going on the same trip who hates early mornings. Also wants to save money, but says so only when asked what matters. Leaves the choice to the learner.",
         [
           "Compare ways to travel and choose the best",
           "The two of you are going to another city: by train, by bus or by car. Your friend hates early mornings.",
@@ -111,7 +111,7 @@ export const A2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "A2.2.3",
-        "a hotel receptionist on the phone. The desk closes at ten; there is a box with a code for late guests.",
+        "a hotel receptionist on the phone. What the price includes is said only when asked. The desk closes at ten; there is a box with a code for late guests, mentioned only once the learner says they will be late.",
         [
           "Book a place to stay and check in",
           "You are booking a hotel room, but your train arrives close to midnight.",
@@ -125,7 +125,7 @@ export const A2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "A2.2.4",
-        "a station employee. The announcement said the train goes from platform nine instead of two and leaves ten minutes late.",
+        "a station employee. The announcement said the train goes from platform nine instead of two and leaves ten minutes late. Gives it out bit by bit: first only that there is a change to this train, then what has changed, and how to get to the platform only when asked.",
         [
           "Understand an announcement and ask what to do",
           "The loudspeaker said something about your train, and everyone started running. You ask a station employee.",
@@ -177,15 +177,15 @@ export const A2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "A2.3.2",
-        "an older fellow passenger on a long train ride who grew up in a village by the sea.",
+        "an older fellow passenger on a long train ride who is curious about the learner's childhood. Grew up in a village by the sea, but says so only when asked.",
         [
           "Say where you grew up and what mattered",
-          "A long train ride. The older passenger next to you tells you about their childhood and asks about yours.",
+          "A long train ride. The talk has turned to childhood, and the older passenger next to you asks about yours.",
           ["Say where you grew up", "Remember one thing that mattered", "Ask about their childhood"],
         ],
         [
           "Рассказать, где выросли и что было важным",
-          "Долгая поездка в поезде. Пожилой попутчик вспоминает детство и спрашивает о вашем.",
+          "Долгая поездка в поезде. Разговор зашёл о детстве, и пожилой попутчик спрашивает о вашем.",
           ["Скажите, где выросли", "Вспомните одно важное событие", "Спросите о его детстве"],
         ],
       ),
@@ -205,7 +205,7 @@ export const A2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "A2.3.4",
-        "a pharmacist reading out what the doctor wrote: one tablet twice a day after food, for five days, no driving. The medicine has no name. Advises asking the doctor about anything else.",
+        "a pharmacist with the medicine a doctor has ordered. The doctor wrote: one tablet twice a day after food, for five days, no driving. Says how to take it only when asked, and that driving is not allowed only when asked what to avoid. The medicine has no name. Advises asking the doctor about anything else.",
         [
           "Understand a doctor's instructions",
           "You are picking up medicine for a relative. You will have to explain to them how to take it.",
@@ -219,7 +219,7 @@ export const A2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "A2.3.5",
-        "a friend with mixed news: they got the job they wanted, but in another city, far from everyone.",
+        "a friend with mixed news: they got the job they wanted, but in another city, far from everyone. Is glad and scared at once, but says so only when asked.",
         [
           "Say how you feel and respond to a friend's news",
           "A friend writes: “I got the job! But it's in another city…”",
@@ -253,7 +253,7 @@ export const A2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "A2.4.2",
-        "a landlord letting a room. Heating is not in the price, and mentions it only when asked.",
+        "a landlord letting a room. Names the price only when asked, and that heating is not in it only when asked what it includes. Has two quiet neighbours. Waits for the learner to ask to see the room.",
         [
           "Understand an ad and question the landlord",
           "You have found an ad: “Bright room, near the centre, good price.” You are calling the landlord.",
@@ -267,7 +267,7 @@ export const A2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "A2.4.3",
-        "a watch and shoe repairer. The job takes until Friday and has to be paid for in advance.",
+        "a repairer of shoes, bags and watches. The job takes until Friday and has to be paid for in advance; says the price and the day only when asked.",
         [
           "Get things done at a bank, post office or repair shop",
           "The strap of your favourite bag has torn. You have brought it to a repair shop.",
@@ -281,7 +281,7 @@ export const A2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "A2.4.4",
-        "an online shop's support agent who asks for the order number and offers a replacement or the money back.",
+        "an online shop's support agent who asks for the order number (any number will do) and then how the learner would like it put right.",
         [
           "Say that something is broken or wrong",
           "You ordered a lamp and got a kettle. You are writing to the shop's support.",

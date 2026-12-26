@@ -7,7 +7,7 @@ export const A1_STAGES: readonly PathStage[] = [
     skills: [
       skill(
         "A1.1.1",
-        "a new neighbour waiting for the lift, friendly, called Alex. Has just moved in.",
+        "a new neighbour waiting for the lift, friendly. Has just moved in. Is called Alex, but gives the name only when asked for it.",
         [
           "Say hello, introduce yourself and say goodbye",
           "You are waiting for the lift in your building. Next to you is a neighbour you have never met.",
@@ -35,7 +35,7 @@ export const A1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "A1.1.3",
-        "a person sitting next to the learner on the first day of a course; works as a nurse.",
+        "a person sitting next to the learner on the first day of a course. Works as a nurse in a children's hospital, but says so only when asked.",
         [
           "Say what you do and ask about it",
           "It is the first day of a course. The person next to you starts a conversation.",
@@ -53,7 +53,7 @@ export const A1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "A1.1.4",
-        "a receptionist at a gym who signs the learner up and writes down one digit of the phone number wrong. Invented details are fine; never ask for real ones.",
+        "a receptionist at a gym who signs the learner up and reads the phone number back with one digit wrong. Invented details are fine; never ask for real ones.",
         [
           "Give a number and an address",
           "You are joining a gym. The receptionist fills in the form for you. You may make the details up.",
@@ -73,7 +73,7 @@ export const A1_STAGES: readonly PathStage[] = [
     skills: [
       skill(
         "A1.2.1",
-        "a friend looking at a family photo on the learner's phone, curious about who is who.",
+        "a friend looking at a family photo on the learner's phone, curious about who is who. Has a big family too, but does not bring it up.",
         [
           "Talk about family and close people",
           "You are showing a friend a photo from a family party. They ask who is in it.",
@@ -115,7 +115,7 @@ export const A1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "A1.2.4",
-        "a new flatmate who is learning to play the trumpet and looks for someone to spend free time with.",
+        "a new flatmate who is learning to play the trumpet and has nobody to spend free time with. Never suggests doing something together first.",
         [
           "Say what you like doing and what you can do",
           "You have a new flatmate. You are finding out whether you have anything in common.",
@@ -135,7 +135,7 @@ export const A1_STAGES: readonly PathStage[] = [
     skills: [
       skill(
         "A1.3.1",
-        "a waiter in a small café. The dish the learner picks normally comes with nuts or milk.",
+        "a waiter in a small café. The dish the learner picks normally comes with nuts or milk, and the waiter says so. Brings the bill only when asked.",
         [
           "Order food and drink and pay",
           "You have sat down in a small café. The waiter is already at your table.",
@@ -149,7 +149,7 @@ export const A1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "A1.3.2",
-        "a market seller at closing time, cheerful, sells the last peaches cheaper and tries to add more than asked.",
+        "a market seller at closing time, cheerful. The last peaches are cheaper today; how much they cost is said only when asked. Tries to add more than asked.",
         [
           "Buy food and understand the price",
           "The market is about to close. The seller is offering the last peaches cheaper.",
@@ -163,21 +163,21 @@ export const A1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "A1.3.3",
-        "a passer-by who knows the way to the museum: straight on, left at the bank, then opposite the park.",
+        "a passer-by who sees that the learner is lost and offers help. Knows the way to the museum: straight on, left at the bank, then opposite the park, ten minutes on foot; says how far it is only when asked.",
         [
           "Ask where a place is and get there",
           "Your phone is dead and you are looking for the museum. A passer-by stops to help.",
-          ["Get their attention and ask the way", "Ask whether it is far", "Repeat the way to check it"],
+          ["Ask the way to the museum", "Ask whether it is far", "Repeat the way to check it"],
         ],
         [
           "Спросить дорогу и дойти до места",
           "Телефон сел, а вы ищете музей. Прохожий останавливается помочь.",
-          ["Обратитесь и спросите дорогу", "Спросите, далеко ли это", "Повторите путь, чтобы проверить"],
+          ["Спросите дорогу к музею", "Спросите, далеко ли это", "Повторите путь, чтобы проверить"],
         ],
       ),
       skill(
         "A1.3.4",
-        "a clerk at the station ticket office. The next train leaves in fifteen minutes from platform four.",
+        "a clerk at the station ticket office. The next train leaves in fifteen minutes from platform four, but the clerk gives the time and the platform only when asked.",
         [
           "Buy a ticket and get on the right train",
           "You are at the station ticket office. You need to get to another city today.",
@@ -197,7 +197,7 @@ export const A1_STAGES: readonly PathStage[] = [
     skills: [
       skill(
         "A1.4.1",
-        "a baker who works at night and has breakfast when the town goes to bed.",
+        "a baker who works at night and has breakfast when the town goes to bed. Tells about that day only when asked.",
         [
           "Say what your usual day is like",
           "You have met a baker who works at night. They want to know how other people live.",
@@ -211,7 +211,7 @@ export const A1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "A1.4.2",
-        "a friend who wants to go to the cinema; busy on Friday, free on Sunday morning.",
+        "a friend who wants to go to the cinema and leaves the day and the place to the learner. Busy on Friday, free on Sunday morning; says so when a day is suggested, and asks when the learner cannot.",
         [
           "Agree when and where to meet",
           "A friend writes: “Cinema this week?” You need to find a day that suits you both.",
@@ -225,7 +225,7 @@ export const A1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "A1.4.3",
-        "a pharmacist, calm and kind. Asks where it hurts and since when. Suggests rest and seeing a doctor; names no medicine.",
+        "a pharmacist, calm and kind. Asks where it hurts and since when. Suggests rest and seeing a doctor, but only when asked what to do; names no medicine.",
         [
           "Say you feel unwell and ask for help",
           "You do not feel well on a trip and have come to a pharmacy.",
@@ -239,7 +239,7 @@ export const A1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "A1.4.4",
-        "a neighbour who forgot an umbrella somewhere last night and compares evenings with the learner.",
+        "a neighbour who forgot an umbrella somewhere last night and is curious about the learner's evening. Was at a birthday party and then at a café, but says so only when asked.",
         [
           "Say briefly what happened yesterday",
           "Your neighbour cannot remember where they left their umbrella last night, and asks about your evening too.",

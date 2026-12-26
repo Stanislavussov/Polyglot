@@ -22,7 +22,7 @@ export const C2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "C2.1.2",
-        "a busy minister's assistant who needs a complex report in three sentences and checks every nuance.",
+        "a busy minister's assistant who needs a complex report in three sentences and checks every nuance. Reads it back with one nuance wrong.",
         [
           "Retell something complex briefly and exactly",
           "You have read a complex report on a topic you know. The assistant will pass on exactly three sentences.",
@@ -54,7 +54,7 @@ export const C2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "C2.1.4",
-        "an old fisherman who speaks in a regional, colloquial way, with sayings and understatement; amused by the learner and explains if asked nicely.",
+        "an old fisherman who speaks in a regional, colloquial way, with sayings and understatement; amused by the learner and explains if asked nicely. Hides one piece of real advice in a saying, and says it plainly only when asked.",
         [
           "Understand regional and colloquial speech",
           "A harbour far from the big cities. An old fisherman talks the way people talk only here, and seems to be teasing you.",
