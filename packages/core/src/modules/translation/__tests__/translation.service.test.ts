@@ -49,7 +49,6 @@ function makeValidResult(overrides?: Partial<TranslationResult>): TranslationRes
         expressionType: null,
         equivalentNote: null,
         alternatives: null,
-        connotationWarning: null,
       },
     },
   };
@@ -189,7 +188,6 @@ describe("translate", () => {
           expressionType: null,
           equivalentNote: null,
           alternatives: null,
-          connotationWarning: null,
         },
         de: {
           text: "hello",
@@ -198,7 +196,6 @@ describe("translate", () => {
           expressionType: null,
           equivalentNote: null,
           alternatives: null,
-          connotationWarning: null,
         },
       },
     });
@@ -209,7 +206,6 @@ describe("translate", () => {
       expressionType: null,
       equivalentNote: null,
       alternatives: null,
-      connotationWarning: null,
     };
     const { metadata, langBlocks } = splitForMock(initialResult);
 
@@ -856,7 +852,6 @@ describe("translate", () => {
           equivalentNote: null,
           usageNote: null,
           alternatives: null,
-          connotationWarning: null,
         },
       },
     };
@@ -897,7 +892,6 @@ describe("translate", () => {
           equivalentNote: null,
           usageNote: null,
           alternatives: null,
-          connotationWarning: null,
         },
       },
     };
@@ -1014,7 +1008,6 @@ describe("translate", () => {
       expressionType: null,
       equivalentNote: null,
       alternatives: null,
-      connotationWarning: null,
     };
 
     it("accepts a word whose ONLY issue is the single-word first-example mismatch, without repair or judge", async () => {
@@ -1141,7 +1134,6 @@ describe("translate", () => {
             equivalentNote: null,
             usageNote: "Нейтральный вариант для постепенного прекращения использования.",
             alternatives: null,
-            connotationWarning: null,
           },
         },
       }),
@@ -1163,7 +1155,7 @@ describe("translate", () => {
     expect(unwrap(result).nativeMeaning).toBe("Богомол; название насекомого.");
   });
 
-  it("retries when a target block connotation warning is written in the target language", async () => {
+  it("retries when a target block's usage note is written in the target language", async () => {
     const badResult = makeValidResult({
       nativeMeaning: "Постепенно прекратить использование.",
       translations: {
@@ -1179,9 +1171,8 @@ describe("translate", () => {
           ],
           expressionType: null,
           equivalentNote: null,
-          usageNote: "Разговорный чешский вариант для неформальных ситуаций.",
           alternatives: null,
-          connotationWarning: "Výraz je velmi neformální a může znít nezdvořile.",
+          usageNote: "Výraz je velmi neformální a může znít nezdvořile.",
         },
       },
     });
@@ -1235,7 +1226,6 @@ describe("translate", () => {
           equivalentNote: null,
           usageNote: "Нейтральный чешский вариант для постепенного прекращения использования.",
           alternatives: null,
-          connotationWarning: null,
         },
         ru: {
           text: "постепенно отказаться",
@@ -1250,7 +1240,6 @@ describe("translate", () => {
           equivalentNote: null,
           usageNote: "Естественный русский вариант; обычно сочетается с указанием того, от чего отказываются.",
           alternatives: null,
-          connotationWarning: null,
         },
       },
     });
@@ -1381,7 +1370,6 @@ describe("translateOne", () => {
           expressionType: null,
           equivalentNote: null,
           alternatives: null,
-          connotationWarning: null,
         },
       },
     });
@@ -1467,7 +1455,6 @@ describe("translateBatch", () => {
           expressionType: null,
           equivalentNote: null,
           alternatives: null,
-          connotationWarning: null,
         },
       },
     });
@@ -1603,7 +1590,6 @@ describe("validation logging", () => {
           expressionType: null,
           equivalentNote: null,
           alternatives: null,
-          connotationWarning: null,
         },
       },
     });
@@ -1642,7 +1628,6 @@ describe("validation logging", () => {
           expressionType: null,
           equivalentNote: null,
           alternatives: null,
-          connotationWarning: null,
         },
       },
     });
@@ -1944,7 +1929,6 @@ describe("sense anchor", () => {
     equivalentNote: null,
     usageNote: "Разговорное слово о сильном опьянении.",
     alternatives: null,
-    connotationWarning: null,
   };
 
   function isMetadataPrompt(prompt: string): boolean {

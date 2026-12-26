@@ -31,7 +31,6 @@ const sampleOutput: TranslateOutput = {
       expressionType: "literal",
       equivalentNote: "Standard greeting",
       usageNote: "Обычное неформальное приветствие.",
-      connotationWarning: "Very informal",
     },
     de: {
       text: "hallo",
@@ -90,7 +89,6 @@ describe("toVocabularyInput", () => {
     expect(cs!.expressionType).toBe("literal");
     expect(cs!.equivalentNote).toBe("Standard greeting");
     expect(cs!.usageNote).toBe("Обычное неформальное приветствие.");
-    expect(cs!.connotationWarning).toBe("Very informal");
 
     expect(de).toBeDefined();
     expect(de!.text).toBe("hallo");
@@ -226,7 +224,6 @@ describe("toVocabularyInput", () => {
     const cs = result.translations[0]!;
     expect(cs.expressionType).toBeUndefined();
     expect(cs.equivalentNote).toBeUndefined();
-    expect(cs.connotationWarning).toBeUndefined();
     expect(cs.details.alternatives).toBeUndefined();
   });
   // Task 70 — the unverified flag flows through to persistence input.

@@ -32,7 +32,6 @@ function translation(targetLangId: number, text: string): VocabularyTranslation 
     expressionType: null,
     equivalentNote: null,
     usageNote: null,
-    connotationWarning: null,
     details: null,
     srsEaseFactor: 2.5,
     srsInterval: 0,
@@ -74,7 +73,7 @@ function renderedLanguageOrder(html: string): string[] {
 
 describe("renderDictionaryEntry — language order", () => {
   it("renders native first, then learning languages in the user's own order", () => {
-    const html = renderDictionaryEntry(entry(ALPHABETICAL), resolveCode, "en", ORDER);
+    const html = renderDictionaryEntry(entry(ALPHABETICAL), resolveCode, ORDER);
     expect(renderedLanguageOrder(html)).toEqual(USER_ORDER);
   });
 
@@ -87,13 +86,13 @@ describe("renderDictionaryEntry — language order", () => {
       [translation(3, "casa"), translation(1, "дом"), translation(4, "dům"), translation(2, "Haus")],
     ];
     for (const rows of permutations) {
-      expect(renderedLanguageOrder(renderDictionaryEntry(entry(rows), resolveCode, "en", ORDER))).toEqual(USER_ORDER);
+      expect(renderedLanguageOrder(renderDictionaryEntry(entry(rows), resolveCode, ORDER))).toEqual(USER_ORDER);
     }
   });
 
   it("renders a language the user no longer studies last, without dropping it", () => {
     const withDropped = [...ALPHABETICAL, translation(7, "maison")];
-    const html = renderDictionaryEntry(entry(withDropped), resolveCode, "en", ORDER);
+    const html = renderDictionaryEntry(entry(withDropped), resolveCode, ORDER);
 
     expect(html).toContain("maison");
     expect(renderedLanguageOrder(html)).toEqual(USER_ORDER);

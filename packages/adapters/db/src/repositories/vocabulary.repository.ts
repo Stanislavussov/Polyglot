@@ -27,6 +27,7 @@ import {
   desc,
   eq,
   exists,
+  getTableColumns,
   gt,
   gte,
   ilike,
@@ -77,6 +78,18 @@ export type {
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                            */
 /* ------------------------------------------------------------------ */
+
+/**
+ * The one note a translation shows. Words saved while a card had two notes keep the old warning in its own column: it is
+ * the shorter of the two and names the risk, so it wins. Every write of a new note clears it.
+ */
+const shownNote = sql<
+  string | null
+>`coalesce(nullif(${vocabularyTranslations.connotationWarning}, ''), ${vocabularyTranslations.usageNote})`;
+
+/** A translation row as the ports know it: with one note, never the old column beside it. */
+const { connotationWarning: _oldWarning, ...storedColumns } = getTableColumns(vocabularyTranslations);
+const translationColumns = { ...storedColumns, usageNote: shownNote };
 
 /**
  * Groups flat translation rows by entryId and attaches them to entries.
@@ -297,8 +310,7 @@ const srsCardColumns = {
   text: vocabularyTranslations.text,
   expressionType: vocabularyTranslations.expressionType,
   equivalentNote: vocabularyTranslations.equivalentNote,
-  usageNote: vocabularyTranslations.usageNote,
-  connotationWarning: vocabularyTranslations.connotationWarning,
+  usageNote: shownNote,
   details: vocabularyTranslations.details,
   difficulty: vocabularyEntries.difficulty,
   srsEaseFactor: vocabularyTranslations.srsEaseFactor,
@@ -385,7 +397,6 @@ export const vocabularyRepository = {
               expressionType: t.expressionType,
               equivalentNote: t.equivalentNote,
               usageNote: t.usageNote,
-              connotationWarning: t.connotationWarning,
               details: t.details,
               srsDueDate: tomorrow(),
             })),
@@ -400,13 +411,13 @@ export const vocabularyRepository = {
               expressionType: sql`excluded.expression_type`,
               equivalentNote: sql`excluded.equivalent_note`,
               usageNote: sql`excluded.usage_note`,
-              connotationWarning: sql`excluded.connotation_warning`,
+              connotationWarning: null,
               details: sql`excluded.details`,
               isActive: true,
               updatedAt: new Date(),
             },
           })
-          .returning();
+          .returning(translationColumns);
       }
 
       return { ...entry!, translations };
@@ -440,7 +451,7 @@ export const vocabularyRepository = {
 
     const entry = entries[0]!;
     const translations = await db
-      .select()
+      .select(translationColumns)
       .from(vocabularyTranslations)
       .where(and(eq(vocabularyTranslations.entryId, entry.id), eq(vocabularyTranslations.isActive, true)))
       .orderBy(asc(vocabularyTranslations.targetLangId));
@@ -484,7 +495,7 @@ export const vocabularyRepository = {
 
     const entryIds = entries.map((e) => e.id);
     const translations = await db
-      .select()
+      .select(translationColumns)
       .from(vocabularyTranslations)
       .where(and(inArray(vocabularyTranslations.entryId, entryIds), eq(vocabularyTranslations.isActive, true)))
       .orderBy(asc(vocabularyTranslations.targetLangId));
@@ -503,7 +514,7 @@ export const vocabularyRepository = {
 
     const entry = entries[0]!;
     const translations = await db
-      .select()
+      .select(translationColumns)
       .from(vocabularyTranslations)
       .where(eq(vocabularyTranslations.entryId, entry.id))
       .orderBy(asc(vocabularyTranslations.targetLangId));
@@ -532,7 +543,7 @@ export const vocabularyRepository = {
 
     const entryIds = entries.map((e) => e.id);
     const translations = await db
-      .select()
+      .select(translationColumns)
       .from(vocabularyTranslations)
       .where(and(inArray(vocabularyTranslations.entryId, entryIds), eq(vocabularyTranslations.isActive, true)))
       .orderBy(asc(vocabularyTranslations.targetLangId));
@@ -549,7 +560,7 @@ export const vocabularyRepository = {
 
     // Find translations for this target language
     const matchingTranslations = await db
-      .select()
+      .select(translationColumns)
       .from(vocabularyTranslations)
       .where(and(eq(vocabularyTranslations.targetLangId, targetLangId), eq(vocabularyTranslations.isActive, true)));
 
@@ -608,9 +619,9 @@ export const vocabularyRepository = {
     // Try update first
     const updated = await db
       .update(vocabularyTranslations)
-      .set({ ...data, updatedAt: new Date() })
+      .set({ ...data, ...(data.usageNote !== undefined && { connotationWarning: null }), updatedAt: new Date() })
       .where(and(eq(vocabularyTranslations.entryId, entryId), eq(vocabularyTranslations.targetLangId, targetLangId)))
-      .returning();
+      .returning(translationColumns);
 
     if (updated.length > 0) return updated[0]!;
 
@@ -624,11 +635,10 @@ export const vocabularyRepository = {
         expressionType: data.expressionType,
         equivalentNote: data.equivalentNote,
         usageNote: data.usageNote,
-        connotationWarning: data.connotationWarning,
         details: data.details,
         srsDueDate: tomorrow(),
       })
-      .returning();
+      .returning(translationColumns);
 
     return inserted!;
   },
@@ -650,7 +660,6 @@ export const vocabularyRepository = {
       expressionType?: string;
       equivalentNote?: string;
       usageNote?: string;
-      connotationWarning?: string;
       details: VocabTranslationDetails;
     }>,
   ): Promise<VocabularyTranslation[]> {
@@ -680,7 +689,6 @@ export const vocabularyRepository = {
             expressionType: t.expressionType,
             equivalentNote: t.equivalentNote,
             usageNote: t.usageNote,
-            connotationWarning: t.connotationWarning,
             details: t.details,
             srsDueDate: tomorrow(), // used only for brand-new rows
           })),
@@ -692,12 +700,12 @@ export const vocabularyRepository = {
             expressionType: sql`excluded.expression_type`,
             equivalentNote: sql`excluded.equivalent_note`,
             usageNote: sql`excluded.usage_note`,
-            connotationWarning: sql`excluded.connotation_warning`,
+            connotationWarning: null,
             details: sql`excluded.details`,
             updatedAt: new Date(),
           },
         })
-        .returning();
+        .returning(translationColumns);
     });
   },
 
@@ -1087,7 +1095,7 @@ export const vocabularyRepository = {
 
     const entryIds = entries.map((e) => e.id);
     const translations = await db
-      .select()
+      .select(translationColumns)
       .from(vocabularyTranslations)
       .where(and(inArray(vocabularyTranslations.entryId, entryIds), eq(vocabularyTranslations.isActive, true)))
       .orderBy(asc(vocabularyTranslations.targetLangId));

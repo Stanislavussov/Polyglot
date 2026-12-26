@@ -48,8 +48,6 @@ export interface LanguageTranslationEntry {
   equivalentNote?: string;
   /** Up to 2 alternative translation variants */
   alternatives?: TopicTranslationVariant[];
-  /** Optional warning about dangerous or misleading connotations */
-  connotationWarning?: string;
 }
 
 /**

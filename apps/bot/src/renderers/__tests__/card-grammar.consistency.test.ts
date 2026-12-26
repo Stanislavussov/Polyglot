@@ -67,7 +67,6 @@ function translationRow(targetLangId: number, text: string, over: Partial<Vocabu
     expressionType: null,
     equivalentNote: null,
     usageNote: null,
-    connotationWarning: null,
     details: null,
     srsEaseFactor: 2.5,
     srsInterval: 0,
@@ -118,7 +117,6 @@ const CARDS_CARD: CardsDeckCard = {
   expressionType: null,
   equivalentNote: null,
   usageNote: WORD.usageNote,
-  connotationWarning: null,
   details: { synonyms: [{ text: WORD.targetSynonym }], examples: [WORD.targetExample] },
   difficulty: null,
   srsEaseFactor: 2.5,
@@ -133,7 +131,7 @@ const CARDS_CARD: CardsDeckCard = {
  * on the review card too since it answers in every language the word is saved in.
  */
 const SURFACES: Array<[string, string, string]> = [
-  ["dictionary entry", renderDictionaryEntry(DICTIONARY_ENTRY, resolveCode, "ru", ORDER), "работа"],
+  ["dictionary entry", renderDictionaryEntry(DICTIONARY_ENTRY, resolveCode, ORDER), "работа"],
   ["cards back", renderFlashCardBack(DICTIONARY_ENTRY, resolveCode, 1, 3, "ru", ORDER), "работа"],
 ];
 

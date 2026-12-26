@@ -25,7 +25,6 @@ const FIELD_I18N_MAP: Record<keyof TemplateFields, I18nKey> = {
   examples: "templateFieldExamples",
   alternatives: "templateFieldAlternatives",
   equivalentNote: "templateFieldEquivalentNote",
-  connotationWarning: "templateFieldConnotationWarning",
 };
 
 /** Resolve interface language from user settings */

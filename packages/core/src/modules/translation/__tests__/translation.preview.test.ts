@@ -43,7 +43,6 @@ function block(text: string, examples: string[]): LanguageTranslation {
     equivalentNote: null,
     usageNote: null,
     alternatives: null,
-    connotationWarning: null,
   };
 }
 

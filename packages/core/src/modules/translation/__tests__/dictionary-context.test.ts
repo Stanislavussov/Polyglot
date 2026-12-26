@@ -67,7 +67,6 @@ function makeValidResult(overrides?: Partial<TranslationResult>): TranslationRes
         expressionType: null,
         equivalentNote: null,
         alternatives: null,
-        connotationWarning: null,
       },
     },
     ...overrides,

@@ -1190,7 +1190,6 @@ function scoreRichMetadata(input: TranslateInput): number {
     config.includeAlternatives !== false ||
     config.includeSynonyms !== false ||
     config.includeEquivalentNote !== false ||
-    config.includeConnotationWarning !== false ||
     config.includeNativeSynonyms !== false;
 
   return richMetadataRequested ? MEDIUM_RISK_SCORE : 0;
@@ -1700,7 +1699,7 @@ ${JSON.stringify(result, null, 2)}
 
 The candidate JSON follows a fixed output schema. The following structured fields are REQUIRED and intentional — never flag them as pollution, "extra metadata", "unexpected fields", or "not present in the source":
 - top level: "emoji", "nativeMeaning", "sourceUsage" (with "headword", "explanation", "synonyms", "examples"), "nativeSynonyms"
-- inside each "translations".<lang> block: "text", "synonyms", "examples", "expressionType", "equivalentNote", "usageNote", "alternatives", "connotationWarning"
+- inside each "translations".<lang> block: "text", "synonyms", "examples", "expressionType", "equivalentNote", "usageNote", "alternatives"
 Judge only the linguistic quality of these values, never the presence of the fields themselves.
 
 Return blocking issues only for:
@@ -1919,7 +1918,6 @@ function stripDisabledFields(
       expressionType: config?.includeEquivalentNote === false ? null : (lt.expressionType ?? null),
       equivalentNote: config?.includeEquivalentNote === false ? null : (lt.equivalentNote ?? null),
       usageNote: config?.includeUsageNote === false ? null : (lt.usageNote ?? null),
-      connotationWarning: config?.includeConnotationWarning === false ? null : (lt.connotationWarning ?? null),
     };
   }
 

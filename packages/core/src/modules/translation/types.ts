@@ -76,12 +76,10 @@ export interface LanguageTranslation {
   expressionType?: ExpressionType | null;
   /** Short note in the source language explaining why an equivalent was chosen */
   equivalentNote?: string | null;
-  /** Regular native-language guidance about nuance, register, and natural usage */
+  /** The one short native-language note on how the translation lands: register, shade, and any risk in using it */
   usageNote?: string | null;
   /** Up to 2 alternative translation variants */
   alternatives?: TranslationVariant[] | null;
-  /** Optional target-side note about noteworthy connotation, register, or usage risk */
-  connotationWarning?: string | null;
 }
 
 // TranslationOutputConfig lives in shared/ so leaf modules (topics, etc.)

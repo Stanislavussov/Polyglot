@@ -55,7 +55,6 @@ describe("MINIMAL_OUTPUT preset used by topics", () => {
       includeAlternatives: false,
       includeEquivalentNote: false,
       includeUsageNote: false,
-      includeConnotationWarning: false,
       includeNativeSynonyms: false,
     });
   });

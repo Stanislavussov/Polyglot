@@ -114,7 +114,7 @@ export function answerLine(code: string, text: string, synonyms: readonly string
 }
 
 /**
- * Anything explanatory — a stored meaning, a usage note, a connotation warning.
+ * Anything explanatory — a stored meaning, a usage note.
  * One glyph for all of them: `ℹ️` previously meant two different things on the
  * same card.
  */

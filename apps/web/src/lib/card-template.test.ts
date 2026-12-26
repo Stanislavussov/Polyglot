@@ -7,7 +7,6 @@ const ALL_ON: TemplateFields = {
   examples: true,
   alternatives: true,
   equivalentNote: true,
-  connotationWarning: true,
 };
 const example = { context: "neutral", target: "Der Hund schläft.", native: "Собака спит." };
 const card: TranslateResult = {
@@ -27,7 +26,6 @@ const card: TranslateResult = {
       expressionType: "idiomatic_equivalent",
       equivalentNote: "note",
       usageNote: "usage",
-      connotationWarning: "warning",
       alternatives: ["псина"],
       synonyms: ["пёс"],
       examples: [example],
@@ -52,7 +50,6 @@ describe("withoutHiddenFields", () => {
       ...ALL_ON,
       alternatives: false,
       equivalentNote: false,
-      connotationWarning: false,
     });
     expect(shown.translations[0]).toMatchObject({
       text: "собака",
@@ -60,7 +57,6 @@ describe("withoutHiddenFields", () => {
       alternatives: [],
       equivalentNote: null,
       expressionType: null,
-      connotationWarning: null,
     });
   });
 

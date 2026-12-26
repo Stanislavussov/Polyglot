@@ -38,13 +38,13 @@ function withSavedDetails(output: TranslateOutput, saved: TranslateOutput, part:
   const shown = output.translations[part];
   const stored = saved.translations[part];
   if (!shown || !stored?.usageNote || stored.text !== shown.text) return null;
-  const { examples, usageNote, alternatives, connotationWarning } = stored;
+  const { examples, usageNote, alternatives } = stored;
   return {
     ...output,
     deferredDetails,
     translations: {
       ...output.translations,
-      [part]: { ...shown, examples, usageNote, alternatives, connotationWarning },
+      [part]: { ...shown, examples, usageNote, alternatives },
     },
   };
 }
@@ -132,7 +132,6 @@ export async function completeSavedCard(
           if (!fresh || langId === null) return;
           await deps.vocabulary.updateTranslation(entryId, langId, {
             usageNote: fresh.usageNote ?? null,
-            connotationWarning: fresh.connotationWarning ?? null,
             details: fresh.details,
           });
         } catch (error) {

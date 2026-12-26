@@ -119,7 +119,6 @@ export async function generateCardDetails(
         examples: fresh.examples ?? [],
         usageNote: fresh.usageNote ?? null,
         alternatives: fresh.alternatives ?? null,
-        connotationWarning: fresh.connotationWarning ?? null,
       },
     },
   };

@@ -24,8 +24,7 @@
     <LazyFold v-if="folded || pending || lazy" plain :expanded="expanded" class="-mb-2 mt-2" :label="t('web.dictionary.details')" :filled="folded" :lazy="lazy" :pending="pending" @load="emit('load')">
       <div v-if="folded" class="space-y-3 pb-1">
         <EquivalentNote :type="translation.expressionType" :note="translation.equivalentNote" />
-        <ConnotationNote :note="translation.connotationWarning" />
-        <p v-if="translation.usageNote" class="text-base">{{ translation.usageNote }}</p>
+        <UsageNote :note="translation.usageNote" />
         <div v-if="translation.alternatives.length > 0">
           <h3 class="word-label">{{ t("web.translate.alternatives") }}</h3>
           <ul class="flex flex-wrap gap-2">
@@ -41,9 +40,9 @@
 
 <script setup lang="ts">
 import LangBadge from "./LangBadge.vue";
-import ConnotationNote from "./word/ConnotationNote.vue";
 import EquivalentNote from "./word/EquivalentNote.vue";
 import SynonymList from "./word/SynonymList.vue";
+import UsageNote from "./word/UsageNote.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 import { Check, Copy } from "lucide-vue-next";
 import { computed, onBeforeUnmount, ref } from "vue";
@@ -69,7 +68,7 @@ let copiedTimer: ReturnType<typeof setTimeout> | undefined;
 
 const folded = computed(() => {
   const target = props.translation;
-  return Boolean(target.expressionType === "idiomatic_equivalent" || target.equivalentNote || target.connotationWarning || target.usageNote) || target.alternatives.length > 0 || target.examples.length > 0;
+  return Boolean(target.expressionType === "idiomatic_equivalent" || target.equivalentNote || target.usageNote) || target.alternatives.length > 0 || target.examples.length > 0;
 });
 
 async function copy(): Promise<void> {

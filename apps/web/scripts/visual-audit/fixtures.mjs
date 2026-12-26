@@ -98,7 +98,6 @@ export function fixtures(long, ui = "en") {
     expressionType: long ? "idiomatic_equivalent" : "literal",
     equivalentNote: long ? W.sentence : null,
     usageNote: long ? W.sentence : "Common word.",
-    connotationWarning: long ? W.sentence : null,
     alternatives: long ? [W.tr, W.tr2] : ["пёс"],
     synonyms: long ? [W.tr, W.tr2, W.word] : ["пёс", "собачка"],
     examples: [ex, ex],
@@ -383,7 +382,7 @@ export function fixtures(long, ui = "en") {
     },
     "GET /extensions": { items: [{ id: 1, browser: "Chrome", createdAt: "2026-12-01T10:00:00Z", lastUsedAt: "2026-12-20T10:00:00Z" }] },
     "GET /settings/card": { synonyms: true, example: true, hint: false },
-    "GET /template": { fields: { synonyms: true, examples: true, alternatives: false, equivalentNote: true, connotationWarning: true }, custom: long },
+    "GET /template": { fields: { synonyms: true, examples: true, alternatives: false, equivalentNote: true }, custom: long },
     "POST /template/preview": { ...card, translations: [card.translations[0]] },
     "POST /plan/renewal": { renews: false },
     "GET /plan": {
@@ -664,7 +663,7 @@ export function fixtures(long, ui = "en") {
  * card last. Each stage waits past the 500ms after a key press that layout-shift scoring ignores.
  */
 export function translateStream(card) {
-  const bare = (target) => ({ ...target, expressionType: null, equivalentNote: null, usageNote: null, connotationWarning: null, alternatives: [], examples: [] });
+  const bare = (target) => ({ ...target, expressionType: null, equivalentNote: null, usageNote: null, alternatives: [], examples: [] });
   const header = { ...card, emoji: null, nativeMeaning: null, unverified: false, sourceUsage: null, translations: [], senses: null, saveToken: undefined };
   const quick = { ...header, translations: card.translations.map(bare), sourceUsage: { headword: null, explanation: "", synonyms: card.sourceUsage.synonyms, examples: [] } };
   const meta = { ...quick, emoji: card.emoji, nativeMeaning: card.nativeMeaning };
@@ -692,7 +691,7 @@ export function withLazyDetails(answers) {
       deferredDetails: ["source", ...card.translations.map(({ lang }) => lang).filter((lang) => lang !== native)],
       sourceUsage: { ...sourceUsage, explanation: "", examples: [] },
       translations: card.translations.map((shown) =>
-        shown.lang === native ? shown : { ...shown, usageNote: null, connotationWarning: null, alternatives: [], examples: [] },
+        shown.lang === native ? shown : { ...shown, usageNote: null, alternatives: [], examples: [] },
       ),
     },
     "POST /translate/details": ({ part }) => ({

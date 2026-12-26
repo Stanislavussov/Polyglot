@@ -12,7 +12,6 @@ function target(lang: string, text: string, examples: TranslateExample[] = []): 
     expressionType: null,
     equivalentNote: null,
     usageNote: null,
-    connotationWarning: null,
     alternatives: [],
     synonyms: [],
     examples,

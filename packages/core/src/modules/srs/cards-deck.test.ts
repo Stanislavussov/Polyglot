@@ -21,7 +21,6 @@ function row(
     expressionType: null,
     equivalentNote: null,
     usageNote: null,
-    connotationWarning: null,
     details: null,
     difficulty: null,
     srsEaseFactor: 2.5,

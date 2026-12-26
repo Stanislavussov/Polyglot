@@ -46,13 +46,14 @@ const sampleOutput: TranslateOutput = {
         { context: "neutral", target: "Dobrý den, pane!" },
         { context: "colloquial", target: "Ahoj, jak se máš?" },
       ],
+      usageNote: "Informal: friends, not officials.",
+      equivalentNote: "Closest everyday greeting.",
       alternatives: [
         {
           text: "zdravím",
           synonyms: [],
         },
       ],
-      connotationWarning: "informal in professional settings",
     },
   },
 };
@@ -63,7 +64,6 @@ const allTrue: TemplateFields = {
   examples: true,
   alternatives: true,
   equivalentNote: true,
-  connotationWarning: true,
 };
 
 /** All fields disabled */
@@ -72,7 +72,6 @@ const allFalse: TemplateFields = {
   examples: false,
   alternatives: false,
   equivalentNote: false,
-  connotationWarning: false,
 };
 
 describe("renderTranslation — template-aware (Task 32)", () => {
@@ -81,7 +80,8 @@ describe("renderTranslation — template-aware (Task 32)", () => {
     expect(result).toContain("(dobrý den, nazdar)");
     expect(result).toContain("💬");
     expect(result).toContain("∙ zdravím");
-    expect(result).toContain("ℹ️");
+    expect(result).toContain("💡 Informal: friends, not officials.");
+    expect(result).toContain("Closest everyday greeting.");
   });
 
   it("renders all sections when all fields are true", () => {
@@ -89,7 +89,8 @@ describe("renderTranslation — template-aware (Task 32)", () => {
     expect(result).toContain("(dobrý den, nazdar)");
     expect(result).toContain("💬");
     expect(result).toContain("∙ zdravím");
-    expect(result).toContain("ℹ️");
+    expect(result).toContain("💡 Informal: friends, not officials.");
+    expect(result).toContain("Closest everyday greeting.");
   });
 
   it("renders translation text without transcription", () => {
@@ -118,13 +119,6 @@ describe("renderTranslation — template-aware (Task 32)", () => {
     expect(result).not.toContain("∙ zdravím");
   });
 
-  it("omits connotation warning when connotationWarning is false", () => {
-    const fields: TemplateFields = { ...allTrue, connotationWarning: false };
-    const result = renderTranslation(sampleOutput, "en", fields);
-    expect(result).not.toContain("ℹ️");
-    expect(result).not.toContain("informal in professional settings");
-  });
-
   it("applies every switch to the native answer of a word from a learning language", () => {
     const output: TranslateOutput = {
       original: "brnkačka",
@@ -139,14 +133,13 @@ describe("renderTranslation — template-aware (Task 32)", () => {
           examples: [],
           alternatives: [{ text: "child's play", synonyms: [] }],
           equivalentNote: "Closest English idiom.",
-          connotationWarning: "Informal in Czech.",
         },
       },
     };
 
     const on = renderTranslation(output, "en", allTrue, "en");
     const off = renderTranslation(output, "en", allFalse, "en");
-    for (const section of ["∙ child's play", "Closest English idiom.", "Informal in Czech."]) {
+    for (const section of ["∙ child's play", "Closest English idiom."]) {
       expect(on).toContain(section);
       expect(off).not.toContain(section);
     }
@@ -161,7 +154,7 @@ describe("renderTranslation — template-aware (Task 32)", () => {
     expect(result).not.toContain("(dobrý den");
     expect(result).not.toContain("💬");
     expect(result).not.toContain("∙");
-    expect(result).not.toContain("ℹ️");
+    expect(result).not.toContain("Closest everyday greeting.");
   });
 
   it("still renders needsReview regardless of template fields", () => {
@@ -174,13 +167,12 @@ describe("renderTranslation — template-aware (Task 32)", () => {
       synonyms: false,
       examples: true,
       alternatives: false,
-      equivalentNote: true,
-      connotationWarning: false,
+      equivalentNote: false,
     };
     const result = renderTranslation(sampleOutput, "en", fields);
     expect(result).not.toContain("(dobrý den");
     expect(result).toContain("💬");
     expect(result).not.toContain("∙ zdravím");
-    expect(result).not.toContain("ℹ️");
+    expect(result).not.toContain("Closest everyday greeting.");
   });
 });

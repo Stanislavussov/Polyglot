@@ -57,7 +57,6 @@ function makeResult(csText: string): TranslationResult {
         equivalentNote: null,
         usageNote: null,
         alternatives: null,
-        connotationWarning: null,
       },
     },
   };

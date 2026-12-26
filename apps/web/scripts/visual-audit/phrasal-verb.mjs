@@ -9,7 +9,6 @@ const translations = [
     expressionType: "literal",
     equivalentNote: null,
     usageNote: "Говорят о неприятном человеке, шуме, поведении или условиях, которые приходится терпеть долго.",
-    connotationWarning: null,
     alternatives: ["смириться с", "сносить"],
     synonyms: ["терпеть", "выносить", "переносить"],
     examples: [
@@ -22,8 +21,7 @@ const translations = [
     text: "sich etwas gefallen lassen",
     expressionType: "idiomatic_equivalent",
     equivalentNote: "Немецкое выражение подчёркивает, что человек позволяет так с собой обращаться.",
-    usageNote: "Чаще всего встречается с отрицанием: «das lasse ich mir nicht gefallen».",
-    connotationWarning: "С отрицанием звучит резко, почти как угроза: в разговоре с начальником лучше выбрать «hinnehmen».",
+    usageNote: "С отрицанием звучит резко, почти как угроза: в разговоре с начальником лучше выбрать «hinnehmen».",
     alternatives: ["mit etwas leben", "sich mit etwas abfinden"],
     synonyms: ["ertragen", "hinnehmen", "dulden", "aushalten"],
     examples: [
@@ -37,8 +35,7 @@ const translations = [
     text: "snášet",
     expressionType: "literal",
     equivalentNote: null,
-    usageNote: "Глагол несовершенного вида; о разовой ситуации говорят «snést».",
-    connotationWarning: "Нейтральное слово, но «nesnáším» означает уже «ненавижу».",
+    usageNote: "Нейтральное слово, но «nesnáším» означает уже «ненавижу».",
     alternatives: ["smířit se s něčím"],
     synonyms: ["trpět", "tolerovat", "vydržet"],
     examples: [

@@ -37,8 +37,7 @@ const NO_ORDER = createLanguageOrderContext({ learningLangs: [] });
 const renderDictionaryEntry = (
   entry: VocabularyEntryWithTranslations,
   langResolver: (id: number) => string | undefined,
-  lang: SupportedLang = "en",
-): string => renderDictionaryEntryRaw(entry, langResolver, lang, NO_ORDER);
+): string => renderDictionaryEntryRaw(entry, langResolver, NO_ORDER);
 
 const renderDictionaryList = (
   entries: VocabularyEntryWithTranslations[],
@@ -84,7 +83,6 @@ function makeEntry(
       expressionType: null,
       equivalentNote: null,
       usageNote: null,
-      connotationWarning: null,
       details: null,
       srsEaseFactor: 2.5,
       srsInterval: 0,
@@ -137,7 +135,6 @@ const entryWithDetails: VocabularyEntryWithTranslations = {
       expressionType: null,
       equivalentNote: null,
       usageNote: "Нейтральное слово для обозначения фрукта.",
-      connotationWarning: null,
       details: {
         synonyms: [{ text: "яблочко" }],
         examples: [{ context: "neutral", target: "Я ем яблоко.", native: "I eat an apple." }],
@@ -158,7 +155,6 @@ const entryWithDetails: VocabularyEntryWithTranslations = {
       expressionType: null,
       equivalentNote: null,
       usageNote: null,
-      connotationWarning: null,
       details: {
         synonyms: [],
         examples: [],
@@ -253,7 +249,7 @@ describe("renderDictionaryEntry", () => {
   });
 
   it("carries no input-type chrome line — the translate card has none", () => {
-    const html = renderDictionaryEntry(entryWithDetails, langResolver, "ru");
+    const html = renderDictionaryEntry(entryWithDetails, langResolver);
 
     expect(html).not.toContain("слово ·");
     expect(html).not.toContain("word ·");
@@ -279,13 +275,13 @@ describe("renderDictionaryEntry", () => {
   });
 
   it("shows regular usage guidance separately from warnings", () => {
-    const html = renderDictionaryEntry(entryWithDetails, langResolver, "ru");
+    const html = renderDictionaryEntry(entryWithDetails, langResolver);
 
     expect(html).toContain("💡 Нейтральное слово для обозначения фрукта.");
   });
 
   it("preserves the full saved source-language learning card", () => {
-    const html = renderDictionaryEntry(entryWithDetails, langResolver, "ru");
+    const html = renderDictionaryEntry(entryWithDetails, langResolver);
 
     expect(html).toContain("Used for the fruit, not the technology company.");
     expect(html).toContain("fruit");
@@ -303,7 +299,6 @@ describe("renderDictionaryEntry", () => {
         },
       },
       langResolver,
-      "ru",
     );
 
     expect(html).toContain("Use &lt;carefully&gt; &amp; naturally.");
@@ -462,7 +457,7 @@ describe("renderDictionaryEntry — collapsible examples", () => {
   const RU_NATIVE = createLanguageOrderContext({ nativeLang: "ru", learningLangs: ["cs"] });
 
   it("keeps examples visible and collapses usage guidance into a blockquote", () => {
-    const html = renderDictionaryEntry(entryWithDetails, langResolver, "ru");
+    const html = renderDictionaryEntry(entryWithDetails, langResolver);
     expect(html).toContain("💬 <i>Я ем яблоко.</i> (I eat an apple.)");
     expect(html).toContain("💬 <i>This apple is sweet.</i> (Это яблоко сладкое.)");
     expect(html).not.toContain("blockquote expandable>💬");
@@ -470,7 +465,7 @@ describe("renderDictionaryEntry — collapsible examples", () => {
   });
 
   it("collapses the stored prose below the source examples once the answer is on the card", () => {
-    const html = renderDictionaryEntryRaw(entryWithDetails, langResolver, "ru", RU_NATIVE);
+    const html = renderDictionaryEntryRaw(entryWithDetails, langResolver, RU_NATIVE);
     const answerIdx = html.indexOf("🇷🇺 <b>яблоко</b>");
     const exampleIdx = html.indexOf("💬 <i>This apple is sweet.</i>");
     const collapsedIdx = html.indexOf("💡 Used for the fruit, not the technology company.");

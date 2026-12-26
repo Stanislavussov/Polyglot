@@ -31,7 +31,6 @@ function toSavedTemplate(row: typeof userTranslationTemplates.$inferSelect): Sav
       examples: row.examples,
       alternatives: row.alternatives,
       equivalentNote: row.equivalentNote,
-      connotationWarning: row.connotationWarning,
     },
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
@@ -72,7 +71,6 @@ export const translationTemplateRepository = {
         examples: fields.examples,
         alternatives: fields.alternatives,
         equivalentNote: fields.equivalentNote,
-        connotationWarning: fields.connotationWarning,
       })
       .onConflictDoUpdate({
         target: userTranslationTemplates.userId,
@@ -82,7 +80,6 @@ export const translationTemplateRepository = {
           examples: fields.examples,
           alternatives: fields.alternatives,
           equivalentNote: fields.equivalentNote,
-          connotationWarning: fields.connotationWarning,
           updatedAt: new Date(),
         },
       })

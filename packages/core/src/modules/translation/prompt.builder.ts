@@ -95,7 +95,6 @@ function resolveConfig(config?: TranslationOutputConfig): Required<TranslationOu
     includeAlternatives: config?.includeAlternatives !== false,
     includeEquivalentNote: config?.includeEquivalentNote !== false,
     includeUsageNote: config?.includeUsageNote !== false,
-    includeConnotationWarning: config?.includeConnotationWarning !== false,
     includeNativeSynonyms: config?.includeNativeSynonyms !== false,
     includeEmoji: config?.includeEmoji !== false,
     includeNativeMeaning: config?.includeNativeMeaning !== false,
@@ -147,14 +146,7 @@ export function buildTranslationPrompt(request: TranslationRequest): string {
   }
   if (cfg.includeEquivalentNote) requestedFields.push("idiom/equivalent metadata only when needed");
   if (cfg.includeUsageNote && nativeLangName && !isSentence) {
-    requestedFields.push(`usageNote: concise usage guidance written in ${nativeLangName}`);
-  }
-  if (cfg.includeConnotationWarning) {
-    requestedFields.push(
-      nativeLangName
-        ? `target-side connotation note written in ${nativeLangName} only when relevant`
-        : "target-side connotation note only when relevant",
-    );
+    requestedFields.push(`usageNote: one short note on how the word lands, written in ${nativeLangName}`);
   }
   if (nativeLangName && cfg.includeNativeMeaning) {
     requestedFields.push(`nativeMeaning: a concise meaning/explanation in ${nativeLangName}`);
@@ -238,13 +230,7 @@ ${
       : ""
   }${
     cfg.includeUsageNote && nativeLangName && !isSentence
-      ? `
-- Every target language block MUST include "usageNote" written in ${nativeLangName}. Explain ordinary nuance, register, natural usage, and important differences from nearby alternatives. This is regular learner guidance, not a warning.`
-      : ""
-  }${cfg.includeConnotationWarning ? buildConnotationRule(nativeLangName, isNativeSource, sourceLangName) : ""}${
-    cfg.includeConnotationWarning && isLearningSource && nativeLang && targetLangs.includes(nativeLang)
-      ? `
-- EXCEPTION for the "${nativeLang}" block: the learner knows that language, so there "connotationWarning" is about the source word "${text}" itself — a short warning when it is rude, slang, or easy to misuse, otherwise null.`
+      ? buildUsageNoteRule(nativeLangName, isNativeSource, sourceLangName)
       : ""
   }
 - Do not include pronunciation, IPA, romanization, or transliteration in any field.
@@ -303,7 +289,7 @@ export function buildStrictPrompt(request: TranslationRequest, errors: string[])
   }
   if (cfg.includeUsageNote && request.nativeLang && request.inputType !== "sentence") {
     checkItems.push(
-      `- Every target block has a usageNote written in ${nativeLangName ?? request.nativeLang}; usageNote is regular guidance, not a warning`,
+      `- Every target block has a usageNote written in ${nativeLangName ?? request.nativeLang}, not the target language: one short sentence about that block's translation`,
     );
   }
   checkItems.push(
@@ -321,9 +307,6 @@ export function buildStrictPrompt(request: TranslationRequest, errors: string[])
   checkItems.push("- All required fields are present");
   if (cfg.includeEquivalentNote) {
     checkItems.push(`- For idiomatic expressions, set expressionType to "idiomatic_equivalent" with an equivalentNote`);
-  }
-  if (cfg.includeConnotationWarning) {
-    checkItems.push(buildConnotationCheck(nativeLangName, request.sourceLang === request.nativeLang));
   }
   return `${base}
 
@@ -593,31 +576,22 @@ function nativeBlockFields(cfg: Required<TranslationOutputConfig>): string {
   const fields = ['"synonyms" (2-3 native synonyms)'];
   if (cfg.includeAlternatives) fields.push('"alternatives"');
   if (cfg.includeEquivalentNote) fields.push('"expressionType" and "equivalentNote"');
-  if (cfg.includeConnotationWarning) fields.push('"connotationWarning"');
   return `, ${fields.join(", ")}`;
 }
 
-function buildConnotationRule(nativeLangName: string | null, isNativeSource: boolean, sourceLangName: string): string {
-  const languageRule = nativeLangName
-    ? ` When present, every "connotationWarning" value in every target language block MUST be written in ${nativeLangName}, even inside non-${nativeLangName} target blocks, and it MUST describe the target translation in that block.`
-    : "";
+/** The card's only note on a translation: a second, separate warning field said the same thing twice at twice the length. */
+function buildUsageNoteRule(nativeLangName: string, isNativeSource: boolean, sourceLangName: string): string {
   const nativeSourceRule = isNativeSource
     ? `
-- Because the source language is the user's native language (${sourceLangName}), NEVER use "connotationWarning" to explain the source word itself. Assume the user already knows the source-language nuance.`
+  * The source language is the user's native language (${sourceLangName}): NEVER explain the source word itself, the user already knows it.`
     : "";
 
   return `
-- Use "connotationWarning" as target-side metadata only: it must describe what the translated target word/expression implies in that target language, including nuance, usage context, register, or closest cultural/semantic connotation.
-- Omit "connotationWarning" when the target translation has no noteworthy risky, misleading, offensive, or register-specific connotation.${languageRule}
-- Decide "connotationWarning" independently for each target language. Do not copy the same source-language explanation across all target blocks.${nativeSourceRule}`;
-}
-
-function buildConnotationCheck(nativeLangName: string | null, isNativeSource: boolean): string {
-  const languageClause = nativeLangName
-    ? ` and written in ${nativeLangName}, not the target language, while still describing the target translation in that block`
-    : "";
-  const nativeSourceClause = isNativeSource ? ", never as an explanation of the native source word" : "";
-  return `- connotationWarning is present only when the target translation has noteworthy connotations, is target-language specific${languageClause}${nativeSourceClause}`;
+- Every target language block MUST include "usageNote" written in ${nativeLangName}, even inside non-${nativeLangName} blocks: ONE short sentence, at most 20 words, about the translation in that block.
+  * Say how the word lands in its own language: its register, its shade of meaning, and when to choose it over its nearest alternatives.
+  * When the word is rude, offensive, misleading, or easy to misuse, say that first; only then may a second short sentence follow.
+  * Do NOT define the word, repeat its translation, or mention a problem it does not have ("has no negative connotation").
+  * Write it for each target language separately; never copy one note across blocks.${nativeSourceRule}`;
 }
 
 /**

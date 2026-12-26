@@ -393,7 +393,6 @@ describe("renderTranslation", () => {
         examples: false,
         alternatives: true,
         equivalentNote: true,
-        connotationWarning: true,
       },
       "ru",
     );
@@ -897,105 +896,27 @@ describe("renderTranslation — idiomatic equivalents", () => {
   });
 });
 
-// ── Task 31: Connotation warning tests ──────────────────────────
-
-describe("renderTranslation — connotation warnings", () => {
-  it("renders regular usage guidance with a distinct marker", () => {
-    const output: TranslateOutput = {
-      ...sampleOutput,
-      translations: {
-        cs: {
-          ...sampleOutput.translations.cs,
-          usageNote: "Нейтральное разговорное приветствие.",
-          connotationWarning: "Может быть слишком неформальным в официальной переписке.",
-        },
-      },
-    };
-
-    const result = renderTranslation(output, "ru");
-
-    expect(result).toContain("💡 Нейтральное разговорное приветствие.");
-    expect(result).toContain("ℹ️ Может быть слишком неформальным в официальной переписке.");
+describe("renderTranslation — usage note", () => {
+  const withNote = (usageNote: string | null): TranslateOutput => ({
+    ...sampleOutput,
+    translations: { cs: { ...sampleOutput.translations.cs!, usageNote } },
   });
 
-  it("renders connotation warning when present", () => {
-    const output: TranslateOutput = {
-      ...sampleOutput,
-      translations: {
-        cs: {
-          ...sampleOutput.translations.cs!,
-          connotationWarning: "to arouse — sexual connotation",
-        },
-      },
-    };
-    const result = renderTranslation(output, "en");
-    expect(result).toContain("ℹ️ to arouse — sexual connotation");
+  it("shows the one note after the examples, behind its marker", () => {
+    const note = "💡 Разговорное приветствие, в письме начальнику не годится.";
+    const result = renderTranslation(withNote("Разговорное приветствие, в письме начальнику не годится."), "ru");
+    expect(result.split(note)).toHaveLength(2);
+    expect(result.indexOf(note)).toBeGreaterThan(result.lastIndexOf("💬"));
   });
 
-  it("does not render connotation warning when absent", () => {
-    const result = renderTranslation(sampleOutput, "en");
-    expect(result).not.toContain("ℹ️");
+  it("shows nothing in its place when there is no note", () => {
+    expect(renderTranslation(withNote(null), "ru")).toBe(renderTranslation(sampleOutput, "ru"));
   });
 
-  it("does not render connotation warning when field is undefined", () => {
-    const output: TranslateOutput = {
-      ...sampleOutput,
-      translations: {
-        cs: {
-          ...sampleOutput.translations.cs!,
-          connotationWarning: undefined,
-        },
-      },
-    };
-    const result = renderTranslation(output, "en");
-    expect(result).not.toContain("ℹ️");
-  });
-
-  it("renders connotation warning after examples", () => {
-    const output: TranslateOutput = {
-      ...sampleOutput,
-      translations: {
-        cs: {
-          ...sampleOutput.translations.cs!,
-          connotationWarning: "potentially offensive",
-        },
-      },
-    };
-    const result = renderTranslation(output, "en");
-    const lastExampleIdx = result.lastIndexOf("💬");
-    const warningIdx = result.indexOf("ℹ️");
-    expect(warningIdx).toBeGreaterThan(lastExampleIdx);
-  });
-
-  it("escapes HTML in connotation warning text", () => {
-    const output: TranslateOutput = {
-      ...sampleOutput,
-      translations: {
-        cs: {
-          ...sampleOutput.translations.cs!,
-          connotationWarning: "danger <b>bold</b> & special",
-        },
-      },
-    };
-    const result = renderTranslation(output, "en");
-    expect(result).toContain("ℹ️ danger &lt;b&gt;bold&lt;/b&gt; &amp; special");
-  });
-
-  it("uses i18n connotationWarning key with locale", () => {
-    const output: TranslateOutput = {
-      ...sampleOutput,
-      translations: {
-        cs: {
-          ...sampleOutput.translations.cs!,
-          connotationWarning: "warning text",
-        },
-      },
-    };
-    // All locales use same informational format "ℹ️ {warning}"
-    const resultEn = renderTranslation(output, "en");
-    const resultRu = renderTranslation(output, "ru");
-    expect(resultEn).toContain("ℹ️ warning text");
-    expect(resultRu).toContain("ℹ️ warning text");
+  it("escapes HTML in the note", () => {
+    expect(renderTranslation(withNote("danger <b>bold</b> & special"), "en")).toContain(
+      "💡 danger &lt;b&gt;bold&lt;/b&gt; &amp; special",
+    );
   });
 });
 

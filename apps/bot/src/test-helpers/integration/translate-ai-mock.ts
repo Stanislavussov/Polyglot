@@ -51,7 +51,6 @@ const LANGUAGE_FAT = {
   equivalentNote: null,
   usageNote: "informal greeting",
   alternatives: null,
-  connotationWarning: null,
 };
 
 // The web's quick answer: the plain translation first, told apart from the card's own "ahoj" by its synonyms.

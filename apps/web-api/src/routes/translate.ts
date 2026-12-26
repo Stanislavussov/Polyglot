@@ -101,7 +101,6 @@ export function toTranslateResult(
       expressionType: t.expressionType ?? null,
       equivalentNote: t.equivalentNote ?? null,
       usageNote: t.usageNote ?? null,
-      connotationWarning: t.connotationWarning ?? null,
       alternatives: texts(t.alternatives),
       synonyms: texts(t.synonyms),
       examples: examples(t.examples),

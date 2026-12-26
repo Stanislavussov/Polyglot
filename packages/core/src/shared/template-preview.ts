@@ -5,7 +5,7 @@ import type { TemplateFields } from "./translation-template.types.js";
 interface PreviewNotes {
   original: string;
   equivalentNote: string;
-  connotationWarning: string;
+  usageNote: string;
   /** The learner's-language side of each example, in the order of the shared sentences. */
   examples: readonly [string, string, string];
 }
@@ -16,13 +16,13 @@ const ENGLISH_NOTES: Record<Exclude<SupportedLang, "en">, PreviewNotes> = {
   cs: {
     original: "brnkačka",
     equivalentNote: "Doslova „kus dortu“. Anglicky se tak říká o něčem velmi snadném.",
-    connotationWarning: "Hovorový výraz. Do pracovního e-mailu se hodí spíš very easy.",
+    usageNote: "Hovorový výraz. Do pracovního e-mailu se hodí spíš very easy.",
     examples: ["Ta zkouška byla brnkačka.", "Neboj, bude to snadné.", "S tímhle receptem je pečení hračka."],
   },
   de: {
     original: "ein Kinderspiel",
     equivalentNote: "Wörtlich „ein Stück Kuchen“. So nennt man auf Englisch etwas sehr Leichtes.",
-    connotationWarning: "Umgangssprachlich. In einer geschäftlichen E-Mail passt very easy besser.",
+    usageNote: "Umgangssprachlich. In einer geschäftlichen E-Mail passt very easy besser.",
     examples: [
       "Die Prüfung war ein Kinderspiel.",
       "Keine Sorge, das wird ganz leicht.",
@@ -32,7 +32,7 @@ const ENGLISH_NOTES: Record<Exclude<SupportedLang, "en">, PreviewNotes> = {
   es: {
     original: "pan comido",
     equivalentNote: "Literalmente, «un trozo de pastel». En inglés se dice de algo muy fácil.",
-    connotationWarning: "Expresión coloquial. En un correo de trabajo es mejor very easy.",
+    usageNote: "Expresión coloquial. En un correo de trabajo es mejor very easy.",
     examples: [
       "El examen fue pan comido.",
       "No te preocupes, será muy fácil.",
@@ -42,7 +42,7 @@ const ENGLISH_NOTES: Record<Exclude<SupportedLang, "en">, PreviewNotes> = {
   fr: {
     original: "un jeu d'enfant",
     equivalentNote: "Littéralement « une part de gâteau ». En anglais, cela se dit de quelque chose de très facile.",
-    connotationWarning: "Expression familière. Dans un e-mail professionnel, préférez very easy.",
+    usageNote: "Expression familière. Dans un e-mail professionnel, préférez very easy.",
     examples: [
       "L'examen était un jeu d'enfant.",
       "Ne t'inquiète pas, ce sera facile.",
@@ -52,7 +52,7 @@ const ENGLISH_NOTES: Record<Exclude<SupportedLang, "en">, PreviewNotes> = {
   it: {
     original: "un gioco da ragazzi",
     equivalentNote: "Letteralmente «una fetta di torta». In inglese si dice di una cosa molto facile.",
-    connotationWarning: "Espressione colloquiale. In un'e-mail di lavoro è meglio very easy.",
+    usageNote: "Espressione colloquiale. In un'e-mail di lavoro è meglio very easy.",
     examples: [
       "L'esame è stato un gioco da ragazzi.",
       "Non preoccuparti, sarà facile.",
@@ -62,13 +62,13 @@ const ENGLISH_NOTES: Record<Exclude<SupportedLang, "en">, PreviewNotes> = {
   kk: {
     original: "оп-оңай",
     equivalentNote: "Сөзбе-сөз — «бір тілім торт». Ағылшынша өте оңай іс туралы осылай айтады.",
-    connotationWarning: "Ауызекі тіркес. Іскери хатта very easy деп жазған дұрыс.",
+    usageNote: "Ауызекі тіркес. Іскери хатта very easy деп жазған дұрыс.",
     examples: ["Емтихан оп-оңай болды.", "Уайымдама, оңай болады.", "Бұл рецептпен тоқаш пісіру — баланың ойыны."],
   },
   pl: {
     original: "bułka z masłem",
     equivalentNote: "Dosłownie „kawałek ciasta”. Tak po angielsku mówi się o czymś bardzo łatwym.",
-    connotationWarning: "Wyrażenie potoczne. W służbowym mailu lepiej napisać very easy.",
+    usageNote: "Wyrażenie potoczne. W służbowym mailu lepiej napisać very easy.",
     examples: [
       "Egzamin to była bułka z masłem.",
       "Nie martw się, to będzie łatwe.",
@@ -78,7 +78,7 @@ const ENGLISH_NOTES: Record<Exclude<SupportedLang, "en">, PreviewNotes> = {
   pt: {
     original: "brincadeira de criança",
     equivalentNote: "Literalmente, «um pedaço de bolo». Em inglês, diz-se de algo muito fácil.",
-    connotationWarning: "Expressão coloquial. Num e-mail de trabalho, é melhor very easy.",
+    usageNote: "Expressão coloquial. Num e-mail de trabalho, é melhor very easy.",
     examples: [
       "O exame foi brincadeira de criança.",
       "Não se preocupe, vai ser fácil.",
@@ -88,7 +88,7 @@ const ENGLISH_NOTES: Record<Exclude<SupportedLang, "en">, PreviewNotes> = {
   ru: {
     original: "проще простого",
     equivalentNote: "Дословно — «кусок торта». Так по-английски говорят об очень лёгком деле.",
-    connotationWarning: "Разговорное выражение. В деловом письме лучше написать very easy.",
+    usageNote: "Разговорное выражение. В деловом письме лучше написать very easy.",
     examples: [
       "Экзамен был проще простого.",
       "Не волнуйся, это будет легко.",
@@ -98,7 +98,7 @@ const ENGLISH_NOTES: Record<Exclude<SupportedLang, "en">, PreviewNotes> = {
   uk: {
     original: "простіше простого",
     equivalentNote: "Дослівно — «шматок торта». Так англійською кажуть про дуже легку справу.",
-    connotationWarning: "Розмовний вислів. У діловому листі краще написати very easy.",
+    usageNote: "Розмовний вислів. У діловому листі краще написати very easy.",
     examples: [
       "Іспит був простіший простого.",
       "Не хвилюйся, це буде легко.",
@@ -110,7 +110,7 @@ const ENGLISH_NOTES: Record<Exclude<SupportedLang, "en">, PreviewNotes> = {
 const SPANISH_NOTES: PreviewNotes = {
   original: "a piece of cake",
   equivalentNote: "Literally “eaten bread”. Spanish speakers say it about something very easy.",
-  connotationWarning: "Informal. In a work email, “muy fácil” is safer.",
+  usageNote: "Informal. In a work email, “muy fácil” is safer.",
   examples: [
     "The exam was a piece of cake.",
     "Don't worry, it'll be a breeze.",
@@ -126,7 +126,7 @@ function sampleBlock(
     text: words.text,
     expressionType: "idiomatic_equivalent",
     equivalentNote: notes.equivalentNote,
-    connotationWarning: notes.connotationWarning,
+    usageNote: notes.usageNote,
     synonyms: words.synonyms.map((text) => ({ text })),
     alternatives: words.alternatives.map((text) => ({ text, synonyms: [] })),
     examples: words.examples.map((target, i) => ({
@@ -193,7 +193,6 @@ export function applyTemplateFields(output: TranslateOutput, fields: TemplateFie
         alternatives: fields.alternatives ? translation.alternatives : [],
         expressionType: fields.equivalentNote ? translation.expressionType : undefined,
         equivalentNote: fields.equivalentNote ? translation.equivalentNote : undefined,
-        connotationWarning: fields.connotationWarning ? translation.connotationWarning : undefined,
       },
     ]),
   );

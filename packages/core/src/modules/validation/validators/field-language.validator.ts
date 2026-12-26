@@ -6,13 +6,12 @@ interface NativeExample {
 }
 
 interface TranslationFields {
-  connotationWarning?: unknown;
   equivalentNote?: unknown;
   examples?: unknown;
   usageNote?: unknown;
 }
 
-const NOTE_FIELDS = ["connotationWarning", "equivalentNote", "usageNote"] as const;
+const NOTE_FIELDS = ["equivalentNote", "usageNote"] as const;
 const PRONUNCIATION_LABEL = /\b(?:ipa|pronunciation|phonetic|transcription|romanization|transliteration)\s*[:：]/iu;
 const PRONUNCIATION_LABEL_CYRILLIC = /(?:транскрипц|произношен|фонетическ|романизац|транслитерац)[\p{L}]*\s*[:：]/iu;
 const IPA_DELIMITED = /(?:\/|\[)[^\]/]*[\u0250-\u02af\u1d00-\u1dbfˈˌ][^\]/]*(?:\/|\])/u;
@@ -44,12 +43,6 @@ export function validateNativeFields(
     const translation = translations[lang] as TranslationFields | undefined;
     if (!translation) continue;
 
-    validateExpectedScript(
-      translation.connotationWarning,
-      nativeLang,
-      `translations.${lang}.connotationWarning`,
-      errors,
-    );
     validateExpectedScript(translation.usageNote, nativeLang, `translations.${lang}.usageNote`, errors);
 
     const examples = Array.isArray(translation.examples) ? (translation.examples as NativeExample[]) : [];

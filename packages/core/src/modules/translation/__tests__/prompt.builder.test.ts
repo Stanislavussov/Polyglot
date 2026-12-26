@@ -224,57 +224,41 @@ describe("buildTranslationPrompt", () => {
     expect(prompt).toContain("Provide exactly 2 alternative translations per language");
   });
 
-  it("includes connotation warning guidance (default config)", () => {
-    const prompt = buildTranslationPrompt(baseRequest);
-    expect(prompt).toContain("connotationWarning");
-  });
-
-  it("includes connotation warning rule about dangerous meanings", () => {
-    const prompt = buildTranslationPrompt(baseRequest);
-    expect(prompt).toContain('Use "connotationWarning" as target-side metadata only');
-    expect(prompt).toContain('Omit "connotationWarning" when the target translation has no noteworthy');
-    expect(prompt).toContain('Decide "connotationWarning" independently for each target language');
-  });
-
-  it("writes connotation warnings in the user's native language while describing the target translation", () => {
-    const prompt = buildTranslationPrompt({ ...baseRequest, nativeLang: "ru" });
-    expect(prompt).toContain("target-side connotation note written in Russian only when relevant");
-    expect(prompt).toContain(
-      'every "connotationWarning" value in every target language block MUST be written in Russian',
-    );
-    expect(prompt).toContain("MUST describe the target translation in that block");
-  });
-
-  it("separates regular usage guidance from exceptional connotation warnings", () => {
+  it("asks for one short note on how the translation lands, any risk first", () => {
     const prompt = buildTranslationPrompt({ ...baseRequest, nativeLang: "ru" });
 
     expect(prompt).toContain('Every target language block MUST include "usageNote" written in Russian');
-    expect(prompt).toContain("regular learner guidance, not a warning");
-    expect(prompt).toContain('Omit "connotationWarning" when the target translation has no noteworthy');
+    expect(prompt).toContain("ONE short sentence, at most 20 words");
+    expect(prompt).toContain("When the word is rude, offensive, misleading, or easy to misuse, say that first");
+    expect(prompt).toContain("Do NOT define the word");
+    expect(prompt).toContain("never copy one note across blocks");
   });
 
-  it("prevents native-source connotation from explaining the source word", () => {
+  it("asks for no second note beside it", () => {
+    for (const nativeLang of [undefined, "ru", "cs"]) {
+      expect(buildTranslationPrompt({ ...baseRequest, nativeLang })).not.toMatch(/connotationWarning|connotation note/);
+    }
+  });
+
+  it("keeps the note off a source word the learner already knows", () => {
     const prompt = buildTranslationPrompt({
       text: "ябеда",
       sourceLang: "ru",
       targetLangs: ["cs", "en"],
       nativeLang: "ru",
     });
-    expect(prompt).toContain("source language is the user's native language (Russian)");
-    expect(prompt).toContain('NEVER use "connotationWarning" to explain the source word itself');
-    expect(prompt).toContain("Assume the user already knows the source-language nuance");
+    expect(prompt).toContain("The source language is the user's native language (Russian)");
+    expect(prompt).toContain("NEVER explain the source word itself");
   });
 
-  it("does not apply the native-source connotation guard to learning-language source input", () => {
+  it("does not apply that guard to learning-language source input", () => {
     const prompt = buildTranslationPrompt({
       text: "bonzák",
       sourceLang: "cs",
       targetLangs: ["cs", "en"],
       nativeLang: "ru",
     });
-    expect(prompt).toContain('Use "connotationWarning" as target-side metadata only');
-    expect(prompt).not.toContain("source language is the user's native language");
-    expect(prompt).not.toContain("Assume the user already knows the source-language nuance");
+    expect(prompt).not.toContain("NEVER explain the source word itself");
   });
 
   it("requests source usage guidance for learning-language source words", () => {
@@ -368,8 +352,7 @@ describe("buildTranslationPrompt", () => {
 
     expect(prompt).toContain("For the native-language target block (ru) ONLY");
     expect(prompt).toContain('OMIT "examples" and "usageNote" for the native target block');
-    expect(prompt).toContain('"alternatives", "expressionType" and "equivalentNote", "connotationWarning"');
-    expect(prompt).toContain('EXCEPTION for the "ru" block');
+    expect(prompt).toContain('"alternatives", "expressionType" and "equivalentNote"');
   });
 
   it("asks the native target block only for the sections the template turns on", () => {
@@ -379,11 +362,10 @@ describe("buildTranslationPrompt", () => {
       targetLangs: ["ru"],
       nativeLang: "ru",
       inputType: "word",
-      outputConfig: { includeAlternatives: false, includeEquivalentNote: false, includeConnotationWarning: false },
+      outputConfig: { includeAlternatives: false, includeEquivalentNote: false },
     });
 
     expect(prompt).toContain('(the direct native translation word), "synonyms" (2-3 native synonyms). OMIT');
-    expect(prompt).not.toContain('EXCEPTION for the "ru" block');
   });
 
   it("does not emit the minimal-native-target rule when source is the native language", () => {
@@ -411,19 +393,8 @@ describe("buildTranslationPrompt", () => {
     expect(prompt).not.toContain("collocations or lexical chunks");
   });
 
-  it("does not require a native connotation warning language when nativeLang is absent", () => {
-    const prompt = buildTranslationPrompt(baseRequest);
-    expect(prompt).not.toContain("MUST be written in");
-    expect(prompt).toContain("target-side connotation note only when relevant");
-  });
-
-  it("omits connotation warning when includeConnotationWarning is false", () => {
-    const prompt = buildTranslationPrompt({
-      ...baseRequest,
-      outputConfig: { includeConnotationWarning: false },
-    });
-    expect(prompt).not.toContain("connotation warning");
-    expect(prompt).not.toContain("dangerous or misleading connotations");
+  it("asks for no note when the reader's language is unknown", () => {
+    expect(buildTranslationPrompt(baseRequest)).not.toContain('"usageNote"');
   });
 });
 
@@ -479,36 +450,9 @@ describe("buildStrictPrompt", () => {
     expect(prompt).toContain('source-language examples for "kudlanka"');
   });
 
-  it("includes connotation warning check in strict prompt", () => {
-    const prompt = buildStrictPrompt(baseRequest, ["error"]);
-    expect(prompt).toContain("connotationWarning is present only when the target translation has noteworthy");
-    expect(prompt).toContain("is target-language specific");
-  });
-
-  it("includes native-language connotation warning check in strict prompt", () => {
+  it("checks that the note is in the reader's language, not the target one", () => {
     const prompt = buildStrictPrompt({ ...baseRequest, nativeLang: "ru" }, ["error"]);
-    expect(prompt).toContain("is target-language specific and written in Russian");
-  });
-
-  it("includes native-source connotation check in strict prompt", () => {
-    const prompt = buildStrictPrompt({ text: "ябеда", sourceLang: "ru", targetLangs: ["cs"], nativeLang: "ru" }, [
-      "error",
-    ]);
-    expect(prompt).toContain("never as an explanation of the native source word");
-  });
-
-  it("states that connotationWarning must be written in the native language, not the target language", () => {
-    const prompt = buildTranslationPrompt({
-      text: "phase out",
-      sourceLang: "en",
-      targetLangs: ["cs", "de"],
-      nativeLang: "ru",
-    });
-
-    expect(prompt).toContain(
-      'every "connotationWarning" value in every target language block MUST be written in Russian',
-    );
-    expect(prompt).toContain("MUST describe the target translation in that block");
+    expect(prompt).toContain("Every target block has a usageNote written in Russian, not the target language");
   });
 });
 

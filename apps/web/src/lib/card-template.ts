@@ -1,12 +1,6 @@
 import type { TemplateFields, TranslateResult } from "./types";
 
-export const TEMPLATE_FIELD_KEYS: (keyof TemplateFields)[] = [
-  "synonyms",
-  "examples",
-  "alternatives",
-  "equivalentNote",
-  "connotationWarning",
-];
+export const TEMPLATE_FIELD_KEYS: (keyof TemplateFields)[] = ["synonyms", "examples", "alternatives", "equivalentNote"];
 
 /** The shown card without the parts just turned off; the server trims the next ones itself (core's applyTemplateFields). */
 export function withoutHiddenFields(card: TranslateResult, fields: TemplateFields): TranslateResult {
@@ -25,7 +19,6 @@ export function withoutHiddenFields(card: TranslateResult, fields: TemplateField
       alternatives: fields.alternatives ? translation.alternatives : [],
       equivalentNote: fields.equivalentNote ? translation.equivalentNote : null,
       expressionType: fields.equivalentNote ? translation.expressionType : null,
-      connotationWarning: fields.connotationWarning ? translation.connotationWarning : null,
     })),
   };
 }

@@ -66,7 +66,6 @@ export const languageTranslationSchema = z.object({
   equivalentNote: z.string().nullish(),
   usageNote: z.string().nullish(),
   alternatives: z.array(translationVariantSchema).nullish(),
-  connotationWarning: z.string().nullish(),
 });
 
 /** Zod schema for validating a translation request */
@@ -151,7 +150,6 @@ export function buildLanguageTranslationSchema(
   const includeAlternatives = config?.includeAlternatives !== false;
   const includeEquivalentNote = config?.includeEquivalentNote !== false;
   const includeUsageNote = config?.includeUsageNote !== false && !isMinimalNativeTarget;
-  const includeConnotationWarning = config?.includeConnotationWarning !== false;
 
   const shape = {
     text: z.string().min(1, "Translation text is required"),
@@ -165,7 +163,6 @@ export function buildLanguageTranslationSchema(
     }),
     ...(includeUsageNote && requireUsageNote && { usageNote: z.string().min(1, "Usage note is required") }),
     ...(includeAlternatives && { alternatives: z.array(translationVariantSchema).nullable() }),
-    ...(includeConnotationWarning && { connotationWarning: z.string().nullable() }),
   };
 
   return z.object(shape);

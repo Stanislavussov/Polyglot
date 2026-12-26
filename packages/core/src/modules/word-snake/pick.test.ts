@@ -22,7 +22,6 @@ function card(original: string, text: string, opts: Partial<SrsDueVocabularyCard
     expressionType: null,
     equivalentNote: null,
     usageNote: null,
-    connotationWarning: null,
     details: null,
     difficulty: null,
     srsEaseFactor: 2.5,

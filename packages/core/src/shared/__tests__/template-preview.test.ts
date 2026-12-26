@@ -3,13 +3,12 @@ import { getSupportedLangs } from "../../modules/i18n/i18n.js";
 import { applyTemplateFields, templatePreviewOutput } from "../template-preview.js";
 import { DEFAULT_TEMPLATE, TEMPLATE_FIELD_KEYS } from "../translation-template.types.js";
 
-const allOn = { synonyms: true, examples: true, alternatives: true, equivalentNote: true, connotationWarning: true };
+const allOn = { synonyms: true, examples: true, alternatives: true, equivalentNote: true };
 const allOff = {
   synonyms: false,
   examples: false,
   alternatives: false,
   equivalentNote: false,
-  connotationWarning: false,
 };
 const sample = templatePreviewOutput("ru");
 
@@ -18,10 +17,16 @@ describe("applyTemplateFields", () => {
     expect(applyTemplateFields(sample, allOn)).toEqual(sample);
   });
 
-  it("drops the sections the template turns off, keeping the translation itself", () => {
+  it("drops the sections the template turns off, keeping the translation and its note", () => {
     const en = applyTemplateFields(sample, allOff).translations.en;
 
-    expect(en).toEqual({ text: "a piece of cake", synonyms: [], examples: [], alternatives: [] });
+    expect(en).toEqual({
+      text: "a piece of cake",
+      usageNote: "Разговорное выражение. В деловом письме лучше написать very easy.",
+      synonyms: [],
+      examples: [],
+      alternatives: [],
+    });
   });
 
   it("follows the default template: everything but alternatives", () => {
@@ -30,7 +35,6 @@ describe("applyTemplateFields", () => {
     expect(en?.synonyms).not.toEqual([]);
     expect(en?.examples).toHaveLength(3);
     expect(en?.equivalentNote).toBeTruthy();
-    expect(en?.connotationWarning).toBeTruthy();
     expect(en?.alternatives).toEqual([]);
   });
 });

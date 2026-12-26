@@ -12,8 +12,7 @@
  * `__tests__/word-card.test.ts`: a change to the translate card that this module
  * does not follow fails there rather than in a user's chat.
  */
-import type { CardFrontFields, Example, SourceUsage, SupportedLang, Synonym } from "@polyglot/core";
-import { t } from "@polyglot/core";
+import type { CardFrontFields, Example, SourceUsage, Synonym } from "@polyglot/core";
 import { answerLine, esc, exampleLine, expandableSection, headwordLine, meaningLine } from "./card-sections.js";
 
 /** One language's answer, as the card shows it. */
@@ -24,7 +23,6 @@ export interface WordCardLang {
   synonyms?: readonly Synonym[];
   examples?: readonly Example[];
   usageNote?: string | null;
-  connotationWarning?: string | null;
 }
 
 export interface WordCardData {
@@ -91,7 +89,7 @@ function splitExamples(examples: readonly Example[] | undefined): { visible: str
   return { visible: first ? [first] : [], folded: rest };
 }
 
-function langBlock(entry: WordCardLang, lang: SupportedLang): string[] {
+function langBlock(entry: WordCardLang): string[] {
   // Without a resolved language the text is still worth showing, but it is not an
   // answer: `🇷🇺 RU:` promises *this* language's word, and a label naming nothing
   // cannot. It drops to a note, which is what the card already does with prose it
@@ -104,14 +102,11 @@ function langBlock(entry: WordCardLang, lang: SupportedLang): string[] {
   if (entry.usageNote) {
     folded.push(meaningLine(entry.usageNote));
   }
-  if (entry.connotationWarning) {
-    folded.push(t("connotationWarning", lang, { warning: esc(entry.connotationWarning) }));
-  }
   lines.push(...expandableSection(folded));
   return lines;
 }
 
-export function renderWordCard(card: WordCardData, lang: SupportedLang): string {
+export function renderWordCard(card: WordCardData): string {
   const usage = card.sourceUsage;
   // The canonical citation form when one was stored (German "die Arbeit" for the
   // input "arbeit"); the raw input stays in `original` for save/dedup.
@@ -148,7 +143,7 @@ export function renderWordCard(card: WordCardData, lang: SupportedLang): string 
   const proseNote = prose ? meaningLine(prose) : undefined;
 
   if (answer) {
-    sections.push(langBlock(answer, lang));
+    sections.push(langBlock(answer));
   } else if (proseNote && !proseIsSupplementary) {
     sections.push([proseNote]);
   }
@@ -160,7 +155,7 @@ export function renderWordCard(card: WordCardData, lang: SupportedLang): string 
   sections.push([...visible, ...expandableSection(folded)]);
 
   for (const entry of others) {
-    sections.push(langBlock(entry, lang));
+    sections.push(langBlock(entry));
   }
 
   return sections

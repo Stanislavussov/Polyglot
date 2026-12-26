@@ -87,7 +87,6 @@ describe("renderTranslation — collapsible details (expandable blockquote)", ()
             { context: "neutral", target: "He tumbled downhill.", native: "Он кувыркался с холма." },
           ],
           usageNote: "Акробатическое движение через голову.",
-          connotationWarning: "to tumble подразумевает потерю контроля.",
         },
       },
     });
@@ -98,8 +97,7 @@ describe("renderTranslation — collapsible details (expandable blockquote)", ()
     expect(card).toContain(
       "💬 <i>The children somersault.</i> (Дети кувыркаются.)\n" +
         "<blockquote expandable>💬 <i>He tumbled downhill.</i> (Он кувыркался с холма.)\n" +
-        "💡 Акробатическое движение через голову.\n" +
-        "ℹ️ to tumble подразумевает потерю контроля.</blockquote>",
+        "💡 Акробатическое движение через голову.</blockquote>",
     );
   });
 
@@ -123,7 +121,7 @@ describe("renderTranslation — collapsible details (expandable blockquote)", ()
           text: "husk",
           synonyms: [],
           examples: [],
-          connotationWarning: "potentially offensive",
+          equivalentNote: "Closest idiom.",
         },
       },
     });
@@ -131,8 +129,7 @@ describe("renderTranslation — collapsible details (expandable blockquote)", ()
       synonyms: true,
       examples: true,
       alternatives: true,
-      equivalentNote: true,
-      connotationWarning: false,
+      equivalentNote: false,
     };
     expect(renderTranslation(output, "ru", fields)).not.toContain("blockquote");
   });

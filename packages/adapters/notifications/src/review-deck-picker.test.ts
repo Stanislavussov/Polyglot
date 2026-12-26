@@ -17,7 +17,6 @@ function row(entryId: number, original: string, overrides: Partial<SrsDueVocabul
     expressionType: null,
     equivalentNote: null,
     usageNote: null,
-    connotationWarning: null,
     details: null,
     difficulty: null,
     srsEaseFactor: 2.5,

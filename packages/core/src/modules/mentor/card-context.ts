@@ -50,7 +50,6 @@ function describeTranslation(code: string, translation: MentorCardTranslation): 
   if (translation.expressionType) lines.push(`  expression type: ${translation.expressionType}`);
   if (translation.equivalentNote) lines.push(`  why this equivalent: ${translation.equivalentNote}`);
   if (translation.usageNote) lines.push(`  usage note: ${translation.usageNote}`);
-  if (translation.connotationWarning) lines.push(`  caution: ${translation.connotationWarning}`);
   if (translation.examples.length > 0) lines.push(`  examples: ${listExamples(translation.examples)}`);
 
   return lines;

@@ -70,7 +70,6 @@ function makeEntry(id: number, original: string): VocabularyEntryWithTranslation
         expressionType: null,
         equivalentNote: null,
         usageNote: null,
-        connotationWarning: null,
         details: null,
         srsEaseFactor: 2.5,
         srsInterval: 0,

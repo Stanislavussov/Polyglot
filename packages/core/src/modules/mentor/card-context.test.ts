@@ -22,7 +22,6 @@ const FULL_CARD: CardMentorContext = {
         expressionType: "literal",
         equivalentNote: "Same everyday register.",
         usageNote: "Neutral — usable for both the activity and the workplace.",
-        connotationWarning: "dřina implies drudgery.",
         alternatives: [{ text: "zaměstnání", synonyms: [{ text: "místo" }] }],
       },
     },
@@ -58,7 +57,6 @@ describe("renderCardForMentor", () => {
     expect(rendered).toContain("expression type: literal");
     expect(rendered).toContain("why this equivalent: Same everyday register.");
     expect(rendered).toContain("usage note: Neutral — usable for both");
-    expect(rendered).toContain("caution: dřina implies drudgery.");
     expect(rendered).toContain('examples: "Práce začíná v osm." — Work starts at eight.');
     expect(rendered).toContain("Etymology: From Old High German arabeit.");
     expect(rendered).toContain("Context the user gave when asking for this translation: as in a paid job");

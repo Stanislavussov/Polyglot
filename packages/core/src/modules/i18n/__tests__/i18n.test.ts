@@ -210,25 +210,6 @@ describe("i18n — t()", () => {
     expect(t("save", "cs")).toBe("💾 Uložit");
   });
 
-  // Connotation warning key (task 31)
-  it("returns connotationWarning with {warning} interpolation in English", () => {
-    expect(t("connotationWarning", "en", { warning: "to arouse — sexual connotation" })).toBe(
-      "ℹ️ to arouse — sexual connotation",
-    );
-  });
-
-  it("returns connotationWarning with {warning} interpolation in Russian", () => {
-    expect(t("connotationWarning", "ru", { warning: "возбуждать — сексуальный подтекст" })).toBe(
-      "ℹ️ возбуждать — сексуальный подтекст",
-    );
-  });
-
-  it("returns connotationWarning with {warning} interpolation in Czech", () => {
-    expect(t("connotationWarning", "cs", { warning: "vzrušit — sexuální konotace" })).toBe(
-      "ℹ️ vzrušit — sexuální konotace",
-    );
-  });
-
   // Template wizard keys (task 32)
   it("returns templateTitle in English", () => {
     expect(t("templateTitle", "en")).toBe("⚙️ Translation Template");
@@ -325,7 +306,6 @@ describe("i18n — t()", () => {
     expect(t("templateFieldExamples", "en")).toBe("Examples (3 sentences)");
     expect(t("templateFieldAlternatives", "en")).toBe("Alternative translations");
     expect(t("templateFieldEquivalentNote", "en")).toBe("Idiom notes");
-    expect(t("templateFieldConnotationWarning", "en")).toBe("Usage warnings");
   });
 
   it("returns template field labels in Russian", () => {
@@ -333,7 +313,6 @@ describe("i18n — t()", () => {
     expect(t("templateFieldExamples", "ru")).toBe("Примеры (3 предложения)");
     expect(t("templateFieldAlternatives", "ru")).toBe("Альтернативные переводы");
     expect(t("templateFieldEquivalentNote", "ru")).toBe("Пояснения к идиомам");
-    expect(t("templateFieldConnotationWarning", "ru")).toBe("Предупреждения об употреблении");
   });
 
   it("returns template field labels in Czech", () => {
@@ -341,7 +320,6 @@ describe("i18n — t()", () => {
     expect(t("templateFieldExamples", "cs")).toBe("Příklady (3 věty)");
     expect(t("templateFieldAlternatives", "cs")).toBe("Alternativní překlady");
     expect(t("templateFieldEquivalentNote", "cs")).toBe("Poznámky k idiomům");
-    expect(t("templateFieldConnotationWarning", "cs")).toBe("Upozornění na užití");
   });
 
   it("returns templatePreviewHeader in all locales", () => {
@@ -749,7 +727,6 @@ describe("i18n — locale consistency", () => {
       "nextSourceSet",
       "sentenceTranslation",
       "save",
-      "connotationWarning",
       "templateTitle",
       "templateCurrent",
       "templateDefault",
@@ -768,7 +745,6 @@ describe("i18n — locale consistency", () => {
       "templateFieldExamples",
       "templateFieldAlternatives",
       "templateFieldEquivalentNote",
-      "templateFieldConnotationWarning",
       "templatePreviewHeader",
       "templateSessionExpired",
       "cmdDescStart",

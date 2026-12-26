@@ -78,7 +78,7 @@ export function renderFlashCardBack(
   lang: SupportedLang,
   order: LanguageOrderContext,
 ): string {
-  return renderFlashCardBackScreen(renderDictionaryEntry(entry, langResolver, lang, order), current, total, lang);
+  return renderFlashCardBackScreen(renderDictionaryEntry(entry, langResolver, order), current, total, lang);
 }
 
 /**
@@ -94,27 +94,23 @@ export function renderFlashCardBackFromCard(
   total: number,
   lang: SupportedLang,
 ): string {
-  const back = renderWordCard(
-    {
-      original: card.original,
-      emoji: card.emoji,
-      sourceLang: sourceLangCode,
-      nativeMeaning: card.nativeMeaning,
-      sourceUsage: card.sourceUsage,
-      langs: [
-        {
-          code: targetLangCode,
-          text: card.text,
-          synonyms: card.details?.synonyms,
-          examples: card.details?.examples,
-          usageNote: card.usageNote,
-          connotationWarning: card.connotationWarning,
-        },
-      ],
-      answerLang: targetLangCode,
-    },
-    lang,
-  );
+  const back = renderWordCard({
+    original: card.original,
+    emoji: card.emoji,
+    sourceLang: sourceLangCode,
+    nativeMeaning: card.nativeMeaning,
+    sourceUsage: card.sourceUsage,
+    langs: [
+      {
+        code: targetLangCode,
+        text: card.text,
+        synonyms: card.details?.synonyms,
+        examples: card.details?.examples,
+        usageNote: card.usageNote,
+      },
+    ],
+    answerLang: targetLangCode,
+  });
   return renderFlashCardBackScreen(back, current, total, lang);
 }
 

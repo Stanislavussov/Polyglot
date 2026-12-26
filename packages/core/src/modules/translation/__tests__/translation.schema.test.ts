@@ -184,25 +184,6 @@ describe("languageTranslationSchema", () => {
     expect(result.success).toBe(false);
   });
 
-  it("accepts optional connotationWarning field", () => {
-    const result = languageTranslationSchema.safeParse({
-      ...validTranslation,
-      connotationWarning: "to arouse — sexual connotation",
-    });
-    expect(result.success).toBe(true);
-    if (result.success) {
-      expect(result.data.connotationWarning).toBe("to arouse — sexual connotation");
-    }
-  });
-
-  it("allows connotationWarning to be omitted", () => {
-    const result = languageTranslationSchema.safeParse(validTranslation);
-    expect(result.success).toBe(true);
-    if (result.success) {
-      expect(result.data.connotationWarning).toBeUndefined();
-    }
-  });
-
   it("accepts optional usageNote in the generic stored-response schema", () => {
     const result = languageTranslationSchema.safeParse({
       ...validTranslation,
@@ -296,7 +277,6 @@ describe("buildTranslationResultSchema", () => {
     expressionType: null,
     equivalentNote: null,
     alternatives: null,
-    connotationWarning: null,
   };
 
   it("requires specified language keys", () => {
@@ -457,7 +437,6 @@ describe("buildTranslationResultSchema", () => {
           expressionType: null,
           equivalentNote: null,
           alternatives: null,
-          connotationWarning: null,
         },
       },
     });
@@ -485,7 +464,6 @@ describe("buildTranslationResultSchema", () => {
           expressionType: null,
           equivalentNote: null,
           alternatives: null,
-          connotationWarning: null,
         },
       },
     });
@@ -513,7 +491,6 @@ describe("buildTranslationResultSchema", () => {
           expressionType: null,
           equivalentNote: null,
           alternatives: null,
-          connotationWarning: null,
         },
       },
     });
@@ -542,7 +519,6 @@ describe("buildTranslationResultSchema", () => {
           expressionType: null,
           equivalentNote: null,
           alternatives: [{ text: "голубика", synonyms: [] }],
-          connotationWarning: null,
         },
         en: {
           text: "blueberries",
@@ -551,7 +527,6 @@ describe("buildTranslationResultSchema", () => {
           expressionType: null,
           equivalentNote: null,
           alternatives: null,
-          connotationWarning: null,
         },
       },
     });
@@ -559,11 +534,15 @@ describe("buildTranslationResultSchema", () => {
     expect(result.success).toBe(true);
   });
 
+  it("asks a studied language for one note, never a second one beside it", () => {
+    const fields = Object.keys(buildLanguageTranslationSchema(undefined, true, true).shape);
+    expect(fields.filter((field) => /note|warning/i.test(field))).toEqual(["equivalentNote", "usageNote"]);
+  });
+
   it("asks the native block for exactly the sections the template turns on", () => {
     const off = {
       includeAlternatives: false,
       includeEquivalentNote: false,
-      includeConnotationWarning: false,
     };
     const keys = (config: Parameters<typeof buildLanguageTranslationSchema>[0]) =>
       Object.keys(buildLanguageTranslationSchema(config, false, true, true).shape).sort();
@@ -576,7 +555,6 @@ describe("buildTranslationResultSchema", () => {
       "synonyms",
       "text",
     ]);
-    expect(keys({ ...off, includeConnotationWarning: true })).toEqual(["connotationWarning", "synonyms", "text"]);
   });
 
   it("rejects extra fields on the minimal native target block when source is a learning language", () => {
@@ -604,7 +582,6 @@ describe("buildTranslationResultSchema", () => {
           expressionType: null,
           equivalentNote: null,
           alternatives: null,
-          connotationWarning: null,
         },
       },
     });
@@ -627,7 +604,6 @@ describe("buildTranslationResultSchema", () => {
           expressionType: null,
           equivalentNote: null,
           alternatives: null,
-          connotationWarning: null,
         },
         en: {
           text: "blueberries",
@@ -636,7 +612,6 @@ describe("buildTranslationResultSchema", () => {
           expressionType: null,
           equivalentNote: null,
           alternatives: null,
-          connotationWarning: null,
         },
       },
     });

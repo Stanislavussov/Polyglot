@@ -67,7 +67,6 @@ function makeTemplateRow(overrides: Record<string, unknown> = {}) {
     examples: true,
     alternatives: true,
     equivalentNote: true,
-    connotationWarning: true,
     createdAt: new Date("2026-01-01T00:00:00Z"),
     updatedAt: new Date("2026-01-01T00:00:00Z"),
     ...overrides,
@@ -80,7 +79,6 @@ function makeFields(overrides: Partial<TemplateFields> = {}): TemplateFields {
     examples: true,
     alternatives: true,
     equivalentNote: true,
-    connotationWarning: true,
     ...overrides,
   };
 }
@@ -124,7 +122,6 @@ describe("translationTemplateRepository", () => {
         examples: false,
         alternatives: true,
         equivalentNote: true,
-        connotationWarning: true,
       });
     });
 
@@ -134,7 +131,6 @@ describe("translationTemplateRepository", () => {
         examples: false,
         alternatives: false,
         equivalentNote: false,
-        connotationWarning: false,
       });
       mockRows.push(row);
 
@@ -146,7 +142,6 @@ describe("translationTemplateRepository", () => {
           examples: false,
           alternatives: false,
           equivalentNote: false,
-          connotationWarning: false,
         }),
       );
     });
@@ -176,7 +171,6 @@ describe("translationTemplateRepository", () => {
         examples: true,
         alternatives: true,
         equivalentNote: true,
-        connotationWarning: true,
       });
     });
 
@@ -196,7 +190,6 @@ describe("translationTemplateRepository", () => {
       expect(setObj).toHaveProperty("examples", true);
       expect(setObj).toHaveProperty("alternatives", true);
       expect(setObj).toHaveProperty("equivalentNote", true);
-      expect(setObj).toHaveProperty("connotationWarning", true);
       expect(setObj).toHaveProperty("updatedAt");
     });
 
@@ -219,17 +212,15 @@ describe("translationTemplateRepository", () => {
     });
 
     it("spreads fields into individual columns, not JSONB", async () => {
-      const fields = makeFields({ connotationWarning: false });
-      const row = makeTemplateRow({ connotationWarning: false });
+      const fields = makeFields({ equivalentNote: false });
+      const row = makeTemplateRow({ equivalentNote: false });
       mockRows.push(row);
 
       await translationTemplateRepository.upsert(42, "Custom", fields);
 
       // Verify values were spread into individual columns
       expect(lastInsertValues).not.toHaveProperty("fields");
-      expect(lastInsertValues).toMatchObject({
-        connotationWarning: false,
-      });
+      expect(lastInsertValues).toMatchObject({});
     });
   });
 

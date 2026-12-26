@@ -279,7 +279,7 @@ async function showDictionaryEntry(
   lang: SupportedLang,
 ): Promise<void> {
   const order = await resolveLanguageOrder(ctx);
-  const text = renderDictionaryEntry(entry, makeLangCodeResolver(ctx), lang, order);
+  const text = renderDictionaryEntry(entry, makeLangCodeResolver(ctx), order);
   const hasTranslations = entry.translations.length > 0;
   const kb = buildDictionaryEntryKeyboard(entry.id, page, lang, dictionaryId, { hasTranslations });
 
@@ -674,7 +674,7 @@ export async function handleDictTranslate(ctx: BotContext): Promise<void> {
 
   // Show loading state in the message itself (persists until translation completes)
   const order = await resolveLanguageOrder(ctx);
-  const loadingText = renderDictionaryEntry(entry, makeLangCodeResolver(ctx), lang, order);
+  const loadingText = renderDictionaryEntry(entry, makeLangCodeResolver(ctx), order);
   await editMessageTextOrReply(ctx, `${loadingText}\n\n⏳ ${t("videoProcessingStarted", lang)}`, {
     parse_mode: "HTML",
     reply_markup: undefined,
@@ -734,7 +734,6 @@ export async function handleDictTranslate(ctx: BotContext): Promise<void> {
           expressionType: lt.expressionType ?? undefined,
           equivalentNote: lt.equivalentNote ?? undefined,
           usageNote: lt.usageNote ?? undefined,
-          connotationWarning: lt.connotationWarning ?? undefined,
           details: {
             synonyms: lt.synonyms ?? [],
             examples: lt.examples ?? [],
@@ -773,7 +772,7 @@ export async function handleDictTranslate(ctx: BotContext): Promise<void> {
   } catch (err) {
     logEvent("dictionary.translate_failed", { entryId, ...errorFields(err) }, "error");
     // Restore the card on error
-    const text = renderDictionaryEntry(entry, makeLangCodeResolver(ctx), lang, order);
+    const text = renderDictionaryEntry(entry, makeLangCodeResolver(ctx), order);
     const kb = buildDictionaryEntryKeyboard(entryId, page, lang, dictionaryId, { hasTranslations: false });
     const failureNote = isUserFacingTimeout(err) ? t("loadingTimeout", lang) : `❌ ${t("videoProcessingFailed", lang)}`;
     await editMessageTextOrReply(ctx, `${text}\n\n${failureNote}`, {

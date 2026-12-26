@@ -30,7 +30,6 @@ const ALL_OFF = {
   examples: false,
   alternatives: false,
   equivalentNote: false,
-  connotationWarning: false,
 };
 
 describe("web notification settings", () => {
@@ -112,7 +111,6 @@ function richTranslateAi(): ReturnType<typeof deterministicTranslateAi> {
       equivalentNote: "Closest English idiom.",
       usageNote: "Everyday speech.",
       alternatives: [{ text: "child's play", synonyms: [] }],
-      connotationWarning: "Informal.",
     });
     if (block.success) return block.data;
     if (!base.generateObject) throw new Error("the translate mock lost generateObject");
@@ -161,6 +159,13 @@ describe("web card template", () => {
     expect(res.status).toBe(400);
   });
 
+  it("still saves from a page opened before the usage-warning switch was removed", async () => {
+    const { web, cookie } = await arrange();
+    const fields = { ...ALL_OFF, synonyms: true };
+    const res = await web.call(cookie, "PUT", "/api/template", { fields: { ...fields, connotationWarning: true } });
+    expect(res.body).toEqual({ custom: true, fields });
+  });
+
   it("shows a translated card without the sections the template turns off", async () => {
     const { web, cookie } = await arrange();
     await web.call(cookie, "PUT", "/api/template", { fields: ALL_OFF });
@@ -193,7 +198,6 @@ describe("web card switches on a word from the learning language", () => {
         examples: card.sourceUsage.examples.length > 0,
         alternatives: (native?.alternatives as unknown[]).length > 0,
         equivalentNote: native?.equivalentNote !== null,
-        connotationWarning: native?.connotationWarning !== null,
       };
     };
 

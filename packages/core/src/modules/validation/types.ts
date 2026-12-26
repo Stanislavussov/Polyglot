@@ -15,8 +15,6 @@ export interface ValidateOptions {
   includeExamples?: boolean;
   /** When false, skip alternatives semantic validation. Default: true */
   includeAlternatives?: boolean;
-  /** When false, skip connotation warning validation. Default: true */
-  includeConnotationWarning?: boolean;
   /** When false, nativeMeaning is not required even when nativeLang is set. Default: true */
   includeNativeMeaning?: boolean;
   /** User's native language, used for native-language-only fields. */

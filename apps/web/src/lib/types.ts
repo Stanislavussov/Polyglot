@@ -217,7 +217,6 @@ export interface TemplateFields {
   examples: boolean;
   alternatives: boolean;
   equivalentNote: boolean;
-  connotationWarning: boolean;
 }
 
 export interface TemplateState {
@@ -400,7 +399,6 @@ export interface EntryDetailTarget {
   expressionType: string | null;
   equivalentNote: string | null;
   usageNote: string | null;
-  connotationWarning: string | null;
   synonyms: string[];
   alternatives: string[];
   examples: TranslateExample[];
@@ -449,7 +447,6 @@ export interface TranslateTarget {
   expressionType: string | null;
   equivalentNote: string | null;
   usageNote: string | null;
-  connotationWarning: string | null;
   alternatives: string[];
   synonyms: string[];
   examples: TranslateExample[];

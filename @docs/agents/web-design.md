@@ -130,7 +130,7 @@ pictures, so a picture that loads a new file from `public/` needs a link to it i
 
 | Class | Size | Use |
 |---|---|---|
-| `text-sm` | 17px | captions, buttons, badges, helper and meta text, every notice in a tinted box (limits, errors, warnings), a word's connotation note |
+| `text-sm` | 17px | captions, buttons, badges, helper and meta text, every notice in a tinted box (limits, errors, warnings), a word's usage note |
 | `text-base` | 19px | all body text: examples, notes, explanations, etymology, chat turns (the `body` default) |
 | `text-xl` | 22px | translation words, block titles |
 | `text-2xl` | 26px | big numbers, section headings |
@@ -350,7 +350,8 @@ The name says what is inside ("About this word", "Etymology", "Details"), never 
 **A review answer is the translation and its synonyms, nothing more** (owner, 2026-12-26): they sit on one tonal panel, so
 it is clear where the answer ends, and the rest waits folded in named rows: "Details" of the translation, "About this word"
 (its meaning, the note, examples), "Etymology", "Other languages".
-How a word lands (`ConnotationNote`) is a muted line with a small amber icon, never a warning box: it is advice, not an alarm.
+How a word lands (`UsageNote`) is the one note on a translation: a short muted line with a small amber icon, never a
+warning box (it is advice, not an alarm) and never a second paragraph beside it.
 
 ```vue
 <WordCard as="li">

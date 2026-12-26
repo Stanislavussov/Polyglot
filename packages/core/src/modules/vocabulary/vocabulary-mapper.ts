@@ -70,7 +70,6 @@ export function toVocabularyInput(
       expressionType: lang.expressionType ?? undefined,
       equivalentNote: lang.equivalentNote ?? undefined,
       usageNote: lang.usageNote ?? undefined,
-      connotationWarning: lang.connotationWarning ?? undefined,
       details,
     });
   }
@@ -126,7 +125,6 @@ export function toTranslateOutput(
       expressionType: translation.expressionType as LanguageTranslation["expressionType"],
       equivalentNote: translation.equivalentNote,
       usageNote: translation.usageNote,
-      connotationWarning: translation.connotationWarning,
       alternatives: translation.details?.alternatives ?? null,
     };
   }

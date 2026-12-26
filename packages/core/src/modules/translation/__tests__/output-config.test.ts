@@ -59,7 +59,6 @@ function validLangEntry(overrides?: Record<string, unknown>) {
     expressionType: null,
     equivalentNote: null,
     alternatives: null,
-    connotationWarning: null,
     ...overrides,
   };
 }
@@ -74,7 +73,6 @@ describe("presets", () => {
       includeAlternatives: true,
       includeEquivalentNote: true,
       includeUsageNote: true,
-      includeConnotationWarning: true,
       includeNativeSynonyms: true,
     });
 
@@ -84,7 +82,6 @@ describe("presets", () => {
       includeAlternatives: false,
       includeEquivalentNote: false,
       includeUsageNote: false,
-      includeConnotationWarning: false,
       includeNativeSynonyms: false,
     });
 
@@ -94,7 +91,6 @@ describe("presets", () => {
       includeAlternatives: false,
       includeEquivalentNote: false,
       includeUsageNote: true,
-      includeConnotationWarning: false,
       includeNativeSynonyms: false,
     });
 
@@ -104,7 +100,6 @@ describe("presets", () => {
       includeAlternatives: false,
       includeEquivalentNote: false,
       includeUsageNote: true,
-      includeConnotationWarning: false,
       includeNativeSynonyms: false,
     });
 
@@ -114,7 +109,6 @@ describe("presets", () => {
       includeAlternatives: false,
       includeEquivalentNote: false,
       includeUsageNote: false,
-      includeConnotationWarning: false,
       includeNativeSynonyms: false,
       includeEmoji: false,
       includeNativeMeaning: false,
@@ -197,30 +191,16 @@ describe("buildTranslationPrompt with outputConfig", () => {
     expect(prompt).not.toContain('"synonyms"');
     expect(prompt).not.toContain('"alternatives"');
     expect(prompt).not.toContain('"expressionType"');
-    expect(prompt).not.toContain('"connotationWarning"');
+    expect(prompt).not.toContain('"usageNote"');
   });
 
-  it("FULL_OUTPUT preset → prompt includes examples, connotationWarning, and all enabled sections", () => {
+  it("FULL_OUTPUT preset → prompt includes examples and all enabled sections", () => {
     const prompt = promptWith(FULL_OUTPUT);
     expect(prompt).toContain("translation text");
     expect(prompt).toContain("synonyms");
     expect(prompt).toContain("alternative translations");
     expect(prompt).toContain("examples");
-    expect(prompt).toContain("connotationWarning");
     expect(prompt).toContain("VARIETY IN EXAMPLES IS MANDATORY");
-    expect(prompt).toContain("target-side metadata");
-  });
-
-  it("includeConnotationWarning: false → prompt has no 'connotationWarning' field", () => {
-    const prompt = promptWith({ includeConnotationWarning: false });
-    expect(prompt).not.toContain('"connotationWarning"');
-    expect(prompt).not.toContain("dangerous or misleading connotations");
-  });
-
-  it("includeConnotationWarning: true → prompt has 'connotationWarning' field and warning rule", () => {
-    const prompt = promptWith({ includeConnotationWarning: true });
-    expect(prompt).toContain("connotationWarning");
-    expect(prompt).toContain('Use "connotationWarning" as target-side metadata only');
   });
 });
 
@@ -237,20 +217,6 @@ describe("buildStrictPrompt with outputConfig", () => {
       "some error",
     ]);
     expect(prompt).not.toContain("idiomatic_equivalent");
-  });
-
-  it("includeConnotationWarning: false → strict prompt omits connotation warning check", () => {
-    const prompt = buildStrictPrompt({ ...baseRequest, outputConfig: { includeConnotationWarning: false } }, [
-      "some error",
-    ]);
-    expect(prompt).not.toContain("connotationWarning is present ONLY");
-  });
-
-  it("includeConnotationWarning: true → strict prompt includes connotation warning check", () => {
-    const prompt = buildStrictPrompt({ ...baseRequest, outputConfig: { includeConnotationWarning: true } }, [
-      "some error",
-    ]);
-    expect(prompt).toContain("connotationWarning is present only when the target translation has noteworthy");
   });
 });
 
@@ -331,16 +297,6 @@ describe("buildLanguageTranslationSchema", () => {
     delete (entry as Record<string, unknown>).synonyms;
     const result = schema.safeParse(entry);
     expect(result.success).toBe(true);
-  });
-
-  it("connotationWarning is optional in schema (always)", () => {
-    const schema = buildLanguageTranslationSchema();
-    const resultWithWarning = schema.safeParse(
-      validLangEntry({ connotationWarning: "to arouse — sexual connotation" }),
-    );
-    const resultWithout = schema.safeParse(validLangEntry());
-    expect(resultWithWarning.success).toBe(true);
-    expect(resultWithout.success).toBe(true);
   });
 });
 
@@ -438,7 +394,6 @@ describe("translate() with SENTENCE_OUTPUT and inputType=sentence", () => {
           examples: [],
           equivalentNote: "should be stripped",
           expressionType: "literal" as const,
-          connotationWarning: null,
         },
       },
     };

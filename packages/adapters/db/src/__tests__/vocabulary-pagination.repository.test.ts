@@ -106,7 +106,6 @@ function makeTranslation(overrides: Partial<VocabularyTranslation> = {}): Vocabu
     expressionType: null,
     equivalentNote: null,
     usageNote: null,
-    connotationWarning: null,
     details: makeDetails(),
     isActive: true,
     createdAt: new Date("2025-01-01"),

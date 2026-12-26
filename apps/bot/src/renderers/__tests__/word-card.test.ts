@@ -58,26 +58,23 @@ describe("renderWordCard — parity with the translate card", () => {
 
   it("renders a saved word exactly as the translate card renders it", () => {
     const translated = renderTranslation(output, ORDER, "ru", undefined, "ru");
-    const saved = renderWordCard(
-      {
-        original: "arbeit",
-        emoji: "💼",
-        sourceLang: "de",
-        sourceUsage: SOURCE_USAGE,
-        langs: [
-          { code: "ru", text: "работа", synonyms: [{ text: "труд" }] },
-          {
-            code: "en",
-            text: "work",
-            examples: [{ context: "neutral", target: "Hard work.", native: "Тяжёлая работа." }],
-            usageNote: "Общее слово.",
-          },
-        ],
-        answerLang: "ru",
-        nativeLang: "ru",
-      },
-      "ru",
-    );
+    const saved = renderWordCard({
+      original: "arbeit",
+      emoji: "💼",
+      sourceLang: "de",
+      sourceUsage: SOURCE_USAGE,
+      langs: [
+        { code: "ru", text: "работа", synonyms: [{ text: "труд" }] },
+        {
+          code: "en",
+          text: "work",
+          examples: [{ context: "neutral", target: "Hard work.", native: "Тяжёлая работа." }],
+          usageNote: "Общее слово.",
+        },
+      ],
+      answerLang: "ru",
+      nativeLang: "ru",
+    });
 
     expect(saved).toBe(translated);
   });
@@ -85,10 +82,12 @@ describe("renderWordCard — parity with the translate card", () => {
 
 describe("renderWordCard — headword", () => {
   it("puts the source label beside the word and no provenance chrome above it", () => {
-    const card = renderWordCard(
-      { original: "Haus", emoji: "🏠", sourceLang: "de", langs: [{ code: "ru", text: "дом" }] },
-      "ru",
-    );
+    const card = renderWordCard({
+      original: "Haus",
+      emoji: "🏠",
+      sourceLang: "de",
+      langs: [{ code: "ru", text: "дом" }],
+    });
 
     expect(card.split("\n")[0]).toBe("🏠 🇩🇪 <b>Haus</b>");
     // The old dictionary/flashcard chrome line — the translate card never had it.
@@ -96,28 +95,25 @@ describe("renderWordCard — headword", () => {
   });
 
   it("prefers the stored citation form over the raw input", () => {
-    const card = renderWordCard({ original: "arbeit", sourceLang: "de", sourceUsage: SOURCE_USAGE, langs: [] }, "ru");
+    const card = renderWordCard({ original: "arbeit", sourceLang: "de", sourceUsage: SOURCE_USAGE, langs: [] });
 
     expect(card).toContain("<b>die Arbeit</b>");
     expect(card).not.toContain("<b>arbeit</b>");
   });
 
   it("keeps synonyms on the word's own line rather than below it", () => {
-    const card = renderWordCard(
-      {
-        original: "Haus",
-        sourceLang: "de",
-        langs: [{ code: "ru", text: "дом", synonyms: [{ text: "жилище" }, { text: "здание" }] }],
-        answerLang: "ru",
-      },
-      "ru",
-    );
+    const card = renderWordCard({
+      original: "Haus",
+      sourceLang: "de",
+      langs: [{ code: "ru", text: "дом", synonyms: [{ text: "жилище" }, { text: "здание" }] }],
+      answerLang: "ru",
+    });
 
     expect(card).toContain("🇷🇺 <b>дом</b> (жилище, здание)");
   });
 
   it("keeps the headword's label slot when the source language no longer resolves", () => {
-    const card = renderWordCard({ original: "Haus", langs: [] }, "ru");
+    const card = renderWordCard({ original: "Haus", langs: [] });
 
     expect(card).toContain("🔤 <b>Haus</b>");
   });
@@ -126,7 +122,7 @@ describe("renderWordCard — headword", () => {
   // A row whose language no longer resolves cannot make that promise, so it drops
   // to a note rather than wearing a label that names nothing.
   it("renders a translation whose language no longer resolves as a note, not as an answer", () => {
-    const card = renderWordCard({ original: "Haus", langs: [{ text: "дом" }] }, "ru");
+    const card = renderWordCard({ original: "Haus", langs: [{ text: "дом" }] });
 
     expect(card).toContain("💡 дом");
     expect(card).not.toContain("🔤 <b>дом</b>");
@@ -134,16 +130,13 @@ describe("renderWordCard — headword", () => {
   });
 
   it("escapes HTML in every slot", () => {
-    const card = renderWordCard(
-      {
-        original: "a<b> & c",
-        emoji: "🏠",
-        sourceLang: "de",
-        nativeMeaning: "x <y> & z",
-        langs: [{ code: "ru", text: "p <q>", synonyms: [{ text: "r & s" }] }],
-      },
-      "ru",
-    );
+    const card = renderWordCard({
+      original: "a<b> & c",
+      emoji: "🏠",
+      sourceLang: "de",
+      nativeMeaning: "x <y> & z",
+      langs: [{ code: "ru", text: "p <q>", synonyms: [{ text: "r & s" }] }],
+    });
 
     expect(card).toContain("a&lt;b&gt; &amp; c");
     expect(card).toContain("x &lt;y&gt; &amp; z");
@@ -162,10 +155,12 @@ describe("renderWordCard — stored prose", () => {
   };
 
   it("folds the prose below the examples once the answer is on the card", () => {
-    const card = renderWordCard(
-      { ...withProse, langs: [{ code: "ru", text: "дом" }], answerLang: "ru", nativeLang: "ru" },
-      "ru",
-    );
+    const card = renderWordCard({
+      ...withProse,
+      langs: [{ code: "ru", text: "дом" }],
+      answerLang: "ru",
+      nativeLang: "ru",
+    });
 
     expect(card).toContain(
       "<blockquote expandable>💬 <i>Ich suche Arbeit.</i> (Я ищу работу.)\n💡 Работа, труд.</blockquote>",
@@ -175,7 +170,7 @@ describe("renderWordCard — stored prose", () => {
   });
 
   it("keeps the prose visible when the card carries no answer — there it IS the answer", () => {
-    const card = renderWordCard({ ...withProse, langs: [], nativeLang: "ru" }, "ru");
+    const card = renderWordCard({ ...withProse, langs: [], nativeLang: "ru" });
 
     expect(card).toContain("💡 Работа, труд.");
     expect(card).not.toContain("<blockquote expandable>💡 Работа, труд.");
@@ -184,10 +179,12 @@ describe("renderWordCard — stored prose", () => {
   it("folds the prose for a word already in the reader's own language", () => {
     // The translate card omits it outright here — the reader does not need their
     // own language explained to them — so it must not sit above the answers.
-    const card = renderWordCard(
-      { ...withProse, sourceLang: "ru", langs: [{ code: "en", text: "house" }], nativeLang: "ru" },
-      "ru",
-    );
+    const card = renderWordCard({
+      ...withProse,
+      sourceLang: "ru",
+      langs: [{ code: "en", text: "house" }],
+      nativeLang: "ru",
+    });
 
     expect(card).toContain(
       "<blockquote expandable>💬 <i>Ich suche Arbeit.</i> (Я ищу работу.)\n💡 Работа, труд.</blockquote>",
@@ -195,7 +192,7 @@ describe("renderWordCard — stored prose", () => {
   });
 
   it("falls back to the stored gloss when no explanation was saved", () => {
-    const card = renderWordCard({ ...withProse, sourceUsage: null, langs: [] }, "ru");
+    const card = renderWordCard({ ...withProse, sourceUsage: null, langs: [] });
     const lines = card.split("\n").filter((line) => line.trim() !== "");
 
     expect(lines[1]).toBe("💡 Жилое здание.");
@@ -231,14 +228,14 @@ describe("renderWordCard — a card with no answer in the reader's language", ()
   };
 
   it("never labels prose with a language, so nothing but a translation wears that badge", () => {
-    const card = renderWordCard(wasted, "ru");
+    const card = renderWordCard(wasted);
 
     expect(card).not.toMatch(/^\S+ RU: /mu);
     expect(card).toContain("💡 Слово имеет два основных значения");
   });
 
   it("shows one paragraph, not the explanation and the gloss both", () => {
-    const card = renderWordCard(wasted, "ru");
+    const card = renderWordCard(wasted);
 
     // The translate card renders one or the other and never both; two paragraphs
     // of near-identical description is what pushed the answer off the screen.
@@ -247,13 +244,13 @@ describe("renderWordCard — a card with no answer in the reader's language", ()
   });
 
   it("still shows the answer it does have, in the shared grammar", () => {
-    const card = renderWordCard(wasted, "ru");
+    const card = renderWordCard(wasted);
 
     expect(card).toContain("🇨🇿 <b>promarněný</b> (zmařený)");
   });
 
   it("keeps the meaning visible — with no answer it is the only meaning there is", () => {
-    const card = renderWordCard(wasted, "ru");
+    const card = renderWordCard(wasted);
     const proseIndex = card.indexOf("💡 Слово имеет");
     const foldIndex = card.indexOf("<blockquote");
 
@@ -264,79 +261,65 @@ describe("renderWordCard — a card with no answer in the reader's language", ()
 
 describe("renderWordCard — language blocks", () => {
   it("keeps the first example visible and collapses the rest with the notes", () => {
-    const card = renderWordCard(
-      {
-        original: "kувыркаться",
-        sourceLang: "ru",
-        langs: [
-          {
-            code: "en",
-            text: "to somersault",
-            examples: [
-              { context: "neutral", target: "The children somersault.", native: "Дети кувыркаются." },
-              { context: "neutral", target: "He tumbled downhill.", native: "Он кувыркался с холма." },
-            ],
-            usageNote: "Акробатическое движение.",
-            connotationWarning: "to tumble подразумевает потерю контроля.",
-          },
-        ],
-      },
-      "ru",
-    );
+    const card = renderWordCard({
+      original: "kувыркаться",
+      sourceLang: "ru",
+      langs: [
+        {
+          code: "en",
+          text: "to somersault",
+          examples: [
+            { context: "neutral", target: "The children somersault.", native: "Дети кувыркаются." },
+            { context: "neutral", target: "He tumbled downhill.", native: "Он кувыркался с холма." },
+          ],
+          usageNote: "Акробатическое движение.",
+        },
+      ],
+    });
 
     expect(card).toContain(
       "💬 <i>The children somersault.</i> (Дети кувыркаются.)\n" +
         "<blockquote expandable>💬 <i>He tumbled downhill.</i> (Он кувыркался с холма.)\n" +
-        "💡 Акробатическое движение.\n" +
-        "ℹ️ to tumble подразумевает потерю контроля.</blockquote>",
+        "💡 Акробатическое движение.</blockquote>",
     );
   });
 
   it("renders no blockquote when there is nothing to collapse", () => {
-    const card = renderWordCard(
-      {
-        original: "Haus",
-        sourceLang: "de",
-        langs: [{ code: "ru", text: "дом", examples: [{ context: "neutral", target: "Дом стоит." }] }],
-      },
-      "ru",
-    );
+    const card = renderWordCard({
+      original: "Haus",
+      sourceLang: "de",
+      langs: [{ code: "ru", text: "дом", examples: [{ context: "neutral", target: "Дом стоит." }] }],
+    });
 
     expect(card).not.toContain("blockquote");
   });
 
   it("promotes the answer language directly under the headword", () => {
-    const card = renderWordCard(
-      {
-        original: "Haus",
-        sourceLang: "de",
-        sourceUsage: SOURCE_USAGE,
-        langs: [
-          { code: "en", text: "house" },
-          { code: "ru", text: "дом" },
-        ],
-        answerLang: "ru",
-        nativeLang: "ru",
-      },
-      "ru",
-    );
+    const card = renderWordCard({
+      original: "Haus",
+      sourceLang: "de",
+      sourceUsage: SOURCE_USAGE,
+      langs: [
+        { code: "en", text: "house" },
+        { code: "ru", text: "дом" },
+      ],
+      answerLang: "ru",
+      nativeLang: "ru",
+    });
 
     expect(card.indexOf("<b>дом</b>")).toBeLessThan(card.indexOf("Die Arbeit macht Spaß."));
     expect(card.indexOf("Die Arbeit macht Spaß.")).toBeLessThan(card.indexOf("<b>house</b>"));
   });
 
   it("keeps the given order when no answer language is named", () => {
-    const card = renderWordCard(
-      {
-        original: "Haus",
-        sourceLang: "de",
-        langs: [
-          { code: "en", text: "house" },
-          { code: "ru", text: "дом" },
-        ],
-      },
-      "ru",
-    );
+    const card = renderWordCard({
+      original: "Haus",
+      sourceLang: "de",
+      langs: [
+        { code: "en", text: "house" },
+        { code: "ru", text: "дом" },
+      ],
+    });
 
     expect(card.indexOf("<b>house</b>")).toBeLessThan(card.indexOf("<b>дом</b>"));
   });
@@ -344,15 +327,12 @@ describe("renderWordCard — language blocks", () => {
   it("never promotes a block whose language no longer resolves", () => {
     // `answerLang` is compared against a code; a row whose language was deleted
     // has none, and `undefined === undefined` would have promoted it by accident.
-    const card = renderWordCard(
-      {
-        original: "Haus",
-        sourceLang: "de",
-        langs: [{ text: "первый" }, { code: "ru", text: "дом" }],
-        answerLang: undefined,
-      },
-      "ru",
-    );
+    const card = renderWordCard({
+      original: "Haus",
+      sourceLang: "de",
+      langs: [{ text: "первый" }, { code: "ru", text: "дом" }],
+      answerLang: undefined,
+    });
 
     expect(card.indexOf("<b>первый</b>")).toBeLessThan(card.indexOf("<b>дом</b>"));
   });
@@ -382,7 +362,6 @@ describe("renderWordCard — invariants", () => {
           { context: "neutral", target: "Good work.", native: "Хорошая работа." },
         ],
         usageNote: "Общее слово.",
-        connotationWarning: "Осторожно.",
       },
     ],
     answerLang: "ru",
@@ -396,14 +375,14 @@ describe("renderWordCard — invariants", () => {
     ["maximal", maximal],
     ["minimal", minimal],
   ])("emits no blank-line gaps and no surrounding whitespace (%s)", (_name, card) => {
-    const rendered = renderWordCard(card, "ru");
+    const rendered = renderWordCard(card);
 
     expect(rendered).not.toMatch(/\n{3}/);
     expect(rendered).toBe(rendered.trim());
   });
 
   it("emits only the tags Telegram's HTML subset allows, each balanced", () => {
-    const rendered = renderWordCard(maximal, "ru");
+    const rendered = renderWordCard(maximal);
     const tags = [...rendered.matchAll(/<\/?([a-z]+)[^>]*>/g)].map((m) => m[1]);
 
     expect([...new Set(tags)].sort()).toEqual(["b", "blockquote", "i"]);
@@ -417,19 +396,22 @@ describe("renderWordCard — invariants", () => {
   it("never opens a blockquote it has nothing to put in", () => {
     // A card whose every foldable field is absent — the empty-container case that
     // used to leave `<blockquote expandable></blockquote>` in the chat.
-    const rendered = renderWordCard(
-      { original: "Haus", sourceLang: "de", langs: [{ code: "ru", text: "дом" }], answerLang: "ru" },
-      "ru",
-    );
+    const rendered = renderWordCard({
+      original: "Haus",
+      sourceLang: "de",
+      langs: [{ code: "ru", text: "дом" }],
+      answerLang: "ru",
+    });
 
     expect(rendered).not.toContain("blockquote");
   });
 
   it("escapes a tag hidden in stored data instead of emitting it", () => {
-    const rendered = renderWordCard(
-      { original: "<b>bold</b>", sourceLang: "de", langs: [{ code: "ru", text: "<i>курсив</i>" }] },
-      "ru",
-    );
+    const rendered = renderWordCard({
+      original: "<b>bold</b>",
+      sourceLang: "de",
+      langs: [{ code: "ru", text: "<i>курсив</i>" }],
+    });
 
     expect(rendered).toContain("&lt;b&gt;bold&lt;/b&gt;");
     expect(rendered).toContain("&lt;i&gt;курсив&lt;/i&gt;");
@@ -438,32 +420,26 @@ describe("renderWordCard — invariants", () => {
   });
 
   it("falls back to the raw input when the stored citation form is blank", () => {
-    const rendered = renderWordCard(
-      {
-        original: "arbeit",
-        sourceLang: "de",
-        sourceUsage: { ...SOURCE_USAGE, headword: "   " },
-        langs: [],
-      },
-      "ru",
-    );
+    const rendered = renderWordCard({
+      original: "arbeit",
+      sourceLang: "de",
+      sourceUsage: { ...SOURCE_USAGE, headword: "   " },
+      langs: [],
+    });
 
     expect(rendered).toContain("<b>arbeit</b>");
   });
 
   it("drops blank stored prose rather than rendering an empty note", () => {
-    const rendered = renderWordCard(
-      {
-        original: "Haus",
-        sourceLang: "de",
-        nativeMeaning: "   ",
-        sourceUsage: { headword: null, explanation: "", synonyms: [], examples: [] },
-        langs: [{ code: "ru", text: "дом" }],
-        answerLang: "ru",
-        nativeLang: "ru",
-      },
-      "ru",
-    );
+    const rendered = renderWordCard({
+      original: "Haus",
+      sourceLang: "de",
+      nativeMeaning: "   ",
+      sourceUsage: { headword: null, explanation: "", synonyms: [], examples: [] },
+      langs: [{ code: "ru", text: "дом" }],
+      answerLang: "ru",
+      nativeLang: "ru",
+    });
 
     expect(rendered).not.toContain("💡");
     expect(rendered).not.toContain("blockquote");
@@ -478,46 +454,41 @@ describe("renderWordCard — invariants", () => {
  */
 describe("renderWordCard — never the same language twice", () => {
   it("drops a same-language block promoted into the answer slot", () => {
-    const rendered = renderWordCard(
-      {
-        original: "Povzdech ulevy",
-        sourceLang: "cs",
-        langs: [
-          { code: "cs", text: "Povzdech úlevy", synonyms: [{ text: "Oddech úlevy" }] },
-          { code: "ru", text: "вздох облегчения" },
-        ],
-        answerLang: "cs",
-      },
-      "ru",
-    );
+    const rendered = renderWordCard({
+      original: "Povzdech ulevy",
+      sourceLang: "cs",
+      langs: [
+        { code: "cs", text: "Povzdech úlevy", synonyms: [{ text: "Oddech úlevy" }] },
+        { code: "ru", text: "вздох облегчения" },
+      ],
+      answerLang: "cs",
+    });
 
     expect(rendered).not.toContain("Povzdech úlevy");
     expect(rendered).toContain("🇷🇺 <b>вздох облегчения</b>");
   });
 
   it("drops a same-language block sitting among the others", () => {
-    const rendered = renderWordCard(
-      {
-        original: "Povzdech ulevy",
-        sourceLang: "cs",
-        langs: [
-          { code: "ru", text: "вздох облегчения" },
-          { code: "cs", text: "Povzdech úlevy" },
-        ],
-        answerLang: "ru",
-      },
-      "ru",
-    );
+    const rendered = renderWordCard({
+      original: "Povzdech ulevy",
+      sourceLang: "cs",
+      langs: [
+        { code: "ru", text: "вздох облегчения" },
+        { code: "cs", text: "Povzdech úlevy" },
+      ],
+      answerLang: "ru",
+    });
 
     expect(rendered).not.toContain("Povzdech úlevy");
     expect(rendered).toContain("🇷🇺 <b>вздох облегчения</b>");
   });
 
   it("keeps a block whose language no longer resolves — it duplicates nothing provable", () => {
-    const rendered = renderWordCard(
-      { original: "Povzdech ulevy", sourceLang: "cs", langs: [{ text: "вздох облегчения" }] },
-      "ru",
-    );
+    const rendered = renderWordCard({
+      original: "Povzdech ulevy",
+      sourceLang: "cs",
+      langs: [{ text: "вздох облегчения" }],
+    });
 
     expect(rendered).toContain("вздох облегчения");
   });

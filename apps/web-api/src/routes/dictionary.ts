@@ -334,7 +334,6 @@ export function toDictionaryDetail(services: WebServices, entry: VocabularyEntry
       expressionType: t.expressionType,
       equivalentNote: t.equivalentNote,
       usageNote: t.usageNote,
-      connotationWarning: t.connotationWarning,
       synonyms: (t.details?.synonyms ?? []).map((x) => x.text),
       alternatives: (t.details?.alternatives ?? []).map((x) => x.text),
       examples: (t.details?.examples ?? []).map(exampleView),

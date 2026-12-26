@@ -24,7 +24,6 @@ const LANG = {
   examples: [example("Mám nový dům."), example("Ten dům je velký."), example("Dům stojí u lesa.")],
   usageNote: "обычное слово",
   alternatives: null,
-  connotationWarning: null,
 };
 const SOURCE = {
   sourceUsage: {
@@ -100,7 +99,6 @@ describe("loadCardDetails", () => {
       examples: false,
       alternatives: false,
       equivalentNote: true,
-      connotationWarning: true,
     };
     const { generateObject, use } = setup(off);
     generateObject.mockResolvedValue({ ...LANG, examples: undefined } as never);

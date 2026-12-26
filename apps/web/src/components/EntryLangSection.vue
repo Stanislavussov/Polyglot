@@ -15,8 +15,7 @@
       /></template>
     </WordHeadline>
     <EquivalentNote class="mt-2" :type="detail.expressionType" :note="detail.equivalentNote" />
-    <p v-if="detail.usageNote" class="mt-2 text-base">{{ detail.usageNote }}</p>
-    <ConnotationNote class="mt-2" :note="detail.connotationWarning" />
+    <UsageNote class="mt-2" :note="detail.usageNote" />
     <SynonymList class="mt-3" :synonyms="detail.synonyms" />
     <div v-if="detail.alternatives.length > 0" class="mt-3">
       <h3 class="word-label">{{ t("web.translate.alternatives") }}</h3>
@@ -38,9 +37,9 @@
 
 <script setup lang="ts">
 import LangBadge from "./LangBadge.vue";
-import ConnotationNote from "./word/ConnotationNote.vue";
 import EquivalentNote from "./word/EquivalentNote.vue";
 import SynonymList from "./word/SynonymList.vue";
+import UsageNote from "./word/UsageNote.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 import { CalendarClock, RotateCw } from "lucide-vue-next";
 import { computed } from "vue";

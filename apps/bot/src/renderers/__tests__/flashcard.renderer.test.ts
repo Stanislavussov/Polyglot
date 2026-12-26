@@ -47,7 +47,6 @@ const CARD: CardsDeckCard = {
   expressionType: null,
   equivalentNote: null,
   usageNote: "Употребляется для краткого изложения основных пунктов.",
-  connotationWarning: null,
   details: {
     synonyms: [],
     examples: [{ context: "neutral", target: "Let me outline the problem.", native: "Позвольте обрисовать проблему." }],
@@ -84,7 +83,6 @@ const ENTRY: VocabularyEntryWithTranslations = {
       expressionType: null,
       equivalentNote: null,
       usageNote: CARD.usageNote,
-      connotationWarning: null,
       details: CARD.details ?? null,
       srsEaseFactor: 2.5,
       srsInterval: 0,
@@ -146,7 +144,7 @@ describe("renderFlashCardBack", () => {
   it("shows the saved word exactly as the dictionary shows it, under the deck's chrome", () => {
     const html = renderFlashCardBack(ENTRY, RESOLVE_CODE, 2, 10, "ru", ORDER);
 
-    expect(html).toContain(renderDictionaryEntry(ENTRY, RESOLVE_CODE, "ru", ORDER));
+    expect(html).toContain(renderDictionaryEntry(ENTRY, RESOLVE_CODE, ORDER));
     expect(html).toContain("Карточка 2 из 10");
     expect(html).not.toMatch(/<i>→/u);
     expect(html.endsWith("Насколько хорошо вы это вспомнили?")).toBe(true);
@@ -156,7 +154,7 @@ describe("renderFlashCardBack", () => {
     const html = renderFlashCardBack(ENTRY, RESOLVE_CODE, 1, 1, "ru", ORDER);
 
     expect(html).not.toContain("Карточка");
-    expect(html.startsWith(renderDictionaryEntry(ENTRY, RESOLVE_CODE, "ru", ORDER))).toBe(true);
+    expect(html.startsWith(renderDictionaryEntry(ENTRY, RESOLVE_CODE, ORDER))).toBe(true);
   });
 
   it("keeps the answer and its example on the card", () => {

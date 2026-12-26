@@ -24,8 +24,6 @@ export interface TemplateFields {
   alternatives: boolean;
   /** Idiomatic expression type + equivalent note */
   equivalentNote: boolean;
-  /** Connotation warnings for dangerous meanings */
-  connotationWarning: boolean;
 }
 
 /**
@@ -43,7 +41,7 @@ export interface UserTranslationTemplate {
 }
 
 /**
- * System default template. Idiom notes and warnings cost no space on an ordinary
+ * System default template. Idiom notes cost no space on an ordinary
  * word: they appear only when there is something to say. Alternatives stay off
  * because next to synonyms they read as the same list twice.
  */
@@ -54,7 +52,6 @@ export const DEFAULT_TEMPLATE: UserTranslationTemplate = {
     examples: true,
     alternatives: false,
     equivalentNote: true,
-    connotationWarning: true,
   },
 };
 
@@ -69,7 +66,6 @@ export function templateToOutputConfig(template: UserTranslationTemplate): Trans
     includeAlternatives: template.fields.alternatives,
     includeEquivalentNote: template.fields.equivalentNote,
     includeUsageNote: true,
-    includeConnotationWarning: template.fields.connotationWarning,
     includeNativeSynonyms: template.fields.synonyms,
   };
 }
@@ -80,5 +76,4 @@ export const TEMPLATE_FIELD_KEYS: Array<keyof TemplateFields> = [
   "examples",
   "alternatives",
   "equivalentNote",
-  "connotationWarning",
 ];

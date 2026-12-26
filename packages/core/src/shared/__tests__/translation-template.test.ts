@@ -17,7 +17,6 @@ describe("DEFAULT_TEMPLATE", () => {
         examples: true,
         alternatives: false,
         equivalentNote: true,
-        connotationWarning: true,
       },
     });
   });
@@ -25,13 +24,7 @@ describe("DEFAULT_TEMPLATE", () => {
 
 describe("TEMPLATE_FIELD_KEYS", () => {
   it("contains all field keys in display order", () => {
-    expect(TEMPLATE_FIELD_KEYS).toEqual([
-      "synonyms",
-      "examples",
-      "alternatives",
-      "equivalentNote",
-      "connotationWarning",
-    ]);
+    expect(TEMPLATE_FIELD_KEYS).toEqual(["synonyms", "examples", "alternatives", "equivalentNote"]);
   });
 });
 
@@ -51,7 +44,6 @@ describe("templateToOutputConfig", () => {
         examples: true,
         alternatives: false,
         equivalentNote: true,
-        connotationWarning: false,
       },
     };
 
@@ -61,7 +53,6 @@ describe("templateToOutputConfig", () => {
       includeAlternatives: false,
       includeEquivalentNote: true,
       includeUsageNote: true,
-      includeConnotationWarning: false,
       includeNativeSynonyms: true,
     });
   });
@@ -76,7 +67,6 @@ describe("resolveOutputConfig", () => {
         examples: true,
         alternatives: true,
         equivalentNote: true,
-        connotationWarning: true,
       },
     };
 
@@ -100,7 +90,6 @@ describe("resolveOutputConfig", () => {
         examples: false,
         alternatives: true,
         equivalentNote: false,
-        connotationWarning: true,
       },
     };
 
@@ -123,7 +112,6 @@ describe("resolveTemplate", () => {
         examples: true,
         alternatives: false,
         equivalentNote: true,
-        connotationWarning: false,
       },
     };
 

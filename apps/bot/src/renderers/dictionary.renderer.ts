@@ -131,32 +131,27 @@ export function renderDictionaryList(
 export function renderDictionaryEntry(
   entry: VocabularyEntryWithTranslations,
   langResolver: (id: number) => string | undefined,
-  lang: SupportedLang,
   order: LanguageOrderContext,
 ): string {
-  return renderWordCard(
-    {
-      original: entry.original,
-      emoji: entry.emoji,
-      sourceLang: langResolver(entry.sourceLangId),
-      nativeMeaning: entry.nativeMeaning,
-      sourceUsage: entry.sourceUsage,
-      langs: orderTranslations(entry.translations, order, langResolver).map((tr) => {
-        const details = tr.details as VocabTranslationDetails | null;
-        return {
-          code: langResolver(tr.targetLangId),
-          text: tr.text,
-          synonyms: details?.synonyms,
-          examples: details?.examples,
-          usageNote: tr.usageNote,
-          connotationWarning: tr.connotationWarning,
-        };
-      }),
-      answerLang: order.nativeLang,
-      nativeLang: order.nativeLang,
-    },
-    toLang(lang),
-  );
+  return renderWordCard({
+    original: entry.original,
+    emoji: entry.emoji,
+    sourceLang: langResolver(entry.sourceLangId),
+    nativeMeaning: entry.nativeMeaning,
+    sourceUsage: entry.sourceUsage,
+    langs: orderTranslations(entry.translations, order, langResolver).map((tr) => {
+      const details = tr.details as VocabTranslationDetails | null;
+      return {
+        code: langResolver(tr.targetLangId),
+        text: tr.text,
+        synonyms: details?.synonyms,
+        examples: details?.examples,
+        usageNote: tr.usageNote,
+      };
+    }),
+    answerLang: order.nativeLang,
+    nativeLang: order.nativeLang,
+  });
 }
 
 /**

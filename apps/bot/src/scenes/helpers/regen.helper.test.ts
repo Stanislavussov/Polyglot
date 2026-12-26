@@ -202,7 +202,6 @@ describe("handleRegenLoop", () => {
       includeAlternatives: false,
       includeEquivalentNote: true,
       includeUsageNote: true,
-      includeConnotationWarning: true,
       includeNativeSynonyms: true,
     });
   });

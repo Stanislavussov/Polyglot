@@ -16,7 +16,8 @@ const fieldsSchema = z
     examples: z.boolean(),
     alternatives: z.boolean(),
     equivalentNote: z.boolean(),
-    connotationWarning: z.boolean(),
+    // A page opened before this switch was removed still sends it; ignored.
+    connotationWarning: z.boolean().optional(),
   })
   .strict() satisfies z.ZodType<TemplateFields>;
 const bodySchema = z.object({ fields: fieldsSchema }).strict();

@@ -352,7 +352,6 @@ describe("translate pre-AI reads", () => {
           examples: false,
           alternatives: false,
           equivalentNote: true,
-          connotationWarning: false,
           grammarBreakdown: true,
         },
       };

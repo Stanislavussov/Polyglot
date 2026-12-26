@@ -17,7 +17,6 @@ export interface VocabularyTranslation {
   expressionType: string | null;
   equivalentNote: string | null;
   usageNote: string | null;
-  connotationWarning: string | null;
   details: VocabTranslationDetails | null;
   srsEaseFactor: number;
   srsInterval: number;
@@ -98,7 +97,6 @@ export interface CreateVocabularyInput {
     expressionType?: string;
     equivalentNote?: string;
     usageNote?: string;
-    connotationWarning?: string;
     details: VocabTranslationDetails;
   }>;
 }
@@ -108,7 +106,6 @@ export interface UpdateTranslationData {
   expressionType?: string | null;
   equivalentNote?: string | null;
   usageNote?: string | null;
-  connotationWarning?: string | null;
   details?: VocabTranslationDetails;
 }
 
@@ -126,7 +123,6 @@ export interface SrsDueVocabularyCard {
   expressionType: string | null;
   equivalentNote: string | null;
   usageNote: string | null;
-  connotationWarning: string | null;
   details: VocabTranslationDetails | null;
   /** The entry's user grade; `hard` is what makes a correct recall worth praising (momentum §2.2 S2). */
   difficulty: VocabDifficulty | null;
@@ -231,7 +227,6 @@ export interface VocabularyRepository {
       expressionType?: string;
       equivalentNote?: string;
       usageNote?: string;
-      connotationWarning?: string;
       details: VocabTranslationDetails;
     }>,
   ): Promise<VocabularyTranslation[]>;

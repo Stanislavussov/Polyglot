@@ -8,7 +8,6 @@ const target = (text: string): TranslateTarget => ({
   expressionType: null,
   equivalentNote: null,
   usageNote: null,
-  connotationWarning: null,
   alternatives: [],
   synonyms: [],
   examples: [],

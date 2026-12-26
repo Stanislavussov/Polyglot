@@ -19,10 +19,8 @@ export interface TranslationOutputConfig {
   includeAlternatives?: boolean;
   /** Include expressionType and equivalentNote for idiomatic expressions. Default: true */
   includeEquivalentNote?: boolean;
-  /** Include regular native-language usage guidance for each target translation. Default: true */
+  /** Include the one short native-language usage note for each target translation. Default: true */
   includeUsageNote?: boolean;
-  /** Include connotation warnings for dangerous/misleading meanings. Default: true */
-  includeConnotationWarning?: boolean;
   /** Include native-language synonyms for the source word (shown inline with source). Default: true */
   includeNativeSynonyms?: boolean;
   /** Request a top-level emoji for the card header. Default: true (sentences disable it). */

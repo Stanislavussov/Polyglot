@@ -110,7 +110,6 @@ describe("Schema — expressionType and equivalentNote", () => {
           expressionType: "idiomatic_equivalent",
           equivalentNote: "Closest English idiom",
           alternatives: null,
-          connotationWarning: null,
         },
       },
     });

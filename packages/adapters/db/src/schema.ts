@@ -410,6 +410,10 @@ export const vocabularyTranslations = pgTable(
     expressionType: text("expression_type"),
     equivalentNote: text("equivalent_note"),
     usageNote: text("usage_note"),
+    /**
+     * The second note a card had until the two became one. Nothing writes it any more; the repository still shows it for
+     * words saved before that (`shownNote`), and any new note on the row clears it.
+     */
     connotationWarning: text("connotation_warning"),
     details: jsonb("details").$type<VocabTranslationDetails>(),
     /** SM-2 ease factor. Default 2.5 follows the standard initial value. */
@@ -638,7 +642,10 @@ export const userTranslationTemplates = pgTable(
     alternatives: boolean("alternatives").notNull().default(true),
     /** Idiomatic expression type + equivalent note toggle */
     equivalentNote: boolean("equivalent_note").notNull().default(true),
-    /** Connotation warnings for dangerous meanings toggle */
+    /**
+     * Dead since the warning merged into the usage note, which is always on: nothing reads or writes this. Dropped in a
+     * later release, for the reason given at `grammarBreakdown`.
+     */
     connotationWarning: boolean("connotation_warning").notNull().default(true),
     /**
      * Dead since the card lost its grammar breakdown: nothing reads or writes this.

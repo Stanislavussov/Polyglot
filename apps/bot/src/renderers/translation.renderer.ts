@@ -81,7 +81,6 @@ function isReverseLearningTranslation(output: TranslateOutput, nativeLang: strin
 function renderSourceUsageBlock(
   output: TranslateOutput,
   nativeLang: string | undefined,
-  lang: SupportedLang,
   fields?: TemplateFields,
 ): string[] {
   const usage = output.sourceUsage;
@@ -113,7 +112,7 @@ function renderSourceUsageBlock(
       answerLine(nativeLang, nativeTranslation.text, nativeSyns),
       ...alternativeLines(nativeTranslation, fields),
     );
-    ownNotes.push(...toggledNotes(nativeTranslation, lang, fields));
+    ownNotes.push(...idiomNote(nativeTranslation, fields));
 
     if (usage.explanation) {
       details.push(meaningLine(usage.explanation));
@@ -171,7 +170,7 @@ export function renderTranslation(
     lines.push("");
   }
   const hideSourceText = isReverseLearningTranslation(output, nativeLang);
-  const sourceUsageLines = hideSourceText ? renderSourceUsageBlock(output, nativeLang, lang, templateFields) : [];
+  const sourceUsageLines = hideSourceText ? renderSourceUsageBlock(output, nativeLang, templateFields) : [];
 
   const showNativeSyns = !hideSourceText && templateFields?.synonyms !== false && output.nativeSynonyms.length > 0;
   const nativeSyns = showNativeSyns ? output.nativeSynonyms.map((s) => s.text) : [];
@@ -195,7 +194,7 @@ export function renderTranslation(
   for (const [code, translation] of orderRecordEntries(output.translations, order)) {
     if (hideSourceText && code === output.sourceLang) continue;
     if (hideSourceText && nativeLang && code === nativeLang && output.sourceUsage) continue;
-    lines.push(renderLangBlock(code, translation, lang, templateFields));
+    lines.push(renderLangBlock(code, translation, templateFields));
     lines.push("");
   }
 
@@ -225,20 +224,12 @@ function alternativeLines(lt: LanguageTranslation, fields?: TemplateFields): str
   });
 }
 
-/** The idiom note and the usage warning — the prose a template can switch off. */
-function toggledNotes(lt: LanguageTranslation, lang: SupportedLang, fields?: TemplateFields): string[] {
-  const notes: string[] = [];
-  if (fields?.equivalentNote !== false && lt.equivalentNote) {
-    notes.push(meaningLine(lt.equivalentNote));
-  }
-  if (fields?.connotationWarning !== false && lt.connotationWarning) {
-    notes.push(t("connotationWarning", lang, { warning: esc(lt.connotationWarning) }));
-  }
-  return notes;
+function idiomNote(lt: LanguageTranslation, fields?: TemplateFields): string[] {
+  return fields?.equivalentNote !== false && lt.equivalentNote ? [meaningLine(lt.equivalentNote)] : [];
 }
 
 /** Render a single language translation block */
-function renderLangBlock(code: string, lt: LanguageTranslation, lang: SupportedLang, fields?: TemplateFields): string {
+function renderLangBlock(code: string, lt: LanguageTranslation, fields?: TemplateFields): string {
   const lines: string[] = [];
 
   // Inline synonyms: omit when fields?.synonyms === false
@@ -261,7 +252,7 @@ function renderLangBlock(code: string, lt: LanguageTranslation, lang: SupportedL
   if (lt.usageNote) {
     details.push(meaningLine(lt.usageNote));
   }
-  details.push(...toggledNotes(lt, lang, fields));
+  details.push(...idiomNote(lt, fields));
   lines.push(...expandableSection(details));
 
   return lines.join("\n");

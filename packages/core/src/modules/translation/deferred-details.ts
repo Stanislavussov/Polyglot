@@ -17,7 +17,6 @@ export function blockOutputConfig(
     includeExamples: false,
     includeAlternatives: false,
     includeUsageNote: false,
-    includeConnotationWarning: false,
   };
 }
 

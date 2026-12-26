@@ -292,7 +292,7 @@ export const callbackContracts = [
     durableLookupKey: "none",
     dbSource: "translation_templates only on save",
     expiryBehavior: "localized templateSessionExpired",
-    maxExampleData: "tpl:toggle:connotationWarning",
+    maxExampleData: "tpl:toggle:equivalentNote",
   },
   {
     family: "settings",

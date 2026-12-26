@@ -26,7 +26,6 @@ const translationResultSchema = z.object({
       expressionType: z.enum(["literal", "idiomatic_equivalent"]).optional().default("literal"),
       equivalentNote: z.string().optional(),
       usageNote: z.string().optional(),
-      connotationWarning: z.string().optional(),
       synonyms: z.array(z.object({ text: z.string() })),
       examples: z.array(
         z.object({
@@ -394,7 +393,7 @@ describe("validate (orchestrator)", () => {
       translations: {
         cs: {
           text: "být slepý jako patrona",
-          connotationWarning: "Výraz je hovorový a může znít nezdvořile.",
+          usageNote: "Výraz je hovorový a může znít nezdvořile.",
           synonyms: [],
           examples: [],
         },
@@ -414,29 +413,6 @@ describe("validate (orchestrator)", () => {
         }),
       ]),
     );
-  });
-
-  it("rejects a connotation warning written in the target language instead of the native language", () => {
-    const raw = {
-      emoji: "🙈",
-      nativeMeaning: "Разговорное выражение о невнимательности.",
-      nativeSynonyms: [],
-      translations: {
-        cs: {
-          text: "být slepý jako patrona",
-          connotationWarning: "Výraz je hovorový a může znít nezdvořile.",
-          synonyms: [],
-          examples: [],
-        },
-      },
-    };
-
-    const result = validate(raw, translationResultSchema, "биться в шары", ["cs"], "phrase", {
-      nativeLang: "ru",
-    });
-
-    expect(result.errors.some((e) => e.field === "translations.cs.connotationWarning")).toBe(true);
-    expect(result.errors.some((e) => e.field === "nativeMeaning")).toBe(false);
   });
 
   it("rejects a usage note written in the target language instead of the native language", () => {
@@ -594,13 +570,13 @@ describe("validate (orchestrator)", () => {
       translations: {
         cs: {
           text: "postupně ukončit",
-          connotationWarning: duplicatedNote,
+          usageNote: duplicatedNote,
           synonyms: [],
           examples: [],
         },
         de: {
           text: "schrittweise einstellen",
-          connotationWarning: duplicatedNote,
+          usageNote: duplicatedNote,
           synonyms: [],
           examples: [],
         },
@@ -615,7 +591,7 @@ describe("validate (orchestrator)", () => {
       expect.arrayContaining([
         expect.objectContaining({
           rule: "duplication",
-          field: "translations.de.connotationWarning",
+          field: "translations.de.usageNote",
         }),
       ]),
     );
@@ -1328,7 +1304,6 @@ describe("validate — minimal native target block (learning-language source)", 
           expressionType: z.enum(["literal", "idiomatic_equivalent"]).optional().default("literal"),
           equivalentNote: z.string().optional(),
           usageNote: z.string().optional(),
-          connotationWarning: z.string().optional(),
           synonyms: z.array(z.object({ text: z.string() })),
           examples: z.array(
             z.object({
