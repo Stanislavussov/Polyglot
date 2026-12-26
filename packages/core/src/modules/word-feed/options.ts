@@ -1,6 +1,7 @@
 import { shuffled } from "../word-snake/board.js";
 import { isPhrase } from "../word-snake/items.js";
 import type { FeedItem, FeedOption } from "./session.js";
+import { soundKey } from "./sounds.js";
 
 /** The right word and two traps: three fit side by side on a phone. */
 const TRAPS = 2;
@@ -55,6 +56,12 @@ export function lookAlike(a: string, b: string): boolean {
 
 export type FeedWord = Omit<FeedItem, "options" | "right">;
 
+/** The first meaning of "большой, крупный (о размере)" that a sweet can hold; null when none is short enough. */
+export function sweetMeaning(clue: string): string | null {
+  const parts = withoutNotes(clue).split(/[,;/]/);
+  return parts.map((part) => part.trim()).find(fitsFeed) ?? null;
+}
+
 /**
  * Traps for one word: the same word in another language the learner studies, the mix-up only a learner of several
  * languages makes, then other words of the asked language. Null when there are not enough honest ones.
@@ -94,4 +101,36 @@ export function withOptions(
   const answer: FeedOption = { text: word.answer, meaning: word.clue, lang: word.lang };
   const options = shuffled([answer, ...traps], rng);
   return { ...word, options, right: options.indexOf(answer) };
+}
+
+/**
+ * The same order by ear: the word is heard, and the sweets are what it and two other words of its language mean.
+ * Null when there are not enough honest ones.
+ */
+export function withMeanings(
+  word: FeedWord,
+  nativeLang: string,
+  others: readonly FeedWord[],
+  rng: () => number,
+  /** Synonyms the cards name, by entry. */
+  synonyms: ReadonlyMap<number, readonly string[]>,
+  /** Every known meaning of whatever sounds like the word: on hearing it each of them is right. */
+  heardAs: readonly string[],
+): FeedItem | null {
+  const synonymsOf = ({ entryId }: FeedWord) => (synonyms.get(entryId ?? -1) ?? []).join(",");
+  const rightToo = [word.clue, ...heardAs, synonymsOf(word)].join(",");
+  const sound = soundKey(word.answer, word.lang);
+  const isTrap = (other: FeedWord): boolean =>
+    other.lang === word.lang &&
+    soundKey(other.answer, other.lang) !== sound &&
+    !sameMeaning(rightToo, other.clue) &&
+    !sameMeaning(rightToo, other.answer) &&
+    !sameMeaning(synonymsOf(other), word.answer);
+  const turned = (from: FeedWord): FeedWord[] => {
+    const answer = sweetMeaning(from.clue);
+    return answer === null ? [] : [{ ...from, answer, clue: from.answer, lang: nativeLang }];
+  };
+  const [asked] = turned(word);
+  const dealt = asked && withOptions(asked, [], others.filter(isTrap).flatMap(turned), rng);
+  return dealt ? { ...word, byEar: true, options: dealt.options, right: dealt.right } : null;
 }

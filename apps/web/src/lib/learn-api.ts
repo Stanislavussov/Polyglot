@@ -211,6 +211,7 @@ export const learnApi = {
     againStarters: string[];
     language?: string;
     unlearnt?: boolean;
+    byEar?: boolean;
   }) => request<{ game: FeedSession | null; audio: AudioAccess }>("POST", "/games/feed", body),
   explainGame: (body: { seen: number[]; seenStarters: string[]; language?: string }) =>
     request<{ game: ExplainGame | null; audio: AudioAccess }>("POST", "/games/explain", body),

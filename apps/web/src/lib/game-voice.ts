@@ -16,6 +16,8 @@ export interface GameVoice {
   prepare(word: SpokenWord): void;
   /** Says the word now instead of whatever is being said. Never rejects: every game plays in full without sound. */
   say(word: SpokenWord): Promise<void>;
+  /** For a word that is the question itself: `starts` is called with its first sound, and true means it was said to its end. */
+  hear(word: SpokenWord, starts: () => void): Promise<boolean>;
   stop(): void;
 }
 
@@ -30,11 +32,19 @@ function fetchWord({ entryId, starterId, lang }: SpokenWord): Promise<Blob> {
   return Promise.reject(new Error("A spoken word needs entryId or starterId"));
 }
 
-/** Says a word after it was answered. Silent when the learner turned it off or the plan has no pronunciation. */
+/** Says a word of a game. Silent when the learner turned it off or the plan has no pronunciation. */
 export function createGameVoice(access: () => AudioAccess): GameVoice {
   const audio = new Audio();
   const urls = new Map<string, Promise<string | null>>();
   let turn = 0;
+  let whenOver = () => {};
+  // A pause too: a phone call or another player ends the word without an "ended".
+  audio.onended = audio.onpause = () => whenOver();
+  function newTurn(): number {
+    whenOver();
+    turn += 1;
+    return turn;
+  }
 
   const allowed = () => gameVoiceOn.value && access() === "ok";
   const load = (word: SpokenWord): Promise<string | null> => {
@@ -51,6 +61,21 @@ export function createGameVoice(access: () => AudioAccess): GameVoice {
     return loading;
   };
 
+  /** The turn of the word that now sounds; null when it does not. */
+  async function start(word: SpokenWord): Promise<number | null> {
+    if (!allowed()) return null;
+    const mine = newTurn();
+    const url = await load(word);
+    // Another word was asked for, or the sound was turned off, while this one was on its way.
+    if (!url || turn !== mine || !allowed()) return null;
+    audio.src = url;
+    const sounds = await audio.play().then(
+      () => true,
+      () => false,
+    );
+    return sounds && turn === mine ? mine : null;
+  }
+
   return {
     unlock() {
       if (!allowed()) return;
@@ -60,18 +85,20 @@ export function createGameVoice(access: () => AudioAccess): GameVoice {
     prepare(word) {
       if (allowed()) void load(word);
     },
-    async say(word) {
-      if (!allowed()) return;
-      turn += 1;
-      const mine = turn;
-      const url = await load(word);
-      // Another word was answered, or the sound was turned off, while this one was on its way.
-      if (!url || turn !== mine || !allowed()) return;
-      audio.src = url;
-      await audio.play().catch(() => undefined);
+    say: async (word) => void (await start(word)),
+    async hear(word, starts) {
+      const mine = await start(word);
+      if (mine === null) return false;
+      starts();
+      await new Promise<void>((over) => {
+        whenOver = over;
+        // A very short word can be over before anyone listens for its end.
+        if (audio.paused) over();
+      });
+      return turn === mine;
     },
     stop() {
-      turn += 1;
+      newTurn();
       audio.pause();
     },
   };

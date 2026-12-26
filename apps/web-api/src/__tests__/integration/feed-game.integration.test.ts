@@ -8,11 +8,13 @@
  * - Running out of time on a word not due yet is only written down: its schedule stands, and it still opens the next
  *   game. A wrong pick of the same word brings it back tomorrow.
  * - A word saved from one studied language into another is asked for by its native meaning, in the picked language.
+ * - By ear, on a plan with pronunciation: every word comes with a sound of its own and native meanings to pick from, and
+ *   an answer grades it as a read one does. Without pronunciation the same request deals an ordinary game.
  * - Nobody can grade another learner's words; no session, no game.
  */
 import { getDb, languageRepository, vocabularyRepository, wordReviewLog } from "@polyglot/adapter-db";
 import type { FeedSession } from "@polyglot/core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { uniqueTelegramId } from "../../test-helpers/integration/id-factory.js";
 import { arrangeWebLearner, createWebHarness, type WebResponse } from "../../test-helpers/integration/web-harness.js";
 
@@ -57,6 +59,18 @@ async function dueInDays(userId: number, entryId: number): Promise<number> {
 /** Few rows in a test database: filtered here, so the app needs no query library of its own. */
 const answersOf = async (userId: number) =>
   (await getDb().select().from(wordReviewLog)).filter((row) => row.userId === userId).sort((a, b) => a.id - b.id);
+
+async function harnessWithSpeech(features: string[]) {
+  const generateSpeech = vi.fn().mockResolvedValue({ bytes: new Uint8Array([1, 2, 3]) });
+  const harness = await createWebHarness((base) => ({
+    ai: { ...base.ai, generateSpeech },
+    settings: Object.assign(Object.create(base.settings), {
+      getTtsConfig: async () => ({ enabled: true, modelId: "test-tts", voice: "alloy", maxChars: 200 }),
+    }),
+    featureAccess: { ...base.featureAccess, listFeatures: async () => new Set(features) },
+  }));
+  return { harness, generateSpeech };
+}
 
 describe("feed the monster (integration)", () => {
   // @business Words met in a game can be kept, and then the game plays the learner's own dictionary.
@@ -145,6 +159,41 @@ describe("feed the monster (integration)", () => {
       new Set(["de"]),
     );
     expect(gameOf(await browser.post("/api/games/feed", { language: "all" }))?.items.length).toBeGreaterThan(0);
+  });
+
+  // @business A learner who reads a word may still not know it by ear.
+  it("lets a word be heard, its meaning picked, and grades the answer", async () => {
+    const { harness, generateSpeech } = await harnessWithSpeech(["pronunciation"]);
+    const userId = await arrangeWebLearner(uniqueTelegramId());
+    const word = await seedWord(userId, "Baum", "дерево");
+    const browser = harness.as(userId);
+
+    const response = await browser.post("/api/games/feed", { byEar: true });
+    expect(response.body).toMatchObject({ audio: "ok" });
+    const [own, readyMade] = gameOf(response)?.items ?? [];
+    expect(own).toMatchObject({ entryId: word, answer: "Baum", clue: "дерево", byEar: true, due: true });
+    expect(own?.options[own.right]).toEqual({ text: "дерево", meaning: "Baum", lang: "ru" });
+    expect(own?.options.every((option) => option.lang === "ru")).toBe(true);
+
+    expect((await browser.get(`/api/dictionary/${word}/audio/de`)).status).toBe(200);
+    expect(generateSpeech).toHaveBeenLastCalledWith(expect.objectContaining({ text: "Baum" }));
+    const starter = new URLSearchParams({ id: readyMade?.starterId ?? "", language: "de" });
+    expect((await browser.get(`/api/games/snake/starters/audio?${starter}`)).status).toBe(200);
+    expect(generateSpeech).toHaveBeenLastCalledWith(expect.objectContaining({ text: readyMade?.answer }));
+
+    expect((await browser.post(`/api/games/feed/words/${word}`, { result: "fed", lang: "de" })).status).toBe(204);
+    expect(await dueInDays(userId, word)).toBeGreaterThan(6);
+  });
+
+  it("deals words to read when the plan has no pronunciation", async () => {
+    const { harness } = await harnessWithSpeech([]);
+    const response = await harness
+      .as(await arrangeWebLearner(uniqueTelegramId()))
+      .post("/api/games/feed", { byEar: true });
+    expect(response.body).toMatchObject({ audio: "locked" });
+    const items = gameOf(response)?.items ?? [];
+    expect(items.length).toBeGreaterThan(0);
+    expect(items.some((item) => item.byEar)).toBe(false);
   });
 
   it("refuses another learner's word, an unknown result, a malformed start and a visitor with no session", async () => {

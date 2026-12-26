@@ -19,6 +19,8 @@ export interface SavedFeed {
   stars: number;
   /** The language picked before a game, or "all"; empty until the learner picks one. */
   language: string;
+  /** Words are heard, not read, where the plan has pronunciation; off until the learner turns it on. */
+  byEar: boolean;
   calm: boolean;
   /** The third miss ends the level; off until the learner turns it on. */
   threeLives: boolean;
@@ -38,6 +40,7 @@ export const NOTHING_SAVED: SavedFeed = {
   level: 1,
   stars: 0,
   language: "",
+  byEar: false,
   calm: false,
   threeLives: false,
 };

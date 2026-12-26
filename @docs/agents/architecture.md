@@ -234,7 +234,9 @@ Behavioral invariants, not API surface — read source for signatures.
 - `packages/core/src/modules/word-feed` ("Feed the monster") works the same way: `startWordFeed` deals one studied
   language, or every one with `language: "all"`, with `pickSnakeItems` and its own `fits`, and lays two traps per word (in a mixed game the same word in another studied language
   first; never a synonym of the answer nor a sweet that reads like the order). The order is always in the native language,
-  from another card of the entry or its `nativeMeaning`; a word with neither is not asked. A right pick of three, or none in time, grades only a due word (`FeedItem.due`); a wrong pick always does, once a game. A missed word is
+  from another card of the entry or its `nativeMeaning`; a word with neither is not asked. `byEar` turns it round
+  (`withMeanings`): the word is said and the sweets are native meanings of words of its language, never of a synonym or of
+  anything that sounds the same (`soundKey`, coarse on purpose); the route deals it only when the learner's pronunciation is open. Grades are the same: either way it is one of three. A right pick of three, or none in time, grades only a due word (`FeedItem.due`); a wrong pick always does, once a game. A missed word is
   asked again after the dealt ones (`FeedItem.returned`), so six right in ten usually fill the monster; it still opens the next game.
   Opened from the day's plan to learn new words (`unlearnt`), it deals the ones never recalled yet before all others.
   Words not due are drawn at random from the dictionary.
