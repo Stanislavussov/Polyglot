@@ -19,7 +19,7 @@
           <LangBadge class="mt-2" :code="preview.sourceLang" />
           <WordHeadline class="mt-1" as="p" :text="preview.original" :emoji="preview.emoji" />
           <div class="mt-3 rounded-xl bg-surface-muted px-4">
-            <TranslationBlock v-for="translation in preview.translations" :key="translation.lang" class="py-4" :translation="translation" part="fold" expanded />
+            <TranslationBlock v-for="translation in preview.translations" :key="translation.lang" class="py-4" :translation="translation" expanded />
           </div>
         </div>
       </div>

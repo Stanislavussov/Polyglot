@@ -2,13 +2,13 @@
   <!-- `stream` (the translate card): the meaning in full, never folded to one line; the note about the word and its
        examples open under "About this word", like each language's notes below. That row holds its place while the card
        streams in: the note about the word arrives last, above the translations, and must not push them down. -->
-  <div v-if="stream && (fold.lead || pending || lazy)">
+  <div v-if="stream && (lead || pending || lazy)">
     <!-- The placeholder folds shut as the meaning opens in its place: one line takes the same 44px, a longer one grows
          the card smoothly instead of pushing the translations down in one frame. -->
     <Transition name="collapse">
-      <div v-if="fold.lead" class="collapse-box">
+      <div v-if="lead" class="collapse-box">
         <div><p class="flex min-h-11 items-center text-base">
-          <span v-if="fold.lead === 'meaning'"
+          <span v-if="lead === 'meaning'"
             ><span class="font-semibold text-ink-muted">{{ t("web.translate.nativeMeaning") }}:</span>{{ " " }}<StreamText :text="meaning ?? ''"
           /></span>
           <StreamText v-else :text="usage?.explanation ?? ''" />
@@ -20,38 +20,28 @@
     </Transition>
     <LazyFold v-if="streamMore || pending || lazy" class="mt-1" :label="t('web.translate.aboutSource')" :icon="Info" :filled="streamMore" :lazy="lazy" :pending="pending" @load="emit('load')">
       <div v-if="streamMore" class="space-y-3 text-base">
-        <p v-if="fold.lead === 'meaning' && usage?.explanation">{{ usage.explanation }}</p>
+        <p v-if="lead === 'meaning' && usage?.explanation">{{ usage.explanation }}</p>
         <ExampleList v-if="usage && usage.examples.length > 0" :examples="usage.examples" />
       </div>
     </LazyFold>
   </div>
-  <div v-else-if="!stream && fold.lead" class="border-t border-line pt-4">
-    <p v-if="fold.lead === 'meaning'" class="text-base">
-      <span class="font-semibold text-ink-muted">{{ t("web.translate.nativeMeaning") }}:</span>
-      {{ meaning }}
-    </p>
-    <div v-else-if="usage" class="space-y-2 rounded-2xl bg-surface-muted px-4 py-3 text-base">
-      <h3 class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.translate.aboutSource") }}</h3>
-      <p>{{ usage.explanation }}</p>
+  <!-- Review: the answer is the translation, so all that is said about the word waits in one row. -->
+  <CardFold v-else-if="!stream && (lead || usage?.examples.length)" :label="t('web.translate.aboutSource')" :icon="Info">
+    <div class="space-y-3 text-base">
+      <p v-if="meaning">
+        <span class="font-semibold text-ink-muted">{{ t("web.translate.nativeMeaning") }}:</span>
+        {{ meaning }}
+      </p>
+      <p v-if="usage?.explanation">{{ usage.explanation }}</p>
+      <ExampleList v-if="usage" :examples="usage.examples" />
     </div>
-    <CardFold
-      v-if="fold.hasMore && usage"
-      class="mt-3"
-      :label="t(fold.lead === 'meaning' ? 'web.translate.aboutSource' : 'web.translate.examples')"
-      :icon="Info"
-    >
-      <div class="space-y-3 text-base">
-        <p v-if="fold.lead === 'meaning'">{{ usage.explanation }}</p>
-        <ExampleList :examples="usage.examples" />
-      </div>
-    </CardFold>
-  </div>
+  </CardFold>
 </template>
 
 <script setup lang="ts">
 import { Info } from "lucide-vue-next";
 import { computed } from "vue";
-import { nativeFold } from "../lib/card-order";
+import { nativeLead } from "../lib/card-order";
 import { t } from "../lib/i18n";
 import type { EntryDetail } from "../lib/types";
 import type { FoldState } from "../lib/use-card-details";
@@ -72,9 +62,9 @@ const props = defineProps<{
 const emit = defineEmits<{ load: [] }>();
 
 // A streamed card names the word's synonyms before its note: an empty note is not a note yet.
-const fold = computed(() => nativeFold(props.meaning, props.stream && !props.usage?.explanation ? null : props.usage));
+const lead = computed(() => nativeLead(props.meaning, props.usage?.explanation));
 // What the folded part holds on the translate card: the note about the word under its meaning, and its examples.
 const streamMore = computed(
-  () => Boolean(fold.value.lead === "meaning" && props.usage?.explanation) || (props.usage?.examples.length ?? 0) > 0,
+  () => Boolean(lead.value === "meaning" && props.usage?.explanation) || (props.usage?.examples.length ?? 0) > 0,
 );
 </script>

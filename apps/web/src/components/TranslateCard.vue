@@ -147,7 +147,7 @@
       <TransitionGroup :key="seq" tag="div" name="collapse" class="divide-y divide-line rounded-2xl bg-surface-muted px-4">
         <div v-for="translation in rows" :key="`${seq}:${translation.lang}`" class="collapse-box">
           <!-- Padding inside the folding child: on the box itself it stayed when the row folded shut, then snapped. -->
-          <div><TranslationBlock class="py-4" :translation="translation" part="fold" stream :pending="waiting" :pickable="!waiting" :lazy="details.stateOf(translation.lang)" @load="details.load(translation.lang)" @pick-synonym="(word, lang) => emit('pickWord', word, lang)">
+          <div><TranslationBlock class="py-4" :translation="translation" stream :pending="waiting" :pickable="!waiting" :lazy="details.stateOf(translation.lang)" @load="details.load(translation.lang)" @pick-synonym="(word, lang) => emit('pickWord', word, lang)">
             <template #speak>
               <SpeakButton v-if="speakable(translation.lang)" v-bind="speakSource(translation.lang)" :text="translation.text" @locked="showPlansFor" @notice="toast(t($event))" />
               <button v-else-if="waiting" type="button" class="btn-icon" disabled :title="t('web.audio.listen')" :aria-label="t('web.audio.listen')">
