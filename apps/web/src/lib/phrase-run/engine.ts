@@ -33,7 +33,8 @@ export type RunNote =
 export type RunMove = "left" | "right" | "jump" | "duck";
 
 export interface RunHud {
-  lives: number;
+  /** Null in a run without lives. */
+  lives: number | null;
   coins: number;
   done: number;
   total: number;
@@ -73,6 +74,7 @@ export interface RunEngineOptions {
   calm: boolean;
   /** The first run: one lesson per movement, and time waits for each. */
   teach: boolean;
+  threeLives: boolean;
   /** How many more times to say that a stack can be jumped on. */
   stackTips: number;
   /** How many more times to say that a known word can be dashed to. */
@@ -84,14 +86,16 @@ export interface RunEngineOptions {
   trail: number;
   /** Phrases finished in earlier runs, the longest ago first. */
   met: readonly string[];
+  /** Those of them to come first, the longest ago first. */
+  missed: readonly string[];
   /** Where on the endless way this run begins. */
   start: number;
   /** The learner asked the system for less motion. */
   still: boolean;
   sound: RunSound;
   onHud(hud: RunHud): void;
-  /** A phrase is behind the learner for this run. */
-  onMet(phraseId: string): void;
+  /** A phrase is finished, or one of its words was missed; `right` when this run has not missed it. */
+  onMet(phraseId: string, right: boolean): void;
   /** Coins gathered since the last call: a run left halfway keeps them. */
   onCoins(count: number): void;
   onSpend(item: BagItem): void;
@@ -154,8 +158,10 @@ export class RunEngine {
     private readonly hero: Hero,
     private readonly world: World,
   ) {
-    const { phrases, calm, teach, stackTips, dashTips, spare, shield, start, met, canvas } = options;
-    this.run = new Run(phrases, { calm, teach, met, spare, shield, on: (event) => this.on(event) });
+    const { phrases, calm, teach, threeLives, stackTips, dashTips, spare, shield, start, met, missed, canvas } =
+      options;
+    const rules = { calm, teach, threeLives, met, missed, spare, shield };
+    this.run = new Run(phrases, { ...rules, on: (event) => this.on(event) });
     this.lessonsLeft = teach ? LESSONS : 0;
     this.stackTips = stackTips;
     this.dashTips = dashTips;
@@ -364,7 +370,7 @@ export class RunEngine {
     const phrase = held?.phrase ?? run.phrase;
     const missed = passed && !passed.good && passed.phrase === phrase && (held !== null || run.gapIndex > 0);
     this.options.onHud({
-      lives: run.lives,
+      lives: Number.isFinite(run.lives) ? run.lives : null,
       coins: run.coins,
       done: run.solved,
       total: run.phrases.length,
@@ -475,10 +481,12 @@ export class RunEngine {
         this.passed = event.gate;
         this.hit = false;
         this.answered(event.gate);
+        // At once: a run may be left, or end with the last life, before the phrase is finished.
+        if (!event.gate.good) this.options.onMet(event.gate.phrase.id, false);
         return;
       case "phrase":
         this.finished(event.phrase, event.clean, event.back);
-        this.options.onMet(event.phrase.id);
+        this.options.onMet(event.phrase.id, !run.missed.has(event.phrase.id));
         this.bank();
         return;
       case "life":

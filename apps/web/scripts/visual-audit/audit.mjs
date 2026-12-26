@@ -548,7 +548,10 @@ function runStageChecks() {
   return problems;
 }
 
-/** Runs by the phrase without a single key: the words at a gate, the pause, then the end with the missed phrases. */
+/**
+ * Runs by the phrase: the words at a gate, a hint, the pause. No mistake ends that run, and a whole one takes minutes: it is left,
+ * and one with three lives goes without a single key to its end with the missed phrases.
+ */
 async function runWalk(page, shot) {
   const problems = [];
   const check = async (state) => {
@@ -560,6 +563,8 @@ async function runWalk(page, shot) {
   await page.locator("[role=dialog] li .btn-secondary").first().waitFor();
   await page.waitForTimeout(300);
   const shop = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
+  const goods = await page.locator("[role=dialog] li").count();
+  if (goods !== 3) problems.push(`shop: ${goods} things to buy, not three: a spare life is of no use without lives`);
   await shot("shop", false);
   await page.keyboard.press("Escape");
   await page.locator("[role=dialog]").waitFor({ state: "detached" });
@@ -577,11 +582,15 @@ async function runWalk(page, shot) {
   await topics.nth(2).click();
   await page.keyboard.press("Escape");
   await page.locator("[role=dialog]").waitFor({ state: "detached" });
-  await page.locator("section .btn-primary").first().click();
-  // Software rendering is slow, hence the long waits.
-  await page.locator(".stage .hud").waitFor({ timeout: 60_000 });
-  await page.locator(".stage .lanes:not([inert])").waitFor({ timeout: 90_000 });
-  await page.waitForTimeout(400);
+  const toWords = async () => {
+    await page.locator("section .btn-primary").first().click();
+    // Software rendering is slow, hence the long waits.
+    await page.locator(".stage .hud").waitFor({ timeout: 60_000 });
+    await page.locator(".stage .lanes:not([inert])").waitFor({ timeout: 90_000 });
+    await page.waitForTimeout(400);
+  };
+  await toWords();
+  if ((await page.locator(".stage .lives").count()) > 0) problems.push("words: hearts in a run without lives");
   await check("words");
   const way = await page.locator(".stage canvas").boundingBox();
   await page.mouse.click(way.x + way.width / 6, way.y + way.height * 0.9);
@@ -595,6 +604,14 @@ async function runWalk(page, shot) {
   await page.locator(".stage .btn-primary").waitFor();
   await check("paused");
   await page.locator(".stage .btn-primary").click();
+  await page.locator(".stage .hud button").first().click();
+  await page.locator(".stage").waitFor({ state: "detached" });
+  // The switches: no hurry, three lives, sound, host.
+  await page.locator("section [role=switch]").nth(1).check();
+  await shot("lives", false);
+  await toWords();
+  if ((await page.locator(".stage .lives").count()) !== 1) problems.push("three lives: no hearts to see");
+  await check("hearts");
   await page.locator(".stage").waitFor({ state: "detached", timeout: 240_000 });
   await shot("done", false);
   return {

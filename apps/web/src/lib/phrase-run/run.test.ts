@@ -23,9 +23,15 @@ import {
 /**
  * Spec:
  * - Whoever knows the words and dodges in time always reaches the end, at every level, calm or not.
- * - A wrong word costs a life, is listed at the end and comes back once; three right in a row give a life back.
+ * - Nothing ends a run early: whoever misses every word still meets all twelve phrases and is told that they made it.
+ * - A wrong word or a crash costs coins, and the streak. Never below zero, and never a coin of a finished phrase: those are in the bank.
+ * - No lives then: none is counted, none lies on the way or comes for a streak, and a spare one stays in the bag.
+ * - A wrong word is listed at the end and comes back once.
+ * - With three lives, only when the learner asks for them: a wrong word or a crash costs a life and nothing else, the last one ends the run,
+ *   three right in a row give a life back.
  * - One press clears a barrier, and one reaches the top of a stack of books standing next in the lane; two still do. No early or late press inside the window fails.
- * - Phrases of earlier runs come back only when the new ones have run out, the longest ago first.
+ * - Phrases missed in earlier runs come first, those missed the longest ago before the others, in at most half of each stretch while there are new ones.
+ * - Other phrases of earlier runs come back only when the new ones have run out, the longest ago first.
  * - Any one topic alone is enough for a whole run, at every level.
  * - Obstacles of the first run cost nothing.
  * - Words show only after the obstacles: nobody reads and dodges at once.
@@ -33,7 +39,7 @@ import {
  * - A press up at an open gate, once the last obstacle is surely behind, is a dash: sooner at the gate, twice the coins for a right word.
  * - A rocket goes faster through every obstacle, and slows down before the words appear.
  * - A magnet brings the coins of every lane until the next phrase is over.
- * - A shield takes one crash, never a wrong word; a spare life goes on after the last one is lost. Both are spent only when they save.
+ * - A shield takes one crash, never a wrong word; a spare life goes on after the last one is lost. Each is spent only then.
  * - A hint takes one wrong word off a gate, once.
  * - Each three right words in a row make a coin worth one more, up to three; a wrong word begins again from one.
  * - After the first stretch the letters of a word already met lie on the way, one in each phrase, in order; the whole word brings coins.
@@ -51,9 +57,10 @@ function dice(seed: number): () => number {
   };
 }
 
+/** With three lives unless told otherwise: they show whether anything was hit. */
 function track(options: RunOptions = {}, level: RunLevel = "B1") {
   const events: RunEvent[] = [];
-  const run = new Run(of(level), { random: dice(7), ...options, on: (event) => events.push(event) });
+  const run = new Run(of(level), { random: dice(7), threeLives: true, ...options, on: (event) => events.push(event) });
   return { run, events, count: (type: RunEvent["type"]) => events.filter((event) => event.type === type).length };
 }
 
@@ -141,13 +148,53 @@ describe("the phrases of a run", () => {
   });
 });
 
+describe("the phrases missed in earlier runs", () => {
+  const B1 = of("B1");
+  const runOf = (missed: readonly string[], met: readonly string[], seed: number, pool = B1) =>
+    new Run(pool, { missed, met, random: dice(seed) }).phrases.map(({ id }) => id);
+  const firstOf = (step: number, count: number): string[] =>
+    B1.filter((phrase) => phrase.step === step)
+      .slice(0, count)
+      .map(({ id }) => id);
+
+  it("come in the next run, whenever it is, beside new ones", () => {
+    const missed = [0, 1, 2].flatMap((step) => firstOf(step, 2));
+    for (let seed = 1; seed <= 20; seed += 1) {
+      const ids = runOf(missed, missed, seed);
+      expect(ids).toEqual(expect.arrayContaining(missed));
+      expect(new Set(ids).size).toBe(12);
+    }
+  });
+
+  it("take at most half of a stretch, those missed the longest ago first", () => {
+    const missed = firstOf(1, 4);
+    for (let seed = 1; seed <= 20; seed += 1)
+      expect(
+        runOf(missed, missed, seed)
+          .filter((id) => missed.includes(id))
+          .sort(),
+      ).toEqual(missed.slice(0, 2).sort());
+  });
+
+  it("come before phrases known already when nothing is new", () => {
+    const pool = [0, 1, 2].flatMap((step) => B1.filter((phrase) => phrase.step === step).slice(0, 8));
+    const missed = firstOf(1, 4);
+    const ids = runOf(missed, [...pool.map(({ id }) => id).filter((id) => !missed.includes(id)), ...missed], 3, pool);
+    expect(ids).toEqual(expect.arrayContaining(missed));
+  });
+
+  it("leave a run alone when they belong to another level or topic", () => {
+    expect(runOf(["a1-1", "gone"], [], 5)).toEqual(runOf([], [], 5));
+  });
+});
+
 describe("the whole run", () => {
   it.each(RUN_LEVELS)("is always finished by whoever knows the words and dodges in time: %s", (level) => {
     for (const calm of [false, true])
       for (let seed = 1; seed <= 12; seed += 1) {
-        const { run } = track({ calm, random: dice(seed) }, level);
+        const { run, count } = track({ calm, threeLives: seed % 2 === 0, random: dice(seed) }, level);
         const seconds = play(run);
-        expect(run.lives).toBe(LIVES);
+        expect(count("hit")).toBe(0);
         expect(run.solved).toBe(12);
         expect(run.right).toBe(run.gates);
         expect(run.missed.size).toBe(0);
@@ -164,7 +211,47 @@ describe("the whole run", () => {
     }
   });
 
-  it("ends when three words are wrong, and names their phrases", () => {
+  it("meets all twelve phrases and makes it to the end with every word wrong", () => {
+    for (const level of RUN_LEVELS) {
+      const { run, events } = track({ threeLives: false, spare: true }, level);
+      play(run, () => false);
+      const met = events.flatMap((event) => (event.type === "phrase" ? [event.phrase.id] : []));
+      expect(new Set(met).size).toBe(12);
+      expect(run.solved).toBe(12);
+      expect(run.missed.size).toBe(12);
+      expect(events.at(-1)).toEqual({ type: "end", won: true });
+    }
+  });
+
+  it("goes on to the end for whoever runs into everything", () => {
+    for (let seed = 1; seed <= 12; seed += 1) {
+      const { run, count } = track({ threeLives: false, random: dice(seed) }, "C1");
+      while (!run.over && run.dist < 20_000) run.tick(TICK);
+      expect(count("hit")).toBeGreaterThan(LIVES);
+      expect(run.solved).toBe(12);
+    }
+  });
+
+  it("without lives neither lays a heart on the way, nor gives a life for a streak, nor takes the spare one", () => {
+    for (let seed = 1; seed <= 12; seed += 1) {
+      const items = new Set<ThingKind>();
+      let asked = 0;
+      const { run, events, count } = track({ threeLives: false, spare: true, random: dice(seed) });
+      play(run, () => {
+        for (const { kind } of run.things) items.add(kind);
+        asked += 1;
+        return asked % 5 !== 0;
+      });
+      expect(run.best).toBeGreaterThan(3);
+      expect(run.missed.size).toBeGreaterThan(1);
+      expect(items).not.toContain("heart");
+      expect(count("life")).toBe(0);
+      expect(events.filter((event) => event.type === "saved" && event.by === "life")).toEqual([]);
+      expect(run.spare).toBe(false);
+    }
+  });
+
+  it("with three lives ends when three words are wrong, and names their phrases", () => {
     const { run, events } = track();
     play(run, () => false);
     expect(run.lives).toBe(0);
@@ -409,6 +496,47 @@ describe("what lies on the way", () => {
     const next = run.phrase;
     while (run.phrase === next) answer(run, true);
     expect(run.magnet).toBe(0);
+  });
+
+  it("a crash without lives costs coins and the streak, never below zero", () => {
+    const { run } = way({ threeLives: false }, ["j", 1, 5], ["j", 1, 50]);
+    run.coins = 7;
+    run.chain = 4;
+    go(run, 10);
+    expect([run.coins, run.chain, run.over]).toEqual([2, 0, false]);
+    go(run, 50);
+    expect(run.coins).toBe(0);
+  });
+
+  it("a wrong word without lives costs coins and the streak, never those of a finished phrase", () => {
+    const { run } = track({ threeLives: false }, "A1");
+    const { phrase } = run;
+    while (run.phrase === phrase) answer(run, true);
+    const banked = run.coins;
+    expect(banked).toBeGreaterThan(0);
+    toWords(run);
+    run.coins = banked + 3;
+    answer(run, false);
+    expect([run.coins, run.chain, run.over]).toEqual([banked, 0, false]);
+    run.coins = banked + 30;
+    answer(run, false);
+    expect(run.coins).toBe(banked + 25);
+  });
+
+  it("with three lives neither costs a coin, and a crash leaves the streak", () => {
+    const { run } = way({}, ["j", 1, 5]);
+    run.coins = 7;
+    run.chain = 4;
+    go(run, 10);
+    expect([run.coins, run.chain, run.lives]).toEqual([7, 4, LIVES - 1]);
+  });
+
+  it("a shield keeps the coins and the streak in a crash without lives", () => {
+    const { run } = way({ threeLives: false, shield: true }, ["j", 1, 5]);
+    run.coins = 7;
+    run.chain = 4;
+    go(run, 10);
+    expect([run.coins, run.chain, run.shield]).toEqual([7, 4, false]);
   });
 
   it("a shield takes one crash and is spent only then", () => {

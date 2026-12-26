@@ -12,10 +12,13 @@ export interface Wallet {
 }
 
 export const SHOP: readonly ShopItem[] = ["hint", "shield", "life", "trail"];
+/** Without lives a spare one does nothing: it is not sold then, and those bought stay in the bag. */
+export const goodsFor = (threeLives: boolean): readonly ShopItem[] =>
+  threeLives ? SHOP : SHOP.filter((item) => item !== "life");
 /** One of each helper to try before anything is bought. */
 export const FIRST_BAG: Bag = { life: 1, hint: 1, shield: 0 };
 
-/** Played by the test's runner (2026-12-25), a run at B1 brings about 90 coins with six right words of ten, 320 with eight, 560 with all. */
+/** Played by the test's runner (2026-12-26), a run at B1 brings about 320 coins with six right words of ten, 450 with eight, 560 with all; with three lives 100, 310 and 560. */
 const PRICE: Bag = { hint: 50, shield: 80, life: 150 };
 const MOST = 5;
 /** Bought one after another, each brighter than the last: something to save for once there are helpers enough. */

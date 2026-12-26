@@ -248,7 +248,9 @@ Behavioral invariants, not API surface — read source for signatures.
   Its finds and its shop serve the words: a rocket ends before the words appear, a shield never takes a wrong word, coins are worth more for right
   words in a row, and the letters on the way spell a word of the first stretch, already met (a missed one first), so no gate is given away. A press up at an open gate is
   a dash to the chosen word: the time to choose is cut short only by the learner. Coins and the bag are kept on the device (`shop.ts`, `store.ts`);
-  a helper from the bag is spent when it saves the run, not when the run begins.
+  a helper from the bag is spent when it takes a blow, not when the run begins. No mistake ends a run: it costs coins of the current phrase and the
+  streak, so whoever knows least meets all twelve phrases too. Three lives are a switch, off by default; without it nothing about lives is shown or sold, and
+  spare lives stay in the bag. A phrase missed is asked again in the next runs, up to half of each stretch, until it is right the first time in a run (`missed` in `store.ts`).
 - "Word slope" needs the server only for that too: a skier trains English phrasal verbs or collocations. The 126 pairs come in families that
   share a word: give, wake, grow with "up" (`slope-pairs.json`, prepared by a model, with their meaning in every site language) with a recorded example (`public/slope/audio`,
   `pnpm --filter @polyglot/web slope:audio`). All but the pairs is in `apps/web/src/lib/slope`: `ride.ts` holds the rules and is tested by

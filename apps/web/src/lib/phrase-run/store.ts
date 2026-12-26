@@ -9,6 +9,8 @@ export interface RunSettings {
   skipped: readonly RunTopic[];
   /** Null until chosen: then the system's wish for less motion decides. */
   calm: boolean | null;
+  /** The third mistake ends the run. */
+  threeLives: boolean;
   voice: boolean;
   /** Every sound of the run, the host included. */
   sound: boolean;
@@ -27,6 +29,8 @@ export interface RunSettings {
   runs: number;
   /** Phrases finished in earlier runs, the longest ago first. */
   met: readonly string[];
+  /** Those of them that were missed and not right the first time since, the longest ago first. */
+  missed: readonly string[];
 }
 
 const KEY = "polyglot.run";
@@ -36,6 +40,7 @@ const FIRST: RunSettings = {
   level: null,
   skipped: [],
   calm: null,
+  threeLives: false,
   voice: true,
   sound: true,
   best: {},
@@ -47,6 +52,7 @@ const FIRST: RunSettings = {
   trail: 0,
   runs: 0,
   met: [],
+  missed: [],
 };
 
 export function loadRun(): RunSettings {
@@ -64,6 +70,16 @@ export function loadRun(): RunSettings {
   } catch {
     return { ...FIRST };
   }
+}
+
+/** `right` is the first answer of the run: a phrase that came back a minute later was repeated, not recalled. */
+export function remembered(
+  { met, missed }: Pick<RunSettings, "met" | "missed">,
+  phraseId: string,
+  right: boolean,
+): Pick<RunSettings, "met" | "missed"> {
+  const without = (ids: readonly string[]): string[] => ids.filter((id) => id !== phraseId);
+  return { met: [...without(met), phraseId], missed: right ? without(missed) : [...without(missed), phraseId] };
 }
 
 export function saveRun(settings: RunSettings): void {
