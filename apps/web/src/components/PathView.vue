@@ -59,7 +59,6 @@
               @test="testing = current.lang"
               @topics="openTopics"
               @leave="decide(false)"
-              @play="setOut(current)"
               @open="go"
             />
             <PathStart v-else :busy="saving" @test="testing = current.lang" @beginner="begin(current.lang)" />
@@ -177,7 +176,7 @@ function begun(): void {
   setOut(scene.value);
 }
 
-/** The scene and a game are parts of the day like the others and set its plan going. Over other pages the bar does it. */
+/** The scene is a part of the day like the others and sets its plan going. Over other pages the bar does it. */
 function setOut(day: Pick<PathLanguage, "lang" | "plan"> | null): void {
   if (!day?.plan || day.plan.started) return;
   markStep("planBegun");

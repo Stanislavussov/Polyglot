@@ -1,5 +1,5 @@
 import { currentSkill, skillsInTurn } from "@polyglot/core/current-skill";
-import { type GamePage, isGamesPage } from "./learn-modes";
+import { isGamesPage } from "./learn-modes";
 import type { PageName, PathLanguage, PathPlan, PathSkill } from "./types";
 
 export type PathTask = PathPlan["tasks"][number];
@@ -105,27 +105,6 @@ export function stageHref(lang: string, plan: PathPlan, task: PathTask["id"], be
   if (task !== "practice") return inStage(AWAY_PAGE[task], { lang, task });
   const skill = skillOfDay(plan, begun);
   return skill ? skillHref(lang, skill.id) : "/path/";
-}
-
-/**
- * Where the words of a stage can be played instead. To repeat is to spell a word from memory; a new one is only recognised
- * at first. The snake is no choice for `learn`: only the other game deals the words never recalled yet.
- */
-const STAGE_GAMES: Readonly<Record<PathTask["id"], readonly GamePage[]>> = {
-  review: ["snake", "feed"],
-  learn: ["feed"],
-  words: [],
-  practice: [],
-};
-
-/** Null when this part of the day has no game, or this learner may open none of them. */
-export function gameOf(
-  lang: string,
-  task: PathTask["id"],
-  opens: (game: GamePage) => boolean,
-): { page: GamePage; href: string } | null {
-  const page = STAGE_GAMES[task].find(opens);
-  return page && task !== "practice" ? { page, href: inStage(`/learn/${page}/`, { lang, task }) } : null;
 }
 
 /** After the last one come those skipped on the way; null when nothing but this one may be left. */

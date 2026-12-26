@@ -9,7 +9,7 @@
       </div>
       <div class="ml-auto flex flex-wrap gap-2">
         <button type="button" class="btn-secondary" :aria-label="`${t('web.friends.decline')}: ${friend.nickname}`" @click="decline(friend.id)">{{ t("web.friends.decline") }}</button>
-        <button type="button" class="btn-primary" :disabled="busy" :aria-label="`${t('web.climb.join')}: ${friend.nickname}`" @click="join(friend.id)">{{ t("web.climb.join") }}</button>
+        <button type="button" :class="quiet ? 'btn-secondary' : 'btn-primary'" :disabled="busy" :aria-label="`${t('web.climb.join')}: ${friend.nickname}`" @click="join(friend.id)">{{ t("web.climb.join") }}</button>
       </div>
     </li>
   </ul>
@@ -21,6 +21,8 @@ import { companions, declineClimb, joinClimb } from "../lib/climb-together";
 import { t } from "../lib/i18n";
 import MonsterFigure from "./MonsterFigure.vue";
 
+/** `quiet`: the screen has a main action of its own. */
+defineProps<{ quiet?: boolean }>();
 const emit = defineEmits<{ answered: [yes: boolean] }>();
 const asks = computed(() => (companions.value ?? []).filter(({ state }) => state === "asks"));
 const busy = ref(false);

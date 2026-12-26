@@ -14,7 +14,6 @@
 import { describe, expect, it } from "vitest";
 import {
   dayParts,
-  gameOf,
   isGuided,
   nextStage,
   pathStageIn,
@@ -79,30 +78,6 @@ describe("the address of a stage", () => {
     "?path=//evil.review",
   ])("%j is no stage", (search) => {
     expect(pathStageIn(search)).toBeNull();
-  });
-});
-
-describe("the game of a stage", () => {
-  const all = () => true;
-
-  it("spells the words to repeat and recognises the new ones", () => {
-    expect(gameOf("de", "review", all)).toEqual({ page: "snake", href: "/learn/snake/?path=de.review" });
-    expect(gameOf("de", "learn", all)).toEqual({ page: "feed", href: "/learn/feed/?path=de.learn" });
-    expect(pathStageIn("?path=de.learn")).toEqual({ lang: "de", task: "learn" });
-  });
-
-  it("is one this learner may open, or none", () => {
-    expect(gameOf("de", "review", (game) => game === "feed")).toEqual({
-      page: "feed",
-      href: "/learn/feed/?path=de.review",
-    });
-    expect(gameOf("de", "learn", (game) => game === "snake")).toBeNull();
-    expect(gameOf("de", "review", () => false)).toBeNull();
-  });
-
-  it("is not there for saving words and for the scene", () => {
-    expect(gameOf("de", "words", all)).toBeNull();
-    expect(gameOf("de", "practice", all)).toBeNull();
   });
 });
 

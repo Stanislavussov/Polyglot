@@ -21,7 +21,7 @@
             aria-describedby="friend-answer"
             @input="answer = null"
           />
-          <button type="submit" class="btn-primary" :disabled="busy || !nickname.trim()">{{ t("web.friends.add") }}</button>
+          <button type="submit" :class="asked ? 'btn-secondary' : 'btn-primary'" :disabled="busy || !nickname.trim()">{{ t("web.friends.add") }}</button>
         </div>
         <!-- Two lines are kept for the answer, so the button below stays where it was. -->
         <p id="friend-answer" class="mt-2 min-h-12 break-words text-sm" :class="answer?.bad ? 'text-danger' : 'text-ink-muted'" aria-live="polite">
@@ -149,6 +149,8 @@ const inState = (state: Friend["state"]) => computed(() => (people.value ?? []).
 const incoming = inState("incoming");
 const friends = inState("friend");
 const outgoing = inState("outgoing");
+/** Someone waits for an answer: that is then the one main action of the page, not adding one more. */
+const asked = computed(() => token !== null || climbing.value || incoming.value.length > 0);
 
 function show(items: FriendInList[]): void {
   people.value = items;

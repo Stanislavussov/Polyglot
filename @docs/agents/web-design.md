@@ -13,8 +13,16 @@ simple, minimal, large — "broad strokes", sized like the Google Store
    "Interval: 3 d · Reviews: 2"). When a detail needs explaining, remove it instead.
 1. **Large and calm.** Big type, generous spacing, few elements per screen. When unsure,
    go one step bigger and remove something rather than add.
-2. **One thing is the focus.** Each screen and each card has one obvious main element
-   (the word, the rating block, the primary button). Everything else is quieter.
+2. **One explicit action, no noise** (owner, 2026-12-26). Each screen has one obvious main element (the word, the rating
+   block, the primary button), and its button says what it does: "Review words", never "Continue" or "Start" where it is not
+   clear with what. So:
+   - one filled button (`.btn-primary`) on a screen; a second way to do the same is not put beside it, it stays where it lives
+     (a game in Games);
+   - a line that can be pressed needs no arrow when the button beside it does the same;
+   - lines, dots, frames, captions and counters that change nothing the learner does are taken out;
+   - a figure says what is left to do ("Words left: 10"), not a ratio to work out ("10 of 20").
+   The rest is quieter or folded away. Before adding an element, name what it lets the learner do that nothing else on the
+   screen does; without an answer it is left out.
 3. **No decoration for its own sake.** No arrows, emoji, or ornaments as UI — in templates and in
    `web.*` strings alike. The one exception is a person's own emoji: a reaction to a friend's word. Icons come
    from `lucide-vue-next`; language flags only through `LangFlag` / `LangBadge`.
@@ -201,6 +209,8 @@ checked is named in the reply. A bug the owner finds on a device becomes a row h
 | With a day of the Path under way, open the page and scroll it | The Path's bar, the page's own buttons, the dock and the header never overlap (`PATH_STARTED=1`, `watchClashes` in the audit) |
 | Go through a day of the Path by its buttons alone, leaving it half-way in every stage | Each screen has one way on; coming back continues with the same card, words or scene (`pathDayWalk`) |
 | Open it from two other pages, then directly by its address, and press the link above the title | It names and opens the page the learner came from, as they left it; opened directly, the section above (`BackLink`; `rulesWalk`, `pathStageWalk`, `came-from.test.ts`) |
+| Look at the first screen for three seconds and say what to press | One answer, and its words say what will happen (`actions` in the audit: one filled button on the first screen) |
+| Cover each line, icon and caption in turn | Something the learner needs is lost; what is not missed is taken out |
 | Look for anything round, outlined or filled that does nothing when pressed | There is none: text that only informs is plain (`noFalseButtons` on the Path) |
 | Slow network, then offline | A loading state, then an error with a way to retry; nothing typed is lost |
 
@@ -626,8 +636,11 @@ about (`PathTopics`), the plan (`PathPlan`). Every one of them is a `ClimbCard`:
 question or the day, then one floating button.
 
 - **The picture says where the learner is:** marks for the levels, the flag on the goal, a light between two marks that
-  climbs with every step ticked and passes a mark only by the test. With the day done it is night and a tent is lit. Its
+  climbs with every step ticked and passes a mark only by the test. With the day done a tent is lit. Its
   colours are those of the other pictures (`styles/picture.css`); all it says stands in words beside it.
+  The sky and the slopes are the learner's own (owner, 2026-12-26; `lib/sky.ts`): the sun by day, low at dawn and dusk, the
+  moon at night; snow in winter, green in spring and summer, ochre in autumn, turned round south of the equator. The slope
+  under the names of the levels stays dark in all of them. See each with `NOW=` in the audit.
 - **One set of words:** the Ascent is the whole, the *level* where the learner is, the *goal* the level they choose, a
   *step* one "I can", the *plan* what to do today. No "programme", "training" or "path" on the screen.
 - **The page is very simple** (owner, 2026-12-26: "clear, with no needless texts and elements"): the day with its one button,
@@ -641,9 +654,10 @@ question or the day, then one floating button.
   the scene of the current step (`PathScene`). Only the one to do now has a figure: how many words are left. The button says
   what it does ("Review words", `TASK_ACTION`), never "Start" or "Continue" (owner, 2026-12-26: under "10 of 20" it was not
   clear what to do). So there is no list of modes.
+  Each part still to do is a link as well, in any order; a part done is only text (owner, 2026-12-26).
+  One explicit action, no noise (owner, 2026-12-26): no arrows and no joining lines among the parts, no lines between the rows
+  below, and nothing else to press beside the button. The words can be played from Games; every answer there counts for the day.
   A part done stays done: words that come due after the day's first answer wait for tomorrow (`countForDay`).
-  Under the button one quiet link does the words to repeat or to learn in a game instead (`gameOf` in `lib/path-stage.ts`):
-  the snake to repeat, "Feed the monster" to learn, in the language of the plan and under the same `?path=`.
 - **One button leads through the day** (owner, 2026-12-26: "after a round it is not clear what to do next"). A stage has no
   rounds: it deals cards until the plan has its words, only the words the plan counts (`/review/next?learnt=1`,
   `?unlearnt=1`, always with the plan's `lang`), then says "Done", what comes next, and has "Next"; no figures of how it went. After the last stage come

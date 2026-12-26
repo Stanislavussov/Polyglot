@@ -35,3 +35,15 @@ words a day late.
 
 **Known cost:** one answer early in the day, to a reminder for example, leaves the words due later to the next day. They can
 still be reviewed from the menu.
+
+**Then, same day:** each part still to do can be begun by pressing its own line, "not only with the button below" (the owner).
+The button stays and leads to the part whose turn it is. A part done is not a link: "Study more" is there once the day is over.
+
+**And simpler to look at:** "so that there is no noise and just one explicit action" (the owner). The line "Or in a game" under
+the button is gone, with the arrows, the joining lines and the lines between the rows below. Games are one tap away in the
+menu and their answers count for the day as before. **Known cost:** opened from there a game does not know the day's language
+or that it is for new words, as it did from the link; the games still understand such an address (`?path=`).
+
+**The picture follows the learner's clock** (the owner: "a sun by day, a moon by night, and by the season"). The night used to
+mean that the day's plan was done; the tent alone says so now, or the sky would contradict the window. The hours of light are
+longer in summer (`lib/sky.ts`). **Known limit:** the hemisphere is read from the time zone, from a list of southern ones.
