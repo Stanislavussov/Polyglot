@@ -493,7 +493,8 @@ guessed or not, ends the word: the learner's text (`TalkTranscript`), then words
 ("Instead of X:", never a word they already used); how a dictionary puts it; one short sentence with the word; two words that make this one easier to describe. Each word is one line: the word, a small
 round blue Save (`SuggestedWord`), its translation. No explanations of the difference: that was "too many words" (owner, 2026-12-25). Never grammar
 or punctuation: dictation makes slips of its own (owner, 2026-12-25). Then only "Next word". One description and one answer a word, no chat under it: the owner asked that it never grows (2026-12-24).
-The box empties on sending; the save button stands by the word. Voice and typing work as everywhere else.
+The box empties on sending, but a text not judged yet comes back when the page is opened again; the save button stands by the word. Voice and typing work as everywhere else.
+A judged word is said aloud, with `GameVoiceSwitch` beside the language. After the game the words nobody guessed stand first.
 "Run by the phrase" is the one 3D screen, with the same card rule. Its scenery paints with its own colours
 (`lib/phrase-run/scenery`), the same in both themes, since WebGL reads no stylesheet; every text and button over it uses the
 tokens. It must look like Polyglot Monster and no other runner (owner, 2026-12-25): a paved way instead of rails, stacks of books instead of

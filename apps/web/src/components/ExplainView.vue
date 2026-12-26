@@ -16,8 +16,12 @@
 
     <div v-else-if="item && game" class="card space-y-4">
       <div class="flex items-center justify-between gap-x-4">
-        <StepProgress :current="index + 1" :total="game.items.length" />
-        <GameLanguage compact :code="game.languageCode" @pick="playInLanguage" />
+        <!-- A shorter bar on a phone, so the count beside it stays on one line next to two buttons. -->
+        <StepProgress class="min-w-0 max-sm:[&>div]:w-20" :current="index + 1" :total="game.items.length" />
+        <div class="flex shrink-0 items-center gap-1">
+          <GameVoiceSwitch :access="audio" />
+          <GameLanguage compact :code="game.languageCode" @pick="playInLanguage" />
+        </div>
       </div>
 
       <div class="space-y-2">
@@ -34,6 +38,7 @@
             :text="item.answer"
             :access="audio"
             @notice="audioNotice = $event"
+            @click="voice.stop()"
           />
           <SaveToggle v-if="checked" :state="saveState(item)" :pending="savingWord" @save="changeShown('save')" @remove="changeShown('remove')" @restore="changeShown('restore')" />
           <button v-if="!translated && !judged" type="button" class="btn-secondary" @click="translate"><Eye class="size-4 shrink-0" aria-hidden="true" />{{ t("web.games.reveal") }}</button>
@@ -87,6 +92,7 @@
         </div>
       </div>
 
+      <!-- Capture: a dictated text is submitted only after it was read, too late for iOS to count it as the tap that may start sound. -->
       <ComposerCard
         v-if="!judged"
         id="explain-input"
@@ -97,6 +103,7 @@
         :submit-label="t('web.explain.send')"
         :max-length="MAX_EXPLANATION_LENGTH"
         :busy="busy"
+        @submit.capture="voice.unlock()"
         @submit="send"
       >
         <template #notice>
@@ -141,6 +148,7 @@ import { useSaves } from "../lib/use-saves";
 import BackLink from "./BackLink.vue";
 import ComposerCard from "./ComposerCard.vue";
 import GameLanguage from "./GameLanguage.vue";
+import GameVoiceSwitch from "./GameVoiceSwitch.vue";
 import GameWordList from "./GameWordList.vue";
 import LangBadge from "./LangBadge.vue";
 import LimitNotice from "./LimitNotice.vue";
@@ -160,6 +168,7 @@ const {
   failed,
   finished,
   game,
+  guessedCount,
   help,
   index,
   item,
@@ -180,6 +189,7 @@ const {
   tell,
   text,
   told,
+  voice,
 } = useExplainGame();
 
 const suggestions = useSaves();
@@ -208,7 +218,6 @@ const reply = useTemplateRef<HTMLElement>("reply");
 const nextButton = useTemplateRef<HTMLElement>("nextButton");
 
 const emptyLanguage = computed(() => language.value ?? settings.value?.learningLangs[0]);
-const guessedCount = computed(() => played.value.filter((word) => word.result === "solved" || word.result === "helped").length);
 
 /** The answer with the words that help in it: a text that names the word or is in another language has none. */
 const checked = computed(() => (answer.value && "definition" in answer.value ? answer.value : null));
