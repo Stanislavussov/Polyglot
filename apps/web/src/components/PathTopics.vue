@@ -26,12 +26,15 @@ import { cleanTopic, LEARNING_TOPIC_IDS, MAX_LEARNING_TOPICS, MAX_TOPIC_CHARS } 
 import { Plus } from "lucide-vue-next";
 import { computed, ref } from "vue";
 import { t } from "../vue/i18n";
-import { chooseTopics, myTopics, topicName } from "../lib/path-topics";
+import { client } from "../vue/client";
 import ToggleChip from "./ToggleChip.vue";
 
 /** `settingOut`: a screen of the way in, before the first plan. */
 defineProps<{ settingOut: boolean }>();
 const emit = defineEmits<{ next: [] }>();
+
+const { chooseTopics, topicName } = client.studyWay;
+const myTopics = computed(client.studyWay.topics);
 
 const typed = ref("");
 /** Kept in view when switched off, so a slip of the finger does not cost the words typed. */

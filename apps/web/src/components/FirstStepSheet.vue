@@ -13,7 +13,8 @@
 
 <script setup lang="ts">
 import { ref, watch } from "vue";
-import { type FirstStepId, returnToFirstSteps, STEP_LABEL } from "../lib/first-steps";
+import type { FirstStepId } from "../client/first-steps";
+import { returnToFirstSteps, STEP_LABEL } from "../vue/first-steps";
 import { t } from "../vue/i18n";
 import BottomSheet from "./BottomSheet.vue";
 import MonsterEditor from "./MonsterEditor.vue";

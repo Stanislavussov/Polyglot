@@ -20,8 +20,15 @@ import type {
   VideoSubmit,
   VideoSuggestion,
 } from "../lib/learn-types";
+import type { RulesHome, RuleTopic, StudyLesson, TopicReturn } from "../lib/rules-types";
 import type { AudioAccess, MentorTurn } from "../lib/types";
+import { zoneQuery } from "./api";
 import type { Server } from "./ports";
+
+const zoned = (params: Record<string, string>): string => {
+  const zone = zoneQuery();
+  return `${zone || "?"}${zone && "&"}${new URLSearchParams(params)}`;
+};
 
 /** The requests of the learning pages and the games. */
 export function createLearnApi(server: Server) {
@@ -115,6 +122,11 @@ export function createLearnApi(server: Server) {
       ),
     saveArticlePhrase: (phraseId: number) => server.request<SaveResult>("POST", `/articles/phrases/${phraseId}/save`),
     saveAllArticlePhrases: (id: number) => server.request<SaveResult>("POST", `/articles/${id}/save-all`),
+    // The answers go through the outbox: `study-run.ts`.
+    rules: (lang?: string) => server.request<RulesHome>("GET", `/rules${lang ? zoned({ lang }) : zoneQuery()}`),
+    ruleTopic: (id: string) => server.request<RuleTopic>("GET", `/rules/topic${zoned({ id })}`),
+    ruleLesson: (id: string) => server.request<StudyLesson>("GET", `/rules/lesson${zoned({ id })}`),
+    ruleReturn: (id: string) => server.request<TopicReturn>("GET", `/rules/return${zoned({ id })}`),
   };
 }
 

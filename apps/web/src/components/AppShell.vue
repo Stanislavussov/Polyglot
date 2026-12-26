@@ -95,11 +95,11 @@
             />
             <TopStrip
               v-else-if="stripNews === 'reward'"
-              :text="t('web.rewards.new', { name: rewardNames(newRewards) })"
+              :text="t('web.rewards.new', { name: rewardNames(t, newRewards) })"
               href="/progress/"
               :hide-label="t('web.push.noticeClose')"
               @open="navigate('progress')"
-              @hide="markRewardsSeen"
+              @hide="client.open(markRewardsSeen)"
             />
             <InstallBanner v-else @install="acceptInstallOffer" @later="answerInstallOffer('later')" />
           </div>
@@ -138,14 +138,14 @@
         <!-- Folds away: the last step may be done right under it. -->
         <Transition name="collapse">
           <div v-if="stepsLeft.length" class="collapse-box">
-            <div><FirstSteps class="mb-6" :steps="stepsLeft" @start="startStep" @hide="hideFirstSteps" /></div>
+            <div><FirstSteps class="mb-6" :steps="stepsLeft" @start="startStep" @hide="client.firstSteps.hide" /></div>
           </div>
         </Transition>
         <!-- One invitation at a time: the first steps come first. -->
-        <LevelOffer v-if="!stepsLeft.length && page === 'translate' && levelOffered" class="mb-6" @open="setOut" @hide="hideLevelOffer" />
+        <LevelOffer v-if="!stepsLeft.length && page === 'translate' && client.firstSteps.levelOffered()" class="mb-6" @open="setOut" @hide="client.firstSteps.hideLevelOffer" />
         <LockedPage v-if="closedPage" :id="closedPage" :title="t(PAGE_TITLE[page])" />
         <component :is="content" v-else :key="`${address}#${visit}`" />
-        <PathBar v-if="(pathStage && !isGamesPage(page)) || ((!me || followsPath) && isGuided(page))" :stage="pathStage" :page="page" @go="follow" />
+        <PathBar v-if="(pathStage && !isGamesPage(page)) || ((!me || client.studyWay.followsPath()) && isGuided(page))" :stage="pathStage" :page="page" @go="follow" />
       </div>
     </main>
     <MobileDock v-if="!onboarding" :page="page" @navigate="navigate" />
@@ -167,7 +167,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { api } from "../platform/api";
 import { followFriendNews, friendNews } from "../vue/friend-news";
 import { loadMe, me } from "../vue/me";
-import { markRewardsSeen, rewardNames } from "../lib/rewards";
+import { markRewardsSeen, rewardNames } from "../client/progress";
 import { drawerSwipeAction, type SwipePoint } from "../lib/drawer-swipe";
 import { useTouchScrollLock } from "../vue/touch-scroll-lock";
 import { arrive, openAddress } from "../lib/came-from";
@@ -186,8 +186,8 @@ import {
   subscribeThisDevice,
   switchNoticeShown,
 } from "../lib/push";
-import { type FirstStepId, hideFirstSteps, installOfferDue, openSteps, returnToFirstSteps } from "../lib/first-steps";
-import { hideLevelOffer, levelOffered } from "../lib/level-offer";
+import type { FirstStepId } from "../client/first-steps";
+import { returnToFirstSteps } from "../vue/first-steps";
 import { shouldOfferGuide } from "../lib/install-guide";
 import { inviteTokenIn } from "../lib/invite-link";
 import {
@@ -209,7 +209,6 @@ import { loadSettings, reminders, restoreSettings, settings } from "../vue/setti
 import { restoreTriedOut } from "../vue/tried-out";
 import type { PageName } from "../lib/types";
 import { flushOutbox } from "../vue/outbox";
-import { choosePath, followsPath } from "../lib/path-choice";
 import { isGamesPage } from "../vue/learn-modes";
 import { isGuided, pathStageIn } from "../lib/path-stage";
 import { modeOfPage, practiceStep } from "../vue/practice-log";
@@ -339,7 +338,7 @@ const closedPage = computed(() => {
 });
 // Which stage of the Path this page was opened for: it stands in the address, so a reload and Back keep it.
 // Until the account has arrived too: a bar that came later would push the page down.
-const pathStage = computed(() => (!me.value || followsPath.value ? pathStageIn(new URL(address.value, window.location.origin).search) : null));
+const pathStage = computed(() => (!me.value || client.studyWay.followsPath() ? pathStageIn(new URL(address.value, window.location.origin).search) : null));
 const onboarding = computed(() => page.value === "welcome");
 
 function show(target: PageName): void {
@@ -351,7 +350,7 @@ function show(target: PageName): void {
 
 /** The invitation's button is the choice itself, so the page opens on what comes after it. */
 function setOut(): void {
-  if (!me.value?.learnsByPath) void choosePath(true);
+  if (!me.value?.learnsByPath) void client.studyWay.choosePath(true);
   navigate("path");
 }
 
@@ -485,7 +484,7 @@ const guideOffer = readGuideOffer();
 const guideKind = computed(() => (ready.value ? currentGuideKind() : "none"));
 const installOffer = computed(
   () =>
-    installOfferDue.value &&
+    client.firstSteps.installOfferDue() &&
     !installOfferAnswered.value &&
     shouldOfferGuide({ kind: guideKind.value, onboarding: onboarding.value, offer: guideOffer, now: Date.now() }),
 );
@@ -493,7 +492,7 @@ const installOffer = computed(
 // On the start page and among friends, where a friend's link leads; never above the word that link brings.
 const stepsLeft = computed(() => {
   const here = page.value === "translate" || (page.value === "friends" && !inviteTokenIn(window.location.pathname + window.location.search));
-  return here ? openSteps.value : [];
+  return here ? client.firstSteps.open() : [];
 });
 
 const stepOpen = ref<FirstStepId | null>(null);

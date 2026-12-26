@@ -39,11 +39,12 @@
 <script setup lang="ts">
 import { ChevronRight, Circle, CircleCheck, ListChecks } from "lucide-vue-next";
 import { computed, ref } from "vue";
-import { type FirstStep, type FirstStepId, STEP_LABEL } from "../lib/first-steps";
+import type { FirstStep, FirstStepId } from "../client/first-steps";
+import { STEP_LABEL } from "../vue/first-steps";
 import { t } from "../vue/i18n";
 import BottomSheet from "./BottomSheet.vue";
 
-const props = defineProps<{ steps: FirstStep[] }>();
+const props = defineProps<{ steps: readonly FirstStep[] }>();
 const emit = defineEmits<{ start: [id: FirstStepId]; hide: [] }>();
 
 const left = computed(() => props.steps.filter(({ done }) => !done).length);

@@ -1,19 +1,19 @@
 <template>
   <article class="card space-y-6">
-    <TaskProgress :value="run.progress.value" :label="t('web.rules.progressLabel')" @close="emit('close')">
+    <TaskProgress :value="state.progress" :label="t('web.rules.progressLabel')" @close="emit('close')">
       <LangBadge :code="lang" />
     </TaskProgress>
 
     <template v-if="step.kind === 'exercise'">
-      <p v-if="step.from === 'return'" class="text-base font-semibold">{{ lesson ? t("web.rules.warmUp", { title: run.back?.title ?? "" }) : run.back?.title }}</p>
+      <p v-if="step.from === 'return'" class="text-base font-semibold">{{ lesson ? t("web.rules.warmUp", { title: back?.title ?? "" }) : back?.title }}</p>
       <p v-else-if="step.from === 'again'" class="text-base font-semibold">{{ t("web.rules.again") }}</p>
-      <p v-else-if="run.restHere.value" class="text-sm text-ink-muted">{{ t("web.rules.pause") }}</p>
+      <p v-else-if="canRest(state)" class="text-sm text-ink-muted">{{ t("web.rules.pause") }}</p>
       <StudyExercise
-        :key="run.at.value"
+        :key="state.at"
         :exercise="step.exercise"
         :words="step.words"
         :lang="lang"
-        :complain="complain"
+        :complain="run.complain"
         @answered="run.answer"
         @claimed="run.claim"
         @next="next"
@@ -21,7 +21,7 @@
     </template>
 
     <template v-else-if="step.kind === 'notice' && lesson?.notice">
-      <StudyExercise :key="run.at.value" :exercise="asChoice(step.question)" :words="lesson" :lang="lang" :prompt-lang="lesson.inEnglish ? 'en' : uiLang" @next="next">
+      <StudyExercise :key="state.at" :exercise="asChoice(step.question)" :words="lesson" :lang="lang" :prompt-lang="lesson.inEnglish ? 'en' : uiLang" @next="next">
         <p class="text-xl leading-relaxed" :lang="lang">{{ lesson.notice.text }}</p>
       </StudyExercise>
     </template>
@@ -35,15 +35,15 @@
     <section v-else-if="step.kind === 'own' && lesson" class="space-y-5">
       <h2 ref="heading" tabindex="-1" class="text-2xl font-semibold outline-none">{{ t("web.rules.own") }}</h2>
       <p :id="ownId" class="text-xl">{{ lesson.own.task }}</p>
-      <textarea v-model="own" class="field !text-xl" rows="4" maxlength="600" :lang="lang" :readonly="compared" :aria-labelledby="ownId" />
+      <textarea v-model="own" class="field !text-xl" rows="4" maxlength="600" :lang="lang" :readonly="state.compared" :aria-labelledby="ownId" />
       <div class="page-action flex flex-wrap gap-3">
-        <button v-if="compared" type="button" class="btn-primary" @click="next">{{ t("web.rules.next") }}</button>
+        <button v-if="state.compared" type="button" class="btn-primary" @click="next">{{ t("web.rules.next") }}</button>
         <template v-else>
           <button type="button" class="btn-primary" :disabled="!own.trim()" @click="compare">{{ t("web.rules.ready") }}</button>
           <button type="button" class="btn-secondary" @click="next">{{ t("web.rules.skip") }}</button>
         </template>
       </div>
-      <div v-if="compared" ref="samples" tabindex="-1" class="space-y-2 rounded-2xl bg-surface-muted px-4 py-3 outline-none">
+      <div v-if="state.compared" ref="samples" tabindex="-1" class="space-y-2 rounded-2xl bg-surface-muted px-4 py-3 outline-none">
         <h3 class="text-xl font-semibold">{{ t("web.rules.compare") }}</h3>
         <p v-for="sample in lesson.own.samples" :key="sample" class="text-xl" :lang="lang">{{ sample }}</p>
       </div>
@@ -68,13 +68,12 @@
 
 <script setup lang="ts">
 import type { Exercise } from "@polyglot/core/study";
-import { computed, nextTick, onMounted, ref, useId, watch } from "vue";
+import { computed, nextTick, ref, useId } from "vue";
+import { canRest, createStudyRun, type StudySource, studyStep } from "../client/study-run";
 import { t, lang as uiLang } from "../vue/i18n";
 import { featureAccess } from "../vue/paid-features";
-import { practiceStep } from "../vue/practice-log";
-import type { StudyLesson, TopicReturn } from "../lib/rules-types";
-import { rulesApi } from "../platform/rules-api";
-import { useStudyRun } from "../lib/use-study-run";
+import { useScreen } from "../vue/use-screen";
+import { useStore } from "../vue/use-store";
 import BottomSheet from "./BottomSheet.vue";
 import GrammarCheck from "./GrammarCheck.vue";
 import LangBadge from "./LangBadge.vue";
@@ -82,24 +81,17 @@ import StudyExercise from "./StudyExercise.vue";
 import StudyRule from "./StudyRule.vue";
 import TaskProgress from "./TaskProgress.vue";
 
-const props = defineProps<{ source: { lesson: StudyLesson } | { back: TopicReturn }; lang: string }>();
+const props = defineProps<{ source: StudySource; lang: string }>();
 /** `more`: the next thing to do; `close`: back to the list. */
 const emit = defineEmits<{ close: []; more: [] }>();
 
-const lesson = "lesson" in props.source ? props.source.lesson : null;
-const run = useStudyRun(props.lang, props.source, {
-  lesson: (part, answers) => {
-    if (lesson) rulesApi.saveLesson(lesson.id, part, answers);
-  },
-  back: (answers, claimed) => {
-    if (run.back) rulesApi.saveBack(run.back, answers, claimed);
-  },
-});
-const step = run.step;
+const run = useScreen(createStudyRun, props.lang, props.source);
+const { lesson, back } = run;
+const state = useStore(run);
+const step = computed(() => studyStep(state.value));
+const own = computed({ get: () => state.value.own, set: run.write });
 
 const ownId = useId();
-const own = ref("");
-const compared = ref(false);
 const checking = ref(false);
 const heading = ref<HTMLElement | null>(null);
 const samples = ref<HTMLElement | null>(null);
@@ -107,13 +99,6 @@ const canCheckText = computed(() => featureAccess("grammar") === "ok");
 const ending = computed(() => (lesson ? t("web.rules.can", { can: lesson.can }) : t("web.rules.returnDone")));
 
 const asChoice = ({ id, ask, answer, wrong }: { id: string; ask: string; answer: string; wrong: string[] }): Exercise => ({ kind: "choose", id, reason: "", prompt: ask, answer, wrong });
-
-async function complain(kind: "mine" | "wrong", answer: string): Promise<void> {
-  const now = step.value;
-  if (now.kind !== "exercise") return;
-  const about = kind === "mine" ? "My answer fits too" : "Something is not right here";
-  await rulesApi.complain(now.topicId, now.exercise, `${about}. ${now.topicId}#${now.exercise.id}. Answer: ${answer}`);
-}
 
 async function next(): Promise<void> {
   run.next();
@@ -123,13 +108,8 @@ async function next(): Promise<void> {
   window.scrollTo({ top: 0 });
 }
 async function compare(): Promise<void> {
-  compared.value = true;
+  run.compare();
   await nextTick();
   samples.value?.focus();
 }
-
-watch(() => step.value.kind, (kind) => {
-  if (kind === "end") practiceStep("rules", "finished");
-});
-onMounted(() => practiceStep("rules", "started"));
 </script>

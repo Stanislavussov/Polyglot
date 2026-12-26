@@ -10,11 +10,19 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const api = vi.hoisted(() => ({ path: vi.fn(), savePath: vi.fn(), levelStep: vi.fn(), pathAdvice: vi.fn() }));
-vi.mock("../platform/api", () => ({ api }));
+import type { PathLanguage } from "../lib/types";
+import { createPlans, type Plans } from "./plans";
+import { createQueue } from "./queue";
 
-import type { PathLanguage } from "./types";
-import { usePath } from "./use-path";
+const api = { path: vi.fn(), savePath: vi.fn(), levelStep: vi.fn(), pathAdvice: vi.fn() };
+let planQueue = createQueue();
+const open = () =>
+  createPlans({
+    api,
+    planQueue,
+    firstSteps: { mark: vi.fn() },
+    learner: { get: () => ({ me: null }), change: vi.fn() },
+  });
 
 const language = (learnt: string[] = []): PathLanguage => ({
   lang: "en",
@@ -50,10 +58,16 @@ const language = (learnt: string[] = []): PathLanguage => ({
   },
 });
 
-const done = (path: ReturnType<typeof usePath>) =>
-  path.languages.value?.[0]?.plan?.stages[0]?.skills.filter((skill) => skill.done).map(({ id }) => id);
+const done = (path: Plans) =>
+  path
+    .get()
+    .languages?.[0]?.plan?.stages[0]?.skills.filter((skill) => skill.done)
+    .map(({ id }) => id);
 
-beforeEach(() => vi.resetAllMocks());
+beforeEach(() => {
+  vi.resetAllMocks();
+  planQueue = createQueue();
+});
 
 describe("the plan on the page", () => {
   it("shows quick taps at once and keeps the last", async () => {
@@ -61,11 +75,13 @@ describe("the plan on the page", () => {
     api.savePath.mockImplementation(async ({ skill }) => ({
       languages: [language(skill.id === "B1.1.1" ? ["B1.1.1"] : ["B1.1.1", "B1.1.2"])],
     }));
-    const path = usePath();
+    const path = open();
     await path.load();
-    void path.save({ lang: "en", skill: { id: "B1.1.1", done: true } });
+    const first = path.save({ lang: "en", skill: { id: "B1.1.1", done: true } });
     expect(done(path)).toEqual(["B1.1.1"]);
     const last = path.save({ lang: "en", skill: { id: "B1.1.2", done: true } });
+    expect(done(path)).toEqual(["B1.1.1", "B1.1.2"]);
+    await first;
     expect(done(path)).toEqual(["B1.1.1", "B1.1.2"]);
     await last;
     expect(done(path)).toEqual(["B1.1.1", "B1.1.2"]);
@@ -75,13 +91,13 @@ describe("the plan on the page", () => {
   it("takes a failed save back and says so", async () => {
     api.path.mockResolvedValue({ languages: [language()] });
     api.savePath.mockRejectedValue(new Error("offline"));
-    const path = usePath();
+    const path = open();
     await path.load();
     const saved = path.save({ lang: "en", practicedToday: true });
-    expect(path.languages.value?.[0]?.plan?.tasks[0]?.done).toBe(true);
+    expect(path.get().languages?.[0]?.plan?.tasks[0]?.done).toBe(true);
     await saved;
-    expect(path.languages.value?.[0]?.plan?.tasks[0]?.done).toBe(false);
-    expect(path.failed.value).toBe(true);
+    expect(path.get().languages?.[0]?.plan?.tasks[0]?.done).toBe(false);
+    expect(path.get().failed).toBe(true);
   });
 
   it("plans the day anew when the time changes, before the server answers", async () => {
@@ -89,9 +105,9 @@ describe("the plan on the page", () => {
     let answer = (_: unknown): void => {};
     api.savePath.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
     api.savePath.mockResolvedValue({ languages: [language()] });
-    const path = usePath();
+    const path = open();
     await path.load();
-    const day = () => path.languages.value?.[0]?.plan?.tasks.map(({ id, done: over }) => [id, over]);
+    const day = () => path.get().languages?.[0]?.plan?.tasks.map(({ id, done: over }) => [id, over]);
     void path.save({ lang: "en", practicedToday: true });
     void path.save({ lang: "en", minutes: 10 });
     expect(day()).toEqual([["review", true]]);
@@ -100,7 +116,6 @@ describe("the plan on the page", () => {
       ["review", false],
       ["practice", true],
     ]);
-    // The queue is one for the whole site: nothing may be left waiting in it.
     answer({ languages: [language()] });
     await last;
   });
@@ -110,9 +125,9 @@ describe("the plan on the page", () => {
     if (kept.plan) kept.plan.note = "Films";
     api.path.mockResolvedValue({ languages: [kept] });
     api.savePath.mockRejectedValue(new Error("offline"));
-    const path = usePath();
+    const path = open();
     await path.load();
-    const note = () => path.languages.value?.[0]?.plan?.note;
+    const note = () => path.get().languages?.[0]?.plan?.note;
     const saved = path.save({ lang: "en", note: "" });
     expect(note()).toBeNull();
     await saved;
@@ -124,7 +139,7 @@ describe("the plan on the page", () => {
 
   it("refreshes without a word, and never over a newer tap", async () => {
     api.path.mockResolvedValueOnce({ languages: [language()] });
-    const path = usePath();
+    const path = open();
     await path.load();
     api.path.mockResolvedValueOnce({ languages: [language(["B1.1.1"])] });
     await path.refresh();
@@ -132,7 +147,7 @@ describe("the plan on the page", () => {
 
     api.path.mockRejectedValueOnce(new Error("offline"));
     await path.refresh();
-    expect(path.failed.value).toBe(false);
+    expect(path.get().failed).toBe(false);
     expect(done(path)).toEqual(["B1.1.1"]);
 
     let answer = (_: unknown): void => {};
@@ -154,14 +169,17 @@ describe("the plan on the page", () => {
     ["fails", async () => Promise.reject(new Error("offline"))],
   ])("another page waits until the save %s", async (_, answer) => {
     const calls: string[] = [];
-    api.path.mockImplementation(async () => (calls.push("read"), { languages: [language()] }));
+    api.path.mockImplementation(async () => {
+      calls.push("read");
+      return { languages: [language()] };
+    });
     api.savePath.mockImplementation(async () => {
       await new Promise((resolve) => setTimeout(resolve, 5));
       calls.push("saved");
       return answer();
     });
-    void usePath().save({ lang: "en", practicedToday: true });
-    await usePath().load();
+    void open().save({ lang: "en", practicedToday: true });
+    await open().load();
     expect(calls[0]).toBe("saved");
     expect(calls.at(-1)).toBe("read");
   });
@@ -176,19 +194,19 @@ describe("the advice", () => {
   it("comes into the plan on the page", async () => {
     api.path.mockResolvedValue({ languages: [language()] });
     api.pathAdvice.mockResolvedValue({ languages: [advised()] });
-    const path = usePath();
+    const path = open();
     await path.load();
     await path.askAdvice("en");
-    expect(path.languages.value?.[0]?.plan?.advice?.text).toBe("…");
+    expect(path.get().languages?.[0]?.plan?.advice?.text).toBe("…");
   });
 
   it("changes nothing when it does not come", async () => {
     api.path.mockResolvedValue({ languages: [language()] });
     api.pathAdvice.mockRejectedValue(new Error("offline"));
-    const path = usePath();
+    const path = open();
     await path.load();
     await path.askAdvice("en");
-    expect(path.failed.value).toBe(false);
+    expect(path.get().failed).toBe(false);
     expect(done(path)).toEqual([]);
   });
 
@@ -197,7 +215,7 @@ describe("the advice", () => {
     let answer = (_: object) => {};
     api.pathAdvice.mockReturnValue(new Promise((resolve) => (answer = resolve)));
     api.savePath.mockReturnValue(new Promise(() => {}));
-    const path = usePath();
+    const path = open();
     await path.load();
     const asked = path.askAdvice("en");
     void path.save({ lang: "en", skill: { id: "B1.1.2", done: true } });

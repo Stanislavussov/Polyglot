@@ -112,7 +112,7 @@ import { fullPhrase, phrasesFor, RUN_LEVELS, RUN_TOPICS, type RunPhrase } from "
 import { BookmarkPlus, Check, Turtle, Volume2, VolumeX } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef } from "vue";
 import { gameLevel } from "../lib/game-level";
-import { haptic } from "../platform/haptics";
+import { haptic } from "../vue/haptics";
 import { lang, t } from "../vue/i18n";
 import { dayOf, remember } from "../lib/kids-memory";
 import { learnApi } from "../platform/learn-api";

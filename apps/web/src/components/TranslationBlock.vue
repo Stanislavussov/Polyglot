@@ -69,7 +69,7 @@ import SynonymList from "./word/SynonymList.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 import { Check, Copy } from "lucide-vue-next";
 import { computed, onBeforeUnmount, ref } from "vue";
-import { haptic } from "../platform/haptics";
+import { haptic } from "../vue/haptics";
 import { t } from "../vue/i18n";
 import { toast } from "../vue/toast";
 import type { TranslateTarget } from "../lib/types";

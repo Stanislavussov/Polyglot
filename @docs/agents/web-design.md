@@ -648,13 +648,13 @@ question or the day, then one floating button.
 - **A word to oneself is behind the picture** (`PathNote`; owner, 2026-12-26: "but not so much that they avoid the app"). A tap on
   the climb opens what the learner wrote to themselves, or an empty field. Offered in words once, with the level just found.
   It is never shown unasked, never in a reminder, never counted, and no model reads it.
-- **Left half-way, it goes on from there.** The device remembers for the day the stage and the scene (`lib/path-place.ts`),
-  the cards shown and the words picked (`platform/kept-today.ts`); "Continue" in the bar and on the plan leads back to them.
+- **Left half-way, it goes on from there.** The device remembers for the day the stage and the scene (`client/day-place.ts`),
+  the cards shown and the words picked (the `today` port); "Continue" in the bar and on the plan leads back to them.
   On another device the day goes on from its first open stage.
 - **The plan corrects itself** (core `learning-path/advice.ts`): once a week at most the model says in a few words how it
   goes, puts up to three steps first and may offer another pace on a button. No figure, no mark, no message while it is
   thinking or when it fails. Two weeks later the words are gone from the page.
-- **The learner's topics run through all of it** (`lib/path-topics.ts`, core `learning-topics`): up to five, from the list or
+- **The learner's topics run through all of it** (`client/study-way.ts`, core `learning-topics`): up to five, from the list or
   in their own words. One is the topic of the day; the new words of the day begin with it. New words, phrases, the mentor, a talk and
   the games on the dictionary (snake, feed, explain) follow them. Games and lessons written beforehand do not, and no
   screen says they do. Studying freely, the learner is not followed by them; they are kept for the way back.

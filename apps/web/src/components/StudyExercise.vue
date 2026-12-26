@@ -39,7 +39,7 @@
         <div class="grid grid-cols-2 gap-2">
           <label v-for="(group, side) in exercise.groups" :key="group" :class="['choice min-w-0', { 'cursor-default': verdict }]">
             <!-- The tick takes the place of the circle, so the word beside it keeps its width. -->
-            <input v-model="sorted[index]" type="radio" :name="`${taskId}-${index}`" :value="side" :class="verdict && item.group === side ? 'sr-only' : 'size-5 shrink-0 accent-primary'" />
+            <input type="radio" :name="`${taskId}-${index}`" :value="side" :checked="sorted[index] === side" @change="study.sort(index, side)" :class="verdict && item.group === side ? 'sr-only' : 'size-5 shrink-0 accent-primary'" />
             <template v-if="verdict && item.group === side"><Check class="size-5 shrink-0" aria-hidden="true" /><span class="sr-only">{{ t("web.rules.right") }}</span></template>
             <span class="min-w-0 flex-1 hyphens-auto [overflow-wrap:break-word]">{{ words.labels[group] }}</span>
           </label>
@@ -68,7 +68,7 @@
     <!-- What is said about the answer stands under the button: the button stays where the finger is. -->
     <div v-if="verdict || exercise.kind !== 'choose'" class="page-action flex flex-wrap gap-3">
       <button v-if="verdict" ref="nextButton" type="button" class="btn-primary" :aria-describedby="feedbackId" @click="goOn">{{ t("web.rules.next") }}</button>
-      <button v-else type="submit" class="btn-primary" :disabled="!ready">{{ t("web.rules.check") }}</button>
+      <button v-else type="submit" class="btn-primary" :disabled="!ready()">{{ t("web.rules.check") }}</button>
     </div>
 
     <div v-if="verdict" class="space-y-3">
@@ -91,12 +91,14 @@
 </template>
 
 <script setup lang="ts">
-import { type Exercise, grade, mixed, modelAnswer, type Verdict } from "@polyglot/core/study";
+import { type Exercise, modelAnswer } from "@polyglot/core/study";
 import { Check, Lightbulb } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref, useId } from "vue";
-import { t, lang as uiLang } from "../vue/i18n";
+import { createStudyExercise } from "../client/study-exercise";
 import type { ExerciseWords } from "../lib/rules-types";
-import SentenceTiles, { type SentenceTile } from "./SentenceTiles.vue";
+import { t, lang as uiLang } from "../vue/i18n";
+import { fieldsOf, useScreen } from "../vue/use-screen";
+import SentenceTiles from "./SentenceTiles.vue";
 
 const props = defineProps<{
   /** Without a hash it is a question to a text: nothing to complain about by its version. */
@@ -117,20 +119,18 @@ const feedback = ref<HTMLElement | null>(null);
 const nextButton = ref<HTMLElement | null>(null);
 // The page gives every question a component of its own (`:key`), so what is read here once does not change.
 const { exercise } = props;
-const seed = exercise.id;
-const options = exercise.kind === "choose" ? mixed([exercise.answer, ...exercise.wrong], seed) : [];
-const tiles: SentenceTile[] = exercise.kind === "order" ? mixed(exercise.tiles.map((text, index) => ({ text, index })), seed) : [];
-const piles = exercise.kind === "sort" ? mixed(exercise.items.map((item, index) => ({ item, index })), seed) : [];
-
-const placed = ref<readonly SentenceTile[]>([]);
-const sorted = ref<(number | undefined)[]>([]);
-const marked = exercise.kind === "fix" ? (/\[([^\]]+)\]/.exec(exercise.prompt)?.[1] ?? "") : "";
-const typed = ref(marked);
-const given = ref("");
-const verdict = ref<Verdict | null>(null);
-const claimed = ref(false);
-const reported = ref(false);
-const failed = ref(false);
+const study = useScreen(createStudyExercise, {
+  exercise,
+  lang: props.lang,
+  complain: props.complain,
+  onAnswered: (answer) => emit("answered", answer),
+  onClaimed: () => emit("claimed"),
+  onNext: () => emit("next"),
+});
+const { options, tiles, piles, marked, ready, claim, report } = study;
+const { sorted, given, verdict, claimed, reported, failed, ...written } = fieldsOf(study);
+const placed = computed({ get: () => written.placed.value, set: study.place });
+const typed = computed({ get: () => written.typed.value, set: study.type });
 
 const task = computed(() => {
   if (props.promptLang) return t("web.rules.read");
@@ -148,63 +148,27 @@ const prompt = computed(() => {
 const reason = computed(() => props.words.reasons[exercise.reason] ?? "");
 const shownAnswer = computed(() => modelAnswer(exercise));
 
-const answerNow = (): string => {
-  if (exercise.kind === "order") return placed.value.map(({ text }) => text).join(" ");
-  if (exercise.kind === "sort") return exercise.items.map((_, index) => sorted.value[index] ?? "").join("");
-  return typed.value.trim();
-};
-const ready = computed(() => {
-  if (exercise.kind === "order") return placed.value.length === tiles.length;
-  if (exercise.kind === "sort") return exercise.items.every((_, index) => sorted.value[index] !== undefined);
-  return typed.value.trim() !== "" && typed.value.trim() !== marked;
-});
+const toNext = () => nextButton.value?.focus({ preventScroll: true });
 
-/** "Next" takes the place of "Check", and the next question that of this one: a double tap must not do both. */
-const DOUBLE_TAP_MS = 350;
-let changedAt = performance.now();
-const tooSoon = (): boolean => performance.now() - changedAt < DOUBLE_TAP_MS;
-
-async function settle(answer: string): Promise<void> {
-  // The second tap of a double one lands on the option again and takes the focus with it.
-  if (verdict.value) nextButton.value?.focus({ preventScroll: true });
-  if (verdict.value || tooSoon()) return;
-  given.value = answer;
-  verdict.value = grade(props.lang, exercise, answer);
-  changedAt = performance.now();
-  emit("answered", answer);
+async function showVerdict(): Promise<void> {
   await nextTick();
-  nextButton.value?.focus({ preventScroll: true });
+  toNext();
   // On a phone the floating button and the dock would lie over it.
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   feedback.value?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
 }
-const choose = (option: string): Promise<void> => settle(option);
+function choose(option: string): void {
+  if (study.choose(option)) void showVerdict();
+  // The second tap of a double one lands on the option again and takes the focus with it.
+  else toNext();
+}
 function check(): void {
-  if (ready.value) void settle(answerNow());
+  if (study.check()) void showVerdict();
 }
 function goOn(): void {
-  if (!tooSoon()) emit("next");
   // Safari takes the focus from a button that is clicked.
-  else nextButton.value?.focus({ preventScroll: true });
+  if (!study.goOn()) toNext();
 }
-
-/** Shown as done at once, and taken back when it did not leave. */
-async function send(kind: "mine" | "wrong", flag: typeof claimed): Promise<void> {
-  flag.value = true;
-  failed.value = false;
-  try {
-    await props.complain?.(kind, given.value);
-  } catch {
-    flag.value = false;
-    failed.value = true;
-  }
-}
-function claim(): void {
-  // Counted at the learner's word, whether or not the message gets through.
-  emit("claimed");
-  void send("mine", claimed);
-}
-const report = (): Promise<void> => send("wrong", reported);
 
 onMounted(() => heading.value?.focus({ preventScroll: true }));
 </script>

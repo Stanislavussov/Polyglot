@@ -10,16 +10,18 @@
  * 8. When it cannot be played again, what was played before stays.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { effectScope } from "vue";
+import { ApiError } from "../lib/api-error";
+import type { PathSkill, SceneTurn } from "../lib/types";
+import { createPathScene, isSceneDone, type PathScene } from "./path-scene";
+import type { DeviceStorage } from "./ports";
 
-const api = vi.hoisted(() => ({ pathScene: vi.fn() }));
-vi.mock("../platform/api", async (original) => ({ ...(await original<typeof import("../platform/api")>()), api }));
-vi.mock("../platform/haptics", () => ({ haptic: vi.fn() }));
-vi.mock("../vue/i18n", () => ({ t: (key: string) => key }));
-
-import { ApiError } from "./api-error";
-import type { PathSkill, SceneTurn } from "./types";
-import { usePathScene } from "./use-path-scene";
+const api = { pathScene: vi.fn(), savePathWord: vi.fn() };
+const offers = { show: vi.fn() };
+const kept = new Map<string, string>();
+const storage: DeviceStorage = {
+  get: (key) => kept.get(key) ?? null,
+  set: (key, value) => (value === null ? kept.delete(key) : Boolean(kept.set(key, value))),
+};
 
 const skill: PathSkill = { id: "A1.1.1", title: "", scene: "", aims: ["greet", "name", "ask"], done: false };
 const turn = (over: Partial<SceneTurn> = {}): SceneTurn => ({
@@ -32,16 +34,19 @@ const turn = (over: Partial<SceneTurn> = {}): SceneTurn => ({
   ...over,
 });
 const onDone = vi.fn();
-const onLocked = vi.fn();
-const play = (of = skill) => usePathScene("en", of, { onLocked, onDone });
+const play = (of = skill) =>
+  createPathScene(
+    { api, offers, storage, haptics: { play: vi.fn() }, language: { t: (key) => key } },
+    { lang: "en", skill: of, onDone },
+  );
+const say = (scene: PathScene, answer: string) => {
+  scene.write(answer);
+  return scene.say();
+};
 
 beforeEach(() => {
   vi.resetAllMocks();
-  const kept = new Map<string, string>();
-  vi.stubGlobal("localStorage", {
-    getItem: (key: string) => kept.get(key) ?? null,
-    setItem: (key: string, value: string) => kept.set(key, value),
-  });
+  kept.clear();
   api.pathScene.mockResolvedValue(turn());
 });
 
@@ -57,66 +62,66 @@ describe("a scene of the Path", () => {
     });
     const better = { said: "I are Ann", say: "I am Ann" };
     api.pathScene.mockResolvedValue(turn({ better, aims: [null, "I are Ann", null] }));
-    const said = scene.say(" I are Ann ");
-    expect(scene.lines.value.at(-1)).toEqual({ role: "user", content: "I are Ann" });
+    const said = say(scene, " I are Ann ");
+    expect(scene.get().lines.at(-1)).toEqual({ role: "user", content: "I are Ann" });
     expect(await said).toBe(true);
-    expect(scene.lines.value[1]).toEqual({ role: "user", content: "I are Ann", better, got: [1] });
+    expect(scene.get().lines[1]).toEqual({ role: "user", content: "I are Ann", better, got: [1] });
   });
 
   it("ends once all three aims are done, whatever the model thinks of the earlier ones later", async () => {
     const scene = play();
     await scene.begin();
     api.pathScene.mockResolvedValueOnce(turn({ aims: ["Hi", "I'm Ann", null] }));
-    await scene.say("Hi, I'm Ann");
+    await say(scene, "Hi, I'm Ann");
     api.pathScene.mockResolvedValue(turn({ aims: [null, "Ann", "And you?"] }));
-    await scene.say("And you?");
-    expect(scene.aims.value).toEqual(["Hi", "I'm Ann", "And you?"]);
-    expect(scene.lines.value.at(-2)?.got).toEqual([2]);
-    expect(scene.done.value).toBe(true);
-    await scene.say("Bye");
+    await say(scene, "And you?");
+    expect(scene.get().aims).toEqual(["Hi", "I'm Ann", "And you?"]);
+    expect(scene.get().lines.at(-2)?.got).toEqual([2]);
+    expect(isSceneDone(scene.get())).toBe(true);
+    await say(scene, "Bye");
     expect(onDone).toHaveBeenCalledTimes(1);
 
     api.pathScene.mockResolvedValue(turn());
     await scene.begin();
-    expect(scene.lines.value).toHaveLength(1);
-    expect(scene.done.value).toBe(false);
+    expect(scene.get().lines).toHaveLength(1);
+    expect(isSceneDone(scene.get())).toBe(false);
   });
 
   it("takes back a line that did not get through and says why", async () => {
     const scene = play();
     await scene.begin();
     api.pathScene.mockRejectedValueOnce(new Error("offline"));
-    expect(await scene.say("Hi")).toBe(false);
-    expect(scene.lines.value).toHaveLength(1);
-    expect(scene.errorText.value).toBe("web.path.scene.error");
+    expect(await say(scene, "Hi")).toBe(false);
+    expect(scene.get().lines).toHaveLength(1);
+    expect(scene.get().errorText).toBe("web.path.scene.error");
     api.pathScene.mockRejectedValueOnce(new ApiError(429, { code: "limit", reason: "plan", resetAt: "tomorrow" }));
-    await scene.say("Hi");
-    expect(scene.limit.value).toEqual({ reason: "plan", resetAt: "tomorrow" });
-    expect(scene.errorText.value).toBeNull();
+    await say(scene, "Hi");
+    expect(scene.get().limit).toEqual({ reason: "plan", resetAt: "tomorrow" });
+    expect(scene.get().errorText).toBeNull();
     api.pathScene.mockRejectedValueOnce(new ApiError(403, { code: "feature_locked", feature: "mentor" }));
-    await scene.say("Hi");
-    expect(onLocked).toHaveBeenCalledWith("mentor");
-    expect(await scene.say("Hi")).toBe(true);
+    await say(scene, "Hi");
+    expect(scene.get().answer).toBe("Hi");
+    expect(offers.show).toHaveBeenCalledWith("mentor");
+    expect(await say(scene, "Hi")).toBe(true);
   });
 
   it("is found again after a reload, by its own skill only", async () => {
     const scene = play();
     api.pathScene.mockResolvedValue(turn({ aims: ["Hi", null, null], words: [{ text: "hi", meaning: "привет" }] }));
     await scene.begin();
-    await scene.say("Hi");
-    expect(play().lines.value).toEqual(scene.lines.value);
-    expect(play().aims.value).toEqual(["Hi", null, null]);
-    expect(play().words.value).toHaveLength(1);
-    expect(play({ ...skill, id: "A1.1.2" }).lines.value).toEqual([]);
+    await say(scene, "Hi");
+    expect(play().get().lines).toEqual(scene.get().lines);
+    expect(play().get().aims).toEqual(["Hi", null, null]);
+    expect(play().get().words).toHaveLength(1);
+    expect(play({ ...skill, id: "A1.1.2" }).get().lines).toEqual([]);
   });
 
   it("tells on the next visit of an ending that came after the learner had left", async () => {
-    const visit = effectScope();
-    const scene = visit.run(() => play());
-    await scene?.begin();
+    const scene = play();
+    await scene.begin();
     api.pathScene.mockResolvedValue(turn({ aims: ["Hi", "Hi", "Hi"] }));
-    const last = scene?.say("Hi");
-    visit.stop();
+    const last = say(scene, "Hi");
+    scene.stop();
     await last;
     expect(onDone).not.toHaveBeenCalled();
     play().tell();
@@ -128,18 +133,18 @@ describe("a scene of the Path", () => {
     const scene = play();
     await scene.begin();
     api.pathScene.mockResolvedValue(turn({ aims: ["Hi", "Hi", "Hi"] }));
-    await scene.say("Hi");
+    await say(scene, "Hi");
     api.pathScene.mockRejectedValue(new ApiError(429, { code: "mentor_limit", limit: 30 }));
     expect(await scene.begin()).toBe(false);
-    expect(scene.done.value).toBe(true);
-    expect(scene.lines.value).toHaveLength(3);
-    expect(scene.errorText.value).toBe("web.learn.mentor.limit");
+    expect(isSceneDone(scene.get())).toBe(true);
+    expect(scene.get().lines).toHaveLength(3);
+    expect(scene.get().errorText).toBe("web.learn.mentor.limit");
   });
 
   it("sends the last lines only", async () => {
     const scene = play();
     await scene.begin();
-    for (let count = 0; count < 25; count++) await scene.say(`line ${count}`);
+    for (let count = 0; count < 25; count++) await say(scene, `line ${count}`);
     const lines = api.pathScene.mock.lastCall?.[0].lines;
     expect(lines).toHaveLength(40);
     expect(lines.at(-1)).toEqual({ role: "user", content: "line 24" });

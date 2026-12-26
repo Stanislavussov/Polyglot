@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import type { StudyExercise, StudyLesson, TopicReturn } from "./rules-types";
-import { type StudyStep, useStudyRun } from "./use-study-run";
+import type { StudyExercise, StudyLesson, TopicReturn } from "../lib/rules-types";
+import { createStudyRun, type StudySource, type StudyStep, studyStep } from "./study-run";
 
 const words = { choice: "", labels: {}, reasons: {} };
 const exercise = (id: string): StudyExercise => ({
@@ -43,23 +43,31 @@ const lesson = (over: Partial<StudyLesson> = {}): StudyLesson => ({
 });
 const name = (step: StudyStep) => (step.kind === "exercise" ? `${step.from} ${step.exercise.id}` : step.kind);
 
-function play(source: Parameters<typeof useStudyRun>[1], reply: (id: string) => string = () => "go") {
-  const save = { lesson: vi.fn(), back: vi.fn() };
-  const run = useStudyRun("en", source, save);
+/** `saved`: what went to the server, by its address. */
+function open(source: StudySource) {
+  const [post, report, step] = [vi.fn(), vi.fn().mockResolvedValue(undefined), vi.fn()];
+  const run = createStudyRun({ api: { report }, outbox: { post }, practice: { step } }, "en", source);
+  const saved = (address: string) =>
+    post.mock.calls.filter(([path]) => path.startsWith(address)).map(([, body]) => body);
+  return { run, saved, report, step };
+}
+
+function play(source: StudySource, reply: (id: string) => string = () => "go") {
+  const { run, saved } = open(source);
   const seen: string[] = [];
-  while (run.step.value.kind !== "end") {
-    const step = run.step.value;
+  while (studyStep(run.get()).kind !== "end") {
+    const step = studyStep(run.get());
     seen.push(name(step));
     if (step.kind === "exercise") run.answer(reply(step.exercise.id));
     run.next();
   }
-  return { save, seen, run };
+  return { saved, seen };
 }
 
 describe("a grammar lesson on the page", () => {
   it("goes from an old topic through the text and the rule to one's own phrase", () => {
     const notice = { text: "", questions: [{ id: "n1/1", ask: "", answer: "a", wrong: ["b"] }] };
-    const { seen, save } = play({ lesson: lesson({ warmUp: back(), notice }) });
+    const { seen, saved } = play({ lesson: lesson({ warmUp: back(), notice }) });
     expect(seen.slice(0, 6)).toEqual([
       "return reserve/1",
       "return reserve/2",
@@ -69,14 +77,14 @@ describe("a grammar lesson on the page", () => {
       "lesson l1/1",
     ]);
     expect(seen.at(-1)).toBe("own");
-    expect(save.back).toHaveBeenCalledTimes(1);
-    expect(save.lesson.mock.calls.map(([part]) => part)).toEqual([1, 2, 3]);
+    expect(saved("/rules/return")).toHaveLength(1);
+    expect(saved("/rules/lesson").map(({ part }) => part)).toEqual([1, 2, 3]);
   });
 
   it("asks a missed question once more, after the others, and keeps the first answer", () => {
-    const { seen, save } = play({ lesson: lesson() }, (id) => (id === "l1/2" ? "goes" : "go"));
+    const { seen, saved } = play({ lesson: lesson() }, (id) => (id === "l1/2" ? "goes" : "go"));
     expect(seen.slice(-3)).toEqual(["lesson l1/8", "again l1/2", "own"]);
-    expect(save.lesson.mock.calls.at(-1)?.[1]["l1/2"]).toBe("goes");
+    expect(saved("/rules/lesson").at(-1)?.answers["l1/2"]).toBe("goes");
   });
 
   it("asks once even when it is missed again", () => {
@@ -85,13 +93,13 @@ describe("a grammar lesson on the page", () => {
   });
 
   it("does not ask again what the learner stands by", () => {
-    const run = useStudyRun("en", { lesson: lesson({ part: 2 }) }, { lesson: vi.fn(), back: vi.fn() });
-    while (run.step.value.kind === "exercise") {
+    const { run } = open({ lesson: lesson({ part: 2 }) });
+    while (studyStep(run.get()).kind === "exercise") {
       run.answer("goes");
       run.claim();
       run.next();
     }
-    expect(run.step.value.kind).toBe("own");
+    expect(studyStep(run.get()).kind).toBe("own");
   });
 
   it("goes on after the parts done before, with their misses still to come", () => {
@@ -103,25 +111,42 @@ describe("a grammar lesson on the page", () => {
   });
 
   it("saves three questions of a returned topic once, with what the learner claims", () => {
-    const save = { lesson: vi.fn(), back: vi.fn() };
-    const run = useStudyRun("en", { back: back() }, save);
+    const { run, saved, step } = open({ back: back() });
     run.answer("goes");
     run.claim();
     for (const _ of [1, 2, 3]) run.next();
-    expect(run.step.value.kind).toBe("end");
-    expect(save.back.mock.calls).toEqual([[{ "reserve/1": "goes" }, ["reserve/1"]]]);
-    expect(save.lesson).not.toHaveBeenCalled();
+    expect(studyStep(run.get()).kind).toBe("end");
+    const answered = { answers: { "reserve/1": "goes" }, claimed: ["reserve/1"] };
+    expect(saved("/rules/return")).toEqual([{ topicId: "en.verb.old", step: 0, dueOn: "2026-12-01", ...answered }]);
+    expect(saved("/rules/lesson")).toEqual([]);
+    expect(step.mock.calls).toEqual([
+      ["rules", "started"],
+      ["rules", "finished"],
+    ]);
   });
 
   it("never moves its progress back", () => {
-    const run = useStudyRun("en", { lesson: lesson() }, { lesson: vi.fn(), back: vi.fn() });
+    const { run } = open({ lesson: lesson() });
     let last = 0;
-    while (run.step.value.kind !== "end") {
+    while (studyStep(run.get()).kind !== "end") {
       run.answer("gone");
       run.next();
-      expect(run.progress.value).toBeGreaterThanOrEqual(last);
-      last = run.progress.value;
+      expect(run.get().progress).toBeGreaterThanOrEqual(last);
+      last = run.get().progress;
     }
     expect(last).toBe(1);
+  });
+
+  it("sends a complaint with the exercise and what was answered", async () => {
+    const { run, report } = open({ lesson: lesson({ part: 2 }) });
+    const now = studyStep(run.get());
+    const id = now.kind === "exercise" ? now.exercise.id : "";
+    await run.complain("mine", "goes");
+    expect(report).toHaveBeenCalledWith({
+      type: "bug",
+      area: "learning",
+      description: `My answer fits too. en.verb.new#${id}. Answer: goes`,
+      content: { ref: `en.verb.new#${id}`, hash: "h" },
+    });
   });
 });

@@ -23,10 +23,10 @@
         </div>
         <p v-if="fixedNow" role="status" class="text-base font-semibold text-primary">{{ t("web.mistakes.card.fixedNow") }}</p>
         <div v-else class="flex flex-wrap gap-3" role="group" :aria-label="t('web.mistakes.card.prompt')">
-          <button ref="knewRef" type="button" class="btn-primary" :disabled="busy" @click="answer(true)">
+          <button ref="knewRef" type="button" class="btn-primary" :disabled="busy" @click="practice.answer(true)">
             <Check class="size-4" aria-hidden="true" />{{ t("web.mistakes.card.knew") }}
           </button>
-          <button type="button" class="btn-secondary" :disabled="busy" @click="answer(false)">
+          <button type="button" class="btn-secondary" :disabled="busy" @click="practice.answer(false)">
             <X class="size-4" aria-hidden="true" />{{ t("web.mistakes.card.didnt") }}
           </button>
         </div>
@@ -38,65 +38,38 @@
 
 <script setup lang="ts">
 import { Check, X } from "lucide-vue-next";
-import { computed, nextTick, onMounted, ref } from "vue";
+import { computed, nextTick, ref } from "vue";
+import { createMistakePractice } from "../client/mistakes";
 import { t } from "../vue/i18n";
-import { practiceStep } from "../vue/practice-log";
 import type { MistakeCard } from "../lib/talk-types";
-import { talkApi } from "../platform/talk-api";
 import { markMistakes } from "../lib/talk-transcript";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 
-const props = defineProps<{ cards: MistakeCard[] }>();
+const props = defineProps<{ cards: readonly MistakeCard[] }>();
 const emit = defineEmits<{ answered: [] }>();
 
-const index = ref(0);
-const revealed = ref(false);
-const busy = ref(false);
-const failed = ref(false);
-const fixedNow = ref(false);
 const promptRef = ref<HTMLElement | null>(null);
 const knewRef = ref<HTMLElement | null>(null);
 const doneRef = ref<HTMLElement | null>(null);
 
-const card = computed(() => props.cards[index.value] ?? null);
+const practice = useScreen(createMistakePractice, { cards: props.cards, onAnswered: () => emit("answered"), onNext: follow });
+const { revealed, busy, failed, fixedNow } = fieldsOf(practice);
+const card = computed(practice.card);
 const contextParts = computed(() => {
   const current = card.value;
   if (!current) return [];
   return markMistakes(current.context, [{ id: current.id, fragment: current.fragment, correction: "", category: "", explanation: "", example: "" }]);
 });
 
-onMounted(() => {
-  if (props.cards.length > 0) practiceStep("mistakes", "started");
-});
-
-async function reveal(): Promise<void> {
-  revealed.value = true;
+/** The next card replaces this one: focus follows, so a keyboard user never lands on nothing. */
+async function follow(): Promise<void> {
   await nextTick();
-  knewRef.value?.focus();
+  (card.value ? promptRef.value : doneRef.value)?.focus();
 }
 
-async function answer(knew: boolean): Promise<void> {
-  const current = card.value;
-  if (!current || busy.value) return;
-  busy.value = true;
-  failed.value = false;
-  try {
-    const result = await talkApi.answerMistake(current.id, knew);
-    emit("answered");
-    if (result.resolved) {
-      fixedNow.value = true;
-      await new Promise((resolve) => setTimeout(resolve, 1200));
-    }
-    fixedNow.value = false;
-    revealed.value = false;
-    index.value++;
-    if (!card.value) practiceStep("mistakes", "finished");
-    await nextTick();
-    // The next card replaces this one: focus follows, so a keyboard user never lands on nothing.
-    (card.value ? promptRef.value : doneRef.value)?.focus();
-  } catch {
-    failed.value = true;
-  } finally {
-    busy.value = false;
-  }
+async function reveal(): Promise<void> {
+  practice.reveal();
+  await nextTick();
+  knewRef.value?.focus();
 }
 </script>

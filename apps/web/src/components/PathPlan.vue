@@ -73,9 +73,8 @@ import { computed } from "vue";
 import { t } from "../vue/i18n";
 import { longDate } from "../lib/long-date";
 import { featureAccess } from "../vue/paid-features";
-import { placeIn } from "../lib/path-place";
+import { client } from "../vue/client";
 import { dayParts, gameOf, PART_NAME, partOf, skillOfDay, stageDue, stageHref } from "../lib/path-stage";
-import { myTopics, topicName } from "../lib/path-topics";
 import type { LevelSummary, PathPatch, PathPlan } from "../lib/types";
 import CardFold from "./CardFold.vue";
 import ClimbCard from "./ClimbCard.vue";
@@ -86,7 +85,9 @@ import PathSkillRow from "./PathSkillRow.vue";
 const props = defineProps<{ lang: string; level: LevelSummary; plan: PathPlan; opensAt: string | null }>();
 const emit = defineEmits<{ save: [patch: PathPatch]; reload: []; test: []; topics: []; leave: []; open: [event: MouseEvent, id: string]; play: [] }>();
 
-const place = computed(() => placeIn(props.lang));
+const { topicName } = client.studyWay;
+const myTopics = computed(client.studyWay.topics);
+const place = computed(() => client.dayPlace.of(props.lang));
 const parts = computed(() => dayParts(props.plan));
 /** Where the learner left off; else the first thing still to do. */
 const nextTask = computed(() => stageDue(props.plan, place.value));

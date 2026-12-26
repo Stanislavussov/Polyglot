@@ -1,0 +1,1061 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`goes on with a lesson begun before, and with a topic that came back 1`] = `
+"
+== open /learn/rules/?lesson=en.verb.past-background/1
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"rules","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> GET /rules/lesson?id=en.verb.past-background%2F1
+> POST /practice/steps {"mode":"rules","step":"started","at":"2026-12-05T10:00:00.000Z"}
+button "web.beta.labelweb.beta.help"
+# web.learn.hub.rules.title
+English
+progressbar "web.rules.progressLabel" [valuenow=0]
+button "web.push.noticeClose"
+## web.rules.task.choose
+five (web.path.level.gap) here
+button "wrong"
+button "never"
+button "right"
+focus web.rules.task.choose
+
+== wait 400 ms
+> GET /path
+
+== press right
+> scrolls to web.rules.right
+- button "wrong"
+- button "never"
+- button "right"
++ button "wrong" [disabled=true]
++ button "never" [disabled=true]
++ button "right" [disabled=true]
++ button "web.rules.next"
++ web.rules.right
++ button "web.rules.wrongHere"
+focus web.rules.next
+
+== wait 400 ms
+
+== press web.rules.next
+- progressbar "web.rules.progressLabel" [valuenow=0]
++ progressbar "web.rules.progressLabel" [valuenow=33]
+- five (web.path.level.gap) here
+- button "wrong" [disabled=true]
+- button "never" [disabled=true]
+- button "right" [disabled=true]
+- button "web.rules.next"
+- web.rules.right
+- button "web.rules.wrongHere"
++ six (web.path.level.gap) here
++ button "wrong"
++ button "right"
++ button "never"
+focus web.rules.task.choose
+
+== wait 400 ms
+
+== press right
+> scrolls to web.rules.right
+- button "wrong"
+- button "right"
+- button "never"
++ button "wrong" [disabled=true]
++ button "right" [disabled=true]
++ button "never" [disabled=true]
++ button "web.rules.next"
++ web.rules.right
++ button "web.rules.wrongHere"
+focus web.rules.next
+
+== wait 400 ms
+
+== press web.rules.next
+- progressbar "web.rules.progressLabel" [valuenow=33]
++ progressbar "web.rules.progressLabel" [valuenow=50]
++ web.rules.again
+- six (web.path.level.gap) here
+- button "wrong" [disabled=true]
+- button "right" [disabled=true]
+- button "never" [disabled=true]
+- button "web.rules.next"
+- web.rules.right
+- button "web.rules.wrongHere"
++ one (web.path.level.gap) here
++ button "never"
++ button "wrong"
++ button "right"
+focus web.rules.task.choose
+
+== wait 400 ms
+
+== press right
+> scrolls to web.rules.right
+- button "never"
+- button "wrong"
+- button "right"
++ button "never" [disabled=true]
++ button "wrong" [disabled=true]
++ button "right" [disabled=true]
++ button "web.rules.next"
++ web.rules.right
++ button "web.rules.wrongHere"
+focus web.rules.next
+
+== wait 400 ms
+
+== press web.rules.next
+- progressbar "web.rules.progressLabel" [valuenow=50]
++ progressbar "web.rules.progressLabel" [valuenow=75]
+- web.rules.again
+- ## web.rules.task.choose
+- one (web.path.level.gap) here
+- button "never" [disabled=true]
+- button "wrong" [disabled=true]
+- button "right" [disabled=true]
+- button "web.rules.next"
+- web.rules.right
+- button "web.rules.wrongHere"
++ ## web.rules.own
++ Remember something that happened unexpectedly. One sentence: what was going on and what happened. You may invent it.
++ input "Remember something that happened unexpectedly. One sentence: what was going on and what happened. You may invent it." [value=""]
++ button "web.rules.ready" [disabled]
++ button "web.rules.skip"
+focus web.rules.own
+
+== press web.rules.skip
+> POST /rules/lesson {"id":"en.verb.past-background/1","part":3,"answers":{"one":"wrong","two":"right","three":"right","four":"right","five":"right","six":"right"}}
+> POST /practice/steps {"mode":"rules","step":"finished","at":"2026-12-05T10:00:03.700Z"}
+- progressbar "web.rules.progressLabel" [valuenow=75]
++ progressbar "web.rules.progressLabel" [valuenow=100]
+- ## web.rules.own
+- Remember something that happened unexpectedly. One sentence: what was going on and what happened. You may invent it.
+- input "Remember something that happened unexpectedly. One sentence: what was going on and what happened. You may invent it." [value=""]
+- button "web.rules.ready" [disabled]
+- button "web.rules.skip"
++ ## web.rules.can(can=show what was going on and what suddenly happened)
++ web.rules.comesBack
++ button "web.rules.next"
++ button "web.rules.today"
+focus web.rules.can(can=show what was going on and what suddenly h
+
+== press web.rules.next
+> GET /rules?lang=en
+> GET /rules?lang=en
++ link "web.nav.learn" [/learn/]
+- English
+- progressbar "web.rules.progressLabel" [valuenow=100]
+- button "web.push.noticeClose"
+- ## web.rules.can(can=show what was going on and what suddenly happened)
+- web.rules.comesBack
+- button "web.rules.next"
+- button "web.rules.today"
++ web.rules.allDone
++ ## web.rules.returns
++ link "Even earlier" [/learn/rules/?back=en.verb.past-perfect]
++ link "Adding a detail" [/learn/rules/?back=en.link.relative-extra]
++ button "web.rules.all"
++ ### web.rules.group.verb
++ link "Even earlierpast perfect simple, past perfect continuousweb.rules.progress.begun" [/learn/rules/?topic=en.verb.past-perfect]
++ ### web.rules.group.noun
++ link "Order of adjectivesorder of adjectives" [/learn/rules/?topic=en.noun.adjective-order]
++ ### web.rules.group.link
++ link "Adding a detailnon-defining relative clausesweb.rules.progress.sure" [/learn/rules/?topic=en.link.relative-extra]
+focus lost
+"
+`;
+
+exports[`goes on with a lesson begun before, and with a topic that came back 2`] = `
+"
+== open /learn/rules/?back=en.verb.past-background
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"rules","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> GET /rules/return?id=en.verb.past-background
+> POST /practice/steps {"mode":"rules","step":"started","at":"2026-12-05T10:00:00.000Z"}
+button "web.beta.labelweb.beta.help"
+# web.learn.hub.rules.title
+English
+progressbar "web.rules.progressLabel" [valuenow=0]
+button "web.push.noticeClose"
+Background and event
+## web.rules.task.choose
+one (web.path.level.gap) here
+button "never"
+button "wrong"
+button "right"
+focus web.rules.task.choose
+
+== wait 400 ms
+> GET /path
+
+== press wrong
+> scrolls to web.rules.other
+- button "never"
+- button "wrong"
+- button "right"
++ button "never" [disabled=true]
++ button "wrongweb.rules.answer" [disabled=true]
++ button "right" [disabled=true]
++ button "web.rules.next"
++ web.rules.other
++ button "web.rules.mine"
++ button "web.rules.wrongHere"
+focus web.rules.next
+
+== press web.rules.mine
+> POST /report {"type":"bug","area":"learning","description":"My answer fits too. en.verb.past-background#one. Answer: wrong","content":{"ref":"en.verb.past-background#one","hash":"x"}}
+- web.rules.other
+- button "web.rules.mine"
++ web.rules.mineDone
+focus lost
+
+== wait 400 ms
+> GET /path
+
+== press web.rules.next
+- progressbar "web.rules.progressLabel" [valuenow=0]
++ progressbar "web.rules.progressLabel" [valuenow=50]
+- one (web.path.level.gap) here
+- button "never" [disabled=true]
+- button "wrongweb.rules.answer" [disabled=true]
+- button "right" [disabled=true]
+- button "web.rules.next"
+- web.rules.mineDone
+- button "web.rules.wrongHere"
++ two (web.path.level.gap) here
++ button "wrong"
++ button "never"
++ button "right"
+focus web.rules.task.choose
+
+== wait 400 ms
+
+== press right
+> scrolls to web.rules.right
+- button "wrong"
+- button "never"
+- button "right"
++ button "wrong" [disabled=true]
++ button "never" [disabled=true]
++ button "right" [disabled=true]
++ button "web.rules.next"
++ web.rules.right
++ button "web.rules.wrongHere"
+focus web.rules.next
+
+== wait 400 ms
+
+== press web.rules.next
+> POST /rules/return {"topicId":"en.verb.past-background","step":0,"dueOn":"2026-12-01","answers":{"one":"wrong","two":"right"},"claimed":["one"]}
+> POST /practice/steps {"mode":"rules","step":"finished","at":"2026-12-05T10:00:02.500Z"}
+- progressbar "web.rules.progressLabel" [valuenow=50]
++ progressbar "web.rules.progressLabel" [valuenow=100]
+- Background and event
+- ## web.rules.task.choose
+- two (web.path.level.gap) here
+- button "wrong" [disabled=true]
+- button "never" [disabled=true]
+- button "right" [disabled=true]
++ ## web.rules.returnDone
+- web.rules.right
+- button "web.rules.wrongHere"
++ button "web.rules.today"
+focus web.rules.returnDone
+
+== press web.rules.today
+> GET /rules
++ link "web.nav.learn" [/learn/]
+- English
+- progressbar "web.rules.progressLabel" [valuenow=100]
+- button "web.push.noticeClose"
+- ## web.rules.returnDone
+- button "web.rules.next"
+- button "web.rules.today"
++ ## Background and event
++ Tell what was going on and what suddenly happened
++ link "web.rules.begin" [/learn/rules/?lesson=en.verb.past-background%2F1]
++ ## web.rules.returns
++ link "Even earlier" [/learn/rules/?back=en.verb.past-perfect]
++ link "Adding a detail" [/learn/rules/?back=en.link.relative-extra]
++ button "web.rules.all"
++ ### web.rules.group.verb
++ link "Even earlierpast perfect simple, past perfect continuousweb.rules.progress.begun" [/learn/rules/?topic=en.verb.past-perfect]
++ ### web.rules.group.noun
++ link "Order of adjectivesorder of adjectives" [/learn/rules/?topic=en.noun.adjective-order]
++ ### web.rules.group.link
++ link "Adding a detailnon-defining relative clausesweb.rules.progress.sure" [/learn/rules/?topic=en.link.relative-extra]
+focus lost
+"
+`;
+
+exports[`goes on with a lesson begun before, and with a topic that came back 3`] = `
+"
+== open /learn/rules/?back=en.verb.past-background
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"rules","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> GET /rules/return?id=en.verb.past-background
+> POST /practice/steps {"mode":"rules","step":"started","at":"2026-12-05T10:00:00.000Z"}
+button "web.beta.labelweb.beta.help"
+# web.learn.hub.rules.title
+English
+progressbar "web.rules.progressLabel" [valuenow=0]
+button "web.push.noticeClose"
+Background and event
+## web.rules.task.choose
+one (web.path.level.gap) here
+button "never"
+button "wrong"
+button "right"
+focus web.rules.task.choose
+
+== wait 400 ms
+> GET /path
+
+== press right
+> scrolls to web.rules.right
+- button "never"
+- button "wrong"
+- button "right"
++ button "never" [disabled=true]
++ button "wrong" [disabled=true]
++ button "right" [disabled=true]
++ button "web.rules.next"
++ web.rules.right
++ button "web.rules.wrongHere"
+focus web.rules.next
+
+== wait 400 ms
+
+== press web.rules.next
+- progressbar "web.rules.progressLabel" [valuenow=0]
++ progressbar "web.rules.progressLabel" [valuenow=50]
+- one (web.path.level.gap) here
+- button "never" [disabled=true]
+- button "wrong" [disabled=true]
+- button "right" [disabled=true]
+- button "web.rules.next"
+- web.rules.right
+- button "web.rules.wrongHere"
++ two (web.path.level.gap) here
++ button "wrong"
++ button "never"
++ button "right"
+focus web.rules.task.choose
+
+== wait 400 ms
+
+== press right
+> scrolls to web.rules.right
+- button "wrong"
+- button "never"
+- button "right"
++ button "wrong" [disabled=true]
++ button "never" [disabled=true]
++ button "right" [disabled=true]
++ button "web.rules.next"
++ web.rules.right
++ button "web.rules.wrongHere"
+focus web.rules.next
+
+== wait 400 ms
+
+== press web.rules.next
+> POST /rules/return {"topicId":"en.verb.past-background","step":0,"dueOn":"2026-12-01","answers":{"one":"right","two":"right"},"claimed":[]}
+- progressbar "web.rules.progressLabel" [valuenow=50]
++ progressbar "web.rules.progressLabel" [valuenow=100]
+- Background and event
+- ## web.rules.task.choose
+- two (web.path.level.gap) here
+- button "wrong" [disabled=true]
+- button "never" [disabled=true]
+- button "right" [disabled=true]
++ ## web.rules.returnDone
+- web.rules.right
+- button "web.rules.wrongHere"
++ button "web.rules.today"
+focus web.rules.returnDone
+
+== press web.rules.next
+> POST /rules/return {"topicId":"en.verb.past-background","step":0,"dueOn":"2026-12-01","answers":{"one":"right","two":"right"},"claimed":[]}
+> GET /rules?lang=en
+> POST /rules/return {"topicId":"en.verb.past-background","step":0,"dueOn":"2026-12-01","answers":{"one":"right","two":"right"},"claimed":[]}
+> GET /rules?lang=en
++ link "web.nav.learn" [/learn/]
+- English
+- progressbar "web.rules.progressLabel" [valuenow=100]
+- button "web.push.noticeClose"
+- ## web.rules.returnDone
+- button "web.rules.next"
+- button "web.rules.today"
++ alert ""
++ web.common.error
++ button "web.common.retry"
+focus lost
+"
+`;
+
+exports[`lists what is due and opens the topics 1`] = `
+"
+== open /learn/rules/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"rules","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> GET /rules
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.learn.hub.rules.title
+button "English" [pressed=true]
+button "Deutsch" [pressed=false]
+## Background and event
+Tell what was going on and what suddenly happened
+link "web.rules.begin" [/learn/rules/?lesson=en.verb.past-background%2F1]
+## web.rules.returns
+link "Even earlier" [/learn/rules/?back=en.verb.past-perfect]
+link "Adding a detail" [/learn/rules/?back=en.link.relative-extra]
+button "web.rules.all"
+### web.rules.group.verb
+link "Even earlierpast perfect simple, past perfect continuousweb.rules.progress.begun" [/learn/rules/?topic=en.verb.past-perfect]
+### web.rules.group.noun
+link "Order of adjectivesorder of adjectives" [/learn/rules/?topic=en.noun.adjective-order]
+### web.rules.group.link
+link "Adding a detailnon-defining relative clausesweb.rules.progress.sure" [/learn/rules/?topic=en.link.relative-extra]
+
+== press Deutsch
+> GET /rules?lang=de
+focus lost
+
+== the first topic
+> GET /rules/topic?id=en.verb.past-perfect
+> GET /path
+- link "web.nav.learn" [/learn/]
+- # web.learn.hub.rules.title
+- button "English" [pressed=true]
+- button "Deutsch" [pressed=false]
+- ## Background and event
+- Tell what was going on and what suddenly happened
+- link "web.rules.begin" [/learn/rules/?lesson=en.verb.past-background%2F1]
+- ## web.rules.returns
+- link "Even earlier" [/learn/rules/?back=en.verb.past-perfect]
+- link "Adding a detail" [/learn/rules/?back=en.link.relative-extra]
+- button "web.rules.all"
+- ### web.rules.group.verb
+- link "Even earlierpast perfect simple, past perfect continuousweb.rules.progress.begun" [/learn/rules/?topic=en.verb.past-perfect]
+- ### web.rules.group.noun
+- link "Order of adjectivesorder of adjectives" [/learn/rules/?topic=en.noun.adjective-order]
+- ### web.rules.group.link
+- link "Adding a detailnon-defining relative clausesweb.rules.progress.sure" [/learn/rules/?topic=en.link.relative-extra]
++ link "web.learn.hub.rules.title" [/learn/rules/]
++ # Background and event
++ web.rules.inEnglish
++ Picture a scene in a film. What was already going on is the background: was / were + verb with -ing. What happened and moved the story on is the event: past simple (stopped, ran).
++ Background
++ Event
++ Yes
++ I was waiting · they were waiting
++ I waited · he ran
++ No
++ I wasn't waiting · they weren't waiting
++ I didn't wait · he didn't run
++ Question
++ Were you waiting?
++ Did you wait?
++ ### web.rules.examples
++ I was standing in the queue when somebody called my name.
++ The queue was the background; the call was the event.
++ We were driving home when a deer ran onto the road.
++ The drive was still going on when the deer appeared.
++ The lights went out, the music stopped and everybody laughed.
++ Three events, one after another.
++ Use while before the thing that lasted and when before the short event. Before a noun, not a whole clause, use during: during dinner.
++ It was still going on: it was interrupted or never reached its end. This is the background.
++ It happened and moved the story on, or events follow one another. This is an event.
++ The result is named: how many times it happened or how much was done. This is an event.
++ Know and belong are states, not actions. They do not normally take -ing.
++ While goes before what lasted, when before the short event, during before a noun.
++ button "web.rules.sources"
++ link "Past continuous and past simple" [https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2/past-continuous-past-simple]
++ link "Past continuous" [https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/past-continuous]
++ link "Past simple: uses" [https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/past-simple]
++ link "while (conjunction)" [https://www.ldoceonline.com/dictionary/while]
++ link "during: usage note" [https://www.ldoceonline.com/dictionary/during]
++ link "web.rules.openLesson" [/learn/rules/?lesson=en.verb.past-background%2F1]
+
+== back
+> GET /rules?lang=de
+- link "web.learn.hub.rules.title" [/learn/rules/]
+- # Background and event
+- web.rules.inEnglish
+- Picture a scene in a film. What was already going on is the background: was / were + verb with -ing. What happened and moved the story on is the event: past simple (stopped, ran).
+- Background
+- Event
+- Yes
+- I was waiting · they were waiting
+- I waited · he ran
+- No
+- I wasn't waiting · they weren't waiting
+- I didn't wait · he didn't run
+- Question
+- Were you waiting?
+- Did you wait?
+- ### web.rules.examples
+- I was standing in the queue when somebody called my name.
+- The queue was the background; the call was the event.
+- We were driving home when a deer ran onto the road.
+- The drive was still going on when the deer appeared.
+- The lights went out, the music stopped and everybody laughed.
+- Three events, one after another.
+- Use while before the thing that lasted and when before the short event. Before a noun, not a whole clause, use during: during dinner.
+- It was still going on: it was interrupted or never reached its end. This is the background.
+- It happened and moved the story on, or events follow one another. This is an event.
+- The result is named: how many times it happened or how much was done. This is an event.
+- Know and belong are states, not actions. They do not normally take -ing.
+- While goes before what lasted, when before the short event, during before a noun.
+- button "web.rules.sources"
+- link "Past continuous and past simple" [https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2/past-continuous-past-simple]
+- link "Past continuous" [https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/past-continuous]
+- link "Past simple: uses" [https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/past-simple]
+- link "while (conjunction)" [https://www.ldoceonline.com/dictionary/while]
+- link "during: usage note" [https://www.ldoceonline.com/dictionary/during]
+- link "web.rules.openLesson" [/learn/rules/?lesson=en.verb.past-background%2F1]
++ link "web.nav.learn" [/learn/]
++ # web.learn.hub.rules.title
++ button "English" [pressed=true]
++ button "Deutsch" [pressed=false]
++ ## Background and event
++ Tell what was going on and what suddenly happened
++ link "web.rules.begin" [/learn/rules/?lesson=en.verb.past-background%2F1]
++ ## web.rules.returns
++ link "Even earlier" [/learn/rules/?back=en.verb.past-perfect]
++ link "Adding a detail" [/learn/rules/?back=en.link.relative-extra]
++ button "web.rules.all"
++ ### web.rules.group.verb
++ link "Even earlierpast perfect simple, past perfect continuousweb.rules.progress.begun" [/learn/rules/?topic=en.verb.past-perfect]
++ ### web.rules.group.noun
++ link "Order of adjectivesorder of adjectives" [/learn/rules/?topic=en.noun.adjective-order]
++ ### web.rules.group.link
++ link "Adding a detailnon-defining relative clausesweb.rules.progress.sure" [/learn/rules/?topic=en.link.relative-extra]
+
+== wait 100 ms
+
+== a topic that fails
+> GET /rules/topic?id=en.verb.past-perfect
+- button "English" [pressed=true]
+- button "Deutsch" [pressed=false]
+- ## Background and event
+- Tell what was going on and what suddenly happened
+- link "web.rules.begin" [/learn/rules/?lesson=en.verb.past-background%2F1]
+- ## web.rules.returns
+- link "Even earlier" [/learn/rules/?back=en.verb.past-perfect]
+- link "Adding a detail" [/learn/rules/?back=en.link.relative-extra]
+- button "web.rules.all"
+- ### web.rules.group.verb
+- link "Even earlierpast perfect simple, past perfect continuousweb.rules.progress.begun" [/learn/rules/?topic=en.verb.past-perfect]
+- ### web.rules.group.noun
+- link "Order of adjectivesorder of adjectives" [/learn/rules/?topic=en.noun.adjective-order]
+- ### web.rules.group.link
+- link "Adding a detailnon-defining relative clausesweb.rules.progress.sure" [/learn/rules/?topic=en.link.relative-extra]
++ alert ""
++ web.common.error
++ button "web.common.retry"
+
+== press web.common.retry
+> GET /rules/topic?id=en.verb.past-perfect
+focus lost
+"
+`;
+
+exports[`takes a lesson from its text to the end, with the missed ones once more 1`] = `
+"
+== open /learn/rules/?lesson=en.verb.past-background/1
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"rules","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> GET /rules/lesson?id=en.verb.past-background%2F1
+> POST /practice/steps {"mode":"rules","step":"started","at":"2026-12-05T10:00:00.000Z"}
+button "web.beta.labelweb.beta.help"
+# web.learn.hub.rules.title
+English
+progressbar "web.rules.progressLabel" [valuenow=0]
+button "web.push.noticeClose"
+## web.rules.read
+Last winter I was walking home late. It was snowing, and the streets were empty. I was looking at my phone, so I didn't see the dog. It was sitting in front of my door. I stopped. The dog stood up, walked to the next door and barked twice. A window opened. "There you are!" a woman shouted. She was laughing and crying at the same time. That's how I met my neighbour, after five years in the same street.
+What was already going on when the storyteller reached the door?
+button "A window opened."
+button "A woman shouted."
+button "It was snowing."
+focus web.rules.read
+
+== wait 400 ms
+> GET /path
+
+== press It was snowing.
+> scrolls to web.rules.right
+- button "A window opened."
+- button "A woman shouted."
+- button "It was snowing."
++ button "A window opened." [disabled=true]
++ button "A woman shouted." [disabled=true]
++ button "It was snowing." [disabled=true]
++ button "web.rules.next"
++ web.rules.right
+focus web.rules.next
+
+== wait 400 ms
+
+== press web.rules.next
+- progressbar "web.rules.progressLabel" [valuenow=0]
++ progressbar "web.rules.progressLabel" [valuenow=10]
+- What was already going on when the storyteller reached the door?
+- button "A window opened." [disabled=true]
+- button "A woman shouted." [disabled=true]
+- button "It was snowing." [disabled=true]
+- button "web.rules.next"
+- web.rules.right
++ Which sentence moves the story on?
++ button "It was snowing."
++ button "The dog stood up."
++ button "The streets were empty."
+focus web.rules.read
+
+== wait 400 ms
+
+== press The dog stood up.
+> scrolls to web.rules.right
+- button "It was snowing."
+- button "The dog stood up."
+- button "The streets were empty."
++ button "It was snowing." [disabled=true]
++ button "The dog stood up." [disabled=true]
++ button "The streets were empty." [disabled=true]
++ button "web.rules.next"
++ web.rules.right
+focus web.rules.next
+
+== wait 400 ms
+
+== press web.rules.next
+- progressbar "web.rules.progressLabel" [valuenow=10]
++ progressbar "web.rules.progressLabel" [valuenow=20]
+- ## web.rules.read
+- Last winter I was walking home late. It was snowing, and the streets were empty. I was looking at my phone, so I didn't see the dog. It was sitting in front of my door. I stopped. The dog stood up, walked to the next door and barked twice. A window opened. "There you are!" a woman shouted. She was laughing and crying at the same time. That's how I met my neighbour, after five years in the same street.
+- Which sentence moves the story on?
+- button "It was snowing." [disabled=true]
+- button "The dog stood up." [disabled=true]
+- button "The streets were empty." [disabled=true]
+- button "web.rules.next"
+- web.rules.right
++ ## Background and event
++ web.rules.inEnglish
++ Picture a scene in a film. What was already going on is the background: was / were + verb with -ing. What happened and moved the story on is the event: past simple (stopped, ran).
++ Background
++ Event
++ Yes
++ I was waiting · they were waiting
++ I waited · he ran
++ No
++ I wasn't waiting · they weren't waiting
++ I didn't wait · he didn't run
++ Question
++ Were you waiting?
++ Did you wait?
++ ### web.rules.examples
++ I was standing in the queue when somebody called my name.
++ The queue was the background; the call was the event.
++ We were driving home when a deer ran onto the road.
++ The drive was still going on when the deer appeared.
++ The lights went out, the music stopped and everybody laughed.
++ Three events, one after another.
++ button "web.rules.sources"
++ link "Past continuous and past simple" [https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2/past-continuous-past-simple]
++ link "Past continuous" [https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/past-continuous]
++ link "Past simple: uses" [https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/past-simple]
++ link "while (conjunction)" [https://www.ldoceonline.com/dictionary/while]
++ link "during: usage note" [https://www.ldoceonline.com/dictionary/during]
++ button "web.rules.try"
+focus Background and event
+
+== press web.rules.try
+- progressbar "web.rules.progressLabel" [valuenow=20]
++ progressbar "web.rules.progressLabel" [valuenow=30]
+- ## Background and event
+- web.rules.inEnglish
+- Picture a scene in a film. What was already going on is the background: was / were + verb with -ing. What happened and moved the story on is the event: past simple (stopped, ran).
+- Background
+- Event
+- Yes
+- I was waiting · they were waiting
+- I waited · he ran
+- No
+- I wasn't waiting · they weren't waiting
+- I didn't wait · he didn't run
+- Question
+- Were you waiting?
+- Did you wait?
+- ### web.rules.examples
+- I was standing in the queue when somebody called my name.
+- The queue was the background; the call was the event.
+- We were driving home when a deer ran onto the road.
+- The drive was still going on when the deer appeared.
+- The lights went out, the music stopped and everybody laughed.
+- Three events, one after another.
+- button "web.rules.sources"
+- link "Past continuous and past simple" [https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2/past-continuous-past-simple]
+- link "Past continuous" [https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/past-continuous]
+- link "Past simple: uses" [https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/past-simple]
+- link "while (conjunction)" [https://www.ldoceonline.com/dictionary/while]
+- link "during: usage note" [https://www.ldoceonline.com/dictionary/during]
+- button "web.rules.try"
++ ## web.rules.task.choose
++ one (web.path.level.gap) here
++ button "never"
++ button "wrong"
++ button "right"
+focus web.rules.task.choose
+
+== wait 400 ms
+
+== press right
+> scrolls to web.rules.right
+- button "never"
+- button "wrong"
+- button "right"
++ button "never" [disabled=true]
++ button "wrong" [disabled=true]
++ button "right" [disabled=true]
++ button "web.rules.next"
++ web.rules.right
++ button "web.rules.wrongHere"
+focus web.rules.next
+
+== wait 400 ms
+
+== press web.rules.next
+- progressbar "web.rules.progressLabel" [valuenow=30]
++ progressbar "web.rules.progressLabel" [valuenow=40]
+- one (web.path.level.gap) here
+- button "never" [disabled=true]
+- button "wrong" [disabled=true]
+- button "right" [disabled=true]
+- button "web.rules.next"
+- web.rules.right
+- button "web.rules.wrongHere"
++ two (web.path.level.gap) here
++ button "wrong"
++ button "never"
++ button "right"
+focus web.rules.task.choose
+
+== wait 400 ms
+
+== press wrong
+> scrolls to web.rules.other
+- button "wrong"
+- button "never"
+- button "right"
++ button "wrongweb.rules.answer" [disabled=true]
++ button "never" [disabled=true]
++ button "right" [disabled=true]
++ button "web.rules.next"
++ web.rules.other
++ button "web.rules.mine"
++ button "web.rules.wrongHere"
+focus web.rules.next
+
+== press web.rules.mine
+> POST /report {"type":"bug","area":"learning","description":"My answer fits too. en.verb.past-background#two. Answer: wrong","content":{"ref":"en.verb.past-background#two","hash":"x"}}
+- web.rules.other
+- button "web.rules.mine"
++ web.rules.mineDone
+focus lost
+
+== wait 400 ms
+> GET /path
+
+== press web.rules.next
+> POST /rules/lesson {"id":"en.verb.past-background/1","part":1,"answers":{"one":"right","two":"wrong"}}
+- progressbar "web.rules.progressLabel" [valuenow=40]
++ progressbar "web.rules.progressLabel" [valuenow=50]
++ web.rules.pause
+- two (web.path.level.gap) here
+- button "wrongweb.rules.answer" [disabled=true]
+- button "never" [disabled=true]
+- button "right" [disabled=true]
+- button "web.rules.next"
+- web.rules.mineDone
+- button "web.rules.wrongHere"
++ three (web.path.level.gap) here
++ button "wrong"
++ button "never"
++ button "right"
+focus web.rules.task.choose
+
+== wait 400 ms
+> GET /path
+
+== press never
+> scrolls to web.rules.other
+- button "wrong"
+- button "never"
+- button "right"
++ button "wrong" [disabled=true]
++ button "neverweb.rules.answer" [disabled=true]
++ button "right" [disabled=true]
++ button "web.rules.next"
++ web.rules.other
++ button "web.rules.mine"
++ button "web.rules.wrongHere"
+focus web.rules.next
+
+== wait 400 ms
+
+== press web.rules.next
+- progressbar "web.rules.progressLabel" [valuenow=50]
++ progressbar "web.rules.progressLabel" [valuenow=60]
+- web.rules.pause
+- three (web.path.level.gap) here
+- button "wrong" [disabled=true]
+- button "neverweb.rules.answer" [disabled=true]
+- button "right" [disabled=true]
+- button "web.rules.next"
+- web.rules.other
+- button "web.rules.mine"
+- button "web.rules.wrongHere"
++ four (web.path.level.gap) here
++ button "wrong"
++ button "never"
++ button "right"
+focus web.rules.task.choose
+
+== wait 400 ms
+
+== press right
+> scrolls to web.rules.right
+- button "wrong"
+- button "never"
+- button "right"
++ button "wrong" [disabled=true]
++ button "never" [disabled=true]
++ button "right" [disabled=true]
++ button "web.rules.next"
++ web.rules.right
++ button "web.rules.wrongHere"
+focus web.rules.next
+
+== press web.rules.wrong
+> POST /report {"type":"bug","area":"learning","description":"Something is not right here. en.verb.past-background#four. Answer: right","content":{"ref":"en.verb.past-background#four","hash":"x"}}
++ alert ""
++ web.common.error
+focus lost
+
+== wait 400 ms
+
+== press web.rules.next
+> POST /rules/lesson {"id":"en.verb.past-background/1","part":2,"answers":{"one":"right","two":"wrong","three":"never","four":"right"}}
+- progressbar "web.rules.progressLabel" [valuenow=60]
++ progressbar "web.rules.progressLabel" [valuenow=70]
++ web.rules.pause
+- four (web.path.level.gap) here
+- button "wrong" [disabled=true]
+- button "never" [disabled=true]
+- button "right" [disabled=true]
+- button "web.rules.next"
+- web.rules.right
+- button "web.rules.wrongHere"
+- alert ""
+- web.common.error
++ five (web.path.level.gap) here
++ button "wrong"
++ button "never"
++ button "right"
+focus web.rules.task.choose
+
+== wait 400 ms
+> GET /path
+
+== press right
+> scrolls to web.rules.right
+- button "wrong"
+- button "never"
+- button "right"
++ button "wrong" [disabled=true]
++ button "never" [disabled=true]
++ button "right" [disabled=true]
++ button "web.rules.next"
++ web.rules.right
++ button "web.rules.wrongHere"
+focus web.rules.next
+
+== wait 400 ms
+
+== press web.rules.next
+- progressbar "web.rules.progressLabel" [valuenow=70]
++ progressbar "web.rules.progressLabel" [valuenow=80]
+- web.rules.pause
+- five (web.path.level.gap) here
+- button "wrong" [disabled=true]
+- button "never" [disabled=true]
+- button "right" [disabled=true]
+- button "web.rules.next"
+- web.rules.right
+- button "web.rules.wrongHere"
++ six (web.path.level.gap) here
++ button "wrong"
++ button "right"
++ button "never"
+focus web.rules.task.choose
+
+== wait 400 ms
+
+== press right
+> scrolls to web.rules.right
+- button "wrong"
+- button "right"
+- button "never"
++ button "wrong" [disabled=true]
++ button "right" [disabled=true]
++ button "never" [disabled=true]
++ button "web.rules.next"
++ web.rules.right
++ button "web.rules.wrongHere"
+focus web.rules.next
+
+== wait 400 ms
+
+== press web.rules.next
+- progressbar "web.rules.progressLabel" [valuenow=80]
++ progressbar "web.rules.progressLabel" [valuenow=82]
++ web.rules.again
+- six (web.path.level.gap) here
+- button "wrong" [disabled=true]
+- button "right" [disabled=true]
+- button "never" [disabled=true]
+- button "web.rules.next"
+- web.rules.right
+- button "web.rules.wrongHere"
++ three (web.path.level.gap) here
++ button "wrong"
++ button "never"
++ button "right"
+focus web.rules.task.choose
+
+== wait 400 ms
+
+== press right
+> scrolls to web.rules.right
+- button "wrong"
+- button "never"
+- button "right"
++ button "wrong" [disabled=true]
++ button "never" [disabled=true]
++ button "right" [disabled=true]
++ button "web.rules.next"
++ web.rules.right
++ button "web.rules.wrongHere"
+focus web.rules.next
+
+== wait 400 ms
+
+== press web.rules.next
+- progressbar "web.rules.progressLabel" [valuenow=82]
++ progressbar "web.rules.progressLabel" [valuenow=91]
+- web.rules.again
+- ## web.rules.task.choose
+- three (web.path.level.gap) here
+- button "wrong" [disabled=true]
+- button "never" [disabled=true]
+- button "right" [disabled=true]
+- button "web.rules.next"
+- web.rules.right
+- button "web.rules.wrongHere"
++ ## web.rules.own
++ Remember something that happened unexpectedly. One sentence: what was going on and what happened. You may invent it.
++ input "Remember something that happened unexpectedly. One sentence: what was going on and what happened. You may invent it." [value=""]
++ button "web.rules.ready" [disabled]
++ button "web.rules.skip"
+focus web.rules.own
+
+== write
+- input "Remember something that happened unexpectedly. One sentence: what was going on and what happened. You may invent it." [value=""]
+- button "web.rules.ready" [disabled]
++ input "Remember something that happened unexpectedly. One sentence: what was going on and what happened. You may invent it." [value="I was reading"]
++ button "web.rules.ready"
+
+== press web.rules.ready
+- button "web.rules.ready"
+- button "web.rules.skip"
++ button "web.rules.next"
++ ### web.rules.compare
++ I was cooking dinner when the lights went out.
++ We were waiting for the bus when it started to snow.
+focus web.rules.compare I was cooking dinner when the lights went 
+
+== press web.rules.next
+> POST /rules/lesson {"id":"en.verb.past-background/1","part":3,"answers":{"one":"right","two":"wrong","three":"never","four":"right","five":"right","six":"right"}}
+> POST /practice/steps {"mode":"rules","step":"finished","at":"2026-12-05T10:00:11.400Z"}
+- progressbar "web.rules.progressLabel" [valuenow=91]
++ progressbar "web.rules.progressLabel" [valuenow=100]
+- ## web.rules.own
+- Remember something that happened unexpectedly. One sentence: what was going on and what happened. You may invent it.
+- input "Remember something that happened unexpectedly. One sentence: what was going on and what happened. You may invent it." [value="I was reading"]
++ ## web.rules.can(can=show what was going on and what suddenly happened)
++ web.rules.comesBack
+- ### web.rules.compare
+- I was cooking dinner when the lights went out.
+- We were waiting for the bus when it started to snow.
++ button "web.rules.today"
++ button "web.rules.checkText"
+focus web.rules.can(can=show what was going on and what suddenly h
+
+== press web.rules.checkText
++ dialog ""
++ ## web.rules.checkText
++ button "web.dictionary.close"
++ web.learn.grammar.placeholder
++ input "web.learn.grammar.placeholder" [value="I was reading"]
++ button "web.translate.clear"
++ button "web.learn.grammar"
++ button "web.dictionary.close"
+focus web.dictionary.close
+
+== key Escape
+> GET /path
+- dialog ""
+- ## web.rules.checkText
+- button "web.dictionary.close"
+- web.learn.grammar.placeholder
+- input "web.learn.grammar.placeholder" [value="I was reading"]
+- button "web.translate.clear"
+- button "web.learn.grammar"
+- button "web.dictionary.close"
+focus web.rules.checkText
+
+== wait 500 ms
+
+== press web.rules.next
+> GET /rules?lang=en
+> GET /rules/lesson?id=en.verb.past-background%2F1
+> POST /practice/steps {"mode":"rules","step":"started","at":"2026-12-05T10:00:12.300Z"}
+- progressbar "web.rules.progressLabel" [valuenow=100]
++ progressbar "web.rules.progressLabel" [valuenow=0]
+- ## web.rules.can(can=show what was going on and what suddenly happened)
+- web.rules.comesBack
+- button "web.rules.next"
+- button "web.rules.today"
+- button "web.rules.checkText"
++ ## web.rules.read
++ Last winter I was walking home late. It was snowing, and the streets were empty. I was looking at my phone, so I didn't see the dog. It was sitting in front of my door. I stopped. The dog stood up, walked to the next door and barked twice. A window opened. "There you are!" a woman shouted. She was laughing and crying at the same time. That's how I met my neighbour, after five years in the same street.
++ What was already going on when the storyteller reached the door?
++ button "A window opened."
++ button "A woman shouted."
++ button "It was snowing."
+focus web.rules.read
+"
+`;

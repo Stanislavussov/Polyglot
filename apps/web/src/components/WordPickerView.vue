@@ -12,32 +12,32 @@
     <template v-else-if="!set && !busy">
       <p class="text-base text-ink-muted">{{ empty ? t("web.learn.pick.nothingNew") : t("web.learn.pick.intro") }}</p>
       <!-- The language comes first and stays in view: asked after the tap, it opened below the list, off-screen on a phone. -->
-      <div v-if="langs.length > 1 && !stage">
+      <div v-if="languages.length > 1 && !stage">
         <label class="mb-1 block text-sm font-medium" for="pick-lang">{{ t("web.learn.pick.chooseLang") }}</label>
-        <AppSelect id="pick-lang" v-model="lang" :options="langs.map((option) => ({ value: option.code, label: option.name, lang: option.code }))" />
+        <AppSelect id="pick-lang" :model-value="lang" @update:model-value="picker.chooseLang" :options="languages.map((option) => ({ value: option.code, label: option.name, lang: option.code }))" />
       </div>
       <section v-if="ownTopics.length > 0" class="space-y-3" aria-labelledby="pick-own">
         <h2 id="pick-own" class="text-xl font-bold">{{ t("web.path.topics.mine") }}</h2>
         <ul class="grid gap-3 sm:grid-cols-2">
           <li v-for="(topic, index) in ownTopics" :key="topic" class="grid">
-            <button type="button" class="card flex min-h-24 w-full items-center gap-4 text-left text-xl font-semibold state-layer" @click="generate({ topic })">
+            <button type="button" class="card flex min-h-24 w-full items-center gap-4 text-left text-xl font-semibold state-layer" @click="picker.pick({ topic })">
               <TopicIcon :slug="topic" />
-              <span class="min-w-0">{{ topicName(topic) }}<span v-if="index === 0 && ownTopics.length > 1" class="block text-sm font-medium text-primary">{{ t("web.path.topics.day") }}</span></span>
+              <span class="min-w-0">{{ client.studyWay.topicName(topic) }}<span v-if="index === 0 && ownTopics.length > 1" class="block text-sm font-medium text-primary">{{ t("web.path.topics.day") }}</span></span>
             </button>
           </li>
         </ul>
         <h2 v-if="allTopics" class="pt-3 text-xl font-bold">{{ t("web.learn.pick.otherTopics") }}</h2>
       </section>
-      <button v-if="!allTopics" type="button" class="btn-secondary max-md:w-full" @click="othersAsked = true">{{ t("web.learn.pick.otherTopics") }}</button>
+      <button v-if="!allTopics" type="button" class="btn-secondary max-md:w-full" @click="picker.askOthers">{{ t("web.learn.pick.otherTopics") }}</button>
       <ul v-if="allTopics" class="grid gap-3 sm:grid-cols-2">
-        <li v-for="preset in offered" :key="preset.id" class="grid">
+        <li v-for="preset in presetsOffered(state)" :key="preset.id" class="grid">
           <!-- Room for two lines, so a deal of longer titles does not move the button below. -->
-          <button type="button" class="card flex min-h-24 w-full items-center gap-4 text-left text-xl font-semibold state-layer" @click="generate({ presetId: preset.id })">
+          <button type="button" class="card flex min-h-24 w-full items-center gap-4 text-left text-xl font-semibold state-layer" @click="picker.pick({ presetId: preset.id })">
             <TopicIcon :slug="preset.slug" />{{ preset.title }}
           </button>
         </li>
       </ul>
-      <button v-if="allTopics && shownPresets.length > TOPICS_AT_ONCE" type="button" class="btn-secondary max-md:w-full" @click="dealTopics">
+      <button v-if="allTopics && presetsShown(state).length > TOPICS_AT_ONCE" type="button" class="btn-secondary max-md:w-full" @click="picker.dealTopics">
         <RefreshCw class="size-5" aria-hidden="true" />{{ t("web.learn.pick.otherTopics") }}
       </button>
     </template>
@@ -47,13 +47,13 @@
     <p v-else-if="errorKey" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t(errorKey) }}</p>
 
     <section v-if="set && !busy" class="space-y-4" aria-live="polite">
-      <h2 class="flex items-center gap-3 text-2xl font-semibold"><TopicIcon :slug="openedSlug" />{{ set.run.title }}</h2>
+      <h2 class="flex items-center gap-3 text-2xl font-semibold"><TopicIcon :slug="openedSlug(state)" />{{ set.run.title }}</h2>
       <!-- On the day's plan one button in one place: save, more words while the plan wants them, then on to the next task. -->
       <div v-if="stage" class="page-action flex gap-2">
-        <button v-if="step === 'next' && !allSaved" type="button" class="btn-secondary" @click="saveAll">{{ t("web.learn.pick.saveAll") }}</button>
+        <button v-if="step === 'next' && !allSaved" type="button" class="btn-secondary" @click="picker.saveAll">{{ t("web.learn.pick.saveAll") }}</button>
         <a v-if="step === 'next'" ref="onward" class="btn-primary" :href="pathNext?.href" :aria-label="`${pathNext?.label}: ${pathNext?.title}`">{{ pathNext?.label }}</a>
-        <button v-else-if="step === 'more'" type="button" class="btn-primary" @click="opened && generate(opened)">{{ t("web.learn.pick.more") }}</button>
-        <button v-else type="button" class="btn-primary" :disabled="allSaved" @click="saveAll">{{ t("web.learn.pick.saveAll") }}</button>
+        <button v-else-if="step === 'more'" type="button" class="btn-primary" @click="picker.more">{{ t("web.learn.pick.more") }}</button>
+        <button v-else type="button" class="btn-primary" :disabled="allSaved" @click="picker.saveAll">{{ t("web.learn.pick.saveAll") }}</button>
       </div>
       <ul class="space-y-3">
         <li v-for="item in set.items" :key="item.id">
@@ -62,27 +62,27 @@
             :lang="set.run.lang.code"
             :native-lang="nativeLang"
             :audio="set.audio"
-            :state="saveState(item)"
+            :state="pickSaveState(state, item)"
             :pending="savingIds.has(item.id)"
-            @save="save(item)"
-            @remove="setSaved(item, false)"
-            @restore="setSaved(item, true)"
+            @save="picker.save(item)"
+            @remove="picker.remove(item)"
+            @restore="picker.restore(item)"
             @notice="(key) => toast(t(key))"
           />
         </li>
       </ul>
       <div v-if="stage" class="flex flex-wrap gap-2">
-        <button type="button" class="btn-secondary" @click="leaveSet">{{ t("web.learn.pick.otherTopics") }}</button>
-        <button v-if="step !== 'more'" type="button" class="btn-secondary" @click="opened && generate(opened)">{{ t("web.learn.pick.more") }}</button>
+        <button type="button" class="btn-secondary" @click="picker.leaveSet">{{ t("web.learn.pick.otherTopics") }}</button>
+        <button v-if="step !== 'more'" type="button" class="btn-secondary" @click="picker.more">{{ t("web.learn.pick.more") }}</button>
       </div>
       <!-- Right-handed thumb zone: the main action, more words, sits last on the right. -->
       <div v-else class="flex justify-end gap-2 max-md:contents">
-        <button type="button" class="btn-secondary max-md:mt-4 max-md:w-full" @click="leaveSet">{{ t("web.learn.pick.otherTopics") }}</button>
+        <button type="button" class="btn-secondary max-md:mt-4 max-md:w-full" @click="picker.leaveSet">{{ t("web.learn.pick.otherTopics") }}</button>
         <div class="block-action flex justify-end gap-2 max-md:mt-4">
-          <button type="button" class="btn-secondary" :disabled="allSaved" @click="saveAll">
+          <button type="button" class="btn-secondary" :disabled="allSaved" @click="picker.saveAll">
             {{ t("web.learn.pick.saveAll") }}
           </button>
-          <button type="button" class="btn-primary" @click="opened && generate(opened)">{{ t("web.learn.pick.more") }}</button>
+          <button type="button" class="btn-primary" @click="picker.more">{{ t("web.learn.pick.more") }}</button>
         </div>
       </div>
     </section>
@@ -90,25 +90,18 @@
 </template>
 
 <script setup lang="ts">
-import { ApiError } from "../lib/api-error";
 import { RefreshCw } from "lucide-vue-next";
 import BackLink from "./BackLink.vue";
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
-import { api } from "../platform/api";
+import { computed, nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
+import { allPicksSaved, createWordPicker, openedSlug, pickLanguages, pickSaveState, presetsOffered, presetsShown } from "../client/word-picker";
 import { t } from "../vue/i18n";
-import { markStep } from "../lib/first-steps";
-import { loadMe } from "../vue/me";
-import { keptToday } from "../platform/kept-today";
-import { nextOnPage, pathNext } from "../lib/path-place";
+import { client } from "../vue/client";
 import { pathStageIn } from "../lib/path-stage";
-import { topicName, topicsFrom } from "../lib/path-topics";
-import { practiceStep } from "../vue/practice-log";
-import type { LangOption, PickedSet, PickItem, PickPreset, PickSource } from "../lib/learn-types";
-import { learnApi } from "../platform/learn-api";
-import type { SaveState } from "../lib/save-button";
 import { settings } from "../vue/settings";
 import { toast } from "../vue/toast";
-import { dealt, TOPICS_AT_ONCE } from "../lib/topic-deal";
+import { TOPICS_AT_ONCE } from "../lib/topic-deal";
+import { fieldsOf, useScreen } from "../vue/use-screen";
+import { useStore } from "../vue/use-store";
 import AppSelect from "./AppSelect.vue";
 import LimitNotice from "./LimitNotice.vue";
 import MonsterLoader from "./MonsterLoader.vue";
@@ -121,217 +114,28 @@ const props = defineProps<{ inSheet?: boolean }>();
 /** Opened as a stage of the day: the words are for the language of that plan. */
 const stage = props.inSheet ? null : pathStageIn(window.location.search);
 
-const loading = ref(true);
-const noLanguage = ref(false);
-const presets = ref<PickPreset[]>([]);
-const lang = ref<string | undefined>(stage?.lang);
-const set = ref<PickedSet | null>(null);
-const busy = ref(false);
-const empty = ref(false);
-const savingIds = ref(new Set<number>());
-// Removed from the dictionary while on screen: the item keeps its entry, so Save restores it.
-const removedIds = ref(new Set<number>());
-const limit = ref<{ reason?: "plan" | "daily_ceiling"; resetAt?: string } | null>(null);
-const errorKey = ref<string | null>(null);
-
+const picker = useScreen(createWordPicker, { stage });
+const state = useStore(picker);
+const { loading, noLanguage, presets, lang, set, busy, empty, savingIds, limit, errorKey } = fieldsOf(picker);
+const languages = computed(() => pickLanguages(state.value));
+const allSaved = computed(() => allPicksSaved(state.value));
+const ownTopics = computed(picker.ownTopics);
+const allTopics = computed(picker.allTopics);
+const step = computed(picker.step);
+const pathNext = computed(() => client.dayPlace.get().next);
 const nativeLang = computed(() => settings.value?.nativeLang ?? "");
 
-const langs = computed<LangOption[]>(() => {
-  const seen = new Map<string, LangOption>();
-  for (const preset of presets.value) for (const option of preset.langs) if (!seen.has(option.code)) seen.set(option.code, option);
-  return [...seen.values()];
-});
-
-const shownPresets = computed(() => presets.value.filter((preset) => preset.langs.some((option) => option.code === lang.value)));
-
-const deal = ref(0);
-const offered = computed(() => dealt(shownPresets.value, deal.value));
-const opened = ref<PickSource | null>(null);
-const openedSlug = computed(() => {
-  const about = opened.value;
-  if (!about) return undefined;
-  return "topic" in about ? about.topic : presets.value.find((preset) => preset.id === about.presetId)?.slug;
-});
-/** Nothing new was left in these a moment ago: asked again, they would cost a try and give the same. */
-const usedUp = ref<string[]>([]);
-const ownTopics = computed(() => topicsFrom().filter((topic) => !usedUp.value.includes(topic)));
-const othersAsked = ref(false);
-/** On the day's plan the learner's own topics come alone, the rest at a tap: one thing to choose from, not two. */
-const allTopics = computed(() => !stage || othersAsked.value || ownTopics.value.length === 0);
-watch(lang, () => {
-  deal.value = 0;
-});
-
-function dealTopics(): void {
-  deal.value += 1;
-}
-
-// Back from a set, the learner asked for other topics: not the six they just chose from.
-function leaveSet(): void {
-  set.value = null;
-  dealTopics();
-}
-
-function keepLangValid(): void {
-  if (!langs.value.some((option) => option.code === lang.value)) lang.value = langs.value[0]?.code;
-}
-
-async function generate(about: PickSource): Promise<void> {
-  const code = set.value?.run.lang.code ?? lang.value;
-  if (!code) return;
-  opened.value = about;
-  busy.value = true;
-  limit.value = null;
-  errorKey.value = null;
-  practiceStep("pick", "started");
-  try {
-    const outcome = await learnApi.pickSet(about, code);
-    if (outcome.status === "empty") {
-      empty.value = true;
-      if ("topic" in about) usedUp.value = [...usedUp.value, about.topic];
-      set.value = null;
-      presets.value = outcome.others;
-      deal.value = 0;
-      keepLangValid();
-    } else {
-      empty.value = false;
-      set.value = { audio: outcome.audio, run: outcome.run, items: outcome.items };
-      practiceStep("pick", "finished");
-      markStep("picked");
-    }
-  } catch (err) {
-    if (err instanceof ApiError && err.code === "limit")
-      limit.value = { reason: err.body.reason as "plan" | "daily_ceiling", resetAt: err.body.resetAt };
-    else if (err instanceof ApiError && err.code === "preset_gone") errorKey.value = "web.learn.pick.presetGone";
-    else errorKey.value = "web.learn.pick.failed";
-  } finally {
-    busy.value = false;
-  }
-}
-
-function saveState(item: PickItem): SaveState {
-  if (removedIds.value.has(item.id)) return "removed";
-  return item.saved ? "saved" : "unsaved";
-}
-
-const allSaved = computed(() => set.value?.items.every((item) => saveState(item) === "saved") ?? false);
-
-/** What the button of the day's stage does now. The plan counts the words, so it also says when there are enough. */
-const step = computed(() => {
-  const plan = pathNext.value?.after === "words" ? pathNext.value : null;
-  if (plan && plan.left <= 0) return "next";
-  return allSaved.value && plan?.settled ? "more" : "save";
-});
 const onward = useTemplateRef<HTMLElement>("onward");
 const leadsOn = computed(() => stage !== null && set.value !== null && !busy.value && step.value === "next");
 watch(leadsOn, async (now) => {
-  nextOnPage.value = now;
+  client.dayPlace.takeOver(now);
   await nextTick();
   // The button that was pressed has gone, and the focus with it.
   if (now && document.activeElement === document.body) onward.value?.focus({ preventScroll: true });
 });
 onBeforeUnmount(() => {
-  nextOnPage.value = false;
+  client.dayPlace.takeOver(false);
 });
 
-function toggled(ids: Set<number>, id: number, on: boolean): Set<number> {
-  const next = new Set(ids);
-  if (on) next.add(id);
-  else next.delete(id);
-  return next;
-}
-
-// Same as the translate card: one button that turns into its opposite, and a toast after every change.
-async function withPending(item: PickItem, action: () => Promise<void>): Promise<void> {
-  if (savingIds.value.has(item.id)) return;
-  savingIds.value = toggled(savingIds.value, item.id, true);
-  errorKey.value = null;
-  try {
-    await action();
-  } finally {
-    savingIds.value = toggled(savingIds.value, item.id, false);
-  }
-}
-
-function save(item: PickItem): Promise<void> {
-  return withPending(item, async () => {
-    try {
-      item.entryId = (await learnApi.pickSave(item.id)).entryId;
-      item.saved = true;
-      practiceStep("pick", "saved");
-      toast(t("web.translate.savedToDictionary"));
-    } catch {
-      errorKey.value = "web.learn.pick.stale";
-    }
-  });
-}
-
-function setSaved(item: PickItem, saved: boolean): Promise<void> {
-  const entryId = item.entryId;
-  if (entryId === null) return Promise.resolve();
-  return withPending(item, async () => {
-    try {
-      await (saved ? api.restoreEntry(entryId) : api.removeEntry(entryId));
-      removedIds.value = toggled(removedIds.value, item.id, !saved);
-      toast(t(saved ? "web.translate.savedToDictionary" : "web.translate.removed"));
-    } catch {
-      errorKey.value = "web.common.error";
-    }
-  });
-}
-
-async function saveAll(): Promise<void> {
-  const current = set.value;
-  if (!current) return;
-  try {
-    const removed = current.items.filter((item) => removedIds.value.has(item.id));
-    const { entries } = await learnApi.pickSaveAll(current.run.id);
-    await Promise.all(removed.flatMap((item) => (item.entryId === null ? [] : [api.restoreEntry(item.entryId)])));
-    for (const item of current.items) {
-      item.saved = true;
-      item.entryId = entries.find((entry) => entry.itemId === item.id)?.entryId ?? item.entryId;
-    }
-    removedIds.value = new Set();
-    practiceStep("pick", "saved");
-    toast(t("web.translate.savedToDictionary"));
-  } catch {
-    errorKey.value = "web.learn.pick.stale";
-  }
-}
-
-// Left half-way, the stage opens on the same words: to pick them anew would cost another try.
-interface Picked {
-  lang: string;
-  set: PickedSet;
-  opened: PickSource | null;
-  removed: number[];
-}
-if (stage) {
-  const pickedToday = keptToday<Picked>("web.path.picked");
-  const kept = pickedToday.read();
-  if (kept?.lang === stage.lang) {
-    set.value = kept.set;
-    opened.value = kept.opened;
-    removedIds.value = new Set(kept.removed);
-  }
-  watch(
-    [set, removedIds],
-    () => pickedToday.write(set.value && { lang: stage.lang, set: set.value, opened: opened.value, removed: [...removedIds.value] }),
-    { deep: true },
-  );
-}
-
-onMounted(async () => {
-  try {
-    // With the learner's own topics, which stand above: arriving later, they would push the list down.
-    const [listing] = await Promise.all([learnApi.pickPresets(), loadMe()]);
-    presets.value = listing.presets;
-    noLanguage.value = listing.noLanguage;
-    keepLangValid();
-  } catch {
-    errorKey.value = "web.common.error";
-  } finally {
-    loading.value = false;
-  }
-});
+onMounted(picker.start);
 </script>

@@ -13,7 +13,7 @@
     </div>
     <MonsterLoader v-else-if="loading" :label="t('web.common.loading')" />
 
-    <StudyRun v-else-if="source" :key="runKey" :source="source" :lang="langOfRun" @close="open({})" @more="more" />
+    <StudyRun v-else-if="source" :key="state.run" :source="source" :lang="languageOfRun(state)" @close="open({})" @more="more" />
 
     <article v-else-if="topic" class="card space-y-6">
       <StudyRule :rule="topic" :lang="topic.topicId.slice(0, 2)">
@@ -21,7 +21,7 @@
           <li v-for="line in [...topic.extra, ...topic.reasons]" :key="line">{{ line }}</li>
         </ul>
       </StudyRule>
-      <a v-if="topic.lessonIds[0]" :href="address({ lesson: lessonOfTopic })" class="btn-primary" @click="go($event, { lesson: lessonOfTopic })">{{ t("web.rules.openLesson") }}</a>
+      <a v-if="topic.lessonIds[0]" :href="address({ lesson: lessonOfTopic(state) })" class="btn-primary" @click="go($event, { lesson: lessonOfTopic(state) })">{{ t("web.rules.openLesson") }}</a>
     </article>
 
     <template v-else-if="home">
@@ -48,7 +48,7 @@
 
         <div class="card">
           <CardFold plain :label="t('web.rules.all')">
-            <section v-for="{ group, topics } in groups" :key="group" class="mt-4 first:mt-0">
+            <section v-for="{ group, topics } in topicGroups(state)" :key="group" class="mt-4 first:mt-0">
               <h3 class="text-xl font-semibold">{{ t(`web.rules.group.${group}`) }}</h3>
               <a v-for="item in topics" :key="item.id" :href="address({ topic: item.id })" class="state-layer -mx-2 flex min-h-12 items-center gap-3 rounded-xl px-2 py-2" @click="go($event, { topic: item.id })">
                 <span class="min-w-0 flex-1">
@@ -69,13 +69,13 @@
 <script setup lang="ts">
 import { Check, ChevronRight } from "lucide-vue-next";
 import { computed, onMounted, onUnmounted, ref } from "vue";
+import { createRules, languageOfRun, lessonOfTopic, type RulesPlace, topicGroups } from "../client/rules";
 import { cameFrom, openAddress } from "../lib/came-from";
 import { t } from "../vue/i18n";
 import { isPlainClick } from "../lib/navigation";
-import { flushOutbox } from "../vue/outbox";
-import type { RulesHome, RuleTopic, StudyLesson, TopicReturn } from "../lib/rules-types";
-import { rulesApi } from "../platform/rules-api";
 import { languageName } from "../vue/settings";
+import { fieldsOf, useScreen } from "../vue/use-screen";
+import { useStore } from "../vue/use-store";
 import BackLink from "./BackLink.vue";
 import CardFold from "./CardFold.vue";
 import LangFlag from "./LangFlag.vue";
@@ -84,116 +84,40 @@ import StudyRule from "./StudyRule.vue";
 import StudyRun from "./StudyRun.vue";
 import ToggleChip from "./ToggleChip.vue";
 
-/** What is open: a lesson, a topic that came back, a topic of the reference, or the list. */
-interface Place {
-  lesson?: string;
-  back?: string;
-  topic?: string;
-}
-
-const home = ref<RulesHome | null>(null);
-const topic = ref<RuleTopic | null>(null);
-const source = ref<{ lesson: StudyLesson } | { back: TopicReturn } | null>(null);
-const loading = ref(true);
-const failed = ref(false);
-const runKey = ref(0);
-const lang = ref<string>();
-const place = ref<Place>({});
+const rules = useScreen(createRules, { onGo: open });
+const { load, more, chooseLang } = rules;
+const state = useStore(rules);
+const { home, topic, source, loading, failed, place } = fieldsOf(rules);
 /** Opened from another page: back leads there, not to the list the learner has not seen. */
 const fromOutside = ref(false);
-
 const isRun = computed(() => Boolean(place.value.lesson ?? place.value.back));
-const langOfRun = computed(() => (place.value.lesson ?? place.value.back ?? "").slice(0, 2));
-const GROUPS = ["verb", "noun", "sentence", "link"] as const;
-const groups = computed(() =>
-  GROUPS.map((group) => ({ group, topics: home.value?.topics?.filter((item) => item.group === group) ?? [] })).filter(({ topics }) => topics.length > 0),
-);
-/** The lesson of this topic that is due; else its first one. */
-const lessonOfTopic = computed(() => {
-  const ids = topic.value?.lessonIds ?? [];
-  const next = home.value?.next?.lessonId;
-  return next && ids.includes(next) ? next : ids[0];
-});
 
-function address(to: Place): string {
+function address(to: RulesPlace): string {
   const query = new URLSearchParams(Object.entries(to).filter(([, id]) => id)).toString();
   return `/learn/rules/${query && `?${query}`}`;
 }
 function readPlace(): void {
   const query = new URLSearchParams(window.location.search);
-  place.value = { lesson: query.get("lesson") ?? undefined, back: query.get("back") ?? undefined, topic: query.get("topic") ?? undefined };
   fromOutside.value = cameFrom()?.steps === 1;
+  rules.open({ lesson: query.get("lesson") ?? undefined, back: query.get("back") ?? undefined, topic: query.get("topic") ?? undefined });
 }
-
-let asked = 0;
-async function load(): Promise<void> {
-  const mine = ++asked;
-  loading.value = true;
-  failed.value = false;
-  source.value = null;
-  topic.value = null;
-  const { lesson, back, topic: topicId } = place.value;
-  try {
-    // What was just done has to be there before the list is read again.
-    await flushOutbox();
-    const found = lesson
-      ? { source: { lesson: await rulesApi.lesson(lesson) } }
-      : back
-        ? { source: { back: await rulesApi.back(back) } }
-        : topicId
-          ? { topic: await rulesApi.topic(topicId) }
-          : { home: await rulesApi.home(lang.value) };
-    if (mine !== asked) return;
-    if ("source" in found) source.value = found.source ?? null;
-    if ("topic" in found) topic.value = found.topic ?? null;
-    if ("home" in found) home.value = found.home ?? null;
-    runKey.value++;
-  } catch {
-    if (mine === asked) failed.value = true;
-  } finally {
-    if (mine === asked) loading.value = false;
-  }
-}
-
-function open(to: Place): void {
+function open(to: RulesPlace): void {
   openAddress(address(to));
   readPlace();
   window.scrollTo({ top: 0 });
-  void load();
 }
-function go(event: MouseEvent, to: Place): void {
+function go(event: MouseEvent, to: RulesPlace): void {
   if (!isPlainClick(event)) return;
   event.preventDefault();
   open(to);
 }
-function chooseLang(code: string): void {
-  lang.value = code;
-  void load();
-}
-
-/** After one lesson the next one opens, without a stop at the list. */
-async function more(): Promise<void> {
-  lang.value = langOfRun.value;
-  loading.value = true;
-  try {
-    await flushOutbox();
-    home.value = await rulesApi.home(lang.value);
-  } catch {
-    open({});
-    return;
-  }
-  open(home.value.next ? { lesson: home.value.next.lessonId } : {});
-}
 
 function onPopState(): void {
-  if (window.location.pathname !== "/learn/rules/") return;
-  readPlace();
-  void load();
+  if (window.location.pathname === "/learn/rules/") readPlace();
 }
 onMounted(() => {
   window.addEventListener("popstate", onPopState);
   readPlace();
-  void load();
 });
 onUnmounted(() => window.removeEventListener("popstate", onPopState));
 </script>

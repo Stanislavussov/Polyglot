@@ -181,9 +181,9 @@ import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { createReview, FRONT_FIELDS, frontHas, REVIEW_RATINGS, reviewScreen, speaks } from "../client/review";
 import { t } from "../vue/i18n";
-import { nextOnPage, pathNext } from "../lib/path-place";
 import { inStage, pathStageIn } from "../lib/path-stage";
 import { splitAnswer } from "../lib/card-order";
+import { client } from "../vue/client";
 import { useWordExplore } from "../vue/word-explore";
 import { settings } from "../vue/settings";
 import { useScreen } from "../vue/use-screen";
@@ -214,6 +214,7 @@ const review = useScreen(createReview, {
 const state = useStore(review);
 const card = computed(() => state.value.dealt?.card ?? null);
 const revealed = computed(() => state.value.revealed);
+const pathNext = computed(() => client.dayPlace.get().next);
 const screen = computed(() => reviewScreen(state.value, stage?.task, pathNext.value !== null));
 const split = computed(() =>
   splitAnswer(card.value?.detail.details ?? [], settings.value?.nativeLang, settings.value?.learningLangs),
@@ -237,7 +238,7 @@ const ending = ref<HTMLElement | null>(null);
 watch(
   () => screen.value === "stageEnd" && pathNext.value !== null,
   async (ended) => {
-    nextOnPage.value = ended;
+    client.dayPlace.takeOver(ended);
     if (!ended) return;
     await nextTick();
     // The grade pressed last is gone.
@@ -285,7 +286,7 @@ function onKey(event: KeyboardEvent): void {
 
 onBeforeUnmount(() => {
   window.removeEventListener("keydown", onKey);
-  nextOnPage.value = false;
+  client.dayPlace.takeOver(false);
 });
 
 onMounted(() => {

@@ -6,36 +6,29 @@
       <dd class="text-2xl font-bold tracking-tight whitespace-nowrap">{{ figure.value }}</dd>
     </div>
   </dl>
-  <div v-else-if="!progressFailed && !off" class="card" role="status" :aria-label="t('web.common.loading')"><div class="skeleton h-28 rounded-xl sm:h-16" /></div>
-  <RewardsCard v-if="progress || progressFailed" />
+  <div v-else-if="!failed && !off" class="card" role="status" :aria-label="t('web.common.loading')"><div class="skeleton h-28 rounded-xl sm:h-16" /></div>
+  <RewardsCard v-if="progress || failed" />
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
-import { api } from "../platform/api";
+import { computed, onMounted } from "vue";
+import { createDoneSoFar } from "../client/progress";
 import { t } from "../vue/i18n";
-import type { Progress } from "../lib/types";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import RewardsCard from "./RewardsCard.vue";
 
-const progress = ref<Progress | null>(null);
-/** The figures are an extra: without them the page still says what to do. */
-const progressFailed = ref(false);
+const done = useScreen(createDoneSoFar);
+const { progress, failed } = fieldsOf(done);
 const off = computed(() => progress.value?.enabled === false);
 const figures = computed(() => {
-  const done = progress.value;
-  if (!done?.enabled) return null;
+  if (!progress.value?.enabled) return null;
+  const { known, learning, activeDays } = progress.value;
   return [
-    { label: t("web.progress.stage.known"), value: done.known },
-    { label: t("web.progress.stage.learning"), value: done.learning },
-    { label: t("web.progress.stat.active"), value: done.activeDays },
+    { label: t("web.progress.stage.known"), value: known },
+    { label: t("web.progress.stage.learning"), value: learning },
+    { label: t("web.progress.stat.active"), value: activeDays },
   ];
 });
 
-onMounted(async () => {
-  try {
-    progress.value = await api.progress();
-  } catch {
-    progressFailed.value = true;
-  }
-});
+onMounted(done.load);
 </script>

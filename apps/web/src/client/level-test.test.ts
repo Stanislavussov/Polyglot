@@ -4,17 +4,27 @@
  * 2. Going back over a level's edge forgets the next level: another answer may lead elsewhere.
  * 3. A lost connection loses no answer: the retry sends them all again.
  * 4. A test left half-way goes on where it was; a finished one starts anew.
+ * 5. The second tap of a double one does not answer the question that has just come up.
  */
 import { describe, expect, it, vi } from "vitest";
-import type { LevelStep } from "./types";
-import { levelTestOf, SKIP, useLevelTest } from "./use-level-test";
+import type { LevelStep } from "../lib/types";
+import { createLevelTest, createLevelTests, type LevelTest, levelQuestion, SKIP } from "./level-test";
+
+let now = 0;
+const clock = { now: () => now };
+/** `send` gets the answers, as the server does. */
+const api = (send: (answers: string) => Promise<LevelStep>) => ({
+  levelStep: (_: string, answers: string) => send(answers),
+});
+const open = (send: (answers: string) => Promise<LevelStep>) => createLevelTest({ api: api(send), clock }, "de");
+const asked = (test: LevelTest) => levelQuestion(test.get())?.id;
 
 const block = (name: string): LevelStep => ({
   status: "ask",
   questions: [1, 2, 3, 4, 5, 6].map((n) => ({ id: `${name}${n}`, sentence: "a ___", options: ["x", "y", "z"] })),
 });
 
-async function answer(test: ReturnType<typeof useLevelTest>, given: string): Promise<void> {
+async function answer(test: LevelTest, given: string): Promise<void> {
   for (const char of given) await test.choose(char === SKIP ? SKIP : Number(char));
 }
 
@@ -26,13 +36,13 @@ describe("the level test on the page", () => {
       .mockResolvedValueOnce(block("a"))
       .mockResolvedValueOnce(block("b"))
       .mockResolvedValueOnce(done);
-    const test = useLevelTest(send);
+    const test = open(send);
     await test.load();
-    expect(test.question.value?.id).toBe("a1");
+    expect(asked(test)).toBe("a1");
     await answer(test, "01x201");
-    expect(test.question.value?.id).toBe("b1");
+    expect(asked(test)).toBe("b1");
     await answer(test, "000000");
-    expect(test.outcome.value).toEqual(done);
+    expect(test.get().outcome).toEqual(done);
     expect(send.mock.calls.map(([answers]) => answers)).toEqual(["", "01x201", "01x201000000"]);
   });
 
@@ -42,14 +52,14 @@ describe("the level test on the page", () => {
       .mockResolvedValueOnce(block("a"))
       .mockResolvedValueOnce(block("b"))
       .mockResolvedValueOnce(block("c"));
-    const test = useLevelTest(send);
+    const test = open(send);
     await test.load();
     await answer(test, "000000");
     test.back();
-    expect(test.question.value?.id).toBe("a6");
+    expect(asked(test)).toBe("a6");
     await answer(test, "x");
     expect(send).toHaveBeenLastCalledWith("00000x");
-    expect(test.question.value?.id).toBe("c1");
+    expect(asked(test)).toBe("c1");
   });
 
   it("keeps the answers when the connection is lost", async () => {
@@ -58,14 +68,14 @@ describe("the level test on the page", () => {
       .mockResolvedValueOnce(block("a"))
       .mockRejectedValueOnce(new Error("offline"))
       .mockResolvedValueOnce(block("b"));
-    const test = useLevelTest(send);
+    const test = open(send);
     await test.load();
     await answer(test, "000000");
-    expect(test.failed.value).toBe(true);
+    expect(test.get().failed).toBe(true);
     await test.load();
     expect(send).toHaveBeenLastCalledWith("000000");
-    expect(test.failed.value).toBe(false);
-    expect(test.question.value?.id).toBe("b1");
+    expect(test.get().failed).toBe(false);
+    expect(asked(test)).toBe("b1");
   });
 
   it("goes on where it was left, and starts anew once it has ended", async () => {
@@ -73,13 +83,27 @@ describe("the level test on the page", () => {
       .fn()
       .mockResolvedValueOnce(block("a"))
       .mockResolvedValueOnce({ status: "done", title: "Between", text: "…" });
-    const left = levelTestOf("de", send);
+    const tests = createLevelTests({ api: api(send), clock });
+    const left = tests.of("de");
     await left.load();
     await answer(left, "01");
-    expect(levelTestOf("en", send).question.value).toBeNull();
-    const again = levelTestOf("de", send);
-    expect(again.question.value?.id).toBe("a3");
+    expect(asked(tests.of("en"))).toBeUndefined();
+    const again = tests.of("de");
+    expect(asked(again)).toBe("a3");
     await answer(again, "0000");
-    expect(levelTestOf("de", send).question.value).toBeNull();
+    expect(asked(tests.of("de"))).toBeUndefined();
+  });
+
+  it("takes a double tap for one answer", async () => {
+    const test = open(vi.fn().mockResolvedValue(block("a")));
+    await test.load();
+    now = 1000;
+    test.shown();
+    now += 100;
+    await test.choose(0);
+    expect(asked(test)).toBe("a1");
+    now += 300;
+    await test.choose(0);
+    expect(asked(test)).toBe("a2");
   });
 });

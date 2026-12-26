@@ -96,9 +96,9 @@ export const webPorts: Ports = {
   release,
   ids: { next: () => crypto.randomUUID() },
   exclusive: {
-    async run(name, action) {
+    run(name, action) {
       const locks = globalThis.navigator?.locks;
-      await (locks ? locks.request(name, action) : action());
+      return locks ? locks.request<void>(name, action) : action();
     },
   },
 };

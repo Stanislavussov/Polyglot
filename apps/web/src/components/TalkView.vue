@@ -129,7 +129,7 @@ import { ChevronRight, Mic, Settings } from "lucide-vue-next";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ApiError } from "../lib/api-error";
 import { lang, t } from "../vue/i18n";
-import { myTopics, topicName } from "../lib/path-topics";
+import { client } from "../vue/client";
 import { practiceStep } from "../vue/practice-log";
 import { releaseMicStream } from "../lib/mic-stream";
 import { languageName, settings } from "../vue/settings";
@@ -194,7 +194,7 @@ function topicLabel(topic: string): string {
 }
 
 // The topics of the Path that are no scene already; the call takes them by name.
-const ownTopics = computed(() => myTopics.value.filter((topic) => !history.value?.scenes.includes(topic)).map(topicName));
+const ownTopics = computed(() => client.studyWay.topics().filter((topic) => !history.value?.scenes.includes(topic)).map(client.studyWay.topicName));
 
 const learningLangs = computed(() => settings.value?.learningLangs ?? []);
 const langOptions = computed(() =>

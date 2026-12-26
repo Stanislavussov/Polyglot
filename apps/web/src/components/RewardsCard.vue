@@ -15,7 +15,7 @@
       <div class="mt-4 rounded-2xl bg-surface-muted p-4">
         <DaysBar
           v-if="next"
-          :label="t('web.rewards.next', { name: rewardNames([next.id]), n: Math.min(rewards.days, next.days), total: next.days })"
+          :label="t('web.rewards.next', { name: rewardNames(t, [next.id]), n: Math.min(rewards.days, next.days), total: next.days })"
           :days="rewards.days"
           :total="next.days"
         />
@@ -37,29 +37,20 @@
 <script setup lang="ts">
 import { LEARNER_REWARDS, STUDY_REWARDS, TEAM_REWARDS } from "@polyglot/core/rewards";
 import { Check, Users } from "lucide-vue-next";
-import { computed, onMounted, ref } from "vue";
-import { api } from "../platform/api";
+import { computed, onMounted } from "vue";
+import { createRewards, rewardNames } from "../client/progress";
 import { t } from "../vue/i18n";
-import { markRewardsSeen, nextReward, rewardNames } from "../lib/rewards";
-import type { Rewards } from "../lib/types";
+import { nextReward } from "../lib/rewards";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import CardFold from "./CardFold.vue";
 import DaysBar from "./DaysBar.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import RewardShelf from "./RewardShelf.vue";
 
-const rewards = ref<Rewards | null>(null);
-const failed = ref(false);
+const shelf = useScreen(createRewards);
+const { load } = shelf;
+const { rewards, failed } = fieldsOf(shelf);
 const next = computed(() => nextReward(LEARNER_REWARDS, rewards.value?.earned ?? []));
-
-async function load(): Promise<void> {
-  failed.value = false;
-  try {
-    rewards.value = await api.rewards();
-    markRewardsSeen();
-  } catch {
-    failed.value = true;
-  }
-}
 
 onMounted(load);
 </script>

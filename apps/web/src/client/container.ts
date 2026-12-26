@@ -1,17 +1,22 @@
 import { type Access, createAccess } from "./access";
+import { createDayPlace, type DayPlace } from "./day-place";
+import { createFirstSteps, type FirstSteps } from "./first-steps";
 import { createFreshness, type Freshness } from "./freshness";
 import { createFriendNews, type FriendNews } from "./friend-news";
 import { createLanguage, type Language } from "./language";
 import { createLearner, type Learner } from "./learner";
+import { createLevelTests, type LevelTests } from "./level-test";
 import { createMicrophone, type Microphone } from "./microphone";
 import { createOffers, type Offers } from "./offers";
 import { createOutbox, type Outbox } from "./outbox";
 import { createOwnMonster, type OwnMonster } from "./own-monster";
 import type { Ports, Release } from "./ports";
 import { createPractice, type Practice } from "./practice";
+import { createQueue, type Queue } from "./queue";
 import { createSettings, type SettingsScreen } from "./settings";
 import { createSharing, type Sharing } from "./sharing";
 import { once } from "./store";
+import { createStudyWay, type StudyWay } from "./study-way";
 import { createToasts, type Toasts } from "./toasts";
 import { createTriedOut, type TriedOut } from "./tried-out";
 import { createWordSaves, type WordSaves } from "./word-saves";
@@ -34,6 +39,12 @@ interface Shared {
   readonly ownMonster: OwnMonster;
   readonly microphone: Microphone;
   readonly wordSaves: WordSaves;
+  readonly studyWay: StudyWay;
+  readonly firstSteps: FirstSteps;
+  readonly dayPlace: DayPlace;
+  /** The changes of the learner's plans: see `PlansPorts`. */
+  readonly planQueue: Queue;
+  readonly levelTests: LevelTests;
 }
 
 /** What a screen may ask for: it names the few things it needs, and gets them here. */
@@ -75,6 +86,13 @@ export function createClient(ports: Ports): Client {
   const wordSaves = once(() =>
     createWordSaves({ ...ports, learner: learner(), language: language(), toasts: toasts() }),
   );
+  const studyWay = once(() =>
+    createStudyWay({ ...ports, access: access(), learner: learner(), language: language(), toasts: toasts() }),
+  );
+  const firstSteps = once(() => createFirstSteps({ ...ports, learner: learner(), settings: settings() }));
+  const dayPlace = once(() => createDayPlace(ports));
+  const planQueue = once(createQueue);
+  const levelTests = once(() => createLevelTests(ports));
   const freshness = once(() => createFreshness(ports));
   const friendNews = once(() => createFriendNews({ ...ports, learner: learner() }));
 
@@ -126,6 +144,21 @@ export function createClient(ports: Ports): Client {
     },
     get wordSaves() {
       return wordSaves();
+    },
+    get studyWay() {
+      return studyWay();
+    },
+    get firstSteps() {
+      return firstSteps();
+    },
+    get dayPlace() {
+      return dayPlace();
+    },
+    get planQueue() {
+      return planQueue();
+    },
+    get levelTests() {
+      return levelTests();
     },
   };
   // The ports stand behind the shared things, not copied beside them: a copy would make all of them at once.

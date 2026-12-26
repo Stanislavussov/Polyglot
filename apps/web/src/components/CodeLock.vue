@@ -33,7 +33,7 @@
 <script setup lang="ts">
 import { ChevronDown, ChevronUp } from "lucide-vue-next";
 import { shallowRef, useTemplateRef } from "vue";
-import { haptic } from "../platform/haptics";
+import { haptic } from "../vue/haptics";
 import { t } from "../vue/i18n";
 import LockBody from "./LockBody.vue";
 

@@ -16,7 +16,7 @@ import { t } from "../vue/i18n";
 import type { GamePage } from "../vue/learn-modes";
 import { me } from "../vue/me";
 import { handOver } from "../lib/missed-words";
-import { followsPath } from "../lib/path-choice";
+import { client } from "../vue/client";
 import { pathStageIn } from "../lib/path-stage";
 import type { GameWordRef } from "../lib/use-game-words";
 import { useLearnFeatures } from "../vue/use-learn-features";
@@ -39,7 +39,7 @@ const next = gameNext({
   game: props.game,
   language: props.language,
   // As the shell reads it: the plan is not offered to who studies without it, whatever stands in the address.
-  fromPlan: (!me.value || followsPath.value) && pathStageIn(window.location.search) !== null,
+  fromPlan: (!me.value || client.studyWay.followsPath()) && pathStageIn(window.location.search) !== null,
   missed: props.missed.length > 0,
   features: features.value,
   finished: noteFinished(props.game),

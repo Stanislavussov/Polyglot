@@ -1,7 +1,7 @@
 <template>
   <article class="card space-y-6" aria-live="polite">
-    <TaskProgress :in-sheet="inSheet" :value="test.progress.value" :label="t('web.path.level.progress')" @close="emit('close')">
-      <button v-if="test.canGoBack.value" type="button" class="btn-icon" :title="t('web.welcome.back')" :aria-label="t('web.welcome.back')" @click="test.back()">
+    <TaskProgress :in-sheet="inSheet" :value="levelProgress(state)" :label="t('web.path.level.progress')" @close="emit('close')">
+      <button v-if="canGoBack(state)" type="button" class="btn-icon" :title="t('web.welcome.back')" :aria-label="t('web.welcome.back')" @click="test.back()">
         <ChevronLeft class="size-4" aria-hidden="true" />
       </button>
       <LangBadge v-else :code="lang" />
@@ -15,13 +15,13 @@
         </h2>
       </div>
       <div class="grid gap-3" role="group" :aria-labelledby="promptId">
-        <button v-for="(option, index) in question.options" :key="`${question.id}-${index}`" type="button" class="choice w-full !text-xl" :lang="lang" @click="choose(index)">
+        <button v-for="(option, index) in question.options" :key="`${question.id}-${index}`" type="button" class="choice w-full !text-xl" :lang="lang" @click="test.choose(index)">
           <span class="min-w-0 [overflow-wrap:anywhere]">{{ option }}</span>
         </button>
-        <button type="button" class="filter-reset min-h-11 justify-self-start" @click="choose(SKIP)">{{ t("web.path.level.dontKnow") }}</button>
+        <button type="button" class="filter-reset min-h-11 justify-self-start" @click="test.choose(SKIP)">{{ t("web.path.level.dontKnow") }}</button>
       </div>
     </template>
-    <div v-else-if="test.failed.value" class="space-y-4">
+    <div v-else-if="state.failed" class="space-y-4">
       <p role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
       <button type="button" class="btn-primary" @click="test.load()">{{ t("web.common.retry") }}</button>
     </div>
@@ -32,9 +32,10 @@
 <script setup lang="ts">
 import { ChevronLeft } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref, useId, watch } from "vue";
-import { api } from "../platform/api";
+import { canGoBack, levelProgress, levelQuestion, SKIP } from "../client/level-test";
+import { client } from "../vue/client";
 import { t } from "../vue/i18n";
-import { levelTestOf, SKIP } from "../lib/use-level-test";
+import { useStore } from "../vue/use-store";
 import LangBadge from "./LangBadge.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import TaskProgress from "./TaskProgress.vue";
@@ -45,29 +46,21 @@ const emit = defineEmits<{ done: []; close: [] }>();
 
 const promptId = useId();
 const heading = ref<HTMLElement | null>(null);
-const test = levelTestOf(props.lang, (answers) => api.levelStep(props.lang, answers));
-const question = test.question;
+const test = client.levelTests.of(props.lang);
+const state = useStore(test);
+const question = computed(() => levelQuestion(state.value));
 const before = computed(() => question.value?.sentence.split("___")[0] ?? "");
 const after = computed(() => question.value?.sentence.split("___")[1] ?? "");
-
-/** The next question's options stand where this one's were: a double tap must not answer both. */
-const DOUBLE_TAP_MS = 350;
-let shownAt = 0;
-
-function choose(answer: number | typeof SKIP): void {
-  if (performance.now() - shownAt < DOUBLE_TAP_MS) return;
-  void test.choose(answer);
-}
 
 watch(question, show);
 
 async function show(next: typeof question.value): Promise<void> {
   if (!next) return;
-  shownAt = performance.now();
+  test.shown();
   await nextTick();
   heading.value?.focus({ preventScroll: true });
 }
-watch(test.outcome, (outcome) => {
+watch(() => state.value.outcome, (outcome) => {
   if (outcome) emit("done");
 });
 onMounted(() => void (question.value ? show(question.value) : test.load()));

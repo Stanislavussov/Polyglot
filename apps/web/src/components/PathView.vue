@@ -10,41 +10,41 @@
         :skill="scene.skill"
         :next="scene.next"
         :left="scene.left"
-        @tick="tick"
-        @begun="begun"
-        @played="played"
+        @tick="path.tick"
+        @begun="path.begun"
+        @played="path.played"
         @open="go"
       />
     </template>
     <template v-else>
-      <h1 v-if="!inSheet" class="page-title">{{ t(open && !free ? "web.learn.hub.path.title" : "web.nav.progress") }}</h1>
+      <h1 v-if="!inSheet" class="page-title">{{ t(path.offered() && !path.free() ? "web.learn.hub.path.title" : "web.nav.progress") }}</h1>
 
-      <LevelTest v-if="testing" :key="testing" :lang="testing" :in-sheet="inSheet" @done="show(testing)" @close="testing = null" />
+      <LevelTest v-if="testing" :key="testing" :lang="testing" :in-sheet="inSheet" @done="path.tested" @close="path.leaveTest" />
       <template v-else>
-        <PathChoice v-if="asking" :declined="free" @choose="decide" />
-        <template v-else-if="open">
+        <PathChoice v-if="path.asking()" :declined="path.free()" @choose="path.decide" />
+        <template v-else-if="path.offered()">
           <p v-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
-          <button v-if="failed && !languages" type="button" class="btn-secondary" @click="load">{{ t("web.common.retry") }}</button>
+          <button v-if="failed && !languages" type="button" class="btn-secondary" @click="path.plans.load">{{ t("web.common.retry") }}</button>
           <div v-else-if="!languages" class="space-y-4" role="status" :aria-label="t('web.common.loading')">
             <div v-for="height in ['h-24', 'h-40', 'h-64']" :key="height" class="card"><div :class="['skeleton rounded-xl', height]" /></div>
           </div>
           <p v-else-if="!current" class="card text-base text-ink-muted">{{ t("web.path.level.none") }}</p>
           <template v-else>
             <div v-if="languages.length > 1 && !arrived && !topicsOpen" class="flex flex-wrap gap-2">
-              <ToggleChip v-for="item in languages" :key="item.lang" :pressed="item.lang === current.lang" @click="choose(item.lang)">
+              <ToggleChip v-for="item in languages" :key="item.lang" :pressed="item.lang === current.lang" @click="path.choose(item.lang)">
                 <LangFlag :code="item.lang" />{{ languageName(item.lang) }}
               </ToggleChip>
             </div>
-            <PathTopics v-if="topicsOpen" :setting-out="arrived" @next="openPlan" />
+            <PathTopics v-if="topicsOpen" :setting-out="arrived" @next="path.openPlan" />
             <PathResult
               v-else-if="arrived && current.level && current.plan"
               :in-sheet="inSheet"
               :lang="current.lang"
               :level="current.level"
               :plan="current.plan"
-              @save="save"
-              @reload="load"
-              @next="myTopics.length > 0 ? openPlan() : openTopics()"
+              @save="path.save"
+              @reload="path.plans.load"
+              @next="path.goOn"
             />
             <PathPlan
               v-else-if="current.level && current.plan"
@@ -53,40 +53,33 @@
               :level="current.level"
               :plan="current.plan"
               :opens-at="current.opensAt"
-              @save="save"
-              @reload="load"
-              @test="testing = current.lang"
-              @topics="openTopics"
-              @leave="decide(false)"
-              @play="setOut(current)"
+              @save="path.save"
+              @reload="path.plans.load"
+              @test="path.test"
+              @topics="path.openTopics"
+              @leave="path.decide(false)"
+              @play="path.setOut"
               @open="go"
             />
-            <PathStart v-else :busy="saving" @test="testing = current.lang" @beginner="begin(current.lang)" />
+            <PathStart v-else :busy="saving" @test="path.test" @beginner="path.begin" />
           </template>
         </template>
         <!-- Under the plan, so it comes after it: otherwise the plan would push it down. Not beside a question of the way in. -->
-        <DoneSoFar v-if="settled && !inSheet && !(settingOut || arrived || topicsOpen)" />
+        <DoneSoFar v-if="path.settled() && !inSheet && !(path.settingOut() || arrived || topicsOpen)" />
       </template>
     </template>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
+import { createPath } from "../client/path";
 import { openAddress } from "../lib/came-from";
-import { markStep } from "../lib/first-steps";
 import { t } from "../vue/i18n";
-import { me } from "../vue/me";
 import { isPlainClick } from "../lib/navigation";
-import { featureAccess } from "../vue/paid-features";
-import { refreshAfterWrites } from "../vue/server-writes";
-import { choosePath } from "../lib/path-choice";
-import { rememberPlace } from "../lib/path-place";
-import { nextStage, PATH_LANG_KEY, pathSkills, skillAfter, skillHref, stageHref } from "../lib/path-stage";
-import { myTopics } from "../lib/path-topics";
+import { skillHref } from "../lib/path-stage";
 import { languageName } from "../vue/settings";
-import type { PathLanguage } from "../lib/types";
-import { usePath } from "../lib/use-path";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import BackLink from "./BackLink.vue";
 import DoneSoFar from "./DoneSoFar.vue";
 import LangFlag from "./LangFlag.vue";
@@ -107,49 +100,19 @@ import ToggleChip from "./ToggleChip.vue";
 const props = defineProps<{ inSheet?: boolean }>();
 const emit = defineEmits<{ done: [] }>();
 
-const { languages, failed, load, refresh, save, askAdvice, beginner, levelFound } = usePath();
-/** The plan is being tried out by a few; what was done is for everyone. */
-const open = computed(() => featureAccess("path") === "ok");
-const free = computed(() => me.value?.learnsByPath === false);
-/** Whoever studies freely finds the way back here; the others are asked once. A plan in use is an answer too. */
-const asking = computed(() => {
-  if (!open.value || !me.value) return false;
-  if (typeof me.value.learnsByPath === "boolean") return free.value;
-  if (props.inSheet && me.value.firstSteps?.planBegun === false) return true;
-  return languages.value !== null && languages.value.length > 0 && !languages.value.some(({ plan }) => plan);
-});
 const page = ref<HTMLElement | null>(null);
-const testing = ref<string | null>(null);
-/** The level was found a moment ago. */
-const arrived = ref(false);
-const topicsOpen = ref(false);
-const saving = ref(false);
-const chosen = ref(localStorage.getItem(PATH_LANG_KEY));
-const current = computed(() => languages.value?.find(({ lang }) => lang === chosen.value) ?? languages.value?.[0] ?? null);
+const path = useScreen(createPath, { inSheet: props.inSheet, onTurn: turnTo, onDone: () => emit("done") });
+const { testing, arrived, topicsOpen, saving } = fieldsOf(path);
+const { languages, failed } = fieldsOf(path.plans);
+const current = computed(path.current);
+const scene = computed(path.scene);
 
-function choose(lang: string): void {
-  chosen.value = lang;
-  localStorage.setItem(PATH_LANG_KEY, lang);
-}
-
-/** The skill whose scene is open: `/path/?lang=en&skill=B2.2.1`. An address with no such skill in it is the Path itself. */
-const opened = ref<{ lang: string; id: string } | null>(null);
-const scene = computed(() => {
-  const plan = open.value && languages.value?.find(({ lang }) => lang === opened.value?.lang)?.plan;
-  const skill = plan && pathSkills(plan).find(({ id }) => id === opened.value?.id);
-  if (!plan || !skill || !opened.value) return null;
-  const { lang } = opened.value;
-  const task = nextStage(plan, "practice");
-  const left = task && { href: stageHref(lang, plan, task.id), title: t(`web.path.task.${task.id}`, { count: task.count, target: task.target }) };
-  return { lang, plan, skill, next: skillAfter(plan, skill.id), left };
-});
-
+/** The skill whose scene is open: `/path/?lang=en&skill=B2.2.1`. */
 function readPlace(): void {
   if (props.inSheet || window.location.pathname !== "/path/") return;
   const query = new URLSearchParams(window.location.search);
   const [lang, id] = [query.get("lang"), query.get("skill")];
-  opened.value = lang && id ? { lang, id } : null;
-  if (opened.value) choose(opened.value.lang);
+  path.open(lang && id ? { lang, id } : null);
 }
 
 /** From the sheet over another page the link simply leads to the Path. */
@@ -164,53 +127,11 @@ async function go(event: MouseEvent, id: string | null): Promise<void> {
   page.value?.focus({ preventScroll: true });
 }
 
-function tick(done: boolean): void {
-  if (scene.value) void save({ lang: scene.value.lang, skill: { id: scene.value.skill.id, done } });
-}
-
-/** Coming back leads to the scene that was begun, not to the first open one. */
-function begun(): void {
-  if (!scene.value) return;
-  rememberPlace({ lang: scene.value.lang, task: "practice", skill: scene.value.skill.id });
-  setOut(scene.value);
-}
-
-/** The scene and a game are parts of the day like the others and set its plan going. Over other pages the bar does it. */
-function setOut(day: Pick<PathLanguage, "lang" | "plan"> | null): void {
-  if (!day?.plan || day.plan.started) return;
-  markStep("planBegun");
-  void save({ lang: day.lang, started: true });
-}
-
-function played(): void {
-  if (scene.value) void save({ lang: scene.value.lang, skill: { id: scene.value.skill.id, done: true }, practicedToday: true });
-}
-
 onMounted(() => {
   window.addEventListener("popstate", readPlace);
   readPlace();
 });
 onUnmounted(() => window.removeEventListener("popstate", readPlace));
-
-/** Read first, then swap: the old card must not flash between the last question and the result. */
-async function show(lang: string): Promise<void> {
-  await levelFound();
-  choose(lang);
-  testing.value = null;
-  arrived.value = true;
-  await turnTo("path-level");
-}
-
-function openTopics(): Promise<void> {
-  topicsOpen.value = true;
-  return turnTo("path-topics");
-}
-
-function openPlan(): Promise<void> {
-  arrived.value = false;
-  topicsOpen.value = false;
-  return turnTo("path-today");
-}
 
 /** A new screen starts at its top, with the focus on its heading. */
 async function turnTo(heading?: string): Promise<void> {
@@ -218,36 +139,4 @@ async function turnTo(heading?: string): Promise<void> {
   page.value?.scrollIntoView({ block: "start" });
   ((heading && document.getElementById(heading)) || page.value)?.focus({ preventScroll: true });
 }
-
-async function begin(lang: string): Promise<void> {
-  saving.value = true;
-  if (await beginner(lang)) await show(lang);
-  saving.value = false;
-}
-
-async function decide(on: boolean): Promise<void> {
-  void choosePath(on);
-  if (!on && props.inSheet) return emit("done");
-  await turnTo();
-}
-
-refreshAfterWrites(refresh);
-
-// Once an opening: were the answer to say again that it is time, nobody may be asked in a circle.
-const asked = new Set<string>();
-watch(
-  () => (current.value?.plan?.adviceDue && !props.inSheet ? current.value.lang : null),
-  (lang) => {
-    if (!lang || asked.has(lang)) return;
-    asked.add(lang);
-    void askAdvice(lang);
-  },
-  { immediate: true },
-);
-
-/** Chosen, with the level of this language still to be found. */
-const settingOut = computed(() => open.value && !asking.value && current.value !== null && !current.value.plan);
-/** Who the learner is may come after the page; until then nobody knows whether there is a plan above the figures. */
-const settled = computed(() => me.value !== null && (!open.value || asking.value || languages.value !== null || failed.value));
-watch(() => open.value && !asking.value, (now) => now && !languages.value && load(), { immediate: true });
 </script>

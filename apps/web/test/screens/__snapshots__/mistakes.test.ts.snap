@@ -1,0 +1,393 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`filters the list and brings more of it 1`] = `
+"
+== open /learn/mistakes/
+> GET /settings
+> GET /me
+> GET /mistakes
+> POST /practice/steps {"mode":"mistakes","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.mistakes.title
+web.mistakes.intro(count=3)
+web.mistakes.due(count=3)
+button "web.mistakes.practice"
+## web.mistakes.often
+Tense3
+Article1
+## web.mistakes.open
+button "web.mistakes.sourceAll" [pressed=true]
+button "web.mistakes.sourceTalk" [pressed=false]
+button "web.mistakes.sourceGrammar" [pressed=false]
+button "web.mistakes.fixed" [pressed=false]
+Tense · web.mistakes.fromTalk
+habe
+→ bin
+Ich habe gegangen.
+Der Hund schläft.
+Tense · web.mistakes.fromGrammar
+habe
+→ bin
+Ich habe gegangen.
+Der Hund schläft.
+button "web.mistakes.more"
+
+== press web.mistakes.sourceTalk
+> GET /mistakes?source=conversation
+- button "web.mistakes.sourceAll" [pressed=true]
+- button "web.mistakes.sourceTalk" [pressed=false]
++ button "web.mistakes.sourceAll" [pressed=false]
++ button "web.mistakes.sourceTalk" [pressed=true]
+
+== press web.mistakes.fixed
+> GET /mistakes?source=conversation&resolved=1
+> GET /path
+- ## web.mistakes.open
++ ## web.mistakes.fixed
+- button "web.mistakes.fixed" [pressed=false]
++ button "web.mistakes.fixed" [pressed=true]
+
+== press web.mistakes.more
+> GET /mistakes?source=conversation&resolved=1&offset=2
+- button "web.mistakes.more"
++ Tense · web.mistakes.fromTalk
++ habe
++ → bin
++ Ich habe gegangen.
++ Der Hund schläft.
+focus lost
+
+== press web.mistakes.sourceAll
+> GET /mistakes?resolved=1
+- web.mistakes.due(count=3)
+- button "web.mistakes.practice"
+- ## web.mistakes.often
+- Tense3
+- Article1
++ web.mistakes.nothingDue
+- button "web.mistakes.sourceAll" [pressed=false]
+- button "web.mistakes.sourceTalk" [pressed=true]
++ button "web.mistakes.sourceAll" [pressed=true]
++ button "web.mistakes.sourceTalk" [pressed=false]
+- Tense · web.mistakes.fromTalk
+- habe
+- → bin
+- Ich habe gegangen.
+- Der Hund schläft.
+- Tense · web.mistakes.fromGrammar
+- habe
+- → bin
+- Ich habe gegangen.
+- Der Hund schläft.
+- Tense · web.mistakes.fromTalk
+- habe
+- → bin
+- Ich habe gegangen.
+- Der Hund schläft.
++ web.mistakes.noneHere
+
+== press web.mistakes.sourceGrammar
+> GET /mistakes?source=grammar_check&resolved=1
+- web.mistakes.intro(count=3)
+- web.mistakes.nothingDue
+- ## web.mistakes.fixed
+- button "web.mistakes.sourceAll" [pressed=true]
+- button "web.mistakes.sourceTalk" [pressed=false]
+- button "web.mistakes.sourceGrammar" [pressed=false]
+- button "web.mistakes.fixed" [pressed=true]
+- web.mistakes.noneHere
++ alert ""
++ web.common.error
+focus lost
+"
+`;
+
+exports[`opens ready to practise, and says when it cannot 1`] = `
+"
+== open /learn/mistakes/?practice=1
+> GET /settings
+> GET /me
+> GET /mistakes
+> POST /practice/steps {"mode":"mistakes","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> GET /mistakes/due
+> POST /practice/steps {"mode":"mistakes","step":"started","at":"2026-12-05T10:00:00.000Z"}
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.mistakes.title
+Tense
+## web.mistakes.card.prompt
+Ich web.mistakes.card.wrongParthabe gegangen.
+button "web.mistakes.card.show"
+button "web.mistakes.backToList"
+"
+`;
+
+exports[`opens ready to practise, and says when it cannot 2`] = `
+"
+== open /learn/mistakes/?practice=1
+> GET /settings
+> GET /me
+> GET /mistakes
+> POST /practice/steps {"mode":"mistakes","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> GET /mistakes/due
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.mistakes.title
+alert ""
+web.common.error
+"
+`;
+
+exports[`opens ready to practise, and says when it cannot 3`] = `
+"
+== open /learn/mistakes/?practice=1
+> GET /settings
+> GET /me
+> GET /mistakes
+> POST /practice/steps {"mode":"mistakes","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.mistakes.title
+web.mistakes.intro(count=3)
+web.mistakes.nothingDue
+web.mistakes.empty
+"
+`;
+
+exports[`opens ready to practise, and says when it cannot 4`] = `
+"
+== open /learn/mistakes/
+> GET /settings
+> GET /me
+> GET /mistakes
+> POST /practice/steps {"mode":"mistakes","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.mistakes.title
+web.talk.locked
+"
+`;
+
+exports[`practises what is due, and reads the list again after an answer 1`] = `
+"
+== open /learn/mistakes/
+> GET /settings
+> GET /me
+> GET /mistakes
+> POST /practice/steps {"mode":"mistakes","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.mistakes.title
+web.mistakes.intro(count=3)
+web.mistakes.due(count=3)
+button "web.mistakes.practice"
+## web.mistakes.often
+Tense3
+Article1
+## web.mistakes.open
+button "web.mistakes.sourceAll" [pressed=true]
+button "web.mistakes.sourceTalk" [pressed=false]
+button "web.mistakes.sourceGrammar" [pressed=false]
+button "web.mistakes.fixed" [pressed=false]
+Tense · web.mistakes.fromTalk
+habe
+→ bin
+Ich habe gegangen.
+Der Hund schläft.
+Tense · web.mistakes.fromGrammar
+habe
+→ bin
+Ich habe gegangen.
+Der Hund schläft.
+button "web.mistakes.more"
+
+== press web.mistakes.practice
+> GET /mistakes/due
+> POST /practice/steps {"mode":"mistakes","step":"started","at":"2026-12-05T10:00:00.100Z"}
+- web.mistakes.intro(count=3)
+- web.mistakes.due(count=3)
+- button "web.mistakes.practice"
+- ## web.mistakes.often
+- Tense3
+- Article1
+- ## web.mistakes.open
+- button "web.mistakes.sourceAll" [pressed=true]
+- button "web.mistakes.sourceTalk" [pressed=false]
+- button "web.mistakes.sourceGrammar" [pressed=false]
+- button "web.mistakes.fixed" [pressed=false]
+- Tense · web.mistakes.fromTalk
+- habe
+- → bin
+- Ich habe gegangen.
+- Der Hund schläft.
+- Tense · web.mistakes.fromGrammar
+- habe
+- → bin
+- Ich habe gegangen.
+- Der Hund schläft.
+- button "web.mistakes.more"
++ Tense
++ ## web.mistakes.card.prompt
++ Ich web.mistakes.card.wrongParthabe gegangen.
++ button "web.mistakes.card.show"
++ button "web.mistakes.backToList"
+focus lost
+
+== press web.mistakes.backToList
+- Tense
+- ## web.mistakes.card.prompt
+- Ich web.mistakes.card.wrongParthabe gegangen.
+- button "web.mistakes.card.show"
+- button "web.mistakes.backToList"
++ web.mistakes.intro(count=3)
++ web.mistakes.due(count=3)
++ button "web.mistakes.practice"
++ ## web.mistakes.often
++ Tense3
++ Article1
++ ## web.mistakes.open
++ button "web.mistakes.sourceAll" [pressed=true]
++ button "web.mistakes.sourceTalk" [pressed=false]
++ button "web.mistakes.sourceGrammar" [pressed=false]
++ button "web.mistakes.fixed" [pressed=false]
++ Tense · web.mistakes.fromTalk
++ habe
++ → bin
++ Ich habe gegangen.
++ Der Hund schläft.
++ Tense · web.mistakes.fromGrammar
++ habe
++ → bin
++ Ich habe gegangen.
++ Der Hund schläft.
++ button "web.mistakes.more"
+focus lost
+
+== press web.mistakes.practice
+> GET /mistakes/due
+> POST /practice/steps {"mode":"mistakes","step":"started","at":"2026-12-05T10:00:00.300Z"}
+- web.mistakes.intro(count=3)
+- web.mistakes.due(count=3)
+- button "web.mistakes.practice"
+- ## web.mistakes.often
+- Tense3
+- Article1
+- ## web.mistakes.open
+- button "web.mistakes.sourceAll" [pressed=true]
+- button "web.mistakes.sourceTalk" [pressed=false]
+- button "web.mistakes.sourceGrammar" [pressed=false]
+- button "web.mistakes.fixed" [pressed=false]
+- Tense · web.mistakes.fromTalk
+- habe
+- → bin
+- Ich habe gegangen.
+- Der Hund schläft.
+- Tense · web.mistakes.fromGrammar
+- habe
+- → bin
+- Ich habe gegangen.
+- Der Hund schläft.
+- button "web.mistakes.more"
++ Tense
++ ## web.mistakes.card.prompt
++ Ich web.mistakes.card.wrongParthabe gegangen.
++ button "web.mistakes.card.show"
++ button "web.mistakes.backToList"
+focus lost
+
+== press web.mistakes.card.show
+- button "web.mistakes.card.show"
++ habe
++ → bin
++ Der Hund schläft.
++ web.learn.grammar.example Ich bin gegangen.
++ button "web.mistakes.card.knew"
++ button "web.mistakes.card.didnt"
+focus web.mistakes.card.knew
+
+== press web.mistakes.card.knew
+> POST /mistakes/1/answer {"knew":true}
+> GET /path
++ alert ""
++ web.common.error
+
+== press web.mistakes.card.knew
+> POST /mistakes/1/answer {"knew":true}
+- button "web.mistakes.card.knew"
+- button "web.mistakes.card.didnt"
+- alert ""
+- web.common.error
++ web.mistakes.card.fixedNow
+focus lost
+
+== wait 1300 ms
+> GET /path
+- habe
+- → bin
+- Der Hund schläft.
+- web.learn.grammar.example Ich bin gegangen.
+- web.mistakes.card.fixedNow
++ button "web.mistakes.card.show"
+focus web.mistakes.card.prompt
+
+== press web.mistakes.card.show
+- button "web.mistakes.card.show"
++ habe
++ → bin
++ Der Hund schläft.
++ web.learn.grammar.example Ich bin gegangen.
++ button "web.mistakes.card.knew"
++ button "web.mistakes.card.didnt"
+focus web.mistakes.card.knew
+
+== press web.mistakes.card.didnt
+> POST /mistakes/2/answer {"knew":false}
+> POST /practice/steps {"mode":"mistakes","step":"finished","at":"2026-12-05T10:00:02.200Z"}
+- Tense
+- ## web.mistakes.card.prompt
+- Ich web.mistakes.card.wrongParthabe gegangen.
+- habe
+- → bin
+- Der Hund schläft.
+- web.learn.grammar.example Ich bin gegangen.
+- button "web.mistakes.card.knew"
+- button "web.mistakes.card.didnt"
++ web.mistakes.card.finished
+focus web.mistakes.card.finished
+
+== press web.mistakes.backToList
+> GET /mistakes
+- web.mistakes.card.finished
+- button "web.mistakes.backToList"
++ web.mistakes.intro(count=3)
++ web.mistakes.due(count=3)
++ button "web.mistakes.practice"
++ ## web.mistakes.often
++ Tense3
++ Article1
++ ## web.mistakes.open
++ button "web.mistakes.sourceAll" [pressed=true]
++ button "web.mistakes.sourceTalk" [pressed=false]
++ button "web.mistakes.sourceGrammar" [pressed=false]
++ button "web.mistakes.fixed" [pressed=false]
++ Tense · web.mistakes.fromTalk
++ habe
++ → bin
++ Ich habe gegangen.
++ Der Hund schläft.
++ Tense · web.mistakes.fromGrammar
++ habe
++ → bin
++ Ich habe gegangen.
++ Der Hund schläft.
++ button "web.mistakes.more"
+focus lost
+"
+`;

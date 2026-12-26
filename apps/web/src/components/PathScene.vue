@@ -6,34 +6,34 @@
       <h2 id="scene-aims" class="mt-5 text-xl font-bold">{{ t("web.path.scene.aims") }}</h2>
       <ul class="mt-2 space-y-1" aria-labelledby="scene-aims">
         <li v-for="(aim, index) in skill.aims" :key="aim" class="flex min-h-11 items-center gap-3 text-base">
-          <component :is="scene.aims.value[index] ? CircleCheck : Circle" :class="['size-6 shrink-0', scene.aims.value[index] ? 'text-primary' : 'text-control-line']" aria-hidden="true" />
-          <span class="min-w-0"><span :class="scene.aims.value[index] && 'text-ink-muted line-through'">{{ aim }}</span><span v-if="scene.aims.value[index]" class="sr-only"> – {{ t("web.path.done") }}</span></span>
+          <component :is="scene.aims[index] ? CircleCheck : Circle" :class="['size-6 shrink-0', scene.aims[index] ? 'text-primary' : 'text-control-line']" aria-hidden="true" />
+          <span class="min-w-0"><span :class="scene.aims[index] && 'text-ink-muted line-through'">{{ aim }}</span><span v-if="scene.aims[index]" class="sr-only"> – {{ t("web.path.done") }}</span></span>
         </li>
       </ul>
       <template v-if="!begun">
         <p class="mt-3 text-base text-ink-muted">{{ t("web.path.scene.intro") }}</p>
         <ToggleChip class="mt-4" :pressed="skill.done" @click="emit('tick', !skill.done)">{{ t("web.path.stepDone") }}</ToggleChip>
-        <MentorNotice class="mt-4" :limit="scene.limit.value" :error-text="scene.errorText.value" />
+        <MentorNotice class="mt-4" :limit="scene.limit" :error-text="scene.errorText" />
         <div class="page-action mt-5 flex flex-wrap gap-3">
           <button type="button" class="btn-primary" :aria-label="nameOf(t('web.path.start'))" @click="press(start)">{{ t("web.path.start") }}<PaidBadge v-if="gate.gem" /></button>
         </div>
       </template>
       <div v-else class="mt-4 flex flex-wrap gap-3">
         <ToggleChip :pressed="skill.done" @click="emit('tick', !skill.done)">{{ t("web.path.stepDone") }}</ToggleChip>
-        <button v-if="!scene.done.value" type="button" class="btn-secondary" :disabled="scene.busy.value" @click="press(start)">
+        <button v-if="!done" type="button" class="btn-secondary" :disabled="scene.busy" @click="press(start)">
           <RotateCcw class="size-5" aria-hidden="true" />{{ t("web.path.scene.again") }}
         </button>
       </div>
     </article>
 
     <ul v-if="begun" class="space-y-3" aria-live="polite">
-      <li v-for="(line, index) in scene.lines.value" :key="index" :class="['flex flex-col gap-2', line.role === 'user' ? 'items-end' : 'items-start']">
+      <li v-for="(line, index) in scene.lines" :key="index" :class="['flex flex-col gap-2', line.role === 'user' ? 'items-end' : 'items-start']">
         <div :class="['max-w-[85%] min-w-0 rounded-2xl px-4 py-3 text-base [overflow-wrap:anywhere]', line.role === 'user' ? 'bg-primary-soft text-primary-soft-fg' : 'bg-surface-muted']">
           <span v-if="line.role === 'user'" class="sr-only">{{ t("web.talk.you") }}: </span>
           <p class="whitespace-pre-line" :lang="lang">{{ line.content }}</p>
-          <p v-if="line.meaning && translated.has(index)" class="mt-2 border-t border-line pt-2">{{ line.meaning }}</p>
+          <p v-if="line.meaning && scene.translated.has(index)" class="mt-2 border-t border-line pt-2">{{ line.meaning }}</p>
         </div>
-        <button v-if="line.meaning && !translated.has(index)" type="button" class="filter-reset -my-1 min-h-11" @click="translated.add(index)">{{ t("web.games.reveal") }}</button>
+        <button v-if="line.meaning && !scene.translated.has(index)" type="button" class="filter-reset -my-1 min-h-11" @click="talk.translate(index)">{{ t("web.games.reveal") }}</button>
         <p v-if="line.better" class="max-w-[85%] text-base [overflow-wrap:anywhere]">
           <span class="text-sm text-ink-muted">{{ t("web.memes.better") }}: </span><span :lang="lang"><s>{{ line.better.said }}</s> → <b>{{ line.better.say }}</b></span>
         </p>
@@ -41,21 +41,21 @@
           <CircleCheck class="size-5 shrink-0 text-primary" aria-hidden="true" />{{ skill.aims[aim] }}
         </p>
       </li>
-      <li v-if="scene.busy.value" class="px-4" role="status"><ThinkingPulse :label="t('web.explore.thinking')" /></li>
+      <li v-if="scene.busy" class="px-4" role="status"><ThinkingPulse :label="t('web.explore.thinking')" /></li>
     </ul>
 
-    <article v-if="begun && scene.done.value" class="card" aria-labelledby="scene-done">
+    <article v-if="begun && done" class="card" aria-labelledby="scene-done">
       <h2 id="scene-done" ref="ending" tabindex="-1" class="scroll-mt-20 text-2xl font-semibold outline-none">{{ t("web.path.scene.done") }}</h2>
       <p class="mt-2 text-base text-ink-muted">{{ t("web.path.scene.said") }}</p>
       <ul class="mt-3 space-y-3">
         <li v-for="(aim, index) in skill.aims" :key="aim" class="text-base [overflow-wrap:anywhere]">
-          <span class="block text-sm text-ink-muted">{{ aim }}</span><span :lang="lang">{{ scene.aims.value[index] }}</span>
+          <span class="block text-sm text-ink-muted">{{ aim }}</span><span :lang="lang">{{ scene.aims[index] }}</span>
         </li>
       </ul>
-      <template v-if="scene.words.value.length > 0">
+      <template v-if="scene.words.length > 0">
         <h3 class="mt-5 text-xl font-bold">{{ t("web.explain.helpers") }}</h3>
         <ul class="mt-2 space-y-2">
-          <SuggestedWord v-for="word in scene.words.value" :key="word.text" v-bind="suggested(word.text)" @save="saveWord(word.text)">{{ word.meaning }}</SuggestedWord>
+          <SuggestedWord v-for="word in scene.words" :key="word.text" v-bind="suggested(word.text)" @save="talk.saveWord(word.text)">{{ word.meaning }}</SuggestedWord>
         </ul>
       </template>
       <p v-if="left" class="mt-5 text-base font-semibold"><span class="block text-sm font-normal text-ink-muted">{{ t("web.rules.next") }}</span>{{ left.title }}</p>
@@ -68,18 +68,18 @@
         <a v-if="next" :href="skillHref(lang, next.id)" class="btn-secondary" @click="emit('open', $event, next.id)">{{ t("web.path.scene.next") }}</a>
         <button type="button" class="btn-secondary" @click="press(start)">{{ t("web.path.scene.again") }}</button>
       </div>
-      <MentorNotice class="mt-4" :limit="scene.limit.value" :error-text="scene.errorText.value" />
+      <MentorNotice class="mt-4" :limit="scene.limit" :error-text="scene.errorText" />
     </article>
 
     <div v-else-if="begun" ref="box" class="space-y-4">
-      <CardFold v-if="scene.hints.value.length > 0 && !scene.busy.value" :key="scene.lines.value.length" :icon="Lightbulb" :label="t('web.path.scene.hint')">
+      <CardFold v-if="scene.hints.length > 0 && !scene.busy" :key="scene.lines.length" :icon="Lightbulb" :label="t('web.path.scene.hint')">
         <ul class="space-y-3">
-          <li v-for="hint in scene.hints.value" :key="hint.text" class="text-base [overflow-wrap:anywhere]">
+          <li v-for="hint in scene.hints" :key="hint.text" class="text-base [overflow-wrap:anywhere]">
             <b :lang="lang">{{ hint.text }}</b><span class="block text-sm text-ink-muted">{{ hint.meaning }}</span>
           </li>
         </ul>
-        <ul v-if="scene.words.value.length > 0" class="mt-4 space-y-2 border-t border-line pt-4">
-          <SuggestedWord v-for="word in scene.words.value" :key="word.text" v-bind="suggested(word.text)" @save="saveWord(word.text)">{{ word.meaning }}</SuggestedWord>
+        <ul v-if="scene.words.length > 0" class="mt-4 space-y-2 border-t border-line pt-4">
+          <SuggestedWord v-for="word in scene.words" :key="word.text" v-bind="suggested(word.text)" @save="talk.saveWord(word.text)">{{ word.meaning }}</SuggestedWord>
         </ul>
       </CardFold>
       <ComposerCard
@@ -89,10 +89,10 @@
         :placeholder="t('web.path.scene.answer', { language: languageName(lang) })"
         :submit-label="t('web.explore.send')"
         :max-length="MAX_MENTOR_QUESTION"
-        :busy="scene.busy.value"
+        :busy="scene.busy"
         @submit="press(say)"
       >
-        <template #notice><MentorNotice :limit="scene.limit.value" :error-text="scene.errorText.value" /></template>
+        <template #notice><MentorNotice :limit="scene.limit" :error-text="scene.errorText" /></template>
       </ComposerCard>
     </div>
   </div>
@@ -100,16 +100,16 @@
 
 <script setup lang="ts">
 import { Circle, CircleCheck, Lightbulb, RotateCcw } from "lucide-vue-next";
-import { computed, nextTick, onMounted, reactive, ref, useTemplateRef } from "vue";
-import { api } from "../platform/api";
-import { t } from "../vue/i18n";
+import { computed, nextTick, onMounted, useTemplateRef } from "vue";
 import { MAX_MENTOR_QUESTION } from "../client/mentor-refusal";
+import { createPathScene, isSceneBegun, isSceneDone } from "../client/path-scene";
+import { t } from "../vue/i18n";
 import { featureAccess, showPlansFor, usePaidFeature } from "../vue/paid-features";
 import { skillHref } from "../lib/path-stage";
 import { languageName } from "../vue/settings";
 import type { PathSkill } from "../lib/types";
-import { usePathScene } from "../lib/use-path-scene";
-import { useSaves } from "../vue/use-saves";
+import { useScreen } from "../vue/use-screen";
+import { useStore } from "../vue/use-store";
 import CardFold from "./CardFold.vue";
 import ComposerCard from "./ComposerCard.vue";
 import MentorNotice from "./MentorNotice.vue";
@@ -133,20 +133,19 @@ const emit = defineEmits<{
   open: [event: MouseEvent, id: string | null];
 }>();
 
-const scene = usePathScene(props.lang, props.skill, { onLocked: showPlansFor, onDone: () => emit("played") });
-onMounted(scene.tell);
+const talk = useScreen(createPathScene, { lang: props.lang, skill: props.skill, onDone: () => emit("played") });
+onMounted(talk.tell);
+const scene = useStore(talk);
+const begun = computed(() => isSceneBegun(scene.value));
+const done = computed(() => isSceneDone(scene.value));
+const answer = computed({ get: () => scene.value.answer, set: talk.write });
 const { gate, nameOf, press } = usePaidFeature("mentor", () => featureAccess("mentor"), showPlansFor);
-const begun = computed(() => scene.lines.value.length > 0 || (scene.busy.value && !scene.done.value));
-const answer = ref("");
-const translated = reactive(new Set<number>());
 const box = useTemplateRef<HTMLElement>("box");
 const ending = useTemplateRef<HTMLElement>("ending");
 const composer = useTemplateRef<InstanceType<typeof ComposerCard>>("composer");
 
 async function start(): Promise<void> {
-  translated.clear();
-  answer.value = "";
-  const opened = scene.begin();
+  const opened = talk.begin();
   emit("begun");
   // The button pressed is gone with what it stood in.
   await nextTick();
@@ -155,26 +154,17 @@ async function start(): Promise<void> {
 }
 
 async function say(): Promise<void> {
-  const text = answer.value;
-  answer.value = "";
-  if (!(await scene.say(text))) {
-    if (answer.value === "") answer.value = text;
-    return;
-  }
-  await toLatest();
+  if (await talk.say()) await toLatest();
 }
 
 async function toLatest(): Promise<void> {
   await nextTick();
-  if (scene.done.value) ending.value?.focus({ preventScroll: true });
-  (scene.done.value ? ending.value : box.value)?.scrollIntoView({ block: scene.done.value ? "start" : "nearest", behavior: "smooth" });
+  if (done.value) ending.value?.focus({ preventScroll: true });
+  (done.value ? ending.value : box.value)?.scrollIntoView({ block: done.value ? "start" : "nearest", behavior: "smooth" });
 }
 
-const saves = useSaves({ atOnce: true });
 function suggested(word: string) {
-  return { word, lang: props.lang, saved: saves.saved.value.has(word), saving: false, failed: saves.failed.value === word, limit: saves.limit.value };
-}
-function saveWord(word: string): void {
-  void saves.save(word, () => api.savePathWord(props.lang, word));
+  const { saved, failed, limit } = talk.saves.get();
+  return { word, lang: props.lang, saved: saved.has(word), saving: false, failed: failed === word, limit };
 }
 </script>
