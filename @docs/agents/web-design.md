@@ -456,7 +456,7 @@ other line, with no list unfolding under them; a game lights Games, any other mo
 
 The button at the foot (`UserMenu`) shows the name, the plan and three dots, with no caption saying "more" (owner, 2026-12-25;
 screen readers still hear it), and keeps only the rare things: the extension, installing the app,
-a promo code, feedback, the disclaimer, signing out. That answers come from AI and may be wrong is said on `/disclaimer/`, not
+a promo code, feedback, the disclaimer, signing out. That answers come from AI and may be wrong is said on `/disclaimer/`, with the basic rules of use, not
 on the working pages (owner, 2026-12-26); the bot says it in `/menu`. Nothing but the plan's name stands in both.
 
 The plan's name is never guessed: while `/api/me` is unknown both places leave it out, as "Free" there told a paying learner
