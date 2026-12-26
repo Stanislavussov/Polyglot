@@ -1,5 +1,6 @@
 <template>
-  <!-- touch-none: a drag carries a sweet instead of scrolling; stopping touchstart keeps it from pulling the phone menu open. -->
+  <!-- touch-none: a drag carries a sweet instead of scrolling; stopping touchstart keeps it from pulling the phone menu open,
+       and touchmove the sheet it may lie in from being pulled shut. -->
   <div
     ref="root"
     class="stage relative w-full touch-none select-none overflow-hidden rounded-2xl"
@@ -12,6 +13,7 @@
     @lostpointercapture="letGo"
     @contextmenu.prevent
     @touchstart.stop.passive
+    @touchmove.stop.passive
   >
     <FeedScene />
     <div ref="monster" class="monster pointer-events-none absolute bottom-2 left-1/2 h-[34%] origin-bottom" :style="{ transform: `translateX(-50%) scale(${size})` }">

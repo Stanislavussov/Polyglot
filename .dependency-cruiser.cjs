@@ -172,7 +172,7 @@ module.exports = {
         path: "^packages/core/src/modules/([^/]+)/",
         // Modules with an explicit allow rule below are exempt from the default.
         pathNot:
-          "^packages/core/src/modules/(friends|climb-together|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|word-of-day|starter-words|game-phrases|promo|photo-words|photo-translate|word-explain|meme-talk|product-features|placement|learning-path|learning-topics|mentor|grammar-track|limit-use)/",
+          "^packages/core/src/modules/(friends|climb-together|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|word-of-day|starter-words|game-phrases|promo|photo-words|photo-translate|word-explain|meme-talk|product-features|placement|learning-path|learning-topics|mentor|grammar-track|limit-use|onboarding|subscriptions)/",
       },
       to: {
         path: "^packages/core/src/modules/",
@@ -276,6 +276,28 @@ module.exports = {
       to: {
         path: "^packages/core/src/modules/",
         pathNot: "^packages/core/src/modules/(word-feed|word-snake|starter-words|learning-topics|i18n)/",
+      },
+    },
+    {
+      name: "core-onboarding-allowlist",
+      comment:
+        "onboarding plays its first words through the real games (word-feed, word-snake) and takes them from starter-words",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/onboarding/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(onboarding|word-feed|word-snake|starter-words)/",
+      },
+    },
+    {
+      name: "core-subscriptions-allowlist",
+      comment:
+        "subscriptions may import only entitlements (who already has everything) and momentum (when the learner's day ends), for the welcome offer",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/subscriptions/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(subscriptions|entitlements|momentum)/",
       },
     },
     {

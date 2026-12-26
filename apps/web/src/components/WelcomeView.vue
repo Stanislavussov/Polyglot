@@ -1,245 +1,174 @@
 <template>
-  <section>
-    <h1 v-if="!inSheet" class="page-title">{{ t("web.welcome.title") }}</h1>
+  <section class="welcome">
+    <h1 v-if="!inSheet" :class="step === 'languages' ? 'page-title' : 'sr-only'">{{ t("web.welcome.title") }}</h1>
 
-    <!-- Brought by a friend: one or two questions, then what the friend sent. -->
+    <!-- Brought by a friend: one question, then what the friend sent. -->
     <p v-if="inviter" class="mt-4 break-words text-base">{{ t(inviter.word ? "web.friends.wordFrom" : "web.friends.from", { name: inviter.name }) }}</p>
-    <StepProgress v-else class="mt-4" :current="current" :total="WELCOME_STEP_COUNT" />
-
-    <p v-if="failed" role="alert" class="mt-4 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
-
-    <div v-if="starting || !settings" class="card mt-6"><MonsterLoader compact :label="t('web.common.loading')" /></div>
-
-    <div v-else-if="step === 'native'" class="card mt-6" role="group" :aria-labelledby="HEADING_ID">
-      <h2 :id="HEADING_ID" ref="heading" tabindex="-1" class="text-xl font-bold outline-none">{{ t("web.welcome.native") }}</h2>
-      <ul class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-        <li v-for="language in settings.languages" :key="language.code">
-          <button
-            type="button"
-            :class="choiceClass(language.code === settings.nativeLang)"
-            :aria-pressed="language.code === settings.nativeLang"
-            :disabled="busy"
-            @click="chooseNative(language.code)"
-          >
-            <ChoiceFlag :code="language.code" :selected="language.code === settings.nativeLang" />
-            <span class="min-w-0 flex-1 truncate">{{ language.name }}</span>
-          </button>
-        </li>
-      </ul>
+    <div v-else-if="step !== 'done'" :class="['flex min-h-11 items-center gap-2', step === 'languages' && !inSheet && 'mt-2']">
+      <button v-if="step !== 'languages'" type="button" class="btn-icon shrink-0" :title="t('web.welcome.back')" :aria-label="t('web.welcome.back')" @click="back">
+        <ChevronLeft class="size-5" aria-hidden="true" />
+      </button>
+      <!-- Beside the two controls of a game the words have no room on a phone; a screen reader still says them. -->
+      <StepProgress :class="['min-w-0 flex-1 max-sm:[&>div]:w-20', playing && 'max-sm:[&>p]:sr-only']" :current="stepNumber(step)" :total="WELCOME_STEP_COUNT" />
+      <template v-if="playing">
+        <GameVoiceSwitch :access="words.audio.value" />
+        <button type="button" class="inline-flex min-h-11 shrink-0 items-center px-1 text-sm text-ink-muted underline underline-offset-4 hover:text-ink" @click="skip">{{ t("web.snake.skip") }}</button>
+      </template>
     </div>
 
-    <div v-else-if="step === 'languages'" class="card mt-6" role="group" :aria-labelledby="HEADING_ID">
-      <h2 :id="HEADING_ID" ref="heading" tabindex="-1" class="text-xl font-bold outline-none">{{ t("web.welcome.learning") }}</h2>
-      <ul class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-        <li v-for="language in learnable" :key="language.code">
-          <button
-            type="button"
-            :class="choiceClass(learning.includes(language.code))"
-            :aria-pressed="learning.includes(language.code)"
-            @click="toggle(language.code)"
-          >
-            <ChoiceFlag :code="language.code" :selected="learning.includes(language.code)" />
-            <span class="min-w-0 flex-1 truncate">{{ language.name }}</span>
-          </button>
-        </li>
-      </ul>
-      <p v-if="tooMany" role="alert" class="mt-3 text-sm text-danger">{{ t("web.translate.maxLanguages", { max: MAX_LEARNING_LANGS }) }}</p>
-      <div class="page-action mt-6 flex items-center justify-between gap-3">
-        <button type="button" class="btn-secondary" :disabled="busy" @click="step = 'native'">{{ t("web.welcome.back") }}</button>
-        <button type="button" class="btn-primary" :disabled="busy || learning.length === 0" @click="saveLearning">
-          {{ t("web.welcome.next") }}
-        </button>
+    <div v-if="starting || !settings" class="card mt-4"><MonsterLoader compact :label="t('web.common.loading')" /></div>
+    <!-- One step leaves before the next one comes, so the page never holds two of them. -->
+    <Transition v-else name="wizard" mode="out-in" @enter="toHeading">
+      <div :key="key" class="mt-4">
+        <WelcomeLanguages
+          v-if="step === 'languages'"
+          :native="native"
+          :learning="learning"
+          :learnable="learnable"
+          :too-many="tooMany"
+          :busy="busy"
+          :failed="failed"
+          @native="pickNative"
+          @toggle="toggle"
+          @next="saveLanguages"
+        />
+
+        <div v-else-if="step === 'level'" class="card">
+          <h2 data-heading tabindex="-1" class="text-xl font-bold outline-none">{{ t("web.welcome.level") }}<span class="sr-only"> {{ languageName(levelLang) }}</span></h2>
+          <LangBadge v-if="learning.length > 1" class="mt-2" :code="levelLang" aria-hidden="true" />
+          <ul class="mt-4 space-y-2">
+            <li v-for="answer in LEVEL_ANSWERS" :key="answer.level">
+              <button type="button" :class="['choice w-full text-base font-medium', levels[levelLang] === answer.level && 'choice-on']" :aria-pressed="levels[levelLang] === answer.level" @click="pickLevel(answer.level)">
+                {{ t(answer.label) }}
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <div v-else-if="playing && dealFailed" role="alert" class="card space-y-4">
+          <p class="text-base">{{ t("web.common.error") }}</p>
+          <button type="button" class="btn-primary" @click="retryDeal">{{ t("web.common.retry") }}</button>
+        </div>
+        <div v-else-if="playing && dealing" class="card"><MonsterLoader :label="t('web.common.loading')" /></div>
+        <WelcomeFeed
+          v-else-if="step === 'feed' && words.feedView.value"
+          :view="words.feedView.value"
+          :streak="words.streak.value"
+          :seconds="words.seconds.value"
+          :fullness="words.fullness.value"
+          @touch="words.wakeVoice"
+          @play="words.play"
+          @next="words.goOn"
+        />
+        <WelcomeSnake
+          v-else-if="step === 'snake' && words.snakeView.value && words.snake.value"
+          :view="words.snakeView.value"
+          :lang="snakeItemLang(words.snake.value, words.snakeView.value.item)"
+          :status="words.status.value"
+          @touch="words.wakeVoice"
+          @act="words.act"
+        />
+
+        <div v-else-if="step === 'done' && failed" role="alert" class="card space-y-4">
+          <p class="text-base">{{ t("web.common.error") }}</p>
+          <button type="button" class="btn-primary" @click="finish">{{ t("web.common.retry") }}</button>
+        </div>
+        <WelcomeEnd
+          v-else-if="step === 'done' && ending"
+          :ending="ending"
+          :words="words"
+          :next="next"
+          :in-sheet="inSheet"
+          :busy="busy"
+          :offer-ended="offerEnded"
+          :buy-failed="buyFailed"
+          @buy="buy"
+          @done="emit('done')"
+        />
+        <div v-else class="card"><MonsterLoader compact :label="t('web.common.loading')" /></div>
       </div>
-    </div>
-
-    <div v-else-if="step === 'levels'" class="card mt-6" role="group" :aria-labelledby="HEADING_ID">
-      <h2 :id="HEADING_ID" ref="heading" tabindex="-1" class="text-xl font-bold outline-none">{{ t("web.level.question") }}</h2>
-      <GoalLevels v-model:saving="busy" class="mt-3" />
-      <div class="page-action mt-6 flex items-center justify-between gap-3">
-        <button type="button" class="btn-secondary" :disabled="busy" @click="step = 'languages'">{{ t("web.welcome.back") }}</button>
-        <button type="button" class="btn-primary" :disabled="busy" @click="openDemo">{{ t("web.welcome.next") }}</button>
-      </div>
-    </div>
-
-    <div v-else-if="step === 'demo'" class="mt-6" role="group" :aria-labelledby="HEADING_ID">
-      <WelcomeDemo :words="hookWords" :prepared="demoCards">
-        <h2 :id="HEADING_ID" ref="heading" tabindex="-1" class="text-xl font-bold outline-none">{{ t("web.welcome.demo") }}</h2>
-      </WelcomeDemo>
-      <div class="page-action mt-6 flex items-center justify-between gap-3">
-        <button type="button" class="btn-secondary" :disabled="busy" @click="step = 'levels'">{{ t("web.welcome.back") }}</button>
-        <button type="button" class="btn-primary" :disabled="busy" @click="finish">{{ t("web.welcome.finish") }}</button>
-      </div>
-    </div>
-
-    <div v-else class="card mt-6">
-      <p ref="heading" tabindex="-1" class="outline-none">{{ t("web.welcome.done") }}</p>
-      <p v-if="trial" class="mt-4 flex items-start gap-3 rounded-2xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-fg">
-        <Gift class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-        <span>{{ t("web.welcome.trial", trial) }}</span>
-      </p>
-      <div class="page-action mt-6 flex justify-end">
-        <button v-if="inSheet" type="button" class="btn-primary" @click="emit('done')">{{ t("web.common.done") }}</button>
-        <a v-else :href="next" class="btn-primary">{{ t(next === "/translate/" ? "web.welcome.start" : "web.welcome.next") }}</a>
-      </div>
-    </div>
+    </Transition>
   </section>
 </template>
 
 <script setup lang="ts">
-import { Gift } from "lucide-vue-next";
-import { computed, nextTick, onMounted, ref, watch } from "vue";
-import { ApiError, api } from "../lib/api";
+import { snakeItemLang } from "@polyglot/core/word-snake";
+import { ChevronLeft } from "lucide-vue-next";
+import { computed, onMounted } from "vue";
 import { t } from "../lib/i18n";
-import { MAX_LEARNING_LANGS } from "../lib/learning-langs";
-import { inviteTokenIn } from "../lib/invite-link";
-import { refreshMe } from "../lib/me-store";
-import { returnPath } from "../lib/return-path";
-import { browserZone } from "../lib/browser-zone";
-import { saveSettings, settings } from "../lib/settings-store";
-import type { TranslateResult } from "../lib/types";
-import { type DemoWord, demoWords, languageOfWord, resumeStep, stepNumber, WELCOME_STEP_COUNT, type WelcomeStep } from "../lib/welcome-steps";
-import ChoiceFlag from "./ChoiceFlag.vue";
-import GoalLevels from "./GoalLevels.vue";
+import { languageName, settings } from "../lib/settings-store";
+import { useWelcome } from "../lib/use-welcome";
+import { LEVEL_ANSWERS, stepNumber, WELCOME_STEP_COUNT } from "../lib/welcome-steps";
+import GameVoiceSwitch from "./GameVoiceSwitch.vue";
+import LangBadge from "./LangBadge.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import StepProgress from "./StepProgress.vue";
-import WelcomeDemo from "./WelcomeDemo.vue";
+import WelcomeEnd from "./WelcomeEnd.vue";
+import WelcomeFeed from "./WelcomeFeed.vue";
+import WelcomeLanguages from "./WelcomeLanguages.vue";
+import WelcomeSnake from "./WelcomeSnake.vue";
 
 /** `inSheet`: whoever skipped these steps takes them over the page they are on; the sheet has the title. */
-const props = defineProps<{ inSheet?: boolean }>();
+defineProps<{ inSheet?: boolean }>();
 const emit = defineEmits<{ done: [] }>();
 
-const HEADING_ID = "welcome-step-heading";
+const {
+  back,
+  busy,
+  buy,
+  buyFailed,
+  dealFailed,
+  dealing,
+  ending,
+  failed,
+  finish,
+  inviter,
+  learnable,
+  learning,
+  levelLang,
+  levels,
+  native,
+  next,
+  offerEnded,
+  pickLevel,
+  pickNative,
+  retryDeal,
+  saveLanguages,
+  skip,
+  start,
+  starting,
+  step,
+  toggle,
+  tooMany,
+  words,
+} = useWelcome({
+  search: window.location.search,
+  deviceLangs: navigator.languages,
+  leave: (url) => window.location.assign(url),
+});
 
-const step = ref<WelcomeStep>("native");
-const starting = ref(true);
-const learning = ref<string[]>([]);
-const tooMany = ref(false);
-const busy = ref(false);
-const failed = ref(false);
-const hookWords = ref<DemoWord[]>([]);
-const demoCards = ref<TranslateResult[]>([]);
-const trial = ref<{ days: number; words: number; extraDays: number } | null>(null);
-const heading = ref<HTMLElement | null>(null);
+onMounted(start);
 
-const next = returnPath(window.location.search);
-/** Who sent the link that waits after these steps, and the language of its word. */
-const inviter = ref<{ name: string; word: boolean; wordLang: string | null } | null>(null);
-const current = computed(() => stepNumber(step.value));
-const learnable = computed(() => settings.value?.languages.filter((l) => l.code !== settings.value?.nativeLang) ?? []);
+const playing = computed(() => step.value === "feed" || step.value === "snake");
 
-const choiceClass = (selected: boolean): (string | false)[] => [
-  "choice min-h-12 w-full gap-2.5 pl-3 pr-2 text-base font-medium disabled:cursor-not-allowed disabled:opacity-60",
-  selected && "choice-on",
-];
-
-const interfaceFor = (code: string): string =>
-  settings.value?.interfaceLanguages.includes(code) ? code : (settings.value?.interfaceLang ?? "en");
-
-async function run(action: () => Promise<void>): Promise<void> {
-  busy.value = true;
-  failed.value = false;
-  try {
-    await action();
-  } catch {
-    failed.value = true;
-  } finally {
-    busy.value = false;
-  }
-}
-
-function chooseNative(code: string): void {
-  // The bot derives the interface language from the native one; the web does the same.
-  void run(async () => {
-    await saveSettings({ nativeLang: code, interfaceLang: interfaceFor(code), timezone: browserZone() ?? undefined });
-    learning.value = (settings.value?.learningLangs ?? []).filter((l) => l !== code);
-    if (inviter.value) {
-      const known = languageOfWord(inviter.value.wordLang, code, learnable.value.map((l) => l.code));
-      if (learning.value.length === 0 && known) learning.value = [known];
-      if (learning.value.length > 0) return finishQuickly();
-    }
-    await api.onboardingStep("languages");
-    step.value = "languages";
-  });
-}
-
-function toggle(code: string): void {
-  tooMany.value = false;
-  if (learning.value.includes(code)) learning.value = learning.value.filter((l) => l !== code);
-  else if (learning.value.length >= MAX_LEARNING_LANGS) tooMany.value = true;
-  else learning.value = [...learning.value, code];
-}
-
-async function loadDemo(): Promise<void> {
-  const status = await api.onboarding();
-  hookWords.value = demoWords(status.hookWords);
-  demoCards.value = status.demoCards;
-  step.value = "demo";
-}
-
-/** The level, the demo and other languages wait in the first steps on the start page. */
-async function finishQuickly(): Promise<void> {
-  await saveSettings({ learningLangs: learning.value });
-  await api.completeOnboarding(true);
-  window.location.replace(next);
-}
-
-function saveLearning(): void {
-  void run(async () => {
-    if (inviter.value) return finishQuickly();
-    await saveSettings({ learningLangs: learning.value });
-    step.value = "levels";
-  });
-}
-
-function openDemo(): void {
-  void run(async () => {
-    await api.onboardingStep("demo");
-    await loadDemo();
-  });
-}
-
-function finish(): void {
-  void run(async () => {
-    try {
-      trial.value = (await api.completeOnboarding()).trial;
-      step.value = "done";
-      // The page under the sheet stays: its list ticks the step.
-      if (props.inSheet) void refreshMe();
-    } catch (error) {
-      // The languages never reached the server: ask for them again rather than finish without them.
-      if (!(error instanceof ApiError && error.code === "languages_missing")) throw error;
-      step.value = settings.value?.nativeLang ? "languages" : "native";
-    }
-  });
-}
+/** What the learner sees as one screen: each comes and goes as a whole. */
+const key = computed(() => {
+  if (step.value === "level") return `level-${levelLang.value}`;
+  if (playing.value) return `${step.value}-${dealFailed.value ? "failed" : dealing.value ? "dealing" : "ready"}`;
+  if (step.value === "done") return `done-${ending.value ? "ready" : failed.value ? "failed" : "waiting"}`;
+  return step.value;
+});
 
 // A new step replaces the whole card: moving focus to its question tells a screen reader what changed.
-watch(step, async () => {
-  await nextTick();
-  heading.value?.focus();
-});
-
-async function findInviter(): Promise<void> {
-  const token = inviteTokenIn(next);
-  // A dead link or no answer: the usual steps.
-  const answer = token ? await api.openFriendInvite(token).catch(() => null) : null;
-  if (!answer || answer.status === "expired") return;
-  inviter.value = { name: answer.inviter.nickname, word: answer.word !== null, wordLang: answer.word?.sourceLang ?? null };
+function toHeading(element: Element): void {
+  element.querySelector<HTMLElement>("[data-heading]")?.focus({ preventScroll: true });
+  element.closest(".welcome")?.scrollIntoView({ block: "start" });
 }
-
-onMounted(async () => {
-  learning.value = settings.value?.learningLangs ?? [];
-  const status = await api.onboarding().catch(() => null);
-  if (status && !status.onboarded) await findInviter();
-  // Onboarded at step 2: a friend's link brought them in, and the rest of the steps is still ahead.
-  const resumed = inviter.value ? "native" : status && (!status.onboarded || status.step === 2) ? resumeStep(status.step, learning.value) : "native";
-  // Announcing "native" unconditionally rewound a learner's saved step on every reload.
-  if (resumed === "native") void api.onboardingStep("native").catch(() => undefined);
-  if (resumed === "demo" && status) {
-    hookWords.value = demoWords(status.hookWords);
-    demoCards.value = status.demoCards;
-  }
-  step.value = resumed;
-  starting.value = false;
-});
 </script>
+
+<style scoped>
+/* Clear of the fixed 56px header of a phone. */
+.welcome {
+  scroll-margin-top: 4.5rem;
+}
+</style>

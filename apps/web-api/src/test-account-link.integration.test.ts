@@ -108,7 +108,7 @@ describe("a test user from the admin panel", () => {
     const { cookie } = await open(made.token);
     expect((await web.call(cookie, "GET", "/api/me")).body).toMatchObject({ plan, onboarded: false });
 
-    expect(await onboard(web, cookie, made.id)).toEqual({ trial: null });
+    expect(await onboard(web, cookie, made.id)).toEqual({ trial: null, offer: null });
     expect((await web.call(cookie, "GET", "/api/me")).body).toMatchObject({ plan, onboarded: true });
     expect((await web.call(cookie, "GET", "/api/plan")).body).toMatchObject({
       current: { name: plan, trial: false, renews: null, periodEnd: plan === "free" ? null : expect.any(String) },

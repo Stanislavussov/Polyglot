@@ -1,0 +1,1 @@
+ALTER TABLE "payments" ADD COLUMN "renewal_amount_minor" integer;

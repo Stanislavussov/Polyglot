@@ -82,13 +82,14 @@
 </template>
 
 <script setup lang="ts">
-import { ALL_LANGUAGES, type SnakeItem, snakeItemLang, spelledText } from "@polyglot/core/word-snake";
+import { ALL_LANGUAGES, type SnakeItem, snakeItemLang } from "@polyglot/core/word-snake";
 import { Lightbulb, RotateCcw, SkipForward } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { t } from "../lib/i18n";
 import { pathStageIn } from "../lib/path-stage";
 import { settings } from "../lib/settings-store";
-import { type BoardTone, useSnakeGame } from "../lib/use-snake-game";
+import { builtWord, snakeMessage, WORD_TONE } from "../lib/snake-text";
+import { useSnakeGame } from "../lib/use-snake-game";
 import type { HistoryWord } from "../lib/snake-store";
 import BackLink from "./BackLink.vue";
 import GameHistory from "./GameHistory.vue";
@@ -105,13 +106,6 @@ import StepProgress from "./StepProgress.vue";
 const KIND_LABEL: Partial<Record<SnakeItem["kind"], string>> = {
   phrasal_verb: "web.snake.phrasalVerb",
   expression: "web.snake.phrase",
-};
-
-const WORD_TONE: Record<BoardTone, string> = {
-  play: "text-primary",
-  answer: "text-primary",
-  solved: "text-hue-green",
-  missed: "text-danger",
 };
 
 const {
@@ -197,29 +191,8 @@ function onWordOpen(opened: boolean): void {
   else if (view.value?.tone === "solved") void goOn();
 }
 
-/** What the snake spells so far. */
-const built = computed(() => {
-  const shown = view.value;
-  if (!shown) return "";
-  const tokens = shown.chain.flatMap((cell) => shown.board.cells[cell] ?? []);
-  return spelledText(shown.item, tokens);
-});
-
-const message = computed(() => {
-  const now = status.value;
-  switch (now.kind) {
-    case "intro":
-      return built.value ? "" : t("web.snake.intro");
-    case "missed":
-      return now.hint ? t("web.snake.missedHint", { next: now.hint }) : t("web.snake.missed");
-    case "hint":
-      return t("web.snake.nextTile", { next: now.hint });
-    case "solved":
-      return now.streak > 1 ? t("web.snake.solvedStreak", { count: now.streak }) : t("web.snake.solved");
-    case "answer":
-      return t("web.snake.answer", { answer: now.answer });
-  }
-});
+const built = computed(() => builtWord(view.value));
+const message = computed(() => snakeMessage(status.value, built.value));
 
 // The pressed button is gone afterwards, so focus follows the eye: Skip to Next, Next to the clue of the new word.
 async function goOn(): Promise<void> {
