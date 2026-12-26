@@ -1,14 +1,12 @@
 /**
  * TTS settings — read, write, browse available speech models, and probe one.
  *
- * The probe exists because the models API cannot tell you the thing that matters
- * most here: whether a model returns sound we can deliver, which is mp3, or the raw
- * sound of Gemini, which the AI adapter encodes. Without a probe an admin can only
- * discover that by shipping it.
+ * The probe asks the model the way the AI adapter does, in the format its metadata
+ * names, so a model or voice that cannot speak is found here and not by a learner.
  */
 import { systemSettingsRepository } from "@polyglot/adapter-db";
 import { ttsSettingsSchema } from "@polyglot/admin-contracts";
-import { FALLBACK_TTS, speechFormat, type TtsConfig } from "@polyglot/core";
+import { FALLBACK_TTS, readSpeechFormat, speechModelUrl, type TtsConfig } from "@polyglot/core";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 
@@ -102,9 +100,12 @@ export async function ttsRoutes(app: FastifyInstance) {
   app.post("/tts/probe", async (request: FastifyRequest) => {
     const { modelId, voice } = probeRequestSchema.parse(request.body);
     const startedAt = Date.now();
-    const format = speechFormat(modelId);
 
     try {
+      const metadata = await fetch(speechModelUrl(modelId), {
+        signal: AbortSignal.timeout(OPENROUTER_FETCH_TIMEOUT_MS),
+      });
+      const format = metadata.ok ? readSpeechFormat(await metadata.json()) : "mp3";
       const response = await fetch("https://openrouter.ai/api/v1/audio/speech", {
         method: "POST",
         headers: { ...openRouterHeaders(), "Content-Type": "application/json" },

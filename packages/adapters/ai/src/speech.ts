@@ -9,7 +9,7 @@
  * hung completion can.
  */
 
-import { AITimeoutError, speechFormat } from "@polyglot/core";
+import { AITimeoutError, readSpeechFormat, type SpeechFormat, speechModelUrl } from "@polyglot/core";
 import { getApiKey } from "./client.js";
 import { logRequest } from "./logger.js";
 import { pcmToMp3 } from "./mp3.js";
@@ -37,6 +37,44 @@ export interface GeneratedSpeech {
   generationId: string | null;
 }
 
+/** A model's formats do not change under it, so the metadata is read once per process. */
+const formats = new Map<string, SpeechFormat>();
+
+async function speechFormatOf(modelId: string, signal: AbortSignal): Promise<SpeechFormat> {
+  const known = formats.get(modelId);
+  if (known) return known;
+  const response = await fetch(speechModelUrl(modelId), { signal }).catch(() => null);
+  // Unreadable metadata must not silence the many models that do send mp3. Not remembered: the next word asks again.
+  if (!response?.ok) return "mp3";
+  const format = readSpeechFormat(await response.json());
+  formats.set(modelId, format);
+  return format;
+}
+
+function requestSpeech(options: GenerateSpeechOptions, format: SpeechFormat, signal: AbortSignal): Promise<Response> {
+  return fetch(SPEECH_ENDPOINT, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${getApiKey()}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: options.modelId,
+      input: options.text,
+      response_format: format,
+      // Models with no voice concept reject an empty `voice`; omit it entirely.
+      ...(options.voice ? { voice: options.voice } : {}),
+    }),
+    signal,
+  });
+}
+
+/** OpenRouter names the rate of raw sound in its type: "audio/pcm;rate=24000;channels=1". */
+function sampleRateOf(response: Response): number | undefined {
+  const rate = /rate=(\d+)/.exec(response.headers.get("content-type") ?? "")?.[1];
+  return rate ? Number(rate) : undefined;
+}
+
 /**
  * Synthesize speech, always as mp3. Throws {@link AITimeoutError} when the request budget
  * elapses, and a plain Error carrying the provider status on any non-2xx.
@@ -45,25 +83,10 @@ export async function generateSpeech(options: GenerateSpeechOptions): Promise<Ge
   const budgetMs = await resolveRequestTimeoutMs();
   const timeout = createRequestTimeout(budgetMs);
   const start = Date.now();
-  const format = speechFormat(options.modelId);
 
   try {
-    const response = await fetch(SPEECH_ENDPOINT, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${getApiKey()}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: options.modelId,
-        input: options.text,
-        response_format: format,
-        // Models with no voice concept reject an empty `voice`; omit it entirely.
-        ...(options.voice ? { voice: options.voice } : {}),
-      }),
-      signal: timeout.signal,
-    });
-
+    const format = await speechFormatOf(options.modelId, timeout.signal);
+    const response = await requestSpeech(options, format, timeout.signal);
     if (!response.ok) {
       const body = (await response.text().catch(() => "")).slice(0, MAX_ERROR_BODY_CHARS);
       throw new Error(`OpenRouter TTS failed: ${response.status} ${response.statusText}${body ? ` — ${body}` : ""}`);
@@ -73,7 +96,7 @@ export async function generateSpeech(options: GenerateSpeechOptions): Promise<Ge
     if (sound.byteLength === 0) {
       throw new Error("OpenRouter TTS returned an empty audio body");
     }
-    const bytes = format === "pcm" ? await pcmToMp3(sound) : sound;
+    const bytes = format === "pcm" ? await pcmToMp3(sound, sampleRateOf(response)) : sound;
 
     logSpeechRequest(options, budgetMs, Date.now() - start, timeout.timedOut(), null);
     return { bytes, generationId: response.headers.get("X-Generation-Id") };

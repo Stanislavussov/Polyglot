@@ -2,8 +2,7 @@
   <div class="space-y-5">
     <p class="text-sm text-gray-500">
       Text-to-speech for the pronunciation button on translation cards. The model and voice are picked from
-      OpenRouter's live speech catalogue; use Test voice before saving — a model can accept the request and still
-      return a format Telegram cannot play.
+      OpenRouter's live speech catalogue; the sound format is taken from the model itself. Use Test voice before saving.
     </p>
 
     <p v-if="loading" class="text-sm text-gray-400">Loading...</p>

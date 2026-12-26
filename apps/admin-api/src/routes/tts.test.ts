@@ -26,11 +26,20 @@ function mp3Response(bytes = new Uint8Array([0xff, 0xfb, 0x00, 0x00])): Response
 }
 
 const fetchMock = vi.fn();
+/** The formats the model's metadata names. */
+let offered: string[] = [];
 
 beforeEach(() => {
   mocks.get.mockResolvedValue(null);
   mocks.set.mockResolvedValue(undefined);
-  vi.stubGlobal("fetch", fetchMock);
+  offered = ["mp3", "pcm"];
+  vi.stubGlobal("fetch", async (url: string, init?: RequestInit) =>
+    String(url).includes("/speech/models/")
+      ? Response.json({
+          output_modalities: [{ type: "speech", supported_parameters: { response_format: { values: offered } } }],
+        })
+      : fetchMock(url, init),
+  );
 });
 
 afterEach(() => {
@@ -150,9 +159,7 @@ describe("POST /tts/probe", () => {
   });
 
   it("surfaces the provider's own rejection instead of throwing", async () => {
-    fetchMock.mockResolvedValue(
-      new Response('{"error":{"message":"response_format mp3 is not supported. Supported: pcm."}}', { status: 400 }),
-    );
+    fetchMock.mockResolvedValue(new Response('{"error":{"message":"No such voice: Kore"}}', { status: 400 }));
     const app = await buildApp();
 
     const res = await app.inject({
@@ -163,10 +170,11 @@ describe("POST /tts/probe", () => {
 
     expect(res.statusCode).toBe(200);
     expect(res.json()).toMatchObject({ ok: false, status: 400 });
-    expect(res.json().error).toContain("pcm");
+    expect(res.json().error).toContain("No such voice");
   });
 
-  it("accepts raw sound from Gemini, which the AI adapter encodes to mp3", async () => {
+  it("accepts raw sound from a model without mp3, which the AI adapter encodes to mp3", async () => {
+    offered = ["pcm", "wav"];
     fetchMock.mockResolvedValue(new Response(new Uint8Array([0, 1]), { headers: { "content-type": "audio/pcm" } }));
     const app = await buildApp();
 
