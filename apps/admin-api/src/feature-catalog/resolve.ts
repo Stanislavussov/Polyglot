@@ -6,6 +6,7 @@ import {
   type FeatureKey,
   type FeatureSwitches,
   isGroupedFeatureId,
+  type MemeTalkConfig,
   type PhotoTranslateConfig,
   type PhotoWordsConfig,
   PLAN_FEATURES,
@@ -27,6 +28,7 @@ export interface CatalogConfigs {
   photo: Pick<PhotoWordsConfig, "dailyByPlan">;
   photoTranslate: Pick<PhotoTranslateConfig, "dailyByPlan">;
   explain: Pick<WordExplainConfig, "dailyByPlan">;
+  memes: Pick<MemeTalkConfig, "dailyByPlan">;
   conversation: Pick<ConversationConfig, "minutesPerMonth" | "lessonsPerMonth">;
 }
 
@@ -69,6 +71,7 @@ const LIMITS: Record<LimitId, (plan: CatalogPlan, configs: CatalogConfigs) => No
   photo: ({ name }, { photo }) => byPlan(photo.dailyByPlan, name, "day"),
   photoTranslate: ({ name }, { photoTranslate }) => byPlan(photoTranslate.dailyByPlan, name, "day"),
   explain: ({ name }, { explain }) => byPlan(explain.dailyByPlan, name, "day"),
+  memes: ({ name }, { memes }) => byPlan(memes.dailyByPlan, name, "day"),
   talk: ({ name }, { conversation }) => byPlan(conversation.minutesPerMonth, name, "month"),
   lessons: ({ name }, { conversation }) => byPlan(conversation.lessonsPerMonth, name, "month"),
 };

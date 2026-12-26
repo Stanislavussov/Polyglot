@@ -41,6 +41,8 @@ export const AI_CALL_WEIGHTS = {
   photoTranslate: 0,
   // A description in "Explain it to the monster": an allowance of its own, as above.
   wordExplain: 0,
+  // A description of a meme: an allowance of its own, as above.
+  memeTalk: 0,
   // A video's title in the learner's language: a daily ceiling of its own, and most answers come from the shared copy.
   videoTitle: 0,
 } as const;

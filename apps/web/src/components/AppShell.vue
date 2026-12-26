@@ -206,6 +206,7 @@ import { ownMonster, restoreOwnMonster } from "../lib/own-monster";
 import { showTabIcon } from "../lib/monster-icon";
 import { toast } from "../lib/toast";
 import { loadSettings, reminders, restoreSettings, settings } from "../lib/settings-store";
+import { restoreTriedOut } from "../lib/tried-out";
 import type { PageName } from "../lib/types";
 import { flushOutbox } from "../lib/outbox";
 import { followsPath } from "../lib/path-choice";
@@ -263,6 +264,7 @@ import FriendWordsView from "./FriendWordsView.vue";
 import ExplainView from "./ExplainView.vue";
 import FeedView from "./FeedView.vue";
 import KidsView from "./KidsView.vue";
+import MemesView from "./MemesView.vue";
 import RulesView from "./RulesView.vue";
 import RunView from "./RunView.vue";
 import SlopeView from "./SlopeView.vue";
@@ -290,6 +292,7 @@ const views = {
   rules: RulesView,
   grammar: GrammarCheckView,
   expressions: ExpressionsView,
+  memes: MemesView,
   pick: WordPickerView,
   videos: VideosView,
   articles: ArticlesView,
@@ -375,6 +378,7 @@ arrive();
 // Before the first render replaces the static fallback, which may already hold typed text.
 captureEarlyInput();
 restoreOwnMonster();
+restoreTriedOut();
 watch(ownMonster, showTabIcon, { immediate: true });
 const ready = ref(false);
 const drawerOpen = ref(false);

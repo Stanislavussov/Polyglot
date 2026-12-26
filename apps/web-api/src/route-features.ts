@@ -147,6 +147,8 @@ export const ROUTE_FEATURES: Record<string, RouteFeature | null> = {
   "POST /api/games/run/phrases/saved": within("run"),
   "POST /api/games/slope/phrases": within("slope"),
   "POST /api/games/slope/phrases/saved": within("slope"),
+  "POST /api/games/memes/descriptions": within("memes"),
+  "POST /api/games/memes/words": within("memes"),
   "POST /api/games/explain": within("explain"),
   "POST /api/games/explain/descriptions": within("explain"),
   "POST /api/games/explain/words": within("explain"),

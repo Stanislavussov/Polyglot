@@ -45,6 +45,8 @@ export const FEATURE_KEYS = {
   lock: "lock",
   pick: "pick",
   expressions: "expressions",
+  /** Real memes that the learner describes in English. */
+  memes: "memes",
   videos: "videos",
   articles: "articles",
   /** Lessons on grammar topics (Task 102); `grammar` is the check of a text. */

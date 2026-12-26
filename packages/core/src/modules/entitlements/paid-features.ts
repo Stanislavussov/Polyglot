@@ -30,6 +30,7 @@ export const GROUPED_FEATURE_IDS = [
   "lock",
   "pick",
   "expressions",
+  "memes",
   "videos",
   "articles",
   "rules",
@@ -53,10 +54,12 @@ export const ADMIN_GROUP = "role:admin";
 /** Switched off in the admin panel: nobody has it, admins included. */
 export const OFF_GROUP = "role:nobody";
 
+const TRIED_OUT: ReadonlySet<GroupedFeatureId> = new Set(["lesson", "memes", "mistakes", "path", "rules"]);
+
 /** Where a feature starts until the admin panel moves it: everybody, but for what is still being tried out. */
 export function defaultGroup(id: GroupedFeatureId): string {
   if (id === "talk") return ADMIN_GROUP;
-  return id === "lesson" || id === "mistakes" || id === "path" || id === "rules" ? TESTER_GROUP : "free";
+  return TRIED_OUT.has(id) ? TESTER_GROUP : "free";
 }
 
 /** Everything the website asks about before it draws a button, a tile or a page. */

@@ -522,6 +522,7 @@ export type LearnPageName =
   | "rules"
   | "grammar"
   | "expressions"
+  | "memes"
   | "pick"
   | "videos"
   | "articles"

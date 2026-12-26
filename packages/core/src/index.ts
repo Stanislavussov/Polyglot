@@ -150,6 +150,7 @@ export type {
   AIGenerationDefaults,
   ConversationConfig,
   DictionaryConfig,
+  MemeTalkConfig,
   MentorConfig,
   NotificationDefaults,
   PhotoTranslateConfig,
@@ -409,6 +410,7 @@ export {
   type LessonChannel,
   lessonOrder,
 } from "./modules/lesson/lesson-rules.js";
+export * from "./modules/meme-talk/index.js";
 export {
   type CardMentorContext,
   composeCardMentorTurn,

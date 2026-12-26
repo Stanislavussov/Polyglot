@@ -12,6 +12,7 @@ export const PRACTICE_MODES = [
   "kids",
   "pick",
   "expressions",
+  "memes",
   "videos",
   "articles",
   "talk",

@@ -16,7 +16,7 @@ type PlanRow = Awaited<ReturnType<typeof rateLimitPlanRepository.findAll>>[numbe
 type State = Omit<CatalogState, "plans"> & { plans: (PlanRow & { features: readonly string[] })[] };
 
 async function loadState(): Promise<State> {
-  const [plans, groups, switches, extension, photo, photoTranslate, explain, conversation] = await Promise.all([
+  const [plans, groups, switches, extension, photo, photoTranslate, explain, memes, conversation] = await Promise.all([
     rateLimitPlanRepository.findAll(),
     // As stored: the settings adapter answers with the switched-off ones closed, and that must not be written back.
     systemSettingsRepository.get<FeatureGroups>("feature_groups"),
@@ -25,6 +25,7 @@ async function loadState(): Promise<State> {
     settingsAdapter.getPhotoWordsConfig(),
     settingsAdapter.getPhotoTranslateConfig(),
     settingsAdapter.getWordExplainConfig(),
+    settingsAdapter.getMemeTalkConfig(),
     settingsAdapter.getConversationConfig(),
   ]);
   const withFeatures = await Promise.all(
@@ -37,7 +38,7 @@ async function loadState(): Promise<State> {
     plans: withFeatures,
     groups: groups ?? {},
     switches: { ...DEFAULT_FEATURE_SWITCHES, ...switches },
-    configs: { extension, photo, photoTranslate, explain, conversation },
+    configs: { extension, photo, photoTranslate, explain, memes, conversation },
   };
 }
 
@@ -46,6 +47,7 @@ const SETTING: Record<keyof CatalogConfigs, { key: string; tables: readonly stri
   photo: { key: "photo_words", tables: ["dailyByPlan"] },
   photoTranslate: { key: "photo_translate", tables: ["dailyByPlan"] },
   explain: { key: "word_explain", tables: ["dailyByPlan"] },
+  memes: { key: "meme_talk", tables: ["dailyByPlan"] },
   conversation: { key: "conversation", tables: ["minutesPerMonth", "lessonsPerMonth"] },
 };
 

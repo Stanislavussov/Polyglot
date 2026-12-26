@@ -27,6 +27,7 @@ import { learnPracticeRoutes } from "./routes/learn-practice.js";
 import { lessonRoutes } from "./routes/lesson.js";
 import { loaderRoutes } from "./routes/loader.js";
 import { meRoutes } from "./routes/me.js";
+import { memeRoutes } from "./routes/memes.js";
 import { mentorChatRoutes } from "./routes/mentor-chat.js";
 import { mistakeRoutes } from "./routes/mistakes.js";
 import { onboardingRoutes } from "./routes/onboarding.js";
@@ -145,6 +146,7 @@ export async function buildWebApiApp(
   practiceRoutes(app, services);
   wordOfDayRoutes(app, services);
   explainRoutes(app, services);
+  memeRoutes(app, services);
   cardAudioRoutes(app, services);
   cardExploreRoutes(app, services);
   entryExploreRoutes(app, services);

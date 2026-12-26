@@ -172,7 +172,7 @@ module.exports = {
         path: "^packages/core/src/modules/([^/]+)/",
         // Modules with an explicit allow rule below are exempt from the default.
         pathNot:
-          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|word-of-day|starter-words|game-phrases|promo|photo-words|photo-translate|word-explain|product-features|placement|learning-path|grammar-track)/",
+          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|word-of-day|starter-words|game-phrases|promo|photo-words|photo-translate|word-explain|meme-talk|product-features|placement|learning-path|grammar-track)/",
       },
       to: {
         path: "^packages/core/src/modules/",
@@ -208,6 +208,13 @@ module.exports = {
       severity: "error",
       from: { path: "^packages/core/src/modules/entitlements/paid-features\\.ts$" },
       to: { path: "." },
+    },
+    {
+      name: "meme-talk-set-browser-safe",
+      comment: "@polyglot/core/memes and /meme-talk (types.ts) ship to the browser: beside types they import nothing.",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/meme-talk/(types|memes)\\.ts$" },
+      to: { pathNot: "^packages/core/src/modules/meme-talk/types\\.ts$" },
     },
     {
       name: "word-explain-types-browser-safe",
@@ -428,6 +435,16 @@ module.exports = {
       to: {
         path: "^packages/core/src/modules/",
         pathNot: "^packages/core/src/modules/(photo-translate|entitlements|i18n|rate-limit)/",
+      },
+    },
+    {
+      name: "core-meme-talk-allowlist",
+      severity: "error",
+      comment: "meme-talk needs language names for its prompt (i18n) and the daily allowance (entitlements).",
+      from: { path: "^packages/core/src/modules/meme-talk/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(meme-talk|entitlements|i18n)/",
       },
     },
     {

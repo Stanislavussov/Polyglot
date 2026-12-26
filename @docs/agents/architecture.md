@@ -252,7 +252,16 @@ Behavioral invariants, not API surface — read source for signatures.
   `pnpm --filter @polyglot/web slope:audio`). All but the pairs is in `apps/web/src/lib/slope`: `ride.ts` holds the rules and is tested by
   riding whole slopes, `painter.ts` draws them in a plain 2D canvas, `game.ts` joins the two. When a pair comes back is kept on
   the device, on the schedule of kids mode (`lib/kids-memory.ts`). It reports only `started`, `finished` and `saved`.
-- The phrases of both live in `packages/core/src/modules/game-phrases`, because both sides read them: the browser plays them
+- `packages/core/src/modules/meme-talk` ("English in memes", an activity, for testers until it is opened in the admin panel): the learner
+  looks at a real meme and describes it in English; `describeMeme` answers with a comment, fixes, a native speaker's version and words to
+  save, never a mark (owner, 2026-12-26). `memes.ts` says in our own words what each picture shows and why it is funny, and the judge compares
+  with that: no model looks at the picture. The pictures are `apps/web/public/memes/<id>.webp`, kept on our own server. **Only a picture
+  whose licence allows it** (public domain, CC0, CC BY, CC BY-SA) may be added, with its author, licence and source, which `MemePicture`
+  shows beside it: most famous templates are somebody's photo or film still and are not free (owner, 2026-12-26). The allowance is its own
+  (`meme_talk` setting, zero credits). Which memes were seen is kept on the device (`lib/memes.ts`); those marked `famous` come first.
+- What is still being tried out is not shown until the server says who may open it; whoever had it on the last visit sees it at once
+  (`apps/web/src/lib/tried-out.ts`), or its tile would push the page down on every visit.
+- The phrases of the run and the slope live in `packages/core/src/modules/game-phrases`, because both sides read them: the browser plays them
   (`@polyglot/core/run-phrases`, `/slope-pairs` and their `.json`), the server saves one by its id (`saveGamePhrase`), so nobody
   saves free text through a game. After a game `savedGamePhrases` says which ones the dictionary already has.
 

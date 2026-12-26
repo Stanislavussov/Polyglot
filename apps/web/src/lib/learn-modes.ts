@@ -4,6 +4,7 @@ import {
   Baby,
   BookOpenText,
   Candy,
+  Laugh,
   ListChecks,
   MessageSquareQuote,
   MessagesSquare,
@@ -81,6 +82,8 @@ export const ACTIVITY_GROUPS: readonly ActivityGroup[] = [
       { page: "grammar", href: "/learn/grammar/", icon: SpellCheck2, hue: "blue" },
       { page: "mentor", href: "/learn/mentor/", icon: MessagesSquare, hue: "violet" },
       { page: "mistakes", href: "/learn/mistakes/", icon: ListChecks, hue: "yellow" },
+      // Last of its group: who learns English is known only once the settings are loaded, and nothing in sight may jump.
+      { page: "memes", href: "/learn/memes/", icon: Laugh, hue: "green", needs: "english" },
     ],
   },
   // Last: most learners have no small child beside them.

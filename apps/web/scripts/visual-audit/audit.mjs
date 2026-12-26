@@ -70,6 +70,7 @@ export const PAGES = {
   rulesLesson: "/learn/rules/?lesson=en.verb.past-background/1",
   grammar: "/learn/grammar/",
   expressions: "/learn/expressions/",
+  memes: "/learn/memes/",
   pick: "/learn/pick/",
   videos: "/learn/videos/",
   articles: "/learn/articles/",
@@ -788,6 +789,35 @@ async function rulesWalk(page, shot) {
   await backLink(page, "/dictionary/?sort=alpha").click();
   await page.waitForURL("**/dictionary/?sort=alpha");
   return states;
+}
+
+/** A round of memes: one in the wrong language, then described and a word saved, one skipped, one described, the end. */
+async function memesWalk(page, shot) {
+  const check = stageChecker(page, shot);
+  const box = page.locator("#meme-input");
+  const next = page.locator("article.card .page-action .btn-primary");
+  const tell = async (text) => {
+    await box.fill(text);
+    await box.press("Enter");
+  };
+  await page.waitForFunction(() => document.querySelector("figure img")?.naturalWidth > 0);
+  await tell("Кот хочет есть");
+  await page.locator("article.card [role=status]").last().waitFor();
+  await check("otherLanguage");
+  if ((await box.inputValue()) === "") throw new Error("a text that was not judged left the box");
+  await tell("The animal look funny because it is very sad.");
+  await next.waitFor();
+  if (!(await next.evaluate((button) => button === document.activeElement))) throw new Error("focus did not move to Next");
+  await page.locator("[role=status] li button").first().click();
+  await check("answered");
+  await next.click();
+  await page.locator("article.card .btn-secondary:has(.lucide-skip-forward)").click();
+  await check("third");
+  await tell("It is a funny picture.");
+  await next.click();
+  await page.locator("section .card ul li").first().waitFor();
+  await check("end");
+  return check.stages;
 }
 
 /** A whole lesson: each kind of exercise asked and answered, a miss that comes back, one's own phrase, the end. */
@@ -1673,6 +1703,7 @@ async function audit() {
           pathStage: pathStageWalk,
           rules: rulesWalk,
           rulesLesson: lessonWalk,
+          memes: memesWalk,
           steps: stepsWalk,
           settings: levelsWalk,
           welcome: welcomeWalk,

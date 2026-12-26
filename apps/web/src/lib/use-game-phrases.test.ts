@@ -3,7 +3,8 @@
  *
  * 1. A phrase the dictionary already has is marked saved; without that answer every phrase still offers Save.
  * 2. A second press while the first is on its way saves once.
- * 3. A failed save is told at its phrase and can be tried again; other phrases stay as they were.
+ * 3. It shows as saved at the press; the server's answer is not waited for.
+ * 4. A failed save is taken back, told at its phrase and can be tried again; other phrases stay as they were.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -42,7 +43,9 @@ describe("the phrases of a finished game", () => {
   it("tells a failure at its phrase and takes another try", async () => {
     const words = useGamePhrases("run");
     server.saveGamePhrase.mockRejectedValueOnce(new Error("offline"));
-    await words.save("a");
+    const refused = words.save("a");
+    expect(words.saved.value.has("a")).toBe(true);
+    await refused;
     expect(words.failed.value).toBe("a");
     expect(words.saved.value.has("a")).toBe(false);
     await words.save("a");

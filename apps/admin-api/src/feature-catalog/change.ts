@@ -62,6 +62,7 @@ const WRITE: Record<LimitId, (state: CatalogState, numbers: Numbers) => CatalogS
   photo: inConfig("photo", "dailyByPlan"),
   photoTranslate: inConfig("photoTranslate", "dailyByPlan"),
   explain: inConfig("explain", "dailyByPlan"),
+  memes: inConfig("memes", "dailyByPlan"),
   talk: inConfig("conversation", "minutesPerMonth"),
   lessons: inConfig("conversation", "lessonsPerMonth"),
 };
