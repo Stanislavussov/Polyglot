@@ -3,7 +3,7 @@
 **Decision:** The way in is one: how to study, where the learner is now, the level found with the goal and the pace, the
 plan for today. The same screens run on the page and from "First steps", where the level test and the choice are now one
 step. Each screen shows the same picture of a ridge with the levels on it, and has one main button. On the plan today comes
-first; the links to study modes left the steps, and the practice of a step takes turns by the day. Words are fixed: level,
+first; the links to study modes left the steps, and the practice of a step is its scene ([ascent-plan-corrects-itself](2026-12-26-ascent-plan-corrects-itself.md)). Words are fixed: level,
 goal, step, plan.
 
 **Why:** The owner (2026-12-26) found the design weak and asked to think through the whole wizard, its integrity and its

@@ -115,6 +115,7 @@ describe("resolveEntitlements", () => {
     it("gives everybody every game and activity but what is still being tried out", () => {
       const open = GROUPED_FEATURE_IDS.filter((id) => has(id, "free", {}));
       expect(GROUPED_FEATURE_IDS.filter((id) => !open.includes(id))).toEqual([
+        "radio",
         "memes",
         "rules",
         "lesson",

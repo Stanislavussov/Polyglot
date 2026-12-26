@@ -36,7 +36,7 @@ retention is the control bounding it — check it before widening what is logged
 | Update | `update.received`, `.finished`, `.failed`, `.unhandled` |
 | Handlers | `handler.started` (debug), `.finished`, `.failed` |
 | Routing | `mode_router.routed`, `.rejected`, `.idle_fallback` |
-| Path | `path.scene` (`skill`, `lang`, `lines`, `done`: all three aims), `.scene_failed` (`skill`) |
+| Path | `path.scene` (`skill`, `lang`, `lines`, `done`: all three aims), `.scene_failed` (`skill`), `.advice` (`lang`, `focus`, `minutes`, `offered`: another pace or null), `.advice_failed` (`lang`) |
 | Mentor | `mentor.idle_prompt_shown` (`idleMs`), `.idle_prompt_choice` (`stay` \| `translate` \| `stale`) |
 | Report mail | `report_mail.failed` (`issueId`) |
 | Grammar check | `grammar_check.completed` (`language`, `issues`), `.unsupported_language` (`detectedLanguage`), `.failed`, `.reply_failed` |

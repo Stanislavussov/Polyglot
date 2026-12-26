@@ -142,13 +142,10 @@ describe("video vocabulary flow (integration)", () => {
 
     // Act — confirm; processing runs fire-and-forget, so wait on the DB state.
     await harness.dispatch(callbackQueryUpdate({ chatId: id, fromId: id, messageId, data }));
-    await vi.waitFor(
-      async () => {
-        const row = await videoVocabularyRepository.findProcessById(pending?.id ?? 0);
-        expect(row?.status).toBe("completed");
-      },
-      { timeout: 5000 },
-    );
+    await vi.waitFor(async () => {
+      const row = await videoVocabularyRepository.findProcessById(pending?.id ?? 0);
+      expect(row?.status).toBe("completed");
+    });
 
     // Assert — the triad: DB refined to the detected language, phrases saved, completion reply sent.
     const completed = await videoVocabularyRepository.findProcessById(pending?.id ?? 0);
@@ -183,13 +180,10 @@ describe("video vocabulary flow (integration)", () => {
     const { messageId, data } = confirmButton(harness);
     harness.reset();
     await harness.dispatch(callbackQueryUpdate({ chatId: id, fromId: id, messageId, data }));
-    await vi.waitFor(
-      async () => {
-        const row = await videoVocabularyRepository.findProcessByUserAndVideo(userId, videoId);
-        expect(row?.status).toBe("failed");
-      },
-      { timeout: 5000 },
-    );
+    await vi.waitFor(async () => {
+      const row = await videoVocabularyRepository.findProcessByUserAndVideo(userId, videoId);
+      expect(row?.status).toBe("failed");
+    });
 
     // Assert — one attempt (transcript errors never resolve), error recorded, user told.
     expect(transcriptMock).toHaveBeenCalledTimes(1);
@@ -234,13 +228,10 @@ describe("video vocabulary flow (integration)", () => {
     harness.reset();
     await harness.dispatch(callbackQueryUpdate({ chatId: id, fromId: id, messageId, data }));
     const processId = Number(data.split(":")[2]);
-    await vi.waitFor(
-      async () => {
-        const row = await videoVocabularyRepository.findProcessById(processId);
-        expect(row?.status).toBe("completed");
-      },
-      { timeout: 5000 },
-    );
+    await vi.waitFor(async () => {
+      const row = await videoVocabularyRepository.findProcessById(processId);
+      expect(row?.status).toBe("completed");
+    });
 
     // Act — browse the phrases and save the one that was extracted.
     const done = sentMessages(harness).at(-1);
@@ -264,13 +255,10 @@ describe("video vocabulary flow (integration)", () => {
     // read the languages that survived it.
     const english = getLang("en");
     if (!english) throw new Error("language cache is not loaded (en missing)");
-    await vi.waitFor(
-      async () => {
-        const entry = await vocabularyRepository.findByOriginalAndSource(userId, "nice phrase", english.id);
-        expect(entry?.translations.length).toBeGreaterThan(1);
-      },
-      { timeout: 5000 },
-    );
+    await vi.waitFor(async () => {
+      const entry = await vocabularyRepository.findByOriginalAndSource(userId, "nice phrase", english.id);
+      expect(entry?.translations.length).toBeGreaterThan(1);
+    });
 
     const entry = await vocabularyRepository.findByOriginalAndSource(userId, "nice phrase", english.id);
     const byId = new Map(["ru", "cs", "en"].map((code) => [getLang(code)?.id, code]));

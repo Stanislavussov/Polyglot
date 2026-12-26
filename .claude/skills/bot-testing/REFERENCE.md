@@ -107,6 +107,10 @@ afterEach(() => vi.useRealTimers());
 
 Do **not** call `vi.useFakeTimers()` without `shouldAdvanceTime` in the integration lane — faking every timer stalls the Postgres driver's internal waits and the test hangs to the 30s timeout.
 
+Wait for background work with `vi.waitFor(check)` and no timeout of your own: `test/patient-wait.ts` gives it ten seconds. Never count attempts or assert that something took less than N real milliseconds — a busy machine or a remote database breaks both. In the unit lane, move time with `vi.advanceTimersByTimeAsync`.
+
+Leave no promise unanswered in a module that keeps a queue: its state outlives the test, and the next test in the file fails instead (`--sequence.shuffle.tests` shows it).
+
 Do **not** stub global `Math.random` at module scope: `id-factory.ts` draws its per-process bucket at import time, and a seeded global would make ids collide across workers. Stub randomness inside the test that needs it, then restore.
 
 ## Unit lane

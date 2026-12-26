@@ -58,9 +58,11 @@
           <SuggestedWord v-for="word in scene.words.value" :key="word.text" v-bind="suggested(word.text)" @save="saveWord(word.text)">{{ word.meaning }}</SuggestedWord>
         </ul>
       </template>
-      <div class="page-action mt-5 flex flex-wrap gap-3">
-        <a v-if="next" :href="skillHref(lang, next.id)" class="btn-primary" @click="emit('open', $event, next.id)">{{ t("web.path.scene.next") }}</a>
-        <a v-else href="/path/" class="btn-primary" @click="emit('open', $event, null)">{{ t("web.learn.hub.path.title") }}</a>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <div class="page-action">
+          <a v-if="next" :href="skillHref(lang, next.id)" class="btn-primary" @click="emit('open', $event, next.id)">{{ t("web.path.scene.next") }}</a>
+          <a v-else href="/path/" class="btn-primary" @click="emit('open', $event, null)">{{ t("web.learn.hub.path.title") }}</a>
+        </div>
         <button type="button" class="btn-secondary" @click="press(start)">{{ t("web.path.scene.again") }}</button>
       </div>
       <MentorNotice class="mt-4" :limit="scene.limit.value" :error-text="scene.errorText.value" />

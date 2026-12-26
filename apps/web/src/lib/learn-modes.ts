@@ -13,6 +13,7 @@ import {
   Newspaper,
   Presentation,
   Rabbit,
+  RadioReceiver,
   Speech,
   SpellCheck2,
   Vault,
@@ -23,7 +24,7 @@ import type { Component } from "vue";
 import type { Hue } from "./hues";
 import type { LearnPageName } from "./types";
 
-export type GamePage = "snake" | "feed" | "explain" | "run" | "slope" | "lock";
+export type GamePage = "snake" | "feed" | "explain" | "run" | "slope" | "lock" | "radio";
 
 export type ActivityPage = Exclude<LearnPageName, "learn" | "games" | GamePage>;
 
@@ -60,6 +61,8 @@ export const GAMES: readonly LearnMode[] = [
   { page: "slope", href: "/learn/slope/", icon: MountainSnow, hue: "violet", needs: "english" },
   // A safe, not a lock: a lock beside a name reads as "paid".
   { page: "lock", href: "/learn/lock/", icon: Vault, hue: "violet" },
+  // Last while it is being tried out: nothing before it may move when it appears.
+  { page: "radio", href: "/learn/radio/", icon: RadioReceiver, hue: "red", needs: "english" },
 ];
 
 // Ways to collect words, then ways to train them. Flashcards are not here: Review has its own place in the menu.

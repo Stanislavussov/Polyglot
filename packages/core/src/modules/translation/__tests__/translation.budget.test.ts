@@ -11,7 +11,7 @@
  * it did before budgets existed.
  */
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Logger } from "../../../logger.js";
 import { setLogger } from "../../../logger.js";
 import { MIN_JUDGE_BUDGET_MS, RESERVED_JUDGE_MS } from "../budget.js";
@@ -19,6 +19,10 @@ import { translate } from "../translation.service.js";
 import type { TranslateInput, TranslationPhase, TranslationResult } from "../types.js";
 
 const mockLogger: Logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() };
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -84,7 +88,7 @@ function createMock(options: {
   repaired?: TranslationResult;
   judge?: () => Promise<unknown>;
   onCall?: (prompt: string) => void;
-  /** Real wall-clock delay a targeted-repair round takes before it answers. */
+  /** Delay on the timers that a targeted-repair round takes before it answers. */
   repairDelayMs?: number;
 }) {
   const { translations, ...metadata } = options.result;
@@ -146,7 +150,10 @@ describe("Task 2.5a — judge time box", () => {
       judge: () => new Promise(() => {}),
     });
 
-    const decision = await translate({ ...highRiskInput, deadlineAt: Date.now() + MIN_JUDGE_BUDGET_MS + 200 }, mock);
+    vi.useFakeTimers();
+    const deciding = translate({ ...highRiskInput, deadlineAt: Date.now() + MIN_JUDGE_BUDGET_MS + 200 }, mock);
+    await vi.advanceTimersByTimeAsync(MIN_JUDGE_BUDGET_MS + 200);
+    const decision = await deciding;
 
     // The pipeline resolved, and the OUTPUT is the pre-judge, already-validated result.
     expect("output" in decision && decision.output.translations.cs.text).toBe("zlom vaz");
@@ -161,7 +168,10 @@ describe("Task 2.5a — judge time box", () => {
       judge: () => new Promise(() => {}),
     });
 
-    const decision = await translate({ ...highRiskInput, deadlineAt: Date.now() + MIN_JUDGE_BUDGET_MS + 200 }, mock);
+    vi.useFakeTimers();
+    const deciding = translate({ ...highRiskInput, deadlineAt: Date.now() + MIN_JUDGE_BUDGET_MS + 200 }, mock);
+    await vi.advanceTimersByTimeAsync(MIN_JUDGE_BUDGET_MS + 200);
+    const decision = await deciding;
 
     expect(decision.status).toBe("needs_review");
     if (decision.status !== "needs_review") throw new Error("expected needs_review");
@@ -273,10 +283,10 @@ describe("Task 2.5b — adaptive repair budget", () => {
     // is strictly weaker: a repair admitted with a hair over the reservation can
     // then run for the AI adapter's full per-request timeout and eat the whole
     // reservation. This drives that exact case.
-    // A genuine time-box race, so this one runs on the real clock: `runWithTimeBox`
-    // arms a real `setTimeout`, and an `advance()`-driven clock cannot express
-    // "this call is still running" — it jumps the moment a call starts, whether
-    // or not anyone is waiting for it.
+    // Fake timers, not the injected clock: `runWithTimeBox` arms a `setTimeout`, and an
+    // `advance()`-driven clock cannot express "this call is still running" — it jumps the
+    // moment a call starts, whether or not anyone is waiting for it.
+    vi.useFakeTimers();
     const SPENDABLE_WINDOW_MS = 500;
     const REPAIR_HANG_MS = 2_500; // 5x the window it is allowed to spend
     // Repair is admitted with 500ms beyond the reservation, so the start-gate
@@ -290,7 +300,9 @@ describe("Task 2.5b — adaptive repair budget", () => {
     });
 
     const startedAt = Date.now();
-    await translate({ ...highRiskInput, deadlineAt }, mock);
+    const translating = translate({ ...highRiskInput, deadlineAt }, mock);
+    await vi.advanceTimersByTimeAsync(SPENDABLE_WINDOW_MS);
+    await translating;
     const elapsedMs = Date.now() - startedAt;
 
     // The repair round did start — this is an overrun, not a skipped round.
@@ -298,8 +310,7 @@ describe("Task 2.5b — adaptive repair budget", () => {
     // …and it was abandoned at its bound rather than awaited to completion.
     expect(elapsedMs).toBeLessThan(REPAIR_HANG_MS);
     // The reservation survived: the judge's window is still there for it to use.
-    // The 1s slack absorbs real-timer jitter.
-    expect(deadlineAt - Date.now()).toBeGreaterThan(RESERVED_JUDGE_MS - 1_000);
+    expect(deadlineAt - Date.now()).toBeGreaterThanOrEqual(RESERVED_JUDGE_MS);
   });
 
   it("never starts a repair round that would eat into the judge reservation", async () => {

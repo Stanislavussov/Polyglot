@@ -3,7 +3,7 @@
   <dl v-if="figures" class="card grid gap-x-6 gap-y-3 sm:grid-cols-3">
     <div v-for="figure in figures" :key="figure.label" class="flex min-w-0 items-baseline justify-between gap-4 sm:flex-col-reverse sm:justify-end sm:gap-1">
       <dt class="min-w-0 text-base text-ink-muted">{{ figure.label }}</dt>
-      <dd class="text-2xl font-bold tracking-tight">{{ figure.value }}</dd>
+      <dd class="text-2xl font-bold tracking-tight whitespace-nowrap">{{ figure.value }}</dd>
     </div>
   </dl>
   <div v-else-if="!progressFailed && !off" class="card" role="status" :aria-label="t('web.common.loading')"><div class="skeleton h-28 rounded-xl sm:h-16" /></div>

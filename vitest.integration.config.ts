@@ -32,7 +32,7 @@ export default defineConfig({
   test: {
     globals: true,
     include: ["**/*.integration.test.ts"],
-    setupFiles: ["./test/integration/setup.ts"],
+    setupFiles: ["./test/integration/setup.ts", "./test/patient-wait.ts"],
     testTimeout: 30000,
     exclude: [...configDefaults.exclude, "**/.claude/**", "**/dist/**"],
     maxWorkers: 2,

@@ -31,18 +31,7 @@
       </button>
     </div>
 
-    <template v-else-if="exercise.kind === 'order'">
-      <!-- The line holds room for the whole sentence from the start: nothing under it moves while it fills. -->
-      <div class="relative rounded-2xl border border-control-line p-3" role="group" :aria-label="t('web.rules.answer')">
-        <div class="invisible flex flex-wrap gap-2" aria-hidden="true"><span v-for="tile in tiles" :key="tile.index" class="filter-chip !text-base">{{ tile.text }}</span></div>
-        <div class="absolute inset-3 flex flex-wrap content-start gap-2" :lang="lang">
-          <button v-for="tile in placed" :key="tile.index" type="button" class="filter-chip !text-base" :disabled="Boolean(verdict)" @click="takeBack(tile)">{{ tile.text }}</button>
-        </div>
-      </div>
-      <div class="flex flex-wrap gap-2" role="group" :aria-labelledby="taskId" :lang="lang">
-        <button v-for="tile in tiles" :key="tile.index" type="button" class="filter-chip !text-base" :disabled="Boolean(verdict) || placed.includes(tile)" @click="placed.push(tile)">{{ tile.text }}</button>
-      </div>
-    </template>
+    <SentenceTiles v-else-if="exercise.kind === 'order'" v-model="placed" :tiles="tiles" :lang="lang" :disabled="Boolean(verdict)" :task-id="taskId" />
 
     <div v-else-if="exercise.kind === 'sort'" class="space-y-5">
       <fieldset v-for="{ item, index } in piles" :key="index" :disabled="Boolean(verdict)">
@@ -107,6 +96,7 @@ import { Check, Lightbulb } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref, useId } from "vue";
 import { t, lang as uiLang } from "../lib/i18n";
 import type { ExerciseWords } from "../lib/rules-api";
+import SentenceTiles, { type SentenceTile } from "./SentenceTiles.vue";
 
 const props = defineProps<{
   /** Without a hash it is a question to a text: nothing to complain about by its version. */
@@ -120,11 +110,6 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ answered: [answer: string]; claimed: []; next: [] }>();
 
-interface Tile {
-  text: string;
-  index: number;
-}
-
 const taskId = useId();
 const feedbackId = useId();
 const heading = ref<HTMLElement | null>(null);
@@ -134,10 +119,10 @@ const nextButton = ref<HTMLElement | null>(null);
 const { exercise } = props;
 const seed = exercise.id;
 const options = exercise.kind === "choose" ? mixed([exercise.answer, ...exercise.wrong], seed) : [];
-const tiles: Tile[] = exercise.kind === "order" ? mixed(exercise.tiles.map((text, index) => ({ text, index })), seed) : [];
+const tiles: SentenceTile[] = exercise.kind === "order" ? mixed(exercise.tiles.map((text, index) => ({ text, index })), seed) : [];
 const piles = exercise.kind === "sort" ? mixed(exercise.items.map((item, index) => ({ item, index })), seed) : [];
 
-const placed = ref<Tile[]>([]);
+const placed = ref<readonly SentenceTile[]>([]);
 const sorted = ref<(number | undefined)[]>([]);
 const marked = exercise.kind === "fix" ? (/\[([^\]]+)\]/.exec(exercise.prompt)?.[1] ?? "") : "";
 const typed = ref(marked);
@@ -196,9 +181,6 @@ async function settle(answer: string): Promise<void> {
 const choose = (option: string): Promise<void> => settle(option);
 function check(): void {
   if (ready.value) void settle(answerNow());
-}
-function takeBack(tile: Tile): void {
-  placed.value = placed.value.filter((other) => other !== tile);
 }
 function goOn(): void {
   if (!tooSoon()) emit("next");

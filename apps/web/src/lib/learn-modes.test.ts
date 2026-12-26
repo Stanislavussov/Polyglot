@@ -47,10 +47,18 @@ describe("learning modes", () => {
   });
 });
 
-describe("the phrase run and the slope", () => {
+describe("the games in English", () => {
   it("are among the games for whoever learns English, and are not offered to anybody else", () => {
     expect(pages(games(NONE))).toEqual(["snake", "feed", "explain", "lock"]);
-    expect(pages(games({ ...NONE, english: true }))).toEqual(["run", "snake", "feed", "explain", "slope", "lock"]);
+    expect(pages(games({ ...NONE, english: true }))).toEqual([
+      "run",
+      "snake",
+      "feed",
+      "explain",
+      "slope",
+      "lock",
+      "radio",
+    ]);
   });
 });
 

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   ConversationRepository,
   ConversationSession,
@@ -183,6 +183,9 @@ const audio = { audio: new Uint8Array([1]), durationSec: 2.2, merge: false, fina
 
 beforeEach(() => {
   forgetRefusedHints();
+});
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe("takeLearnerTurn", () => {
@@ -419,20 +422,19 @@ describe("takeLearnerTurn", () => {
   });
 
   it("does not hold the voice back for a slow mistake check", async () => {
+    vi.useFakeTimers();
     const t = setup({ issues: [{ fragment: "I go", correction: "I went" }] });
     const original = t.ai.generateObject;
     t.ai.generateObject = vi.fn(async (...args: Parameters<typeof original>) => {
       if (args[0].includes("Find their real mistakes")) await new Promise((resolve) => setTimeout(resolve, 700));
       return original(...args);
     }) as ConversationDeps["ai"]["generateObject"];
-    const startedAt = Date.now();
-    let saidAfterMs = 0;
-    await takeLearnerTurn(t.deps, t.ctx, { ...audio, final: true }, (event) => {
-      if (event.type === "say" && saidAfterMs === 0) saidAfterMs = Date.now() - startedAt;
-      t.emit(event);
-    });
+    const turn = takeLearnerTurn(t.deps, t.ctx, { ...audio, final: true }, t.emit);
+    await vi.advanceTimersByTimeAsync(600);
+    expect(t.events.map((e) => e.type)).toEqual(["heard", "say", "say", "done"]);
 
-    expect(saidAfterMs).toBeLessThan(600);
+    await vi.advanceTimersByTimeAsync(100);
+    await turn;
     expect(t.events.map((e) => e.type)).toEqual(["heard", "say", "say", "done", "mistakes"]);
   });
 
