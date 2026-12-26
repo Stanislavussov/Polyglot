@@ -14,6 +14,7 @@ import {
   logEvent,
   PLACEMENT_BEGINNER,
   PLACEMENT_SKIP,
+  placementLean,
   placementOf,
   placementOpensAt,
   placementOptions,
@@ -81,7 +82,11 @@ async function languageScreen(ctx: BotContext, code: string, lang: SupportedLang
   const until = placementOpensAt(test, ctx.user, new Date());
   addPlanButton(ctx, keyboard, lang);
   if (!until) keyboard.text(t("web.path.level.again", lang), `lvt:${code}:`);
-  const lines = [head, summaryText(placementSummary(last, lang)), ...(until ? [esc(waitText(until, lang))] : [])];
+  const lines = [
+    head,
+    summaryText(placementSummary(last, lang, placementLean(last))),
+    ...(until ? [esc(waitText(until, lang))] : []),
+  ];
   return { text: lines.join("\n\n"), keyboard };
 }
 
@@ -100,7 +105,7 @@ async function stepScreen(ctx: BotContext, code: string, answers: string, lang: 
     logEvent("placement.finished", { channel: "bot", lang: code, from: step.range.from, to: step.range.to });
     addPlanButton(ctx, keyboard, lang);
     const scope = answers === PLACEMENT_BEGINNER ? "" : `\n\n<i>${esc(t("web.path.level.scope", lang))}</i>`;
-    return { text: summaryText(placementSummary(step.range, lang)) + scope, keyboard };
+    return { text: summaryText(placementSummary(step.range, lang, step.lean)) + scope, keyboard };
   }
   const [question] = step.questions;
   if (!question) return null;

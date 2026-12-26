@@ -39,6 +39,18 @@ afterEach(async () => {
   for (const { ref, hash } of putBack.splice(0)) await mark(ref, hash, "shown");
 });
 
+describe("the level found", () => {
+  it("is offered until it is known, then says when a topic is above it", async () => {
+    const { call } = await setUp();
+    expect((await call("GET", "/api/rules")).body).toMatchObject({ offersLevelTest: true, next: { harder: false } });
+    expect(await call("POST", "/api/path/level", { lang: "en", answers: "xxxxxxxxxxxx" })).toMatchObject({
+      body: { status: "done" },
+    });
+    // Every topic written so far is for B2.
+    expect((await call("GET", "/api/rules")).body).toMatchObject({ offersLevelTest: false, next: { harder: true } });
+  });
+});
+
 describe("grammar lessons", () => {
   it("are in the database as they are in the files", async () => {
     const lock = JSON.parse(

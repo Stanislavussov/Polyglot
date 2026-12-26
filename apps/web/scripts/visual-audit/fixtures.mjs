@@ -30,7 +30,8 @@ function grammarFixtures(long, ui) {
   return {
     "GET /rules": {
       languages: long ? ["en", "de"] : ["en"], lang: "en",
-      next: { lessonId: `${topic.id}/1`, title: text.title, about: text.about, part: long ? 1 : 0, mix: false },
+      next: { lessonId: `${topic.id}/1`, title: text.title, about: text.about, part: long ? 1 : 0, mix: false, harder: long },
+      offersLevelTest: true,
       returns: others.slice(0, 2).map((item) => ({ topicId: item.topic.id, title: item.text.title })),
       topics: others.map((item, index) => ({ id: item.topic.id, title: item.text.title, form: item.topic.form, about: item.text.about, group: item.topic.group, level: "B2", progress: ["begun", "sure", "new"][index] })),
     },

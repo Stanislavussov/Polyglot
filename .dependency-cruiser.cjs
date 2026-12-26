@@ -626,12 +626,12 @@ module.exports = {
     {
       name: "core-grammar-track-allowlist",
       comment:
-        "grammar-track lives without the Path, so it never imports learning-path: it asks exercises, and credits a day of study (momentum)",
+        "grammar-track lives without the Path, so it never imports learning-path: it asks exercises, credits a day of study (momentum) and picks topics by the level found (placement)",
       severity: "error",
       from: { path: "^packages/core/src/modules/grammar-track/" },
       to: {
         path: "^packages/core/src/modules/",
-        pathNot: "^packages/core/src/modules/(grammar-track|exercises|momentum)/",
+        pathNot: "^packages/core/src/modules/(grammar-track|exercises|momentum|placement)/",
       },
     },
     {

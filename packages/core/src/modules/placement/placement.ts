@@ -38,6 +38,33 @@ export function placementRange(blocks: readonly PlacementBlock[]): PlacementRang
   return rangeAbove(PLACEMENT_LEVELS[Math.max(-1, ...passed)] ?? null);
 }
 
+/** Which side of the language is ahead. */
+export type PlacementLean = "words" | "grammar" | "even";
+
+/** In every level of the test; the other four ask for words and how they go together. */
+const GRAMMAR_QUESTIONS = 2;
+const LEVEL_QUESTIONS = 6;
+/** With so few questions a smaller difference is chance. */
+const CLEAR_DIFFERENCE = 0.3;
+
+/** Null when no test stands behind the result: the level was only named. */
+export function placementLean({
+  answers,
+  missed,
+}: {
+  answers: string;
+  missed: readonly string[];
+}): PlacementLean | null {
+  if (!answers || !ANSWERS.test(answers)) return null;
+  const levels = answers.length / LEVEL_QUESTIONS;
+  const grammar = missed.filter((id) => /-g\d+$/.test(id)).length;
+  const ahead =
+    grammar / (levels * GRAMMAR_QUESTIONS) -
+    (missed.length - grammar) / (levels * (LEVEL_QUESTIONS - GRAMMAR_QUESTIONS));
+  if (Math.abs(ahead) < CLEAR_DIFFERENCE) return "even";
+  return ahead > 0 ? "words" : "grammar";
+}
+
 /** The answer of a learner who does not know: wrong, and no guess. */
 export const PLACEMENT_SKIP = "x";
 const ANSWERS = /^[012x]*$/;

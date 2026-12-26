@@ -662,7 +662,7 @@ more visible than one quiet button). It opens the list in a sheet; the list neve
 The steps are what we do not know yet, not a tour (owner, 2026-12-25): the skipped setup, how to study (only for whom
 `path` is open), the reminders with the time zone (`NotificationSheet`, for a learner with Telegram), a set of words, the
 monster. How to study is one step that runs from the choice to the plan: studying freely ticks it at once, the Ascent
-with the level found. Without the Path nothing asks for the level test and the menu has Progress, where the way back to the Path stands; the plan itself has
+with the level found. Without the Path only "Grammar" offers the level test (below) and the menu has Progress, where the way back to the Path stands; the plan itself has
 "Study another way" under its goal and pace, which opens the same choice again.
 
 Every step opens over the page the learner is on, in a sheet (`FirstStepSheet`), so closing it brings them back (owner,
@@ -684,6 +684,10 @@ question or the day, then one floating button.
   (`{ skill }` in the word picker), offered alone. It counts days of study, never days in a row: no streak, no flame,
   nothing to lose. Its picture is a near hill (`ShortPicture`, `lib/short-route.ts`): a stone a day, a hut on top. The heading says "Day 3 of 7";
   goal and arrival date are not asked. At its end (`PathShortOver`) stand the steps practised by name, and one button to the Ascent.
+- **The level is found, not guessed** (owner, 2026-12-26: "questions by the level, not too easy and not too hard; test grammar and words").
+  The result says in words whether words or grammar are ahead (core `placementLean`), never a figure. "Grammar" (`RulesView`) offers the
+  test beside the next topic while the level is unknown, picks the topic nearest to the level (`nextLesson`), one level lower when the
+  words are ahead, and says so when only harder topics are written. In a scene the partner goes one step towards how the learner writes.
 - **Everyone has the short route, testers alone the Ascent** (owner, 2026-12-26): without it the page, the menu, the bar and the tab say
   "Short route" (`pathTitle`), the Ascent is named nowhere, and the main button at the end is another route. Until such a learner sets out,
   the menu says Progress and no bar stands over the site. A new text about the plan is read as both of them would: `ACCESS='{"path":"off"}'` in the audit.

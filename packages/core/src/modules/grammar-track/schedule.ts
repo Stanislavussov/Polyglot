@@ -1,5 +1,6 @@
 /** When a finished topic comes back, and which lesson is next. Pure: the site and the bot decide alike. */
 import type { GrammarTopicState, StudyProgress } from "../../ports/study-progress.repository.js";
+import { CEFR_LEVELS, type CefrLevel } from "../../shared/cefr.js";
 import type { Exercise } from "../exercises/types.js";
 import { type GrammarTopic, lessonId } from "./types.js";
 
@@ -60,18 +61,28 @@ export function lessonsInOrder(topics: readonly GrammarTopic[]): LessonRef[] {
     .sort((a, b) => a.place.localeCompare(b.place));
 }
 
+/** How many levels a topic stands above the learner's; below zero it is easier. */
+export const levelsAbove = (topic: CefrLevel, learner: CefrLevel): number =>
+  CEFR_LEVELS.indexOf(topic) - CEFR_LEVELS.indexOf(learner);
+
 /**
- * One lesson, always. First what was begun; then the order of the Path. The second lesson of a topic waits for another
+ * One lesson, always. First what was begun; then the topics nearest to the learner's level, the easier side first, when it
+ * is known; among them the order of the Path. The second lesson of a topic waits for another
  * day while there is anything else to do; a mix waits until its topics are done.
  */
 export function nextLesson(
   topics: readonly GrammarTopic[],
   progress: readonly Pick<StudyProgress, "lessonId" | "part" | "finishedDay">[],
   day: string,
+  level: CefrLevel | null = null,
 ): LessonRef | null {
   const state = new Map(progress.map((item) => [item.lessonId, item]));
   const isDone = (id: string) => Boolean(state.get(id)?.finishedDay);
-  const left = lessonsInOrder(topics).filter(({ id }) => !isDone(id));
+  const away = ({ topic }: LessonRef) => (level ? levelsAbove(topic.level, level) : 0);
+  // Sorting is stable: within a level the order of the Path stays.
+  const left = lessonsInOrder(topics)
+    .filter(({ id }) => !isDone(id))
+    .sort((a, b) => Math.abs(away(a)) - Math.abs(away(b)) || away(a) - away(b));
   const begun = left.find(({ id }) => (state.get(id)?.part ?? 0) > 0);
   if (begun) return begun;
   const known = new Map(topics.map((topic) => [topic.id, topic]));

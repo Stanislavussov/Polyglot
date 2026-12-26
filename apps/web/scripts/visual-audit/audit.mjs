@@ -1552,6 +1552,19 @@ async function rulesWalk(page, shot) {
   await page.waitForTimeout(300);
   await shot("all");
   const states = { all: { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) } };
+  // The level is not known: the test opens here, and what it found stands over the topic picked by it.
+  await page.locator("article.card .btn-secondary").click();
+  const skip = page.locator("article.card [role=group] .filter-reset");
+  for (let left = 24; left > 0 && !(await page.locator("article.card h2:focus").count() && !(await skip.count())); left--) {
+    await page.waitForTimeout(380);
+    if (await skip.count()) await skip.click();
+  }
+  await page.locator("article.card .btn-primary").waitFor();
+  await page.waitForTimeout(400);
+  if (!(await page.evaluate(() => document.activeElement?.matches("article.card h2")))) throw new Error("the level found is not where the focus is");
+  await shot("level-found");
+  states.levelFound = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
+  await page.locator("details summary").click();
   await page.locator("details a").first().click();
   await page.locator("table").waitFor();
   await page.goBack();

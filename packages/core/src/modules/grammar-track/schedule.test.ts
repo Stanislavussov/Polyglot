@@ -26,6 +26,7 @@ const topic = (id: string, places: string[], more: Partial<GrammarTopic> = {}) =
   ({
     id,
     kind: "topic",
+    level: places[0]?.slice(0, 2),
     related: [],
     lessons: places.map((place, index) => ({ n: index + 1, place, exercises: [] })),
     reserve: [],
@@ -65,6 +66,29 @@ describe("the next lesson", () => {
     expect(nextLesson([mix, perfect, past], [], DAY)?.topic.kind).toBe("topic");
     expect(next(done("en.verb.a/1"), done("en.verb.b/1"), done("en.verb.a/2"))).toBe("en.mix.c/1");
     expect(next(done("en.verb.a/1"), done("en.verb.b/1"), done("en.verb.a/2"), done("en.mix.c/1"))).toBeNull();
+  });
+});
+
+describe("the next lesson for a known level", () => {
+  const by = (...levels: ("A2" | "B1" | "B2" | "C1")[]) =>
+    levels.map((level) => topic(`en.${level}`, [`${level}.1.1/2`]));
+  const picked = (
+    written: GrammarTopic[],
+    level: "A1" | "B1" | "B2" | null,
+    ...progress: Parameters<typeof nextLesson>[1][number][]
+  ) => nextLesson(written, progress, DAY, level)?.topic.level;
+
+  it("is of that level, then of the nearest one, the easier first", () => {
+    const written = by("A2", "B1", "B2", "C1");
+    expect(picked(written, "B2")).toBe("B2");
+    expect(picked(written, "B2", done("en.B2/1"))).toBe("B1");
+    expect(picked(written, "B2", done("en.B2/1"), done("en.B1/1"))).toBe("C1");
+    expect(picked(written, null)).toBe("A2");
+    expect(picked(by("B2", "C1"), "A1")).toBe("B2");
+  });
+
+  it("goes on with what was begun, whatever its level", () => {
+    expect(picked(by("A2", "B2"), "B2", { lessonId: "en.A2/1", part: 1, finishedDay: null })).toBe("A2");
   });
 });
 

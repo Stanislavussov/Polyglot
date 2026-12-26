@@ -2,6 +2,7 @@
  * The grammar track (Task 102, 05): topics written beforehand, one next lesson, and topics that come back by themselves.
  * The site shows what comes from here and decides nothing itself.
  */
+import type { PlacementRepository } from "../../ports/placement.repository.js";
 import type { StudyContentRepository, StudyMark, StudyTopicRow } from "../../ports/study-content.repository.js";
 import type {
   GrammarTopicState,
@@ -13,11 +14,13 @@ import { grade } from "../exercises/grade.js";
 import type { Exercise } from "../exercises/types.js";
 import { creditEffort } from "../momentum/momentum.recording.js";
 import type { MomentumService } from "../momentum/momentum.service.js";
+import { grammarLevel, hasPlacementTest, placementOf } from "../placement/placement.service.js";
 import {
   afterReturn,
   dueTopics,
   firstReturn,
   LESSON_PARTS,
+  levelsAbove,
   nextLesson,
   returnQuestions,
   SURE_STEP,
@@ -91,7 +94,10 @@ export interface TrackTopic {
 }
 
 export interface TrackHome {
-  next: { lessonId: string; title: string; about: string; part: number; mix: boolean } | null;
+  /** `harder`: above the learner's level, with nothing nearer to it left. */
+  next: { lessonId: string; title: string; about: string; part: number; mix: boolean; harder: boolean } | null;
+  /** There is a test of the level, and nothing says yet where the learner stands. */
+  offersLevelTest: boolean;
   /** Topics to come back to today, the weak ones first. */
   returns: { topicId: string; title: string }[];
   topics: TrackTopic[];
@@ -111,12 +117,18 @@ function progressOf(
 const idsWhere = (progress: readonly StudyProgress[], test: (item: StudyProgress) => boolean) =>
   new Set(progress.filter(test).map((item) => item.lessonId));
 
-export async function trackHome(deps: GrammarTrackDeps, learner: TrackLearner): Promise<TrackHome> {
-  const [{ topics }, progress, states] = await Promise.all([
+export async function trackHome(
+  deps: GrammarTrackDeps & { placementRepository: Pick<PlacementRepository, "all"> },
+  learner: TrackLearner,
+): Promise<TrackHome> {
+  const [{ topics }, progress, states, results] = await Promise.all([
     visibleTopics(deps, learner),
     deps.studyProgressRepository.list(learner.userId, learner.lang),
     deps.studyProgressRepository.topicStates(learner.userId, learner.lang),
+    deps.placementRepository.all(learner.userId),
   ]);
+  const { last } = placementOf(results, learner.lang);
+  const level = grammarLevel(last);
   const byId = new Map(topics.map((row) => [row.topic.id, row]));
   const done = idsWhere(progress, ({ finishedDay }) => finishedDay !== null);
   const begun = idsWhere(progress, ({ part }) => part > 0);
@@ -124,6 +136,7 @@ export async function trackHome(deps: GrammarTrackDeps, learner: TrackLearner): 
     topics.map(({ topic }) => topic),
     progress,
     learner.day,
+    level,
   );
   const nextText = next && byId.get(next.topic.id)?.text;
   return {
@@ -135,8 +148,10 @@ export async function trackHome(deps: GrammarTrackDeps, learner: TrackLearner): 
             about: nextText.about,
             part: progress.find((item) => item.lessonId === next.id)?.part ?? 0,
             mix: next.topic.kind === "mix",
+            harder: level !== null && levelsAbove(next.topic.level, level) > 0,
           }
         : null,
+    offersLevelTest: !last && hasPlacementTest(learner.lang),
     returns: dueTopics(states, learner.day).flatMap(({ topicId }) => {
       const row = byId.get(topicId);
       return row ? [{ topicId, title: row.text.title }] : [];

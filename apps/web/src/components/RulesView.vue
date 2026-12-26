@@ -13,6 +13,8 @@
     </div>
     <MonsterLoader v-else-if="loading" :label="t('web.common.loading')" />
 
+    <LevelTest v-else-if="testing" :lang="testing" @done="levelFound" @close="testing = null" />
+
     <StudyRun v-else-if="source" :key="runKey" :source="source" :lang="langOfRun" @close="open({})" @more="more" />
 
     <article v-else-if="topic" class="card space-y-6">
@@ -30,12 +32,20 @@
       </div>
       <p v-if="!home.lang" class="text-xl">{{ t("web.rules.none") }}</p>
       <template v-else>
+        <article v-if="found" class="card space-y-2">
+          <h2 ref="foundHeading" tabindex="-1" class="text-2xl font-semibold outline-none">{{ found.title }}</h2>
+          <p class="text-base">{{ found.text }}</p>
+        </article>
         <article v-if="home.next" class="card space-y-4">
           <div class="space-y-1">
             <h2 class="text-2xl font-semibold">{{ home.next.title }}</h2>
             <p class="text-base text-ink-muted">{{ home.next.about }}</p>
+            <p v-if="home.next.harder" class="text-base text-ink-muted">{{ t("web.rules.harder") }}</p>
           </div>
-          <a :href="address({ lesson: home.next.lessonId })" class="btn-primary" @click="go($event, { lesson: home.next.lessonId })">{{ t(home.next.part ? "web.rules.goOn" : "web.rules.begin") }}</a>
+          <div class="flex flex-wrap gap-3">
+            <a :href="address({ lesson: home.next.lessonId })" class="btn-primary" @click="go($event, { lesson: home.next.lessonId })">{{ t(home.next.part ? "web.rules.goOn" : "web.rules.begin") }}</a>
+            <button v-if="home.offersLevelTest && home.lang" type="button" class="btn-secondary" @click="testing = home.lang">{{ t("web.path.level.title") }}</button>
+          </div>
         </article>
         <p v-else class="text-xl">{{ t("web.rules.allDone") }}</p>
 
@@ -68,16 +78,18 @@
 
 <script setup lang="ts">
 import { Check, ChevronRight } from "lucide-vue-next";
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
 import { cameFrom, openAddress } from "../lib/came-from";
 import { t } from "../lib/i18n";
 import { isPlainClick } from "../lib/navigation";
 import { flushOutbox } from "../lib/outbox";
 import { type RulesHome, type RuleTopic, rulesApi, type StudyLesson, type TopicReturn } from "../lib/rules-api";
 import { languageName } from "../lib/settings-store";
+import type { LevelStep, LevelSummary } from "../lib/types";
 import BackLink from "./BackLink.vue";
 import CardFold from "./CardFold.vue";
 import LangFlag from "./LangFlag.vue";
+import LevelTest from "./LevelTest.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import StudyRule from "./StudyRule.vue";
 import StudyRun from "./StudyRun.vue";
@@ -98,6 +110,10 @@ const failed = ref(false);
 const runKey = ref(0);
 const lang = ref<string>();
 const place = ref<Place>({});
+/** The language whose level is being tested: the topics are then picked by what it finds. */
+const testing = ref<string | null>(null);
+const found = ref<LevelSummary | null>(null);
+const foundHeading = ref<HTMLElement | null>(null);
 /** Opened from another page: back leads there, not to the list the learner has not seen. */
 const fromOutside = ref(false);
 
@@ -154,7 +170,17 @@ async function load(): Promise<void> {
   }
 }
 
+async function levelFound(step: Exclude<LevelStep, { status: "ask" }>): Promise<void> {
+  found.value = step.status === "done" ? step : null;
+  testing.value = null;
+  window.scrollTo({ top: 0 });
+  await load();
+  await nextTick();
+  foundHeading.value?.focus({ preventScroll: true });
+}
+
 function open(to: Place): void {
+  found.value = null;
   openAddress(address(to));
   readPlace();
   window.scrollTo({ top: 0 });

@@ -41,7 +41,7 @@ import TaskProgress from "./TaskProgress.vue";
 
 const props = defineProps<{ lang: string; inSheet?: boolean }>();
 /** `done`: the result is stored; the page reads it anew. */
-const emit = defineEmits<{ done: []; close: [] }>();
+const emit = defineEmits<{ done: [step: NonNullable<typeof test.outcome.value>]; close: [] }>();
 
 const promptId = useId();
 const heading = ref<HTMLElement | null>(null);
@@ -68,7 +68,7 @@ async function show(next: typeof question.value): Promise<void> {
   heading.value?.focus({ preventScroll: true });
 }
 watch(test.outcome, (outcome) => {
-  if (outcome) emit("done");
+  if (outcome) emit("done", outcome);
 });
 onMounted(() => void (question.value ? show(question.value) : test.load()));
 </script>

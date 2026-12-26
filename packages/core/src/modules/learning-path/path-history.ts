@@ -4,6 +4,7 @@ import type { PlacementRepository, PlacementResult } from "../../ports/placement
 import type { StudiedWords, VocabularyRepository } from "../../ports/vocabulary.repository.js";
 import type { SupportedLang } from "../i18n/types.js";
 import { localDayBounds, localDayKey, localMidnight } from "../momentum/momentum.math.js";
+import { placementLean } from "../placement/placement.js";
 import { PLACEMENT_OWN, placementSummary } from "../placement/placement.service.js";
 import { doneSkills, findSkill, skillTextLang } from "./map/map.js";
 
@@ -110,7 +111,7 @@ export async function pathHistory(
 }
 
 function levelItem(result: PlacementResult, interfaceLang: SupportedLang): PathHistoryItem {
-  return { kind: "level", lang: result.lang, ...placementSummary(result, interfaceLang) };
+  return { kind: "level", lang: result.lang, ...placementSummary(result, interfaceLang, placementLean(result)) };
 }
 
 /** By the rules of the day's plan: learnt on the day it was first recalled, repeated on any later day, once a day. */

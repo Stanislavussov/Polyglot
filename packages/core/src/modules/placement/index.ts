@@ -1,4 +1,4 @@
-export { PLACEMENT_SKIP, type PlacementRange, placementOptions } from "./placement.js";
+export { PLACEMENT_SKIP, type PlacementRange, placementLean, placementOptions } from "./placement.js";
 export {
   hasPlacementTest,
   nameOwnLevel,

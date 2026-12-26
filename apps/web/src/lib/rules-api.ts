@@ -8,7 +8,8 @@ export type TopicGroup = "verb" | "noun" | "sentence" | "link";
 export interface RulesHome {
   languages: string[];
   lang: string | null;
-  next?: { lessonId: string; title: string; about: string; part: number; mix: boolean } | null;
+  next?: { lessonId: string; title: string; about: string; part: number; mix: boolean; harder: boolean } | null;
+  offersLevelTest?: boolean;
   returns?: { topicId: string; title: string }[];
   topics?: {
     id: string;

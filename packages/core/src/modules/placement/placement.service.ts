@@ -3,7 +3,7 @@ import type { AudienceGroup } from "../../ports/user.repository.js";
 import { isUnlimitedRole } from "../entitlements/index.js";
 import { t } from "../i18n/index.js";
 import type { SupportedLang } from "../i18n/types.js";
-import { type PlacementRange, playPlacement, rangeAbove } from "./placement.js";
+import { type PlacementLean, type PlacementRange, placementLean, playPlacement, rangeAbove } from "./placement.js";
 import { PLACEMENT_LANGUAGES, type PlacementLevel, type PlacementQuestion } from "./questions.js";
 
 /** Sent instead of answers by a learner who only begins: no test, the very first level. */
@@ -24,7 +24,7 @@ interface Learner {
 
 export type PlacementStep =
   | { status: "ask"; questions: PlacementQuestion[] }
-  | { status: "done"; range: PlacementRange }
+  | { status: "done"; range: PlacementRange; lean: PlacementLean | null }
   | { status: "wait"; until: Date };
 
 export const hasPlacementTest = (lang: string): boolean => PLACEMENT_LANGUAGES.includes(lang);
@@ -63,7 +63,7 @@ export async function takePlacement(
   const { last, test } = placementOf(await repo.all(learner.id), lang);
   // The last answer sent twice: the same result, not a second test and not "come back in a month".
   if (last?.answers === answers && now.getTime() - last.takenAt.getTime() < RETAKE_MS) {
-    return { status: "done", range: { from: last.from, to: last.to } };
+    return { status: "done", range: { from: last.from, to: last.to }, lean: placementLean(last) };
   }
   const until = placementOpensAt(test, learner, now);
   if (until) return { status: "wait", until };
@@ -74,7 +74,7 @@ export async function takePlacement(
       : playPlacement(lang, answers);
   if (play?.status !== "done") return play;
   await repo.add({ userId: learner.id, lang, ...play.range, answers, missed: play.missed });
-  return { status: "done", range: play.range };
+  return { status: "done", range: play.range, lean: placementLean({ answers, missed: play.missed }) };
 }
 
 /**
@@ -93,9 +93,22 @@ export async function nameOwnLevel(
   return true;
 }
 
+/** The level whose grammar to learn now: the next one, or the one reached when the words are ahead of the grammar. */
+export function grammarLevel(result: PlacementResult | undefined): PlacementLevel | null {
+  if (!result) return null;
+  return placementLean(result) === "words" ? (result.from ?? result.to) : (result.to ?? result.from);
+}
+
+const LEAN_TEXT = { words: "placementWordsAhead", grammar: "placementGrammarAhead", even: "placementEven" } as const;
+
 /** The result in words. No points and no count of right answers: the owner's rule for the whole Path. */
-export function placementSummary({ from, to }: PlacementRange, lang: SupportedLang): { title: string; text: string } {
+export function placementSummary(
+  { from, to }: PlacementRange,
+  lang: SupportedLang,
+  lean: PlacementLean | null = null,
+): { title: string; text: string } {
   if (!from) return { title: t("placementStart", lang), text: t("placementTextStart", lang) };
   const title = to ? t("placementBetween", lang, { from, to }) : t("placementTop", lang);
-  return { title, text: t(`placementText${from}`, lang) };
+  const text = t(`placementText${from}`, lang);
+  return { title, text: lean ? `${text} ${t(LEAN_TEXT[lean], lang)}` : text };
 }

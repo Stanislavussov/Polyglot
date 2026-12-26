@@ -28,6 +28,7 @@ import {
   PLACEMENT_LEVELS,
   type PlacementStep,
   pathHistory,
+  placementLean,
   placementOf,
   placementOpensAt,
   placementOptions,
@@ -130,7 +131,7 @@ const sceneBody = z.object({
 });
 
 function toStep(step: PlacementStep, lang: SupportedLang) {
-  if (step.status === "done") return { status: step.status, ...placementSummary(step.range, lang) };
+  if (step.status === "done") return { status: step.status, ...placementSummary(step.range, lang, step.lean) };
   if (step.status === "wait") return { status: step.status, until: step.until.toISOString() };
   // Which option is right stays here.
   const questions = step.questions.map((question) => ({
@@ -158,7 +159,7 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
       const plan = plans.get(code) ?? null;
       return {
         lang: code,
-        level: last ? { ...placementSummary(last, lang), from: last.from } : null,
+        level: last ? { ...placementSummary(last, lang, placementLean(last)), from: last.from } : null,
         tested: test !== undefined,
         opensAt: placementOpensAt(test, user, at)?.toISOString() ?? null,
         // The summaries are a part of the Ascent, written by the model: a short route alone asks for none.
