@@ -18,7 +18,7 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
-import { ApiError } from "../platform/api";
+import { ApiError } from "./api-error";
 
 const server = vi.hoisted(() => ({ explainGame: vi.fn(), explainWord: vi.fn(), snakeSaveStarter: vi.fn() }));
 vi.mock("../platform/learn-api", () => ({ learnApi: server }));

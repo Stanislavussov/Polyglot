@@ -1,5 +1,5 @@
-import { ApiError, type ErrorBody } from "../client/api-error";
 import type { Server, StreamOptions } from "../client/ports";
+import { ApiError, type ErrorBody } from "../lib/api-error";
 import { loginUrl } from "../lib/return-path";
 import { outdatedBy } from "./required-update";
 import { noteServerPlan } from "./server-plan";

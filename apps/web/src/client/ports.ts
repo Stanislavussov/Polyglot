@@ -74,6 +74,19 @@ export interface Texts {
   speaks: (code: string) => void;
 }
 
+/** The pages of the app, by the addresses the site gives them. */
+export interface Pages {
+  /** Where the site stands, for a link that is sent to somebody. */
+  origin: () => string;
+  /** In place of this one, so that Back does not lead here again. */
+  replace: (href: string) => void;
+}
+
+/** Fails when the learner's device does not allow it. */
+export interface Clipboard {
+  write: (text: string) => Promise<void>;
+}
+
 /** The plan the server names with every answer. */
 export interface ServerPlan {
   follow: (listener: (plan: string) => void) => void;
@@ -124,6 +137,8 @@ export interface Ports {
   today: TodayStorage;
   storage: DeviceStorage;
   texts: Texts;
+  pages: Pages;
+  clipboard: Clipboard;
   serverPlan: ServerPlan;
   serverWrites: ServerWrites;
   presence: Presence;

@@ -1,8 +1,8 @@
 import type { Meme, MemeAnswer, MemeWord } from "@polyglot/core/meme-talk";
 import { computed, ref, shallowRef } from "vue";
-import { ApiError } from "../platform/api";
 import { learnApi } from "../platform/learn-api";
 import { practiceStep } from "../vue/practice-log";
+import { ApiError } from "./api-error";
 import { loadPart } from "./load-part";
 import { dealMemes, loadSeenMemes, markMemeSeen } from "./memes";
 

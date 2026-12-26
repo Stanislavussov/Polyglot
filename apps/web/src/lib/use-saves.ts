@@ -1,5 +1,5 @@
 import { ref, shallowRef } from "vue";
-import { ApiError } from "../platform/api";
+import { ApiError } from "./api-error";
 
 /**
  * Saving things that are not in the dictionary yet, each once, by a key; a failure is told at its own row.

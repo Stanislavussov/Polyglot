@@ -90,10 +90,11 @@
 </template>
 
 <script setup lang="ts">
+import { ApiError } from "../lib/api-error";
 import { RefreshCw } from "lucide-vue-next";
 import BackLink from "./BackLink.vue";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
-import { ApiError, api } from "../platform/api";
+import { api } from "../platform/api";
 import { t } from "../vue/i18n";
 import { markStep } from "../lib/first-steps";
 import { loadMe } from "../vue/me";

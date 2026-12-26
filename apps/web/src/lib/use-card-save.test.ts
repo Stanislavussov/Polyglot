@@ -4,10 +4,12 @@
  * - the answer belongs to its own word, even when another card is on screen by then;
  * - a signed card too old to save says so, so the page can offer a fresh one.
  */
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
-import { ApiError, api } from "../platform/api";
+import { api } from "../platform/api";
 import { toastFailure } from "../vue/toast";
+import { ApiError } from "./api-error";
 import type { TranslateResult } from "./types";
 import { useCardSave } from "./use-card-save";
 

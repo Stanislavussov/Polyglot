@@ -1,7 +1,8 @@
 import { ref } from "vue";
-import { ApiError, api } from "../platform/api";
+import { api } from "../platform/api";
+import { ApiError } from "./api-error";
+import { type ExploreNotice, exploreNotice } from "./explore-notice";
 import type { CardDetailsPart, TranslateResult } from "./types";
-import { type ExploreNotice, exploreNotice } from "./use-word-explore";
 
 /** The part about the source word; every other part is named by its language. */
 export const SOURCE_PART = "source";

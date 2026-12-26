@@ -4,8 +4,8 @@
  * So a difference is a change of behaviour: never accept it with `-u` unless the change is meant.
  */
 import { expect, it } from "vitest";
+import { ApiError } from "../lib/api-error";
 import type { CardFrontFields, Rating, ReviewCard, ReviewState } from "../lib/types";
-import { ApiError } from "./api-error";
 import { createReview, type ReviewOptions, reviewScreen } from "./review";
 
 type Answer = ReviewState | Error;

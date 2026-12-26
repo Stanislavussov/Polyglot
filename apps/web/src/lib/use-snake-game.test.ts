@@ -27,8 +27,8 @@
 import { createSnakeSession, type SnakeSession } from "@polyglot/core/word-snake";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope, nextTick } from "vue";
-import { ApiError } from "../platform/api";
 import { settings } from "../vue/settings";
+import { ApiError } from "./api-error";
 import { handOver } from "./missed-words";
 import type { DayStage } from "./path-stage";
 import type { Settings } from "./types";

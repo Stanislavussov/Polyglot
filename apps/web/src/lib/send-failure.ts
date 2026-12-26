@@ -1,4 +1,4 @@
-import { ApiError } from "../platform/api";
+import { ApiError } from "./api-error";
 
 /** The message for a word that did not go out. */
 export function sendFailure(error: unknown): string {

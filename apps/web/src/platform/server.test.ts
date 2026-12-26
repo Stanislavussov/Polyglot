@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ApiError } from "../lib/api-error";
 import type { TranslateResult } from "../lib/types";
-import { ApiError, api } from "./api";
+import { api } from "./api";
 import { server } from "./server";
 import { talkApi } from "./talk-api";
 

@@ -34,9 +34,10 @@
 </template>
 
 <script setup lang="ts">
+import { ApiError } from "../lib/api-error";
 import { CircleCheck, KeyRound } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
-import { ApiError, api } from "../platform/api";
+import { api } from "../platform/api";
 import { takeGoogleReturn } from "../lib/google-sign-in";
 import { t } from "../vue/i18n";
 import { addPasskey, passkeyFailure, passkeysWork } from "../lib/passkey";

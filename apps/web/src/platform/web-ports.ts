@@ -1,4 +1,5 @@
 import type { Ports } from "../client/ports";
+import { replacePage } from "../lib/came-from";
 import { api } from "./api";
 import { openFriendStream } from "./friend-stream";
 import { haptic } from "./haptics";
@@ -69,6 +70,8 @@ export const webPorts: Ports = {
       document.documentElement.lang = code;
     },
   },
+  pages: { origin: () => window.location.origin, replace: replacePage },
+  clipboard: { write: (text) => navigator.clipboard.writeText(text) },
   serverPlan: { follow: (listener) => onServerPlan(listener) },
   serverWrites: { follow: (listener) => onServerWrite(listener) },
   presence,

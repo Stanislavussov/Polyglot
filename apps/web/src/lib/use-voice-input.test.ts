@@ -9,7 +9,7 @@
  * 5. The words join what was already typed, never replace it, and never pass the box's limit.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError } from "../platform/api";
+import { ApiError } from "./api-error";
 
 const transcribe = vi.fn();
 vi.mock("../platform/api", async (original) => ({

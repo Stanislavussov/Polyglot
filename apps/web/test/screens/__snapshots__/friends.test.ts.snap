@@ -1,0 +1,1568 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`accepts, declines, removes and takes back 1`] = `
+"
+== open /friends/
+> GET /settings
+> GET /me
+> GET /friends
+> GET /dictionary-invitations
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.friends.title
+web.friends.nickname
+input "web.friends.nickname" [value="" invalid=false]
+button "web.friends.add" [disabled]
+web.friends.hint
+button "web.friends.invite"
+## web.friends.incoming
+Friend 2
+button "web.friends.decline: Friend 2"
+button "web.friends.accept: Friend 2"
+Friend 7
+button "web.friends.decline: Friend 7"
+button "web.friends.accept: Friend 7"
+## web.friends.title
+link "Friend 3web.friends.profile" [/friends/profile/?with=3]
+button "web.dictionary.more" [expanded=false]
+## web.friends.outgoing
+Friend 5
+button "web.friends.cancel: Friend 5"
+switch "web.friends.showProgress" [checked]
+web.friends.showProgress
+web.friends.showProgressHint
+
+== press web.friends.decline: Friend 7
+> POST /friends/7/answer {"accept":false}
+- Friend 7
+- button "web.friends.decline: Friend 7"
+- button "web.friends.accept: Friend 7"
+focus lost
+
+== press web.friends.accept: Friend 2
+> POST /friends/2/answer {"accept":true}
++ web.common.error
+
+== wait 3000 ms
+> GET /path
+- web.common.error
+
+== press web.friends.accept: Friend 2
+> POST /friends/2/answer {"accept":true}
+- ## web.friends.incoming
+- Friend 2
+- button "web.friends.decline: Friend 2"
+- button "web.friends.accept: Friend 2"
++ link "Friend 2web.friends.profile" [/friends/profile/?with=2]
++ button "web.dictionary.more" [expanded=false]
++ web.friends.nowFriends(name=Friend 2)
+focus web.friends.title
+
+== press web.friends.cancel: Friend 5
+> DELETE /friends/5
+- ## web.friends.title
+- link "Friend 2web.friends.profile" [/friends/profile/?with=2]
+- button "web.dictionary.more" [expanded=false]
+- link "Friend 3web.friends.profile" [/friends/profile/?with=3]
+- button "web.dictionary.more" [expanded=false]
+- ## web.friends.outgoing
+- Friend 5
+- button "web.friends.cancel: Friend 5"
++ ## web.friends.incoming
++ Friend 2
++ button "web.friends.decline: Friend 2"
++ button "web.friends.accept: Friend 2"
+focus lost
+"
+`;
+
+exports[`accepts, declines, removes and takes back 2`] = `
+"
+== open /friends/
+> GET /settings
+> GET /me
+> GET /friends
+> GET /dictionary-invitations
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.friends.title
+web.friends.nickname
+input "web.friends.nickname" [value="" invalid=false]
+button "web.friends.add" [disabled]
+web.friends.hint
+button "web.friends.invite"
+web.shared.from(name=Brave Crab)
+🍳 Kitchen
+web.shared.words(n=12)
+button "web.friends.decline"
+button "web.shared.join"
+## web.friends.title
+link "Friend 3web.friends.profile" [/friends/profile/?with=3]
+button "web.dictionary.more" [expanded=false]
+switch "web.friends.showProgress" [checked]
+web.friends.showProgress
+web.friends.showProgressHint
+
+== press web.dictionary.more
+- button "web.beta.labelweb.beta.help"
+- # web.friends.title
+- web.friends.nickname
+- input "web.friends.nickname" [value="" invalid=false]
+- button "web.friends.add" [disabled]
+- button "web.friends.invite"
+- ## web.friends.title
+- link "Friend 3web.friends.profile" [/friends/profile/?with=3]
+- button "web.dictionary.more" [expanded=false]
+- switch "web.friends.showProgress" [checked]
+- web.friends.showProgress
+- web.friends.showProgressHint
++ menu ""
++ menuitem "web.friends.profile" [/friends/profile/?with=3]
++ menuitem "web.friends.remove"
+focus DIV
+
+== press web.friends.remove
+> DELETE /friends/3
++ button "web.beta.labelweb.beta.help"
++ # web.friends.title
++ web.friends.nickname
++ input "web.friends.nickname" [value="" invalid=false]
++ button "web.friends.add" [disabled]
++ button "web.friends.invite"
+- menu ""
+- menuitem "web.friends.profile" [/friends/profile/?with=3]
+- menuitem "web.friends.remove"
++ web.friends.empty
++ switch "web.friends.showProgress" [checked]
++ web.friends.showProgress
++ web.friends.showProgressHint
+focus lost
+"
+`;
+
+exports[`answers invitations to dictionaries 1`] = `
+"
+== open /friends/
+> GET /settings
+> GET /me
+> GET /friends
+> GET /dictionary-invitations
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.friends.title
+web.friends.nickname
+input "web.friends.nickname" [value="" invalid=false]
+button "web.friends.add" [disabled]
+web.friends.hint
+button "web.friends.invite"
+web.shared.from(name=Friend 3)
+Shared 1
+web.shared.words(n=12)
+button "web.friends.decline"
+button "web.shared.join"
+web.shared.from(name=Friend 3)
+Shared 2
+web.shared.words(n=12)
+button "web.friends.decline"
+button "web.shared.join"
+web.shared.from(name=Friend 3)
+Shared 3
+web.shared.words(n=12)
+button "web.friends.decline"
+button "web.shared.join"
+web.shared.from(name=Friend 3)
+Shared 4
+web.shared.words(n=12)
+button "web.friends.decline"
+button "web.shared.join"
+## web.friends.incoming
+Bagel
+button "web.friends.decline: Bagel"
+button "web.friends.accept: Bagel"
+## web.friends.title
+link "Brave Crabweb.friends.newWords(n=2)" [/friends/words/?with=3]
+button "web.dictionary.more" [expanded=false]
+link "Bodrý Krabweb.friends.newReactions(n=3)" [/friends/words/?with=4]
+button "web.dictionary.more" [expanded=false]
+## web.friends.outgoing
+Fluffy Bagel
+button "web.friends.cancel: Fluffy Bagel"
+switch "web.friends.showProgress" [checked]
+web.friends.showProgress
+web.friends.showProgressHint
+
+== press web.shared.join
+> POST /dictionary-invitations/1 {"accept":true}
+- web.shared.from(name=Friend 3)
++ web.shared.joined
+- button "web.friends.decline"
+- button "web.shared.join"
++ link "web.shared.open" [/dictionary/?dict=9]
+focus web.shared.open
+
+== press web.friends.decline
+> POST /dictionary-invitations/2 {"accept":false}
+- Shared 2
+- web.shared.words(n=12)
+- button "web.friends.decline"
+- button "web.shared.join"
+- web.shared.from(name=Friend 3)
+focus lost
+
+== press web.shared.join
+> POST /dictionary-invitations/3 {"accept":true}
++ web.shared.tooMany(n=10)
+
+== press web.shared.join (2)
+> POST /dictionary-invitations/4 {"accept":true}
+> GET /path
+- web.shared.from(name=Friend 3)
+- Shared 4
+- web.shared.words(n=12)
+- button "web.friends.decline"
+- button "web.shared.join"
+- web.shared.tooMany(n=10)
++ web.shared.gone
+focus lost
+"
+`;
+
+exports[`asks by nickname, answers and parts 1`] = `
+"
+== open /friends/
+> GET /settings
+> GET /me
+> GET /friends
+> GET /dictionary-invitations
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.friends.title
+web.friends.nickname
+input "web.friends.nickname" [value="" invalid=false]
+button "web.friends.add" [disabled]
+web.friends.hint
+button "web.friends.invite"
+## web.friends.incoming
+Friend 2
+button "web.friends.decline: Friend 2"
+button "web.friends.accept: Friend 2"
+## web.friends.title
+link "Friend 3web.friends.profile" [/friends/profile/?with=3]
+button "web.dictionary.more" [expanded=false]
+link "Friend 4web.friends.newWords(n=2)" [/friends/words/?with=4]
+button "web.dictionary.more" [expanded=false]
+## web.friends.outgoing
+Friend 5
+button "web.friends.cancel: Friend 5"
+switch "web.friends.showProgress" [checked]
+web.friends.showProgress
+web.friends.showProgressHint
+
+== type " Nobody " into web.friends.nickname
+- input "web.friends.nickname" [value="" invalid=false]
+- button "web.friends.add" [disabled]
++ input "web.friends.nickname" [value=" Nobody " invalid=false]
++ button "web.friends.add"
+
+== press web.friends.add
+> POST /friends {"nickname":"Nobody"}
+- input "web.friends.nickname" [value=" Nobody " invalid=false]
++ input "web.friends.nickname" [value=" Nobody " invalid=true]
+- web.friends.hint
++ web.friends.unknown
+focus web.friends.nickname
+
+== type "Somebody" into web.friends.nickname
+- input "web.friends.nickname" [value=" Nobody " invalid=true]
++ input "web.friends.nickname" [value="Somebody" invalid=false]
+- web.friends.unknown
++ web.friends.hint
+
+== press web.friends.add
+> POST /friends {"nickname":"Somebody"}
+- input "web.friends.nickname" [value="Somebody" invalid=false]
+- button "web.friends.add"
+- web.friends.hint
++ input "web.friends.nickname" [value="" invalid=false]
++ button "web.friends.add" [disabled]
++ web.friends.asked(name=Somebody)
++ Friend 6
++ button "web.friends.cancel: Friend 6"
+
+== type "Else" into web.friends.nickname
+- input "web.friends.nickname" [value="" invalid=false]
+- button "web.friends.add" [disabled]
+- web.friends.asked(name=Somebody)
++ input "web.friends.nickname" [value="Else" invalid=false]
++ button "web.friends.add"
++ web.friends.hint
+
+== press web.friends.add
+> POST /friends {"nickname":"Else"}
+> GET /path
+- input "web.friends.nickname" [value="Else" invalid=false]
++ input "web.friends.nickname" [value="Else" invalid=true]
+- web.friends.hint
++ web.common.error
+focus web.friends.nickname
+"
+`;
+
+exports[`counts one invitation less once it is answered 1`] = `
+"
+== open /friends/
+> GET /settings
+> GET /me
+> GET /friends
+> GET /dictionary-invitations
+> GET /path
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.collapseMenu" [expanded=true]
+## web.nav.group.study
+link "web.nav.translate" [/translate/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.review" [/review/]
+link "web.learn.hub.group.play" [/learn/games/]
+link "web.nav.learn" [/learn/]
+## web.nav.group.you
+link "web.monster.title" [/monster/]
+link "web.friends.title. web.friends.news(n=5)" [current=page /friends/]
+link "web.learn.hub.path.title" [/path/]
+## web.nav.group.account
+link "web.nav.settings" [/settings/]
+link "web.nav.plan" [/plan/]
+button "anna. Free. web.nav.more" [expanded=false]
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.openMenu. web.friends.news(n=5)"
+button "web.beta.labelweb.beta.help"
+# web.friends.title
+web.friends.nickname
+input "web.friends.nickname" [value="" invalid=false]
+button "web.friends.add" [disabled]
+web.friends.hint
+button "web.friends.invite"
+web.shared.from(name=Brave Crab)
+🍳 Kitchen
+web.shared.words(n=12)
+button "web.friends.decline"
+button "web.shared.join"
+## web.friends.incoming
+Bagel
+button "web.friends.decline: Bagel"
+button "web.friends.accept: Bagel"
+## web.friends.title
+link "Brave Crabweb.friends.newWords(n=2)" [/friends/words/?with=3]
+button "web.dictionary.more" [expanded=false]
+link "Bodrý Krabweb.friends.newReactions(n=3)" [/friends/words/?with=4]
+button "web.dictionary.more" [expanded=false]
+## web.friends.outgoing
+Fluffy Bagel
+button "web.friends.cancel: Fluffy Bagel"
+switch "web.friends.showProgress" [checked]
+web.friends.showProgress
+web.friends.showProgressHint
+link "web.nav.review" [/review/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.translate" [/translate/]
+link "web.learn.hub.group.play" [/learn/games/]
+button "web.nav.learn" [expanded=false]
+
+== press web.friends.decline
+> POST /dictionary-invitations/1 {"accept":false}
+- link "web.friends.title. web.friends.news(n=5)" [current=page /friends/]
++ link "web.friends.title. web.friends.news(n=4)" [current=page /friends/]
+- button "web.nav.openMenu. web.friends.news(n=5)"
++ button "web.nav.openMenu. web.friends.news(n=4)"
+- web.shared.from(name=Brave Crab)
+- 🍳 Kitchen
+- web.shared.words(n=12)
+- button "web.friends.decline"
+- button "web.shared.join"
+focus lost
+"
+`;
+
+exports[`looks at a friend and starts a dictionary together 1`] = `
+"
+== open /friends/profile/?with=3
+> GET /settings
+> GET /me
+> GET /friends/3
+> GET /friends/3/words
+> GET /dictionary-invitations
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.friends.title" [/friends/]
+# Friend 3
+## web.friends.progress
+web.progress.stat.words
+120
+web.progress.stat.mature
+30
+web.progress.stat.active
+5
+web.shared.from(name=Friend 3)
+Shared 1
+web.shared.words(n=12)
+button "web.friends.decline"
+button "web.shared.join"
+## web.shared.dictionaries
+web.shared.none
+button "web.shared.create"
+## web.friends.betweenYou
+Friend 3
+Wort 4
+слово 4
+Wort 3
+слово 3
+Friend 3
+Wort 2
+слово 2
+link "web.friends.sendWord" [/dictionary/?sendTo=3]
+link "web.friends.allWords" [/friends/words/?with=3]
+
+== press web.shared.create
+- button "web.beta.labelweb.beta.help"
+- link "web.friends.title" [/friends/]
+- # Friend 3
+- ## web.friends.progress
+- web.progress.stat.words
+- 120
+- web.progress.stat.mature
+- 30
+- web.progress.stat.active
+- 5
+- ## web.shared.dictionaries
+- web.shared.none
+- button "web.shared.create"
+- ## web.friends.betweenYou
+- Friend 3
+- Wort 4
+- слово 4
+- Wort 3
+- слово 3
+- Friend 3
+- Wort 2
+- слово 2
+- link "web.friends.sendWord" [/dictionary/?sendTo=3]
+- link "web.friends.allWords" [/friends/words/?with=3]
++ dialog ""
++ ## web.shared.create
++ button "web.dictionary.close"
++ web.shared.createHint(name=Friend 3)
++ web.dictionaries.namePlaceholder
++ button "web.dictionaries.icon" [expanded=false]
++ input "web.dictionaries.namePlaceholder" [value=""]
++ 0/32
++ button "web.dictionaries.cancel"
++ button "web.shared.createAction" [disabled]
+focus web.dictionaries.namePlaceholder
+
+== type "Ours" into web.dictionaries.name
+- input "web.dictionaries.namePlaceholder" [value=""]
+- 0/32
++ input "web.dictionaries.namePlaceholder" [value="Ours"]
++ 4/32
+- button "web.shared.createAction" [disabled]
++ button "web.shared.createAction"
+
+== press web.shared.createAction
+> POST /friends/3/dictionaries {"name":"Ours","icon":null}
++ alert ""
++ web.dictionaries.nameInvalid(max=32)
+
+== key Escape
++ button "web.beta.labelweb.beta.help"
++ link "web.friends.title" [/friends/]
++ # Friend 3
++ ## web.friends.progress
++ web.progress.stat.words
++ 120
++ web.progress.stat.mature
++ 30
++ web.progress.stat.active
++ 5
+- dialog ""
+- ## web.shared.create
+- button "web.dictionary.close"
+- web.shared.createHint(name=Friend 3)
+- web.dictionaries.namePlaceholder
+- button "web.dictionaries.icon" [expanded=false]
+- input "web.dictionaries.namePlaceholder" [value="Ours"]
+- 4/32
+- alert ""
+- web.dictionaries.nameInvalid(max=32)
+- button "web.dictionaries.cancel"
+- button "web.shared.createAction"
++ ## web.shared.dictionaries
++ web.shared.none
++ button "web.shared.create"
++ ## web.friends.betweenYou
++ Friend 3
++ Wort 4
++ слово 4
++ Wort 3
++ слово 3
++ Friend 3
++ Wort 2
++ слово 2
++ link "web.friends.sendWord" [/dictionary/?sendTo=3]
++ link "web.friends.allWords" [/friends/words/?with=3]
+focus web.shared.create
+
+== wait 500 ms
+
+== press web.shared.create
+- button "web.beta.labelweb.beta.help"
+- link "web.friends.title" [/friends/]
+- # Friend 3
+- ## web.friends.progress
+- web.progress.stat.words
+- 120
+- web.progress.stat.mature
+- 30
+- web.progress.stat.active
+- 5
+- ## web.shared.dictionaries
+- web.shared.none
+- button "web.shared.create"
+- ## web.friends.betweenYou
+- Friend 3
+- Wort 4
+- слово 4
+- Wort 3
+- слово 3
+- Friend 3
+- Wort 2
+- слово 2
+- link "web.friends.sendWord" [/dictionary/?sendTo=3]
+- link "web.friends.allWords" [/friends/words/?with=3]
++ dialog ""
++ ## web.shared.create
++ button "web.dictionary.close"
++ web.shared.createHint(name=Friend 3)
++ web.dictionaries.namePlaceholder
++ button "web.dictionaries.icon" [expanded=false]
++ input "web.dictionaries.namePlaceholder" [value=""]
++ 0/32
++ button "web.dictionaries.cancel"
++ button "web.shared.createAction" [disabled]
+focus web.dictionaries.namePlaceholder
+
+== type "Ours again" into web.dictionaries.name
+- input "web.dictionaries.namePlaceholder" [value=""]
+- 0/32
++ input "web.dictionaries.namePlaceholder" [value="Ours again"]
++ 10/32
+- button "web.shared.createAction" [disabled]
++ button "web.shared.createAction"
+
+== press web.shared.createAction
+> POST /friends/3/dictionaries {"name":"Ours again","icon":null}
++ alert ""
++ web.shared.tooMany(n=10)
+
+== press web.shared.createAction
+> POST /friends/3/dictionaries {"name":"Ours again","icon":null}
+> GET /friends/3
+> GET /friends/3/words
+> GET /dictionary-invitations
++ button "web.beta.labelweb.beta.help"
++ link "web.friends.title" [/friends/]
++ # Friend 3
++ ## web.friends.progress
++ web.progress.stat.words
++ 120
++ web.progress.stat.mature
++ 30
++ web.progress.stat.active
++ 5
+- dialog ""
+- ## web.shared.create
+- button "web.dictionary.close"
+- web.shared.createHint(name=Friend 3)
+- web.dictionaries.namePlaceholder
+- button "web.dictionaries.icon" [expanded=false]
+- input "web.dictionaries.namePlaceholder" [value="Ours again"]
+- 10/32
+- alert ""
+- web.shared.tooMany(n=10)
+- button "web.dictionaries.cancel"
+- button "web.shared.createAction"
++ ## web.shared.dictionaries
++ button "web.dictionary.more" [expanded=false]
++ link "Ours again web.shared.invited" [/dictionary/?dict=8]
++ ## web.friends.betweenYou
++ Friend 3
++ Wort 4
++ слово 4
++ Wort 3
++ слово 3
++ Friend 3
++ Wort 2
++ слово 2
++ link "web.friends.sendWord" [/dictionary/?sendTo=3]
++ link "web.friends.allWords" [/friends/words/?with=3]
++ web.shared.invited
+focus web.shared.dictionaries
+
+== wait 3000 ms
+> GET /path
+- web.shared.invited
+
+== press web.dictionary.more
+- button "web.beta.labelweb.beta.help"
+- link "web.friends.title" [/friends/]
+- # Friend 3
+- ## web.friends.progress
+- web.progress.stat.words
+- 120
+- web.progress.stat.mature
+- 30
+- web.progress.stat.active
+- 5
+- ## web.shared.dictionaries
+- button "web.dictionary.more" [expanded=false]
+- link "Ours again web.shared.invited" [/dictionary/?dict=8]
+- ## web.friends.betweenYou
+- Friend 3
+- Wort 4
+- слово 4
+- Wort 3
+- слово 3
+- Friend 3
+- Wort 2
+- слово 2
+- link "web.friends.sendWord" [/dictionary/?sendTo=3]
+- link "web.friends.allWords" [/friends/words/?with=3]
++ menu ""
++ menuitem "web.shared.create"
+focus DIV
+
+== press web.shared.create
+- menu ""
+- menuitem "web.shared.create"
++ dialog ""
++ ## web.shared.create
++ button "web.dictionary.close"
++ web.shared.createHint(name=Friend 3)
++ web.dictionaries.namePlaceholder
++ button "web.dictionaries.icon" [expanded=false]
++ input "web.dictionaries.namePlaceholder" [value=""]
++ 0/32
++ button "web.dictionaries.cancel"
++ button "web.shared.createAction" [disabled]
+focus web.dictionaries.namePlaceholder
+"
+`;
+
+exports[`opens a friend's link 1`] = `
+"
+== open /friends/?invite=abc
+> GET /settings
+> GET /me
+> POST /friends/invite/open {"token":"abc"}
+> GET /friends
+> GET /dictionary-invitations
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.friends.title
+alert ""
+web.common.error
+button "web.common.retry"
+web.friends.nickname
+input "web.friends.nickname" [value="" invalid=false]
+button "web.friends.add" [disabled]
+web.friends.hint
+button "web.friends.invite"
+web.shared.from(name=Brave Crab)
+🍳 Kitchen
+web.shared.words(n=12)
+button "web.friends.decline"
+button "web.shared.join"
+web.friends.empty
+switch "web.friends.showProgress" [checked]
+web.friends.showProgress
+web.friends.showProgressHint
+
+== press web.common.retry
+> POST /friends/invite/open {"token":"abc"}
+- alert ""
+- web.common.error
+- button "web.common.retry"
++ web.friends.from(name=Friend 3)
++ button "web.friends.join"
+focus lost
+
+== press web.friends.join
+> POST /friends/invite/accept {"token":"abc"}
+> GET /friends
+> GET /dictionary-invitations
+- web.friends.from(name=Friend 3)
+- button "web.friends.join"
++ web.friends.nowFriends(name=Friend 3)
+- web.friends.empty
++ ## web.friends.title
++ link "Friend 3web.friends.profile" [/friends/profile/?with=3]
++ button "web.dictionary.more" [expanded=false]
+focus web.friends.nowFriends(name=Friend 3)
+"
+`;
+
+exports[`opens a friend's link 2`] = `
+"
+== open /friends/?invite=w.abc
+> GET /settings
+> GET /me
+> POST /friends/invite/open {"token":"w.abc"}
+> GET /friends
+> GET /dictionary-invitations
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.friends.title
+web.friends.wordFrom(name=Friend 3)
+Burg
+замок
+web.friends.takeWordHint(name=Friend 3)
+button "web.friends.takeWord"
+web.friends.nickname
+input "web.friends.nickname" [value="" invalid=false]
+button "web.friends.add" [disabled]
+web.friends.hint
+button "web.friends.invite"
+web.shared.from(name=Brave Crab)
+🍳 Kitchen
+web.shared.words(n=12)
+button "web.friends.decline"
+button "web.shared.join"
+web.friends.empty
+switch "web.friends.showProgress" [checked]
+web.friends.showProgress
+web.friends.showProgressHint
+
+== press web.friends.takeWord
+> POST /friends/invite/accept {"token":"w.abc"}
+> leaves for /friends/words/?with=3
+- button "web.friends.takeWord"
++ button "web.friends.takeWord" [disabled]
+"
+`;
+
+exports[`opens a friend's link 3`] = `
+"
+== open /friends/?invite=abc
+> GET /settings
+> GET /me
+> POST /friends/invite/open {"token":"abc"}
+> GET /friends
+> GET /dictionary-invitations
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.friends.title
+web.friends.ownLink
+web.friends.nickname
+input "web.friends.nickname" [value="" invalid=false]
+button "web.friends.add" [disabled]
+web.friends.hint
+button "web.friends.invite"
+web.shared.from(name=Brave Crab)
+🍳 Kitchen
+web.shared.words(n=12)
+button "web.friends.decline"
+button "web.shared.join"
+web.friends.empty
+switch "web.friends.showProgress" [checked]
+web.friends.showProgress
+web.friends.showProgressHint
+"
+`;
+
+exports[`opens a friend's link 4`] = `
+"
+== open /friends/?invite=abc
+> GET /settings
+> GET /me
+> POST /friends/invite/open {"token":"abc"}
+> GET /friends
+> GET /dictionary-invitations
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.friends.title
+web.friends.expired
+web.friends.nickname
+input "web.friends.nickname" [value="" invalid=false]
+button "web.friends.add" [disabled]
+web.friends.hint
+button "web.friends.invite"
+web.shared.from(name=Brave Crab)
+🍳 Kitchen
+web.shared.words(n=12)
+button "web.friends.decline"
+button "web.shared.join"
+web.friends.empty
+switch "web.friends.showProgress" [checked]
+web.friends.showProgress
+web.friends.showProgressHint
+"
+`;
+
+exports[`reads the words of two friends, reacts and saves 1`] = `
+"
+== open /friends/words/?with=3&word=11
+> GET /settings
+> GET /me
+> GET /friends/3/words
+> GET /path
+> scrolls to Friend 3 Deutsch Wort 11 Русскийслово 11
+> POST /friends/3/words/seen
+button "web.beta.labelweb.beta.help"
+link "web.friends.title" [/friends/]
+# Friend 3
+link "web.friends.profile" [/friends/profile/?with=3]
+button "web.friends.earlier"
+December 3, 2026
+link "Friend 3" [/friends/profile/?with=3]
+Friend 3
+link "Friend 3" [/friends/profile/?with=3]
+Deutsch
+Wort 10
+Русскийслово 10
+button "web.friends.react" [expanded=false]
+button "web.translate.saved" [disabled=true]
+December 4, 2026
+link "Friend 3" [/friends/profile/?with=3]
+Friend 3
+link "Friend 3" [/friends/profile/?with=3]
+Deutsch
+Wort 11
+Русскийслово 11
+button "web.friends.react" [expanded=false]
+button "web.translate.save" [disabled=false]
+December 1, 2026
+Me
+Deutsch
+Wort 12
+Русскийслово 12
+👍Friend 3
+link "web.friends.sendWord" [/dictionary/?sendTo=3]
+focus Friend 3 Deutsch Wort 11 Русскийслово 11 web.translate.save
+
+== press web.friends.earlier
+> GET /friends/3/words?before=10
+- button "web.friends.earlier"
++ December 1, 2026
++ Me
++ Deutsch
++ Wort 8
++ Русскийслово 8
++ December 2, 2026
++ link "Friend 3" [/friends/profile/?with=3]
++ Friend 3
++ link "Friend 3" [/friends/profile/?with=3]
++ Deutsch
++ Wort 9
++ Русскийслово 9
++ button "web.friends.react" [expanded=false]
++ button "web.translate.save" [disabled=false]
+focus lost
+
+== press web.translate.save (2)
+> POST /friends/3/words/11/save
+> GET /path
++ web.common.error
+
+== press web.translate.save (2)
+> POST /friends/3/words/11/save
+- button "web.translate.save" [disabled=false]
++ button "web.translate.saved" [disabled=true]
+
+== press web.friends.react (3)
+- button "web.friends.react" [expanded=false]
++ button "web.friends.react" [expanded=true]
++ dialog ""
++ button "👍" [pressed=false]
++ button "😂" [pressed=false]
++ button "🤯" [pressed=false]
++ button "😮" [pressed=false]
++ button "❤️" [pressed=false]
++ button "web.friends.otherEmoji"
+focus 👍
+
+== press 👍
+> PATCH /friends/3/words/11 {"reaction":"👍"}
+> GET /path
+- button "web.friends.react" [expanded=true]
++ button "web.friends.react" [expanded=false]
+- dialog ""
+- button "👍" [pressed=false]
+- button "😂" [pressed=false]
+- button "🤯" [pressed=false]
+- button "😮" [pressed=false]
+- button "❤️" [pressed=false]
+- button "web.friends.otherEmoji"
+focus web.friends.react
+
+== wait 3000 ms
+- web.common.error
+
+== press web.friends.react (3)
+- button "web.friends.react" [expanded=false]
++ button "web.friends.react" [expanded=true]
++ dialog ""
++ button "👍" [pressed=false]
++ button "😂" [pressed=false]
++ button "🤯" [pressed=false]
++ button "😮" [pressed=false]
++ button "❤️" [pressed=false]
++ button "web.friends.otherEmoji"
+focus 👍
+
+== press ❤️
+> PATCH /friends/3/words/11 {"reaction":"❤️"}
+- button "web.friends.react" [expanded=true]
++ ❤️Me
++ button "web.friends.react" [expanded=false]
+- dialog ""
+- button "👍" [pressed=false]
+- button "😂" [pressed=false]
+- button "🤯" [pressed=false]
+- button "😮" [pressed=false]
+- button "❤️" [pressed=false]
+- button "web.friends.otherEmoji"
+focus web.friends.react
+"
+`;
+
+exports[`says when a friend is gone or the network is 1`] = `
+"
+== open /friends/profile/?with=9
+> GET /settings
+> GET /me
+> GET /friends/9
+> GET /friends/9/words
+> GET /dictionary-invitations
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.friends.title" [/friends/]
+# web.friends.profile
+alert ""
+web.friends.gone
+"
+`;
+
+exports[`says when a friend is gone or the network is 2`] = `
+"
+== open /friends/profile/?with=3
+> GET /settings
+> GET /me
+> GET /friends/3
+> GET /friends/3/words
+> GET /dictionary-invitations
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.friends.title" [/friends/]
+# web.friends.profile
+alert ""
+web.common.error
+button "web.common.retry"
+
+== press web.common.retry
+> GET /friends/3
+> GET /friends/3/words
+> GET /dictionary-invitations
+- # web.friends.profile
+- alert ""
+- web.common.error
+- button "web.common.retry"
++ # Brave Crab
++ web.shared.from(name=Brave Crab)
++ 🍳 Kitchen
++ web.shared.words(n=12)
++ button "web.friends.decline"
++ button "web.shared.join"
++ ## web.shared.dictionaries
++ web.shared.none
++ button "web.shared.create"
++ ## web.friends.betweenYou
++ Brave Crab
++ pod
++ собака, Hund
++ Hund
++ собака
++ 🤯
++ Brave Crab
++ Hund
++ собака
++ 👍
++ link "web.friends.sendWord" [/dictionary/?sendTo=3]
++ link "web.friends.allWords" [/friends/words/?with=3]
+focus lost
+"
+`;
+
+exports[`says when a friend is gone or the network is 3`] = `
+"
+== open /friends/words/?with=9
+> GET /settings
+> GET /me
+> GET /friends/9/words
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.friends.title" [/friends/]
+# web.friends.title
+alert ""
+web.friends.gone
+"
+`;
+
+exports[`shares a word from the dictionary 1`] = `
+"
+== open /dictionary/
+> GET /settings
+> GET /me
+> GET /dictionary?q=&sort=recent&page=1
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.dictionary.title
+button "web.dictionaries.label: Main" [expanded=false]
+button "web.dictionary.filters" [expanded=false]
+button "web.dictionary.sort: web.dictionary.sortRecent"
+web.dictionary.search
+input "web.dictionary.search" [value=""]
+Deutsch
+button "web.audio.listenLabel(text=Hund)" [busy=false]
+Hund
+собака
+dog
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+Deutsch
+button "web.audio.listenLabel(text=Katze)" [busy=false]
+Katze
+кошка
+cat
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+Deutsch
+button "web.audio.listenLabel(text=Der Hund schläft.)" [busy=false]
+Der Hund schläft.
+собака
+dog
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+Čeština
+Katze
+кошка
+cat
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+Deutsch
+button "web.audio.listenLabel(text=Hund)" [busy=false]
+Hund
+собака
+dog
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+Deutsch
+button "web.audio.listenLabel(text=Der Hund schläft.)" [busy=false]
+Der Hund schläft.
+кошка
+cat
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+focus web.dictionary.search
+
+== press web.dictionary.more
+- button "web.dictionary.more" [expanded=false]
++ button "web.dictionary.more" [expanded=true]
++ menu ""
++ menuitem "web.dictionary.remove"
++ menuitem "web.friends.share"
++ menuitem "web.dictionary.copy"
++ menuitem "web.dictionaries.toOther" [expanded=false]
+focus DIV
+
+== press web.friends.share
+> GET /friends
+- button "web.dictionary.more" [expanded=true]
++ button "web.dictionary.more" [expanded=false]
+- menu ""
+- menuitem "web.dictionary.remove"
+- menuitem "web.friends.share"
+- menuitem "web.dictionary.copy"
+- menuitem "web.dictionaries.toOther" [expanded=false]
++ dialog ""
++ ## web.friends.shareTitle(word=Hund)
++ button "web.dictionary.close"
++ Friend 3
++ button "web.friends.send: Friend 3" [disabled=false]
++ Friend 4
++ button "web.friends.send: Friend 4" [disabled=false]
++ button "web.friends.byLink"
++ button "web.dictionary.close"
+focus web.dictionary.close
+
+== press web.friends.send: Friend 3
+> POST /friends/3/words {"entryId":1}
+- button "web.friends.send: Friend 3" [disabled=false]
++ button "web.friends.sent: Friend 3" [disabled=true]
+
+== press web.friends.sent: Friend 3
+
+== press web.friends.send: Friend 4
+> POST /friends/4/words {"entryId":1}
+> GET /path
++ web.friends.dayLimit
+
+== press web.friends.byLink
+> POST /friends/invite/word {"entryId":1}
+- Friend 3
+- button "web.friends.sent: Friend 3" [disabled=true]
+- Friend 4
+- button "web.friends.send: Friend 4" [disabled=false]
+- button "web.friends.byLink"
++ web.friends.wordLinkText
++ link "Telegram" [https://t.me/share/url?url=https%3A%2F%2Fpolyglot.test%2Ffriends%2F%3Finvite%3Dw.audit&text=web.friends.wordMessage(word%3DHund%20%E2%80%93%20%D1%81%D0%BE%D0%B1%D0%B0%D0%BA%D0%B0)]
++ link "web.friends.email" [mailto:?subject=web.friends.wordMessage(word%3DHund%20%E2%80%93%20%D1%81%D0%BE%D0%B1%D0%B0%D0%BA%D0%B0)&body=web.friends.wordMessage(word%3DHund%20%E2%80%93%20%D1%81%D0%BE%D0%B1%D0%B0%D0%BA%D0%B0)%0A%0Ahttps%3A%2F%2Fpolyglot.test%2Ffriends%2F%3Finvite%3Dw.audit]
++ button "web.friends.copyLink"
+focus web.friends.wordLinkText
+
+== press web.friends.copyLink
+> clipboard https://polyglot.test/friends/?invite=w.audit
+- web.friends.dayLimit
++ web.friends.copied
+
+== key Escape
+> GET /path
+- dialog ""
+- ## web.friends.shareTitle(word=Hund)
+- button "web.dictionary.close"
+- web.friends.wordLinkText
+- link "Telegram" [https://t.me/share/url?url=https%3A%2F%2Fpolyglot.test%2Ffriends%2F%3Finvite%3Dw.audit&text=web.friends.wordMessage(word%3DHund%20%E2%80%93%20%D1%81%D0%BE%D0%B1%D0%B0%D0%BA%D0%B0)]
+- link "web.friends.email" [mailto:?subject=web.friends.wordMessage(word%3DHund%20%E2%80%93%20%D1%81%D0%BE%D0%B1%D0%B0%D0%BA%D0%B0)&body=web.friends.wordMessage(word%3DHund%20%E2%80%93%20%D1%81%D0%BE%D0%B1%D0%B0%D0%BA%D0%B0)%0A%0Ahttps%3A%2F%2Fpolyglot.test%2Ffriends%2F%3Finvite%3Dw.audit]
+- button "web.friends.copyLink"
+- button "web.dictionary.close"
+focus lost
+
+== wait 500 ms
+
+== press web.dictionary.more (2)
+- button "web.dictionary.more" [expanded=false]
++ button "web.dictionary.more" [expanded=true]
++ menu ""
++ menuitem "web.dictionary.remove"
++ menuitem "web.friends.share"
++ menuitem "web.dictionary.copy"
++ menuitem "web.dictionaries.toOther" [expanded=false]
+focus DIV
+
+== press web.friends.share
+> GET /friends
+- button "web.dictionary.more" [expanded=true]
++ button "web.dictionary.more" [expanded=false]
+- menu ""
+- menuitem "web.dictionary.remove"
+- menuitem "web.friends.share"
+- menuitem "web.dictionary.copy"
+- menuitem "web.dictionaries.toOther" [expanded=false]
++ dialog ""
++ ## web.friends.shareTitle(word=Katze)
++ button "web.dictionary.close"
++ Friend 3
++ button "web.friends.send: Friend 3" [disabled=false]
++ Friend 4
++ button "web.friends.send: Friend 4" [disabled=false]
++ button "web.friends.byLink"
++ button "web.dictionary.close"
+focus web.dictionary.close
+
+== key Escape
+- dialog ""
+- ## web.friends.shareTitle(word=Katze)
+- button "web.dictionary.close"
+- Friend 3
+- button "web.friends.send: Friend 3" [disabled=false]
+- Friend 4
+- button "web.friends.send: Friend 4" [disabled=false]
+- button "web.friends.byLink"
+- button "web.dictionary.close"
+focus lost
+
+== wait 500 ms
+
+== press web.dictionary.more (2)
+- button "web.dictionary.more" [expanded=false]
++ button "web.dictionary.more" [expanded=true]
++ menu ""
++ menuitem "web.dictionary.remove"
++ menuitem "web.friends.share"
++ menuitem "web.dictionary.copy"
++ menuitem "web.dictionaries.toOther" [expanded=false]
+focus DIV
+
+== press web.friends.share
+> GET /friends
+- button "web.dictionary.more" [expanded=true]
++ button "web.dictionary.more" [expanded=false]
+- menu ""
+- menuitem "web.dictionary.remove"
+- menuitem "web.friends.share"
+- menuitem "web.dictionary.copy"
+- menuitem "web.dictionaries.toOther" [expanded=false]
++ dialog ""
++ ## web.friends.shareTitle(word=Katze)
++ button "web.dictionary.close"
++ alert ""
++ web.common.error
++ button "web.dictionary.close"
+focus web.dictionary.close
+"
+`;
+
+exports[`shares a word from the dictionary 2`] = `
+"
+== open /dictionary/
+> GET /settings
+> GET /me
+> GET /dictionary?q=&sort=recent&page=1
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.dictionary.title
+button "web.dictionaries.label: Main" [expanded=false]
+button "web.dictionary.filters" [expanded=false]
+button "web.dictionary.sort: web.dictionary.sortRecent"
+web.dictionary.search
+input "web.dictionary.search" [value=""]
+Deutsch
+button "web.audio.listenLabel(text=Hund)" [busy=false]
+Hund
+собака
+dog
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+Deutsch
+button "web.audio.listenLabel(text=Katze)" [busy=false]
+Katze
+кошка
+cat
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+Deutsch
+button "web.audio.listenLabel(text=Der Hund schläft.)" [busy=false]
+Der Hund schläft.
+собака
+dog
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+Čeština
+Katze
+кошка
+cat
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+Deutsch
+button "web.audio.listenLabel(text=Hund)" [busy=false]
+Hund
+собака
+dog
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+Deutsch
+button "web.audio.listenLabel(text=Der Hund schläft.)" [busy=false]
+Der Hund schläft.
+кошка
+cat
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+focus web.dictionary.search
+
+== press web.dictionary.more
+- button "web.dictionary.more" [expanded=false]
++ button "web.dictionary.more" [expanded=true]
++ menu ""
++ menuitem "web.dictionary.remove"
++ menuitem "web.friends.share"
++ menuitem "web.dictionary.copy"
++ menuitem "web.dictionaries.toOther" [expanded=false]
+focus DIV
+
+== press web.friends.share
+> GET /friends
+> POST /friends/invite/word {"entryId":1}
+- button "web.dictionary.more" [expanded=true]
++ button "web.dictionary.more" [expanded=false]
+- menu ""
+- menuitem "web.dictionary.remove"
+- menuitem "web.friends.share"
+- menuitem "web.dictionary.copy"
+- menuitem "web.dictionaries.toOther" [expanded=false]
++ dialog ""
++ ## web.friends.shareTitle(word=Hund)
++ button "web.dictionary.close"
++ web.friends.wordLinkText
++ link "Telegram" [https://t.me/share/url?url=https%3A%2F%2Fpolyglot.test%2Ffriends%2F%3Finvite%3Dw.audit&text=web.friends.wordMessage(word%3DHund%20%E2%80%93%20%D1%81%D0%BE%D0%B1%D0%B0%D0%BA%D0%B0)]
++ link "web.friends.email" [mailto:?subject=web.friends.wordMessage(word%3DHund%20%E2%80%93%20%D1%81%D0%BE%D0%B1%D0%B0%D0%BA%D0%B0)&body=web.friends.wordMessage(word%3DHund%20%E2%80%93%20%D1%81%D0%BE%D0%B1%D0%B0%D0%BA%D0%B0)%0A%0Ahttps%3A%2F%2Fpolyglot.test%2Ffriends%2F%3Finvite%3Dw.audit]
++ button "web.friends.copyLink"
++ link "web.friends.byNickname" [/friends/]
++ button "web.dictionary.close"
+focus web.dictionary.close
+"
+`;
+
+exports[`shares a word from the dictionary 3`] = `
+"
+== open /dictionary/
+> GET /settings
+> GET /me
+> GET /dictionary?q=&sort=recent&page=1
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.dictionary.title
+button "web.dictionaries.label: Main" [expanded=false]
+button "web.dictionary.filters" [expanded=false]
+button "web.dictionary.sort: web.dictionary.sortRecent"
+web.dictionary.search
+input "web.dictionary.search" [value=""]
+Deutsch
+button "web.audio.listenLabel(text=Hund)" [busy=false]
+Hund
+собака
+dog
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+Deutsch
+button "web.audio.listenLabel(text=Katze)" [busy=false]
+Katze
+кошка
+cat
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+Deutsch
+button "web.audio.listenLabel(text=Der Hund schläft.)" [busy=false]
+Der Hund schläft.
+собака
+dog
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+Čeština
+Katze
+кошка
+cat
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+Deutsch
+button "web.audio.listenLabel(text=Hund)" [busy=false]
+Hund
+собака
+dog
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+Deutsch
+button "web.audio.listenLabel(text=Der Hund schläft.)" [busy=false]
+Der Hund schläft.
+кошка
+cat
+button "web.dictionary.more" [expanded=false]
+button "web.dictionary.open"
+focus web.dictionary.search
+
+== press web.dictionary.more
+- button "web.dictionary.more" [expanded=false]
++ button "web.dictionary.more" [expanded=true]
++ menu ""
++ menuitem "web.dictionary.remove"
++ menuitem "web.friends.share"
++ menuitem "web.dictionary.copy"
++ menuitem "web.dictionaries.toOther" [expanded=false]
+focus DIV
+
+== press web.friends.share
+> GET /friends
+> POST /friends/invite/word {"entryId":1}
+- button "web.dictionary.more" [expanded=true]
++ button "web.dictionary.more" [expanded=false]
+- menu ""
+- menuitem "web.dictionary.remove"
+- menuitem "web.friends.share"
+- menuitem "web.dictionary.copy"
+- menuitem "web.dictionaries.toOther" [expanded=false]
++ dialog ""
++ ## web.friends.shareTitle(word=Hund)
++ button "web.dictionary.close"
++ web.friends.wordLinkText
++ alert ""
++ web.common.error
++ link "web.friends.byNickname" [/friends/]
++ button "web.dictionary.close"
+focus web.dictionary.close
+"
+`;
+
+exports[`shows how the learner is doing only if they wish, and hands out a link 1`] = `
+"
+== open /friends/
+> GET /settings
+> GET /me
+> GET /friends
+> GET /dictionary-invitations
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.friends.title
+web.friends.nickname
+input "web.friends.nickname" [value="" invalid=false]
+button "web.friends.add" [disabled]
+web.friends.hint
+button "web.friends.invite"
+web.shared.from(name=Brave Crab)
+🍳 Kitchen
+web.shared.words(n=12)
+button "web.friends.decline"
+button "web.shared.join"
+web.friends.empty
+switch "web.friends.showProgress" [checked]
+web.friends.showProgress
+web.friends.showProgressHint
+
+== press web.friends.showProgress
+> PUT /profile/shows-progress {"shown":false}
+- switch "web.friends.showProgress" [checked]
++ switch "web.friends.showProgress" [unchecked]
+
+== press web.friends.invite
+> POST /friends/invite
+- button "web.beta.labelweb.beta.help"
+- # web.friends.title
+- web.friends.nickname
+- input "web.friends.nickname" [value="" invalid=false]
+- button "web.friends.add" [disabled]
+- button "web.friends.invite"
+- web.friends.empty
+- switch "web.friends.showProgress" [unchecked]
+- web.friends.showProgress
+- web.friends.showProgressHint
++ dialog ""
++ ## web.friends.invite
++ button "web.dictionary.close"
++ web.friends.inviteText
++ link "Telegram" [https://t.me/share/url?url=https%3A%2F%2Fpolyglot.test%2Ffriends%2F%3Finvite%3Daudit&text=web.friends.message]
++ link "web.friends.email" [mailto:?subject=web.friends.message&body=web.friends.message%0A%0Ahttps%3A%2F%2Fpolyglot.test%2Ffriends%2F%3Finvite%3Daudit]
++ button "web.friends.copyLink"
++ button "web.dictionary.close"
+focus web.dictionary.close
+
+== press web.friends.copyLink
+> clipboard https://polyglot.test/friends/?invite=audit
++ web.friends.copied
+
+== key Escape
+> GET /path
++ button "web.beta.labelweb.beta.help"
++ # web.friends.title
++ web.friends.nickname
++ input "web.friends.nickname" [value="" invalid=false]
++ button "web.friends.add" [disabled]
++ button "web.friends.invite"
+- dialog ""
+- ## web.friends.invite
+- button "web.dictionary.close"
+- web.friends.inviteText
+- link "Telegram" [https://t.me/share/url?url=https%3A%2F%2Fpolyglot.test%2Ffriends%2F%3Finvite%3Daudit&text=web.friends.message]
+- link "web.friends.email" [mailto:?subject=web.friends.message&body=web.friends.message%0A%0Ahttps%3A%2F%2Fpolyglot.test%2Ffriends%2F%3Finvite%3Daudit]
+- button "web.friends.copyLink"
+- button "web.dictionary.close"
++ web.friends.empty
++ switch "web.friends.showProgress" [unchecked]
++ web.friends.showProgress
++ web.friends.showProgressHint
+focus web.friends.invite
+
+== wait 500 ms
+
+== press web.friends.invite
+> POST /friends/invite
+- button "web.beta.labelweb.beta.help"
+- # web.friends.title
+- web.friends.nickname
+- input "web.friends.nickname" [value="" invalid=false]
+- button "web.friends.add" [disabled]
+- button "web.friends.invite"
+- web.friends.empty
+- switch "web.friends.showProgress" [unchecked]
+- web.friends.showProgress
+- web.friends.showProgressHint
++ dialog ""
++ ## web.friends.invite
++ button "web.dictionary.close"
++ web.friends.inviteText
++ alert ""
++ web.common.error
++ button "web.dictionary.close"
+focus web.dictionary.close
+"
+`;
+
+exports[`waits, fails and is asked again 1`] = `
+"
+== open /friends/
+> GET /settings
+> GET /me
+> GET /friends
+> GET /dictionary-invitations
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.friends.title
+web.friends.nickname
+input "web.friends.nickname" [value="" invalid=false]
+button "web.friends.add" [disabled]
+web.friends.hint
+button "web.friends.invite"
+web.common.loading
+
+== no network
+- web.common.loading
++ alert ""
++ web.common.error
++ button "web.common.retry"
+"
+`;
+
+exports[`waits, fails and is asked again 2`] = `
+"
+== open /friends/
+> GET /settings
+> GET /me
+> GET /friends
+> GET /dictionary-invitations
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.friends.title
+web.friends.nickname
+input "web.friends.nickname" [value="" invalid=false]
+button "web.friends.add" [disabled]
+web.friends.hint
+button "web.friends.invite"
+alert ""
+web.common.error
+button "web.common.retry"
+
+== press web.common.retry
+> GET /friends
+> GET /dictionary-invitations
+- alert ""
+- web.common.error
+- button "web.common.retry"
++ web.shared.from(name=Brave Crab)
++ 🍳 Kitchen
++ web.shared.words(n=12)
++ button "web.friends.decline"
++ button "web.shared.join"
++ web.friends.empty
++ switch "web.friends.showProgress" [checked]
++ web.friends.showProgress
++ web.friends.showProgressHint
+focus lost
+"
+`;

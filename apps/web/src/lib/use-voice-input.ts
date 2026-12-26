@@ -1,6 +1,8 @@
 import { ref } from "vue";
-import { ApiError, api } from "../platform/api";
-import { lockedFeature, type PaidFeatureEmits } from "../vue/paid-features";
+import { api } from "../platform/api";
+import { type PaidFeatureEmits } from "../vue/paid-features";
+import { ApiError } from "./api-error";
+import { lockedFeature } from "./locked-feature";
 import { startWavRecording, type WavRecording } from "./wav-recorder";
 
 // One switch for every box: once the server says voice is off, no box offers the mic again.

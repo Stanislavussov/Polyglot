@@ -46,10 +46,10 @@
 <script setup lang="ts">
 import BackLink from "./BackLink.vue";
 import { computed, nextTick, onMounted, ref } from "vue";
-import { api } from "../platform/api";
+import { createEntry } from "../client/entry";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import { t } from "../vue/i18n";
-import type { EntryDetail } from "../lib/types";
-import { useWordExplore } from "../lib/use-word-explore";
+import { useWordExplore } from "../vue/word-explore";
 import { headlineSizeFor } from "../vue/word-card";
 import ComposerCard from "./ComposerCard.vue";
 import ExploreNotice from "./ExploreNotice.vue";
@@ -65,10 +65,8 @@ import WordHeadline from "./word/WordHeadline.vue";
 // One tap starts a useful conversation; typing is optional.
 const STARTERS = ["web.ask.starterExplain", "web.ask.starterUsage", "web.ask.starterExamples"];
 
-const params = new URLSearchParams(window.location.search);
-const entryId = Number(params.get("id"));
-const entry = ref<EntryDetail | null>(null);
-const failed = ref(false);
+const card = useScreen(createEntry);
+const { entry, failed } = fieldsOf(card);
 const box = ref<HTMLElement | null>(null);
 
 // The same composition every card uses, laid out as a chat: the thread above, the box at the foot of the screen.
@@ -82,15 +80,5 @@ async function send(text: string): Promise<void> {
   box.value?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
-onMounted(async () => {
-  if (!Number.isInteger(entryId) || entryId <= 0) {
-    failed.value = true;
-    return;
-  }
-  try {
-    entry.value = await api.entry(entryId);
-  } catch {
-    failed.value = true;
-  }
-});
+onMounted(() => card.openAsked(new URLSearchParams(window.location.search).get("id")));
 </script>

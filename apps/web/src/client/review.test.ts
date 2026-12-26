@@ -12,8 +12,8 @@
  * 10. The screen says which picture it shows, so that no renderer decides it again.
  */
 import { describe, expect, it, vi } from "vitest";
+import { ApiError } from "../lib/api-error";
 import type { ReviewCard, ReviewState } from "../lib/types";
-import { ApiError } from "./api-error";
 import type { Haptics } from "./ports";
 import type { Practice } from "./practice";
 import { createReview, frontHas, type ReviewApi, type ReviewOptions, reviewScreen, speaks } from "./review";

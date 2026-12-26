@@ -16,11 +16,11 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick, ref } from "vue";
-import { ApiError } from "../platform/api";
-import { me } from "../vue/me";
-import { wordToShare } from "./share-word";
-import type { Me, TranslateResult } from "./types";
-import type { ExploreEntry } from "./use-word-explore";
+import type { ExploreEntry } from "../client/word-explore";
+import { ApiError } from "../lib/api-error";
+import { etymologyEligible, exploreNotice } from "../lib/explore-notice";
+import type { Me, TranslateResult } from "../lib/types";
+import { me } from "./me";
 
 const api = vi.hoisted(() => ({
   etymology: vi.fn(),
@@ -30,10 +30,10 @@ const api = vi.hoisted(() => ({
   translate: vi.fn(),
 }));
 vi.mock("../platform/api", async (actual) => ({ ...(await actual<typeof import("../platform/api")>()), api }));
-vi.mock("../vue/i18n", () => ({ t: (key: string) => key }));
-vi.mock("../vue/settings", () => ({ isOwnLanguage: () => true }));
+vi.mock("./i18n", () => ({ t: (key: string) => key }));
 
-const { etymologyEligible, exploreNotice, useWordExplore } = await import("./use-word-explore");
+const { client } = await import("./client");
+const { useWordExplore } = await import("./word-explore");
 
 function card(overrides: Partial<TranslateResult> = {}): TranslateResult {
   return {
@@ -82,7 +82,7 @@ describe("actions", () => {
   it("sends an unsaved card to a friend by its signed token, never by its text", () => {
     const explore = useWordExplore(() => ({ kind: "card", card: card({ saveToken: "signed" }) }));
     explore.actions.value.find((action) => action.key === "share")?.onSelect?.();
-    expect(wordToShare.value).toEqual({ text: "casa", word: { saveToken: "signed" } });
+    expect(client.sharing.get().target).toEqual({ text: "casa", word: { saveToken: "signed" } });
   });
 
   it("leaves the etymology out when the word has none to tell", () => {

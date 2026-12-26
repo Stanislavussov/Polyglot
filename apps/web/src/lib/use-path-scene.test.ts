@@ -17,7 +17,7 @@ vi.mock("../platform/api", async (original) => ({ ...(await original<typeof impo
 vi.mock("../platform/haptics", () => ({ haptic: vi.fn() }));
 vi.mock("../vue/i18n", () => ({ t: (key: string) => key }));
 
-import { ApiError } from "../platform/api";
+import { ApiError } from "./api-error";
 import type { PathSkill, SceneTurn } from "./types";
 import { usePathScene } from "./use-path-scene";
 

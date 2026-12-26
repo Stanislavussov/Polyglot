@@ -1,7 +1,8 @@
-import { ApiError, api } from "../platform/api";
+import { api } from "../platform/api";
 import { lang, t } from "../vue/i18n";
 import { me } from "../vue/me";
 import { toastFailure } from "../vue/toast";
+import { ApiError } from "./api-error";
 import { formatReset } from "./format";
 import { lookUp } from "./photo-lookup";
 

@@ -27,6 +27,7 @@
 </template>
 
 <script setup lang="ts">
+import { type PlanRowId } from "../lib/plan-rows";
 import { Check, ChevronDown } from "lucide-vue-next";
 import {
   DropdownMenuContent,
@@ -41,7 +42,7 @@ import { computed } from "vue";
 import { MENU, MENU_ITEM } from "../vue/action-bar";
 import { COMPOSER_MODES, type ComposerMode, composerMode } from "../vue/composer-modes";
 import { t } from "../vue/i18n";
-import { featureAccess, needsPlan, type PlanRowId, showPlansFor } from "../vue/paid-features";
+import { featureAccess, needsPlan, showPlansFor } from "../vue/paid-features";
 import PaidBadge from "./PaidBadge.vue";
 
 const props = defineProps<{ modelValue: ComposerMode; disabled?: boolean }>();

@@ -1,12 +1,12 @@
 <template>
   <div v-if="failed" class="space-y-3">
     <p role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
-    <button type="button" class="btn-secondary" @click="emit('retry')">{{ t("web.common.retry") }}</button>
+    <button type="button" class="btn-secondary" @click="card.retry">{{ t("web.common.retry") }}</button>
   </div>
 
   <div v-else-if="!entry" class="space-y-4" aria-busy="true">
     <p class="sr-only" role="status">{{ t("web.common.loading") }}</p>
-    <WordHeadline v-if="fallback" :size="headlineSizeFor(fallback.original)" :text="fallback.original" :emoji="fallback.emoji" />
+    <WordHeadline v-if="known" :size="headlineSizeFor(known.original)" :text="known.original" :emoji="known.emoji" />
     <div v-else class="h-7 w-2/3 animate-pulse rounded bg-surface-muted" />
     <div class="space-y-3 border-t border-line pt-4">
       <div class="h-4 w-20 animate-pulse rounded bg-surface-muted" />
@@ -32,7 +32,7 @@
         :class="['btn-card', important && '!bg-primary !text-primary-fg']"
         :aria-pressed="important"
         :disabled="saving"
-        @click="toggleImportant"
+        @click="card.toggleImportant"
       >
         <Star class="size-4" :fill="important ? 'currentColor' : 'none'" aria-hidden="true" />
         {{ important ? t("web.dictionary.moreOftenOn") : t("web.dictionary.moreOften") }}
@@ -64,64 +64,35 @@
       :entry-id="entry.id"
       :audio="audio"
       :speaks="speakLangs.includes(detail.lang)"
-      @notice="(key) => emit('notice', key)"
+      @notice="card.showNotice"
     />
     <WordExplorePanel :explore="explore" />
   </div>
 </template>
 
 <script setup lang="ts">
-import WordHeadline from "./word/WordHeadline.vue";
-import SynonymList from "./word/SynonymList.vue";
 import { Star } from "lucide-vue-next";
-import { computed, ref, watch } from "vue";
-import { api } from "../platform/api";
+import { computed } from "vue";
+import type { EntryScreen } from "../client/entry";
 import { splitNative } from "../lib/card-order";
+import type { AudioAccess } from "../lib/types";
 import { t } from "../vue/i18n";
 import { settings } from "../vue/settings";
-import type { AudioAccess, DictionaryItem, EntryDetail } from "../lib/types";
-import { useWordExplore } from "../lib/use-word-explore";
+import { fieldsOf } from "../vue/use-screen";
 import { headlineSizeFor } from "../vue/word-card";
+import { useWordExplore } from "../vue/word-explore";
 import EntryLangSection from "./EntryLangSection.vue";
-import WordExploreMenu from "./WordExploreMenu.vue";
-import WordEtymology from "./WordEtymology.vue";
-import WordExplorePanel from "./WordExplorePanel.vue";
 import ExampleList from "./ExampleList.vue";
+import SynonymList from "./word/SynonymList.vue";
+import WordEtymology from "./WordEtymology.vue";
+import WordExploreMenu from "./WordExploreMenu.vue";
+import WordExplorePanel from "./WordExplorePanel.vue";
+import WordHeadline from "./word/WordHeadline.vue";
 
-const props = defineProps<{
-  entry: EntryDetail | null;
-  fallback?: DictionaryItem | null;
-  failed: boolean;
-  audio: AudioAccess;
-  speakLangs: string[];
-}>();
-const emit = defineEmits<{ retry: []; notice: [key: string] }>();
+const props = defineProps<{ card: EntryScreen; audio: AudioAccess; speakLangs: string[] }>();
 
-const explore = useWordExplore(() => (props.entry ? { kind: "entry", entry: props.entry } : null));
-
-const split = computed(() => splitNative(props.entry?.details ?? [], settings.value?.nativeLang));
-
-const important = ref(false);
-const saving = ref(false);
-watch(
-  () => props.entry,
-  (entry) => {
-    important.value = entry?.difficulty === "hard";
-  },
-  { immediate: true },
-);
-
-async function toggleImportant(): Promise<void> {
-  if (!props.entry || saving.value) return;
-  const next = !important.value;
-  important.value = next;
-  saving.value = true;
-  try {
-    await api.setDifficulty(props.entry.id, next ? "hard" : "normal");
-  } catch {
-    important.value = !next;
-  } finally {
-    saving.value = false;
-  }
-}
+// One card for the component's whole life.
+const { entry, known, failed, important, saving } = fieldsOf(props.card);
+const explore = useWordExplore(() => (entry.value ? { kind: "entry", entry: entry.value } : null));
+const split = computed(() => splitNative(entry.value?.details ?? [], settings.value?.nativeLang));
 </script>

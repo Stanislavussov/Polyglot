@@ -1,6 +1,6 @@
+import { isApiError } from "../lib/api-error";
 import type { CardFrontFields, Rating, ReviewCard, ReviewState, WordStage } from "../lib/types";
 import type { Api } from "./api";
-import { isApiError } from "./api-error";
 import type { Clock, Haptics, ReviewDeck, TodayStorage } from "./ports";
 import type { Practice } from "./practice";
 import { createStore, type Store } from "./store";

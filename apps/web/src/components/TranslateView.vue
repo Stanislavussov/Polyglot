@@ -193,6 +193,8 @@
 </template>
 
 <script setup lang="ts">
+import { ApiError } from "../lib/api-error";
+import { lockedFeature } from "../lib/locked-feature";
 import LangFlag from "./LangFlag.vue";
 import { History } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
@@ -201,7 +203,7 @@ import { haptic } from "../platform/haptics";
 import { useLoaderText } from "../lib/use-loader-text";
 import { captureEarlyInput, earlyFocused, earlyText } from "../vue/early-input";
 import { useMainInput } from "../vue/use-main-input";
-import { ApiError, api } from "../platform/api";
+import { api } from "../platform/api";
 import { t } from "../vue/i18n";
 import { isOwnLanguage, languageName, settings } from "../vue/settings";
 import { cardOnScreen, cardPieces, showsTranslation } from "../lib/card-reveal";
@@ -210,12 +212,12 @@ import { withoutHiddenFields } from "../lib/card-template";
 import { useCardTemplate } from "../lib/use-card-template";
 import { useCardDetails } from "../lib/use-card-details";
 import { useCardSave, wordKey } from "../lib/use-card-save";
-import { useWordExplore } from "../lib/use-word-explore";
+import { useWordExplore } from "../vue/word-explore";
 import CardTemplateSheet from "./CardTemplateSheet.vue";
 import ComposerCard from "./ComposerCard.vue";
 import LimitNotice from "./LimitNotice.vue";
 import TranslateGreeting from "./TranslateGreeting.vue";
-import { featureAccess, lockedFeature, showPlansFor } from "../vue/paid-features";
+import { featureAccess, showPlansFor } from "../vue/paid-features";
 import TranslateCard from "./TranslateCard.vue";
 import TranslateHistory from "./TranslateHistory.vue";
 import BottomSheet from "./BottomSheet.vue";

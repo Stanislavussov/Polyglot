@@ -188,7 +188,7 @@
 import BackLink from "./BackLink.vue";
 import { ChevronLeft, ChevronRight, Clapperboard, CookingPot, FlaskConical, Gamepad2, Languages, Mic, Star } from "lucide-vue-next";
 import { type Component, computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { ApiError } from "../platform/api";
+import { ApiError } from "../lib/api-error";
 import { openAddress } from "../lib/came-from";
 import { t } from "../vue/i18n";
 import { practiceStep } from "../vue/practice-log";

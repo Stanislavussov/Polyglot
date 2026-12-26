@@ -108,6 +108,7 @@
 </template>
 
 <script setup lang="ts">
+import { ApiError } from "../lib/api-error";
 import {
   checkNickname,
   DEFAULT_MONSTER,
@@ -119,7 +120,7 @@ import {
 } from "@polyglot/core/learner-profile";
 import { Check, Dices, RefreshCw, Undo2 } from "lucide-vue-next";
 import { computed, onMounted, ref, shallowRef } from "vue";
-import { ApiError, api } from "../platform/api";
+import { api } from "../platform/api";
 import { t } from "../vue/i18n";
 import { loadMe, me } from "../vue/me";
 import type { MonsterFace } from "../lib/monster-art";

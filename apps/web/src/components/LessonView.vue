@@ -82,7 +82,7 @@
 <script setup lang="ts">
 import { AppWindow, ChevronRight, CircleDot, Headphones, Info, Mic, PanelTop } from "lucide-vue-next";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { ApiError } from "../platform/api";
+import { ApiError } from "../lib/api-error";
 import { lang, t } from "../vue/i18n";
 import { practiceStep } from "../vue/practice-log";
 import type { LessonHistory, LessonSource } from "../lib/lesson-types";

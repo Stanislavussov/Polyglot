@@ -14,9 +14,10 @@
 </template>
 
 <script setup lang="ts">
+import { ApiError } from "../lib/api-error";
 import { LoaderCircle, Volume2 } from "lucide-vue-next";
 import { ref } from "vue";
-import { ApiError, api } from "../platform/api";
+import { api } from "../platform/api";
 import { t } from "../vue/i18n";
 import { type PaidFeatureEmits, type PaidFeatureProps, usePaidFeature } from "../vue/paid-features";
 

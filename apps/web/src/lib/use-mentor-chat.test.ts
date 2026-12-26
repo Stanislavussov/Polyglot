@@ -10,7 +10,7 @@
  * 5. The phone taps when a question goes out, double-taps when the answer lands, buzzes on a failure.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError } from "../platform/api";
+import { ApiError } from "./api-error";
 
 const mentorChat = vi.fn();
 vi.mock("../platform/learn-api", () => ({ learnApi: { mentorChat: (...args: unknown[]) => mentorChat(...args) } }));

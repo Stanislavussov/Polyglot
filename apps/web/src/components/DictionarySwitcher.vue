@@ -37,13 +37,13 @@
             </DropdownMenuItem>
           </template>
           <DropdownMenuSeparator class="my-1 h-px bg-line" />
-          <DropdownMenuItem :class="MENU_ITEM" @select="open('create')">
+          <DropdownMenuItem :class="MENU_ITEM" @select="form.open('create', current)">
             <Plus class="size-4" aria-hidden="true" />{{ t("web.dictionaries.create") }}
           </DropdownMenuItem>
-          <DropdownMenuItem v-if="current" :class="MENU_ITEM" @select="open('rename')">
+          <DropdownMenuItem v-if="current" :class="MENU_ITEM" @select="form.open('rename', current)">
             <Pencil class="size-4" aria-hidden="true" />{{ t("web.dictionaries.rename") }}
           </DropdownMenuItem>
-          <DropdownMenuItem v-if="current && !current.isDefault" :class="[MENU_ITEM, 'text-danger']" @select="open('delete')">
+          <DropdownMenuItem v-if="current && !current.isDefault" :class="[MENU_ITEM, 'text-danger']" @select="form.open('delete', current)">
             <component :is="current.shared ? LogOut : Trash2" class="size-4" aria-hidden="true" />{{ deleteLabel }}
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -51,15 +51,15 @@
     </DropdownMenuRoot>
 
     <!-- Create, rename and delete each get a roomy dialog instead of a row that pushes the list down. -->
-    <BottomSheet :open="mode !== null" @close="close">
+    <BottomSheet :open="mode !== null" @close="form.close">
       <template #title>{{ mode === "delete" ? deleteLabel : mode === "rename" ? t("web.dictionaries.rename") : t("web.dictionaries.create") }}</template>
-      <DictionaryNameForm v-if="mode === 'create' || mode === 'rename'" id="dictionary-name-form" v-model:name="name" v-model:icon="icon" @submit="submitName" />
+      <DictionaryNameForm v-if="mode === 'create' || mode === 'rename'" id="dictionary-name-form" v-model:name="name" v-model:icon="icon" @submit="form.save" />
       <p v-else-if="current" class="text-base">{{ t(current.shared ? "web.shared.leaveConfirm" : "web.dictionaries.deleteConfirm", { name: current.name }) }}</p>
       <p v-if="error" role="alert" class="mt-3 text-sm text-danger">{{ error }}</p>
       <template #footer>
         <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <button type="button" class="btn-secondary" @click="close">{{ t("web.dictionaries.cancel") }}</button>
-          <button v-if="mode === 'delete'" type="button" class="btn-danger" :disabled="busy" @click="confirmDelete">{{ deleteLabel }}</button>
+          <button type="button" class="btn-secondary" @click="form.close">{{ t("web.dictionaries.cancel") }}</button>
+          <button v-if="mode === 'delete'" type="button" class="btn-danger" :disabled="busy" @click="form.confirmDelete">{{ deleteLabel }}</button>
           <button v-else type="submit" form="dictionary-name-form" class="btn-primary" :disabled="busy || name.trim() === ''">{{ t("web.dictionaries.save") }}</button>
         </div>
       </template>
@@ -77,14 +77,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "reka-ui";
+import { computed } from "vue";
+import { createDictionaryForm } from "../client/dictionary-form";
+import type { Dictionary } from "../lib/types";
+import { MENU, MENU_ITEM } from "../vue/action-bar";
+import { t } from "../vue/i18n";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import BottomSheet from "./BottomSheet.vue";
 import DictionaryNameForm from "./DictionaryNameForm.vue";
-import { computed, ref } from "vue";
-import { ApiError, api } from "../platform/api";
-import { MENU, MENU_ITEM } from "../vue/action-bar";
-import { MAX_DICTIONARY_NAME } from "../lib/dictionary-limits";
-import { t } from "../vue/i18n";
-import type { Dictionary } from "../lib/types";
 
 const props = defineProps<{ dictionaries: Dictionary[]; currentId: number | null; manageable: boolean }>();
 const emit = defineEmits<{ select: [id: number]; changed: [selectId: number | null]; addWords: []; people: [] }>();
@@ -92,61 +92,9 @@ const emit = defineEmits<{ select: [id: number]; changed: [selectId: number | nu
 const current = computed(() => props.dictionaries.find((d) => d.id === props.currentId) ?? props.dictionaries[0] ?? null);
 // Deleting one's own part of a shared dictionary is leaving it: the others keep theirs.
 const deleteLabel = computed(() => t(current.value?.shared ? "web.shared.leave" : "web.dictionaries.delete"));
-const mode = ref<"create" | "rename" | "delete" | null>(null);
-const name = ref("");
-const busy = ref(false);
-const error = ref("");
-const icon = ref<string | null>(null);
 
-function open(next: "create" | "rename" | "delete"): void {
-  mode.value = next;
-  error.value = "";
-  name.value = next === "rename" ? (current.value?.name ?? "") : "";
-  icon.value = next === "rename" ? (current.value?.icon ?? null) : null;
-}
-
-function close(): void {
-  mode.value = null;
-  error.value = "";
-}
-
-async function submitName(): Promise<void> {
-  if (busy.value) return;
-  busy.value = true;
-  error.value = "";
-  try {
-    const target = current.value;
-    let saved;
-    if (mode.value === "rename" && target) {
-      saved = name.value.trim() === target.name ? target : await api.renameDictionary(target.id, name.value);
-      if (icon.value !== target.icon) saved = await api.setDictionaryIcon(target.id, icon.value);
-    } else {
-      saved = await api.createDictionary(name.value, icon.value);
-    }
-    close();
-    emit("changed", saved.id);
-  } catch (err) {
-    error.value =
-      err instanceof ApiError && err.code === "invalid_name"
-        ? t("web.dictionaries.nameInvalid", { max: MAX_DICTIONARY_NAME })
-        : t("web.common.error");
-  } finally {
-    busy.value = false;
-  }
-}
-
-async function confirmDelete(): Promise<void> {
-  const target = current.value;
-  if (!target || busy.value) return;
-  busy.value = true;
-  try {
-    await api.deleteDictionary(target.id);
-    close();
-    emit("changed", null);
-  } catch {
-    error.value = t("web.common.error");
-  } finally {
-    busy.value = false;
-  }
-}
+const form = useScreen(createDictionaryForm, (selectId: number | null) => emit("changed", selectId));
+const { mode, busy, error, ...fields } = fieldsOf(form);
+const name = computed({ get: () => fields.name.value, set: form.setName });
+const icon = computed({ get: () => fields.icon.value, set: form.setIcon });
 </script>

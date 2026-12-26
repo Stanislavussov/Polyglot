@@ -37,9 +37,10 @@
 </template>
 
 <script setup lang="ts">
+import { ApiError } from "../lib/api-error";
 import { FlaskConical } from "lucide-vue-next";
 import { onMounted, ref, watch } from "vue";
-import { ApiError, api } from "../platform/api";
+import { api } from "../platform/api";
 import { lang, t } from "../vue/i18n";
 import { loadMe, me } from "../vue/me";
 import { openTestAccount } from "../lib/test-accounts";

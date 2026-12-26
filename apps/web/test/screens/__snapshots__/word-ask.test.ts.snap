@@ -27,6 +27,7 @@ button "web.ask.send" [disabled]
 
 == press web.ask.starterExplain
 > POST /dictionary/1/mentor {"question":"web.ask.starterExplain","history":[]}
+> scrolls to web.explore.questionPlaceholder
 - button "web.ask.starterExplain"
 - button "web.ask.starterUsage"
 - button "web.ask.starterExamples"
@@ -34,6 +35,7 @@ button "web.ask.send" [disabled]
 + <p>a1</p>
 - alert ""
 - web.common.error
+focus lost
 
 == type "And then?" into web.explore.questionPlaceholder
 - input "web.explore.questionPlaceholder" [value=""]
@@ -44,6 +46,7 @@ button "web.ask.send" [disabled]
 
 == press web.ask.send
 > POST /dictionary/1/mentor {"question":"And then?","history":[{"role":"user","content":"q1"},{"role":"assistant","content":"<p>a1</p>"}]}
+> scrolls to web.explore.questionPlaceholder
 + q1
 + <p>a1</p>
 - input "web.explore.questionPlaceholder" [value="And then?"]

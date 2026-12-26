@@ -1,7 +1,7 @@
 import { computed, onBeforeUnmount, ref, shallowRef } from "vue";
-import { ApiError } from "../platform/api";
 import { lessonApi } from "../platform/lesson-api";
 import { t } from "../vue/i18n";
+import { ApiError } from "./api-error";
 import { type CaptureFailure, type LessonCapture, LessonCaptureError, startLessonCapture } from "./lesson-capture";
 import { type SilenceWarning, silenceWarnings, type TrackState } from "./lesson-silence";
 import type { CapturedPhrase, LessonLine, LessonSource, TrackId } from "./lesson-types";

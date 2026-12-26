@@ -15,7 +15,7 @@
 <script setup lang="ts">
 import { Loader2 } from "lucide-vue-next";
 import { ref, watch } from "vue";
-import { ApiError } from "../platform/api";
+import { ApiError } from "../lib/api-error";
 import { t } from "../vue/i18n";
 import { learnApi } from "../platform/learn-api";
 

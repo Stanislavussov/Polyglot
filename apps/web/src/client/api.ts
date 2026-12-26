@@ -4,6 +4,7 @@ import type {
   PublicKeyCredentialRequestOptionsJSON,
   RegistrationResponseJSON,
 } from "@simplewebauthn/browser";
+import { ApiError, type ErrorBody } from "../lib/api-error";
 import { browserZone } from "../lib/browser-zone";
 import type {
   AskFriendOutcome,
@@ -56,7 +57,6 @@ import type {
   WordHistory,
   WordOfDay,
 } from "../lib/types";
-import { ApiError, type ErrorBody } from "./api-error";
 import type { ReviewDeck, Server } from "./ports";
 
 // Every request of the site but those of the learning pages (`learn-api.ts`) and of talking (`talk-api.ts`): its address,

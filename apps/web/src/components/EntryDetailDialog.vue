@@ -14,67 +14,41 @@
           :text="headword"
           :access="audio"
           @locked="showPlansFor"
-          @notice="(key) => (notice = key)"
+          @notice="card.showNotice"
         />
       </div>
     </template>
     <p v-if="notice" role="status" class="mb-4 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">{{ t(notice) }}</p>
-    <EntryDetail :entry="entry" :fallback="fallback" :failed="failed" :audio="audio" :speak-langs="speakLangs" @retry="load" @notice="(key) => (notice = key)" />
+    <EntryDetail :card="card" :audio="audio" :speak-langs="speakLangs" />
   </BottomSheet>
 </template>
 
 <script setup lang="ts">
 import { DialogTitle } from "reka-ui";
-import { computed, ref, watch } from "vue";
-import { api } from "../platform/api";
+import { computed, watch } from "vue";
+import { createEntry, entryHeadword, entrySourceLang } from "../client/entry";
+import type { AudioAccess, DictionaryItem } from "../lib/types";
 import { t } from "../vue/i18n";
-import type { AudioAccess, DictionaryItem, EntryDetail as EntryDetailData } from "../lib/types";
-import LangBadge from "./LangBadge.vue";
 import { showPlansFor } from "../vue/paid-features";
-import SpeakButton from "./SpeakButton.vue";
+import { fieldsOf, useScreen } from "../vue/use-screen";
+import { useStore } from "../vue/use-store";
 import BottomSheet from "./BottomSheet.vue";
 import EntryDetail from "./EntryDetail.vue";
+import LangBadge from "./LangBadge.vue";
+import SpeakButton from "./SpeakButton.vue";
 
 const props = defineProps<{ entryId: number | null; fallback: DictionaryItem | null; audio: AudioAccess }>();
 const emit = defineEmits<{ close: [] }>();
 
-const entry = ref<EntryDetailData | null>(null);
-
-const failed = ref(false);
-const notice = ref<string | null>(null);
-
-const sourceLang = computed(() => entry.value?.sourceLang ?? props.fallback?.sourceLang ?? "");
-// Kept after close so the sheet does not change while it animates out.
-const speakLangs = computed(() => props.fallback?.speakLangs ?? []);
-const headword = computed(() => entry.value?.sourceUsage?.headword ?? entry.value?.original ?? props.fallback?.original ?? "");
-
-// A slow response for a sheet the learner already closed must not fill the next one.
-let requestId = 0;
-
-async function load(): Promise<void> {
-  const id = props.entryId;
-  if (id === null) return;
-  const current = ++requestId;
-  failed.value = false;
-  try {
-    const next = await api.entry(id);
-    if (current === requestId) entry.value = next;
-  } catch {
-    if (current === requestId) failed.value = true;
-  }
-}
+const card = useScreen(createEntry);
+const state = useStore(card);
+const { notice } = fieldsOf(card);
+const sourceLang = computed(() => entrySourceLang(state.value));
+const headword = computed(() => entryHeadword(state.value));
+const speakLangs = computed(() => state.value.known?.speakLangs ?? []);
 
 watch(
   () => props.entryId,
-  (id) => {
-    requestId++;
-    // On close keep the card's content: the sheet is still animating out, and
-    // clearing it shrank the sheet mid-exit, so it dropped and blinked.
-    if (id === null) return;
-    entry.value = null;
-    failed.value = false;
-    notice.value = null;
-    void load();
-  },
+  (id) => card.open(id, props.fallback),
 );
 </script>

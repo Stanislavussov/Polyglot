@@ -23,7 +23,7 @@
 
 <script setup lang="ts">
 import { nextTick, onMounted, ref } from "vue";
-import { ApiError } from "../platform/api";
+import { ApiError } from "../lib/api-error";
 import { setLang, t } from "../vue/i18n";
 import { enterByTestLink } from "../lib/test-accounts";
 import MonsterMark from "./MonsterMark.vue";

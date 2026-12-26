@@ -9,7 +9,7 @@
  */
 import { MEMES } from "@polyglot/core/memes";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError } from "../platform/api";
+import { ApiError } from "./api-error";
 
 const server = vi.hoisted(() => ({ describeMeme: vi.fn() }));
 vi.mock("../platform/learn-api", () => ({ learnApi: server }));

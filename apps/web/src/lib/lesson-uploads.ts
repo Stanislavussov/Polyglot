@@ -1,4 +1,4 @@
-import { ApiError } from "../platform/api";
+import { ApiError } from "./api-error";
 
 /**
  * Phrases of a lesson on their way to the transcriber: several at once, so a slow answer never

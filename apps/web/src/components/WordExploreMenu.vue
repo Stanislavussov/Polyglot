@@ -18,7 +18,7 @@ import { Sparkles } from "lucide-vue-next";
 import { DropdownMenuContent, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuTrigger } from "reka-ui";
 import { computed } from "vue";
 import { type BarAction, MENU } from "../vue/action-bar";
-import type { WordExplore } from "../lib/use-word-explore";
+import type { WordExplore } from "../vue/word-explore";
 import ActionMenuItem from "./ActionMenuItem.vue";
 
 /** `lead`: the place's own actions, listed first (the translate card's other meanings). */

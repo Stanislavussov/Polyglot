@@ -1,4 +1,4 @@
-import { isApiError } from "./api-error";
+import { isApiError } from "../lib/api-error";
 import type { DeviceStorage, Exclusive, Ids, Requests } from "./ports";
 import { createStore, type Store } from "./store";
 

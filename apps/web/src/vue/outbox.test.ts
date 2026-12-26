@@ -7,7 +7,7 @@
  * 4. A storage that cannot be written loses nothing while the page is open.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError } from "../platform/api";
+import { ApiError } from "../lib/api-error";
 
 const request = vi.hoisted(() => vi.fn());
 vi.mock("../platform/server", async (original) => ({
@@ -64,7 +64,7 @@ describe("outbox", () => {
   ])("after a %i sends %j", async (status, expected) => {
     // The class of this visit's module graph, or `instanceof` would not know it.
     const box = await visit();
-    const { ApiError: Current } = await import("../platform/api");
+    const { ApiError: Current } = await import("../lib/api-error");
     request.mockRejectedValueOnce(new (Current as typeof ApiError)(status, {}));
     box.post("/a", {});
     await box.flushOutbox();

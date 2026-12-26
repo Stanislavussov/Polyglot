@@ -28,7 +28,7 @@ import { pickItemCard } from "../lib/explore-cards";
 import type { PickItem } from "../lib/learn-types";
 import type { SaveState } from "../lib/save-button";
 import type { AudioAccess, TranslateExample } from "../lib/types";
-import { useWordExplore } from "../lib/use-word-explore";
+import { useWordExplore } from "../vue/word-explore";
 import ExampleList from "./ExampleList.vue";
 import LangBadge from "./LangBadge.vue";
 import { showPlansFor } from "../vue/paid-features";

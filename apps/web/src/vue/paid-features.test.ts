@@ -11,16 +11,19 @@
  * 7. A lock kept on an old card gives way once the learner has the feature, never the other way round. Pressed before the
  *    page knew, the plans ask again who the learner is, and say so instead of showing plans that are not needed.
  */
+
 import { type FeatureState, PAID_FEATURE_IDS } from "@polyglot/core/paid-features";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
+import { ApiError } from "../lib/api-error";
+import { lockedFeature } from "../lib/locked-feature";
 import type { Me, PlanInfo, PlanOffer } from "../lib/types";
-import { ApiError, api } from "../platform/api";
+import { api } from "../platform/api";
 import { me } from "./me";
 import {
+  closePlans,
   currentState,
   featureAccess,
-  lockedFeature,
   needsPlan,
   openedIn,
   openedMeanwhile,
@@ -35,7 +38,7 @@ import {
 
 afterEach(() => {
   me.value = null;
-  plansFor.value = null;
+  closePlans();
 });
 
 describe("a lock that is out of date", () => {

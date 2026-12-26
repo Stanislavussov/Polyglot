@@ -87,11 +87,12 @@
 </template>
 
 <script setup lang="ts">
+import { ApiError } from "../lib/api-error";
 import { LEARNER_REWARDS, TEAM_REWARDS } from "@polyglot/core/rewards";
 import { ChevronRight, Plus, Send } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref } from "vue";
 import type { BarAction } from "../vue/action-bar";
-import { ApiError, api } from "../platform/api";
+import { api } from "../platform/api";
 import { useFriendNews } from "../vue/friend-news";
 import { t } from "../vue/i18n";
 import { loadMe, me } from "../vue/me";

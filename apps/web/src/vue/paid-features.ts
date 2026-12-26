@@ -5,7 +5,6 @@ import {
   GROUPED_FEATURE_IDS,
   type GroupedFeatureId,
   groupedFeatureLabel,
-  isPaidFeatureId,
   type PaidFeatureId,
   planIncludes,
 } from "@polyglot/core/paid-features";
@@ -21,9 +20,9 @@ import {
   Puzzle,
   Volume2,
 } from "lucide-vue-next";
-import { type Component, computed, ref } from "vue";
+import { type Component, computed } from "vue";
+import type { CountedFeatureId, OpenedFeatureId, PlanRowId } from "../lib/plan-rows";
 import type { PlanInfo, PlanOffer } from "../lib/types";
-import { ApiError } from "../platform/api";
 import { client } from "./client";
 import { t } from "./i18n";
 import { ACTIVITY_GROUPS, GAMES } from "./learn-modes";
@@ -92,8 +91,6 @@ export const PAID_FEATURES: Record<PaidFeatureId, FeatureLook> = {
   },
 };
 
-/** What every plan has, each its own number of (null = no limit): never locked, so no button wears a gem for it. */
-export type CountedFeatureId = "translations" | "extension";
 export const COUNTED_FEATURES: Record<CountedFeatureId, FeatureLook & { of: (plan: PlanOffer) => number | null }> = {
   translations: {
     icon: Languages,
@@ -111,8 +108,6 @@ export const COUNTED_FEATURES: Record<CountedFeatureId, FeatureLook & { of: (pla
   },
 };
 
-/** Videos are the plans' own `video` line: a number of them, with a starter one on Free. */
-type OpenedFeatureId = Exclude<GroupedFeatureId, "videos">;
 const isOpenedFeature = (id: GroupedFeatureId): id is OpenedFeatureId => id !== "videos";
 const OPENED_FEATURE_IDS = GROUPED_FEATURE_IDS.filter(isOpenedFeature);
 
@@ -132,8 +127,6 @@ const OPENED_FEATURES = Object.fromEntries(
   }),
 ) as Record<OpenedFeatureId, FeatureLook>;
 
-/** Every line the plans' table can have. */
-export type PlanRowId = PaidFeatureId | CountedFeatureId | OpenedFeatureId;
 export const PLAN_ROWS: Record<PlanRowId, FeatureLook> = { ...PAID_FEATURES, ...COUNTED_FEATURES, ...OPENED_FEATURES };
 
 const isOpened = (id: PlanRowId): id is OpenedFeatureId => id in OPENED_FEATURES;
@@ -190,20 +183,12 @@ export function usePaidFeature(id: PaidFeatureId, access: () => FeatureState, on
 }
 
 /** The feature whose plans are on screen; the shell's one sheet shows it, whatever page the button is on. */
-export const plansFor = ref<PlanRowId | null>(null);
-
-export function showPlansFor(id: PlanRowId): void {
-  plansFor.value = id;
-}
+export const plansFor = computed(() => client.offers.get().feature);
+export const showPlansFor = client.offers.show;
+export const closePlans = client.offers.close;
 
 /** A link from outside the page, the browser extension's, names the feature it is about: `/plan/?feature=etymology`. */
 export function planRowIn(search: string): PlanRowId | null {
   const id = new URLSearchParams(search).get("feature");
   return id !== null && Object.hasOwn(PLAN_ROWS, id) ? (id as PlanRowId) : null;
-}
-
-/** Which feature the server refused, or null when the failure is about something else. */
-export function lockedFeature(error: unknown): PaidFeatureId | null {
-  if (!(error instanceof ApiError) || error.code !== "feature_locked") return null;
-  return isPaidFeatureId(error.body.feature) ? error.body.feature : null;
 }

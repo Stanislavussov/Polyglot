@@ -127,7 +127,7 @@
 <script setup lang="ts">
 import { ChevronRight, Mic, Settings } from "lucide-vue-next";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { ApiError } from "../platform/api";
+import { ApiError } from "../lib/api-error";
 import { lang, t } from "../vue/i18n";
 import { myTopics, topicName } from "../lib/path-topics";
 import { practiceStep } from "../vue/practice-log";

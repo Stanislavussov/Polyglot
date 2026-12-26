@@ -59,6 +59,30 @@ it("opens as its address says and falls back when the address is out of date", a
   expectStory(gone);
 });
 
+it("keeps the answer to the last question, whichever comes last", async () => {
+  const late = new Late();
+  const screen = await open();
+  screen.answer({ "GET /dictionary": late });
+  await screen.type("web.dictionary.search", "a");
+  await screen.wait(400);
+  screen.answer({ "GET /dictionary": words });
+  await screen.type("web.dictionary.search", "ab");
+  await screen.wait(400);
+  const old = { items: [word(99)], audio: "ok", dictionary: main, page: 1, pageSize: 20, total: 1 };
+  await screen.act("the first answer comes", () => late.give(old));
+  expectStory(screen);
+});
+
+it("leaves one page when the word that filled the second is gone", async () => {
+  const screen = await open("/dictionary/", {
+    "GET /dictionary": { ...(words(undefined as never, new URL("https://x/?page=1")) as object), total: 21 },
+  });
+  await screen.press("web.dictionary.more");
+  await screen.press("web.dictionary.remove");
+  await screen.wait(7000);
+  expectStory(screen);
+});
+
 it("filters", async () => {
   const screen = await open("/dictionary/?page=2");
   await screen.press("web.dictionary.filters");
@@ -238,6 +262,11 @@ it("keeps a dictionary together with friends", async () => {
   await screen.press("web.dictionaries.cancel");
   await screen.press("web.shared.removePerson: person 21");
   await screen.press("web.shared.removePerson");
+  await screen.key("Escape");
+  await screen.wait(500);
+  screen.answer({ "GET /dictionaries/2/people": new Late() });
+  await screen.press("web.dictionaries.label");
+  await screen.press("web.shared.together");
   expectStory(screen);
 });
 

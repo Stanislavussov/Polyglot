@@ -52,7 +52,7 @@
 import BackLink from "./BackLink.vue";
 import { BookOpen, Clapperboard, Landmark, Lightbulb, MessagesSquare, Music, Trophy, Tv, User } from "lucide-vue-next";
 import { type Component, computed, onMounted, ref } from "vue";
-import { ApiError } from "../platform/api";
+import { ApiError } from "../lib/api-error";
 import { t } from "../vue/i18n";
 import { showPlansFor } from "../vue/paid-features";
 import { practiceStep } from "../vue/practice-log";
@@ -60,7 +60,7 @@ import { expressionCard } from "../lib/explore-cards";
 import type { Expression } from "../lib/learn-types";
 import { learnApi } from "../platform/learn-api";
 import { toast } from "../vue/toast";
-import { useWordExplore } from "../lib/use-word-explore";
+import { useWordExplore } from "../vue/word-explore";
 import LimitNotice from "./LimitNotice.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import { settings } from "../vue/settings";

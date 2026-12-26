@@ -80,7 +80,7 @@
 <script setup lang="ts">
 import { Dumbbell } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
-import { ApiError } from "../platform/api";
+import { ApiError } from "../lib/api-error";
 import { t } from "../vue/i18n";
 import type { MistakeCard, MistakesPage } from "../lib/talk-types";
 import { talkApi } from "../platform/talk-api";

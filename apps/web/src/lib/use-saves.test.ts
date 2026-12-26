@@ -5,7 +5,7 @@
  * 2. A used-up day is told apart from any other failure, and a later failure of another kind does not repeat it.
  */
 import { describe, expect, it } from "vitest";
-import { ApiError } from "../platform/api";
+import { ApiError } from "./api-error";
 import { useSaves } from "./use-saves";
 
 const refuse = (error: Error) => () => Promise.reject(error);

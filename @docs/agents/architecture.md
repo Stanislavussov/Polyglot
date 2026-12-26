@@ -220,7 +220,8 @@ Five folders, each knowing only what stands above it; `pnpm lint:deps` breaks th
   the screens that need it. No library and no decorators: a port is a plain object, so a missing one is a type error, not a
   surprise at run time. The site's ports are `platform/web-ports.ts`.
 - One screen is one `create<Screen>(ports, options)` that returns a `Store` (`client/store.ts`) and its actions: `review.ts`
-  is the pattern. A component gets it by `useClient().review(options)`. The address is read by the component and comes in as
+  is the pattern. A component gets it by `useScreen(createReview, options)` (`vue/use-screen.ts`), which hands the screen
+  everything it asks for and stops it with the component. The address is read by the component and comes in as
   `options`. A test hands the screen its own ports.
 - **State is replaced, never changed in place.** Vue's deep `ref` hid the difference (`steps[step] = true`); a store does not.
 - **Vue follows whatever store is read while it draws** (`vue/use-store.ts`, through `watchStores`), so a template may call

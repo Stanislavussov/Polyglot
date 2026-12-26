@@ -3,7 +3,7 @@
   <BottomSheet :open="open" @close="emit('close')">
     <template #title>{{ t("web.shared.create") }}</template>
     <p class="mb-4 break-words text-base">{{ t("web.shared.createHint", { name: friend.nickname }) }}</p>
-    <DictionaryNameForm id="shared-dictionary-form" v-model:name="name" v-model:icon="icon" @submit="create" />
+    <DictionaryNameForm id="shared-dictionary-form" v-model:name="name" v-model:icon="icon" @submit="form.create(friend.id)" />
     <template #footer>
       <!-- With the buttons: under the form it was below the edge of a low screen. -->
       <p v-if="error" role="alert" class="mb-3 text-sm text-danger">{{ error }}</p>
@@ -16,50 +16,21 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from "vue";
-import { ApiError, api } from "../platform/api";
-import { MAX_DICTIONARY_NAME, MAX_SHARED_DICTIONARIES } from "../lib/dictionary-limits";
-import { t } from "../vue/i18n";
+import { computed, watch } from "vue";
+import { createSharedDictionaryForm } from "../client/dictionary-form";
 import type { Friend } from "../lib/types";
+import { t } from "../vue/i18n";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import BottomSheet from "./BottomSheet.vue";
 import DictionaryNameForm from "./DictionaryNameForm.vue";
 
 const props = defineProps<{ open: boolean; friend: Friend }>();
 const emit = defineEmits<{ close: []; created: [] }>();
 
-const name = ref("");
-const icon = ref<string | null>(null);
-const error = ref("");
-const busy = ref(false);
+const form = useScreen(createSharedDictionaryForm, () => emit("created"));
+const { busy, error, ...fields } = fieldsOf(form);
+const name = computed({ get: () => fields.name.value, set: form.setName });
+const icon = computed({ get: () => fields.icon.value, set: form.setIcon });
 
-watch(
-  () => props.open,
-  () => {
-    name.value = "";
-    icon.value = null;
-    error.value = "";
-  },
-);
-
-function reason(failure: unknown): string {
-  const code = failure instanceof ApiError ? failure.code : null;
-  if (code === "invalid_name") return t("web.dictionaries.nameInvalid", { max: MAX_DICTIONARY_NAME });
-  if (code === "too_many") return t("web.shared.tooMany", { n: MAX_SHARED_DICTIONARIES });
-  if (code === "not_found") return t("web.friends.gone");
-  return t("web.common.error");
-}
-
-async function create(): Promise<void> {
-  if (busy.value || name.value.trim() === "") return;
-  busy.value = true;
-  error.value = "";
-  try {
-    await api.createSharedDictionary(props.friend.id, name.value, icon.value);
-    emit("created");
-  } catch (failure) {
-    error.value = reason(failure);
-  } finally {
-    busy.value = false;
-  }
-}
+watch(() => props.open, form.clear);
 </script>

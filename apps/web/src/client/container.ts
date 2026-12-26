@@ -3,19 +3,19 @@ import { createFreshness, type Freshness } from "./freshness";
 import { createFriendNews, type FriendNews } from "./friend-news";
 import { createLanguage, type Language } from "./language";
 import { createLearner, type Learner } from "./learner";
+import { createOffers, type Offers } from "./offers";
 import { createOutbox, type Outbox } from "./outbox";
 import { createOwnMonster, type OwnMonster } from "./own-monster";
 import type { Ports, Release } from "./ports";
 import { createPractice, type Practice } from "./practice";
-import { createReview, type Review, type ReviewOptions } from "./review";
 import { createSettings, type SettingsScreen } from "./settings";
+import { createSharing, type Sharing } from "./sharing";
 import { once } from "./store";
 import { createToasts, type Toasts } from "./toasts";
 import { createTriedOut, type TriedOut } from "./tried-out";
 
-/** An app makes one from its own ports, and its components ask it for what they draw. */
-export interface Client {
-  // One of each for the whole app, whoever asks.
+/** One of each for the whole app, whoever asks. */
+interface Shared {
   readonly language: Language;
   readonly learner: Learner;
   readonly settings: SettingsScreen;
@@ -26,20 +26,37 @@ export interface Client {
   readonly outbox: Outbox;
   readonly practice: Practice;
   readonly toasts: Toasts;
+  readonly offers: Offers;
+  readonly sharing: Sharing;
   readonly triedOut: TriedOut;
   readonly ownMonster: OwnMonster;
-  // A new one each time the screen opens.
-  review: (options?: ReviewOptions) => Review;
 }
 
-/** Nothing is made before it is asked for, so a page pays for its own screen only, and a test gives only the ports it needs. */
+/** What a screen may ask for: it names the few things it needs, and gets them here. */
+export type Services = Ports & Shared;
+
+/** An app makes one from its own ports. */
+export interface Client extends Shared {
+  /**
+   * A new screen, given all it asks for: `client.open(createReview, options)`. The screen is named by whoever draws it, so
+   * a page loads the logic of its own screens only.
+   */
+  open: <Options extends unknown[], Screen>(
+    create: (services: Services, ...options: Options) => Screen,
+    ...options: Options
+  ) => Screen;
+}
+
+/** Nothing is made before it is asked for, so a test gives only the ports it needs. */
 export function createClient(ports: Ports): Client {
   const outbox = once(() => createOutbox(ports));
   const practice = once(() => createPractice({ outbox: outbox(), ids: ports.ids }));
   const toasts = once(createToasts);
+  const offers = once(createOffers);
   const triedOut = once(() => createTriedOut(ports));
   const ownMonster = once(() => createOwnMonster(ports));
   const language = once(() => createLanguage(ports));
+  const sharing = once(() => createSharing({ ...ports, language: language(), toasts: toasts() }));
   const settings = once(() => createSettings({ ...ports, language: language() }));
   const learner = once(() =>
     createLearner({
@@ -53,7 +70,7 @@ export function createClient(ports: Ports): Client {
   const freshness = once(() => createFreshness(ports));
   const friendNews = once(() => createFriendNews({ ...ports, learner: learner() }));
 
-  return {
+  const shared: Shared = {
     get language() {
       return language();
     },
@@ -84,12 +101,26 @@ export function createClient(ports: Ports): Client {
     get toasts() {
       return toasts();
     },
+    get offers() {
+      return offers();
+    },
+    get sharing() {
+      return sharing();
+    },
     get triedOut() {
       return triedOut();
     },
     get ownMonster() {
       return ownMonster();
     },
-    review: (options) => createReview({ ...ports, practice: practice() }, options),
   };
+  // The ports stand behind the shared things, not copied beside them: a copy would make all of them at once.
+  const services: Services = Object.setPrototypeOf(
+    Object.defineProperties({}, Object.getOwnPropertyDescriptors(shared)),
+    ports,
+  );
+  return Object.defineProperties(
+    { open: (create, ...options) => create(services, ...options) } as Client,
+    Object.getOwnPropertyDescriptors(shared),
+  );
 }

@@ -58,7 +58,7 @@ import type { BarAction } from "../vue/action-bar";
 import { splitNative } from "../lib/card-order";
 import { t } from "../vue/i18n";
 import { settings } from "../vue/settings";
-import { shareWord } from "../lib/share-word";
+import { client } from "../vue/client";
 import type { AudioAccess, Dictionary, DictionaryItem } from "../lib/types";
 import { headlineSizeFor } from "../vue/word-card";
 import ActionRow from "./ActionRow.vue";
@@ -94,7 +94,7 @@ const actions = computed<BarAction[]>(() => [
     key: "share",
     label: t("web.friends.share"),
     icon: Send,
-    onSelect: () => shareWord(props.item.original, { entryId: props.item.id }),
+    onSelect: () => client.sharing.share(props.item.original, { entryId: props.item.id }),
   },
   {
     key: "copy",

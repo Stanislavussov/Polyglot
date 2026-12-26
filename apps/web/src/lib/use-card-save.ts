@@ -1,8 +1,9 @@
 import { computed, onMounted, ref } from "vue";
-import { ApiError, api } from "../platform/api";
+import { api } from "../platform/api";
 import { haptic } from "../platform/haptics";
 import { t } from "../vue/i18n";
 import { toast, toastFailure } from "../vue/toast";
+import { ApiError } from "./api-error";
 import type { SaveState } from "./save-button";
 import type { Dictionary, TranslateResult } from "./types";
 

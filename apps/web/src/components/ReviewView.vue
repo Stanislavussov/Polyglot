@@ -179,14 +179,14 @@ import LangBadge from "./LangBadge.vue";
 import { Eye, Lightbulb, Settings2, Trash2, TrendingUp, Undo2 } from "lucide-vue-next";
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { FRONT_FIELDS, frontHas, REVIEW_RATINGS, reviewScreen, speaks } from "../client/review";
+import { createReview, FRONT_FIELDS, frontHas, REVIEW_RATINGS, reviewScreen, speaks } from "../client/review";
 import { t } from "../vue/i18n";
 import { nextOnPage, pathNext } from "../lib/path-place";
 import { inStage, pathStageIn } from "../lib/path-stage";
 import { splitAnswer } from "../lib/card-order";
-import { useWordExplore } from "../lib/use-word-explore";
+import { useWordExplore } from "../vue/word-explore";
 import { settings } from "../vue/settings";
-import { useClient } from "../vue/use-client";
+import { useScreen } from "../vue/use-screen";
 import { useStore } from "../vue/use-store";
 import MenuCheck from "./MenuCheck.vue";
 import MonsterLoader from "./MonsterLoader.vue";
@@ -206,7 +206,7 @@ const stage = pathStageIn(window.location.search);
 /** Opened as the learning of the day. */
 const learning = stage?.task === "learn" ? stage : null;
 
-const review = useClient().review({
+const review = useScreen(createReview, {
   dictionary: dictionaryId,
   entry: Number.isInteger(entry) && entry > 0 ? entry : undefined,
   task: stage?.task,

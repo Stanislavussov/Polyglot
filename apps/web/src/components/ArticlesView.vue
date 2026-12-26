@@ -99,7 +99,7 @@ import BackLink from "./BackLink.vue";
 import LibraryRow from "./LibraryRow.vue";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-vue-next";
 import { onBeforeUnmount, onMounted, ref } from "vue";
-import { ApiError } from "../platform/api";
+import { ApiError } from "../lib/api-error";
 import { t } from "../vue/i18n";
 import { practiceStep } from "../vue/practice-log";
 import type { Article, ExtractedPhrase } from "../lib/learn-types";

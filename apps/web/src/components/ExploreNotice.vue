@@ -5,7 +5,7 @@
 
 <script setup lang="ts">
 import { t } from "../vue/i18n";
-import type { ExploreNotice } from "../lib/use-word-explore";
+import { type ExploreNotice } from "../lib/explore-notice";
 import LimitNotice from "./LimitNotice.vue";
 
 defineProps<{ notice: ExploreNotice }>();

@@ -61,12 +61,13 @@
 </template>
 
 <script setup lang="ts">
+import { type PlanRowId } from "../lib/plan-rows";
 import { formatPlanPrice } from "@polyglot/core/plan-price";
 import { Check, Infinity as InfinityIcon, Minus } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
 import { api } from "../platform/api";
 import { t } from "../vue/i18n";
-import { isCounted, openedMeanwhile, PLAN_ROWS, type PlanRowId, planGives, planRows } from "../vue/paid-features";
+import { isCounted, openedMeanwhile, PLAN_ROWS, planGives, planRows } from "../vue/paid-features";
 import { toast } from "../vue/toast";
 import type { PlanInfo } from "../lib/types";
 import BottomSheet from "./BottomSheet.vue";

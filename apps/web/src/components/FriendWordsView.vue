@@ -51,9 +51,10 @@
 </template>
 
 <script setup lang="ts">
+import { ApiError } from "../lib/api-error";
 import { ArrowDown, Send } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
-import { ApiError, api } from "../platform/api";
+import { api } from "../platform/api";
 import { t } from "../vue/i18n";
 import { longDate } from "../lib/long-date";
 import { loadMe, me } from "../vue/me";

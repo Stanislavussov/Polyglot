@@ -86,9 +86,10 @@
 </template>
 
 <script setup lang="ts">
+import { ApiError } from "../lib/api-error";
 import { Gift } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
-import { ApiError, api } from "../platform/api";
+import { api } from "../platform/api";
 import { t } from "../vue/i18n";
 import { MAX_LEARNING_LANGS } from "../lib/learning-langs";
 import { inviteTokenIn } from "../lib/invite-link";

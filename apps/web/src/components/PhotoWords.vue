@@ -38,9 +38,10 @@
 </template>
 
 <script setup lang="ts">
+import { ApiError } from "../lib/api-error";
 import { Check } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from "vue";
-import { ApiError, api } from "../platform/api";
+import { api } from "../platform/api";
 import { saveInBackground } from "../lib/background-saves";
 import { t } from "../vue/i18n";
 import { lookUp } from "../lib/photo-lookup";

@@ -10,7 +10,9 @@
  * 7. A word saved before its translation came is looked up first: its language is the one found, and no word is no card.
  * 8. A save whose answer the page did not live to hear is asked again on the next page.
  */
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ApiError } from "./api-error";
 
 vi.hoisted(() => {
   const listeners: (() => void)[] = [];
@@ -39,7 +41,7 @@ vi.mock("../vue/i18n", () => ({
   t: (key: string, params?: Record<string, unknown>) => `${key} ${JSON.stringify(params ?? {})}`,
 }));
 
-import { ApiError, api } from "../platform/api";
+import { api } from "../platform/api";
 import { me } from "../vue/me";
 import { toast, toastMessage } from "../vue/toast";
 import { resumeSaves, saveInBackground } from "./background-saves";

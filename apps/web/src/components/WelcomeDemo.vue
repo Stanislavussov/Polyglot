@@ -39,17 +39,19 @@
 </template>
 
 <script setup lang="ts">
+import { lockedFeature } from "../lib/locked-feature";
+import { type ExploreNotice as Notice, exploreNotice } from "../lib/explore-notice";
 import { computed, nextTick, onBeforeUnmount, ref } from "vue";
 import { api } from "../platform/api";
 import { cardOnScreen } from "../lib/card-reveal";
 import { withoutHiddenFields } from "../lib/card-template";
-import { lockedFeature, showPlansFor } from "../vue/paid-features";
+import { showPlansFor } from "../vue/paid-features";
 import { isOwnLanguage } from "../vue/settings";
 import type { TranslateAnswer, TranslateResult } from "../lib/types";
 import { useCardDetails } from "../lib/use-card-details";
 import { useCardSave, wordKey } from "../lib/use-card-save";
 import { useCardTemplate } from "../lib/use-card-template";
-import { type ExploreNotice as Notice, exploreNotice, useWordExplore } from "../lib/use-word-explore";
+import { useWordExplore } from "../vue/word-explore";
 import { type DemoWord, findDemoCard } from "../lib/welcome-steps";
 import CardTemplateSheet from "./CardTemplateSheet.vue";
 import ExploreNotice from "./ExploreNotice.vue";

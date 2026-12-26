@@ -1,4 +1,4 @@
-import type { ClarificationOption } from "../lib/types";
+import type { ClarificationOption } from "./types";
 
 export interface ErrorBody {
   code?: string;

@@ -69,7 +69,7 @@ import { MessageSquarePlus } from "lucide-vue-next";
 import AppSelect from "./AppSelect.vue";
 import LangFlag from "./LangFlag.vue";
 import { computed, ref, watch } from "vue";
-import { ApiError } from "../platform/api";
+import { ApiError } from "../lib/api-error";
 import { MAX_LEARNING_LANGS } from "../lib/learning-langs";
 import { t } from "../vue/i18n";
 import { reportOpen } from "../lib/report-form";

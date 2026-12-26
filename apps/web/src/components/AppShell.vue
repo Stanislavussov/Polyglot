@@ -154,7 +154,7 @@
     <NotificationSheet :open="stepOpen === 'reminders'" @close="stepOpen = null" @close-auto-focus="returnToFirstSteps" />
     <ShareWordSheet />
     <ReportSheet />
-    <PaidFeatureSheet :feature="plansFor" @close="plansFor = null" />
+    <PaidFeatureSheet :feature="plansFor" @close="closePlans" />
   </div>
   <AppToast />
 </template>
@@ -163,7 +163,7 @@
 import { isGroupedFeatureId } from "@polyglot/core/paid-features";
 import { DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from "reka-ui";
 import { Menu, PanelLeft, RefreshCw, WifiOff, X } from "lucide-vue-next";
-import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { api } from "../platform/api";
 import { followFriendNews, friendNews } from "../vue/friend-news";
 import { resumeSaves } from "../lib/background-saves";
@@ -173,7 +173,6 @@ import { drawerSwipeAction, type SwipePoint } from "../lib/drawer-swipe";
 import { useTouchScrollLock } from "../vue/touch-scroll-lock";
 import { arrive, openAddress } from "../lib/came-from";
 import { navigationStep } from "../lib/navigation";
-import { CLIENT } from "../vue/use-client";
 import { client } from "../vue/client";
 import { PAGE_PATH, PAGE_TITLE, pageAt } from "../lib/pages";
 import { t } from "../vue/i18n";
@@ -242,7 +241,7 @@ import NotificationSheet from "./NotificationSheet.vue";
 import MobileDock from "./MobileDock.vue";
 import MonsterView from "./MonsterView.vue";
 import PaidFeatureSheet from "./PaidFeatureSheet.vue";
-import { featureAccess, planRowIn, plansFor, showPlansFor } from "../vue/paid-features";
+import { closePlans, featureAccess, planRowIn, plansFor, showPlansFor } from "../vue/paid-features";
 import PathBar from "./PathBar.vue";
 import PathView from "./PathView.vue";
 import PlanView from "./PlanView.vue";
@@ -281,8 +280,6 @@ import SidebarTip from "./SidebarTip.vue";
 import { useSidebar } from "../vue/use-sidebar";
 
 const props = defineProps<{ page: PageName }>();
-// The one place where the screens of client/ meet what the browser does for them.
-provide(CLIENT, client);
 
 const views = {
   translate: TranslateView,

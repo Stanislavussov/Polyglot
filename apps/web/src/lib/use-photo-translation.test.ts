@@ -6,9 +6,11 @@
  * 2. "Yes" is remembered for that language; a named language is read again as that one, with nothing more to ask.
  * 3. An answer about an earlier photo is dropped. A locked plan opens the plans and is no error.
  */
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError, api } from "../platform/api";
+import { api } from "../platform/api";
 import { settings } from "../vue/settings";
+import { ApiError } from "./api-error";
 import type { PhotoTranslation, Settings } from "./types";
 import { usePhotoTranslation } from "./use-photo-translation";
 

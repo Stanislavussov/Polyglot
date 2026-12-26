@@ -26,59 +26,24 @@
 
 <script setup lang="ts">
 import { nextTick, ref, watch } from "vue";
-import { ApiError, api } from "../platform/api";
-import { MAX_SHARED_DICTIONARIES } from "../lib/dictionary-limits";
-import { t } from "../vue/i18n";
-import { me } from "../vue/me";
-import { toast } from "../vue/toast";
+import { createInvitations } from "../client/dictionary-people";
 import type { DictionaryInvitation } from "../lib/types";
+import { t } from "../vue/i18n";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import MonsterFigure from "./MonsterFigure.vue";
 
 const props = defineProps<{ waiting: DictionaryInvitation[] }>();
 
-// A copy: an answered one leaves it, or stays with the link to open it.
-const invitations = ref(props.waiting);
-/** Accepted on this visit, with the dictionary each one became. */
-const joined = ref(new Map<number, number>());
-const busy = ref(false);
-// News while the page is open: the accepted ones are no longer waiting, and keep their link.
-watch(
-  () => props.waiting,
-  (waiting) => {
-    const accepted = invitations.value.filter(
-      ({ sharedId }) => joined.value.has(sharedId) && !waiting.some((invitation) => invitation.sharedId === sharedId),
-    );
-    invitations.value = [...accepted, ...waiting];
-  },
-);
+const list = useScreen(createInvitations, props.waiting);
+const { invitations, joined, busy } = fieldsOf(list);
+watch(() => props.waiting, list.renew);
+
 const openLinks = ref<HTMLAnchorElement[]>([]);
 
-function drop(sharedId: number): void {
-  invitations.value = invitations.value.filter((invitation) => invitation.sharedId !== sharedId);
-}
-
-async function answer({ sharedId }: DictionaryInvitation, accept: boolean): Promise<void> {
-  busy.value = true;
-  try {
-    const { dictionaryId } = await api.answerDictionaryInvitation(sharedId, accept);
-    if (me.value) me.value = { ...me.value, dictionaryInvites: Math.max(0, me.value.dictionaryInvites - 1) };
-    if (dictionaryId === null) return drop(sharedId);
-    joined.value = new Map([...joined.value, [sharedId, dictionaryId]]);
-    // The pressed button is gone: focus goes to what replaced it.
-    await nextTick();
-    openLinks.value.at(-1)?.focus();
-  } catch (error) {
-    const status = error instanceof ApiError ? error.status : 0;
-    if (status === 404) drop(sharedId);
-    toast(
-      status === 404
-        ? t("web.shared.gone")
-        : status === 409
-          ? t("web.shared.tooMany", { n: MAX_SHARED_DICTIONARIES })
-          : t("web.common.error"),
-    );
-  } finally {
-    busy.value = false;
-  }
+async function answer(invitation: DictionaryInvitation, accept: boolean): Promise<void> {
+  if (!(await list.answer(invitation, accept))) return;
+  // The pressed button is gone: focus goes to what replaced it.
+  await nextTick();
+  openLinks.value.at(-1)?.focus();
 }
 </script>

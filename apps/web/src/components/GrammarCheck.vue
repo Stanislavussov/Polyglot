@@ -51,7 +51,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { ApiError } from "../platform/api";
+import { ApiError } from "../lib/api-error";
 import { t } from "../vue/i18n";
 import { practiceStep } from "../vue/practice-log";
 import type { GrammarResult } from "../lib/learn-types";

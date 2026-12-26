@@ -25,14 +25,14 @@ import { History } from "lucide-vue-next";
 import { useId, watch } from "vue";
 import { t } from "../vue/i18n";
 import { bringIntoView } from "../lib/bring-into-view";
-import type { WordExplore } from "../lib/use-word-explore";
+import type { WordExplore } from "../vue/word-explore";
 import CardFold from "./CardFold.vue";
 import ExploreNotice from "./ExploreNotice.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 
 /** `pending`: the card is still streaming in; the row holds its place. */
 const props = defineProps<{ explore: WordExplore; pending?: boolean }>();
-const { gateOf, busy, etymology, etymologyOpen, eligible, notice, noticeAt, revealed, loadEtymology } = props.explore;
+const { gateOf, busy, etymology, etymologyOpen, eligible, notice, noticeAt, revealed, loadEtymology, foldEtymology } = props.explore;
 const id = useId();
 
 // A long history opens from its first line: centred, its start sat above the screen.
@@ -43,6 +43,6 @@ watch(revealed, (request) => {
 function onToggle(open: boolean): void {
   if (open === etymologyOpen.value) return;
   if (open) void loadEtymology();
-  else etymologyOpen.value = false;
+  else foldEtymology();
 }
 </script>

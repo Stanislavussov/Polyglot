@@ -153,7 +153,9 @@ function prepareBrowser(answers: Answers, log: string[]): void {
   vi.stubGlobal("ResizeObserver", Quiet);
   vi.stubGlobal("IntersectionObserver", Quiet);
   vi.stubGlobal("scrollTo", () => undefined);
-  Element.prototype.scrollIntoView = () => undefined;
+  Element.prototype.scrollIntoView = function (this: Element) {
+    log.push(`> scrolls to ${nameOf(this).slice(0, 40)}`);
+  };
   Element.prototype.hasPointerCapture = () => false;
   Element.prototype.setPointerCapture = () => undefined;
   Element.prototype.releasePointerCapture = () => undefined;
@@ -228,11 +230,19 @@ export async function openScreen(page: string, address: string, options: OpenOpt
     return [main, ...beside];
   };
   const read = () => parts().flatMap(outline);
+  // Where the keyboard is, when the page moved it: a press puts it on what was pressed.
+  let focused: Element | null = document.body;
+  const focusMoved = (): string[] => {
+    const now = document.activeElement;
+    if (now === focused) return [];
+    focused = now;
+    return [now && now !== document.body ? `focus ${nameOf(now).slice(0, 60) || now.tagName}` : "focus lost"];
+  };
   const record = (title: string) => {
     const now = read();
     const seen = shown.length === 0 ? now : changes(shown, now);
     shown = now;
-    steps.push([`== ${title}`, ...log.splice(0), ...seen].join("\n"));
+    steps.push([`== ${title}`, ...log.splice(0), ...seen, ...focusMoved()].join("\n"));
   };
   const find = (name: string, which = 0): HTMLElement => {
     const named = parts()
@@ -272,12 +282,14 @@ export async function openScreen(page: string, address: string, options: OpenOpt
             new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, pointerType: "mouse" }),
           );
         target.focus();
+        focused = target;
         target.click();
       }),
     type: (name, text) =>
       act(`type ${JSON.stringify(text)} into ${name}`, () => {
         const field = find(name) as HTMLInputElement;
         field.focus();
+        focused = field;
         field.value = text;
         field.dispatchEvent(new Event("input", { bubbles: true }));
         field.dispatchEvent(new Event("change", { bubbles: true }));

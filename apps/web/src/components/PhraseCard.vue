@@ -25,7 +25,7 @@ import { phraseCard } from "../lib/explore-cards";
 import type { ExtractedPhrase } from "../lib/learn-types";
 import { settings } from "../vue/settings";
 import type { TranslateExample } from "../lib/types";
-import { useWordExplore } from "../lib/use-word-explore";
+import { useWordExplore } from "../vue/word-explore";
 import { headlineSizeFor } from "../vue/word-card";
 import ExampleList from "./ExampleList.vue";
 import LangBadge from "./LangBadge.vue";

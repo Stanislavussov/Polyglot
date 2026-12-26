@@ -8,7 +8,7 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
-import { ApiError } from "../platform/api";
+import { ApiError } from "./api-error";
 import type { TranslateResult } from "./types";
 
 const api = vi.hoisted(() => ({ cardDetails: vi.fn() }));

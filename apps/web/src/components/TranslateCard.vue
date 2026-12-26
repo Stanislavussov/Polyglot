@@ -181,6 +181,7 @@
 </template>
 
 <script setup lang="ts">
+import { etymologyEligible } from "../lib/explore-notice";
 import { RefreshCw, SlidersHorizontal, Sparkles, TriangleAlert, Volume2 } from "lucide-vue-next";
 import {
   DropdownMenuContent,
@@ -202,7 +203,7 @@ import { toast } from "../vue/toast";
 import type { AudioAccess, TranslateResult } from "../lib/types";
 import { type CardDetails, SOURCE_PART } from "../lib/use-card-details";
 import type { CardSave } from "../lib/use-card-save";
-import { etymologyEligible, type WordExplore } from "../lib/use-word-explore";
+import { type WordExplore } from "../vue/word-explore";
 import CardSensesSheet from "./CardSensesSheet.vue";
 import LangBadge from "./LangBadge.vue";
 import MonsterThinking from "./MonsterThinking.vue";

@@ -1,6 +1,6 @@
 import { WEB_RELEASE, WEB_RELEASE_HEADER } from "@polyglot/core/web-release";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ApiError } from "../client/api-error";
+import type { ApiError } from "../lib/api-error";
 
 const answer = (release: number | null, status = 200) =>
   new Response("{}", { status, headers: release === null ? {} : { [WEB_RELEASE_HEADER]: String(release) } });
