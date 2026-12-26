@@ -16,24 +16,29 @@
         </button>
       </div>
 
-      <div :class="['table gap-6', { seeking: stage === 'seek' }]">
-        <RadioSet ref="radio" :at="at" :near="near" :status="status" :tuning="stage === 'seek'" @tune="tune">
+      <div :class="['table', { seeking: stage === 'seek' }]">
+        <div v-if="stage === 'seek'" id="radio-clue" ref="clue" class="clue wanted min-w-0 scroll-mt-16">
+          <p class="text-base">{{ t(meaning ? "web.radio.seek" : "web.radio.seek.word", { count: wave.voices.length }) }}</p>
+          <h2 :lang="meaning?.lang ?? 'en'" class="break-words text-2xl font-bold">{{ meaning?.text ?? keyWord(wave.words) }}</h2>
+        </div>
+
+        <RadioSet ref="radio" class="set" :at="at" :near="near" :status="status" :readout="readout" :spots="spots" described-by="radio-clue" :tuning="stage === 'seek'" @tune="tune">
           <template v-if="!mute" #default><div class="flex flex-wrap justify-center gap-2">
             <button type="button" class="btn-secondary flex-1 !px-3" @click="hear()"><Volume2 class="size-4 shrink-0" aria-hidden="true" />{{ t("web.audio.listen") }}</button>
             <button type="button" class="btn-secondary flex-1 !px-3" @click="hear(true)"><Turtle class="size-4 shrink-0" aria-hidden="true" />{{ t("web.radio.slow") }}</button>
           </div></template>
         </RadioSet>
 
-        <div v-if="stage === 'seek'" class="min-w-0 space-y-2">
-          <h2 class="text-2xl font-semibold">{{ t("web.radio.seek") }}</h2>
-          <p class="text-base">{{ t(mute ? "web.radio.seek.mute" : "web.radio.seek.how") }}</p>
+        <div v-if="stage === 'seek'" class="act page-action">
+          <button type="button" class="btn-primary w-full sm:w-auto" :disabled="!canIntercept" @click="intercept">{{ t("web.radio.intercept") }}</button>
         </div>
 
         <form v-else-if="stage === 'build'" class="min-w-0 space-y-4" @submit.prevent="check">
-          <div class="space-y-1">
+          <div class="space-y-2">
             <h2 id="radio-task" ref="heading" tabindex="-1" class="scroll-mt-20 text-xl font-semibold outline-none">{{ t(mute ? "web.radio.ask.mute" : "web.radio.ask") }}</h2>
             <p v-if="noClip" role="alert" class="text-sm text-danger">{{ t("web.radio.noClip") }}</p>
-            <p v-if="mute && meaning" :lang="meaning.lang" class="break-words text-xl">{{ meaning.text }}</p>
+            <!-- What was looked for on the air is what is put together now. -->
+            <p v-if="meaning" :lang="meaning.lang" class="wanted break-words text-xl font-bold">{{ meaning.text }}</p>
           </div>
           <SentenceTiles :key="index" :model-value="placed" :tiles="wave.tiles" lang="en" task-id="radio-task" :wrong="wrong" @update:model-value="place" />
           <!-- The height of two lines is held, so the buttons stay where the finger left them. -->
@@ -91,7 +96,10 @@
         </div>
         <GamePhrases :key="game" game="radio" :missed="played(false)" :right="played(true)" @listen="sound?.say($event)" />
       </template>
-      <p v-else class="text-base">{{ t("web.radio.intro") }}</p>
+      <template v-else>
+        <p class="flex items-center gap-3 text-base font-semibold"><Volume2 class="size-5 shrink-0" aria-hidden="true" />{{ t("web.radio.needsSound") }}</p>
+        <p class="text-base">{{ t("web.radio.intro") }}</p>
+      </template>
 
       <GameLevel :levels="RUN_LEVELS" :model-value="level" @update:model-value="change({ level: $event })" />
       <label class="flex min-h-11 cursor-pointer items-center justify-between gap-4">
@@ -108,7 +116,7 @@
 </template>
 
 <script setup lang="ts">
-import { fullPhrase, phrasesFor, RUN_LEVELS, RUN_TOPICS, type RunPhrase } from "@polyglot/core/run-phrases";
+import { fullPhrase, phrasesFor, phraseWords, RUN_LEVELS, RUN_TOPICS, type RunPhrase } from "@polyglot/core/run-phrases";
 import { BookmarkPlus, Check, Turtle, Volume2, VolumeX } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef } from "vue";
 import { gameLevel } from "../lib/game-level";
@@ -119,7 +127,18 @@ import { learnApi } from "../lib/learn-api";
 import { loadPart } from "../lib/load-part";
 import { ownMonster } from "../lib/own-monster";
 import { practiceStep } from "../lib/practice-log";
-import { DIAL, dealWaves, judge, nearness, signalOf, type Tile, type Verdict, type Wave } from "../lib/radio/radio";
+import {
+  DIAL,
+  dealWaves,
+  glimpse,
+  judge,
+  keyWord,
+  signalOf,
+  type Tile,
+  tunedTo,
+  type Verdict,
+  type Wave,
+} from "../lib/radio/radio";
 import { RadioSound } from "../lib/radio/sound";
 import { loadRadio, type RadioSettings, saveRadio } from "../lib/radio/store";
 import { settings } from "../lib/settings-store";
@@ -134,9 +153,6 @@ import MonsterFigure from "./MonsterFigure.vue";
 import RadioSet from "./RadioSet.vue";
 import SentenceTiles, { type SentenceTile } from "./SentenceTiles.vue";
 import StepProgress from "./StepProgress.vue";
-
-/** The hand must rest on the wave: a knob swept past it catches nothing. */
-const HOLD_MS = 650;
 
 const english = computed(() => settings.value?.learningLangs.includes("en") ?? false);
 const saved = shallowRef(loadRadio());
@@ -153,9 +169,33 @@ const waves = shallowRef<readonly Wave[]>([]);
 const index = ref(0);
 const wave = computed(() => (phase.value === "playing" ? waves.value[index.value] : undefined));
 const at = ref<number>(DIAL.middle);
-const near = computed(() => (wave.value ? nearness(at.value, wave.value.at) : 0));
+const tuned = computed(() => tunedTo(wave.value?.voices ?? [], at.value));
+const near = computed(() => tuned.value.near);
+/** Whom the needle stands by, however faint. */
+const voice = computed(() => tuned.value.voice);
 const signal = computed(() => signalOf(near.value));
-const status = computed(() => t(`web.radio.signal.${stage.value === "seek" ? signal.value : "caught"}`));
+/** Voices of this wave made out so far, by their place on the dial. */
+const met = shallowRef<ReadonlySet<number>>(new Set());
+/** Everyone in this game who was taken for the wanted voice. */
+const mistaken = shallowRef<ReadonlySet<RunPhrase>>(new Set());
+const isWrong = computed(() => stage.value === "seek" && voice.value !== undefined && mistaken.value.has(voice.value.phrase));
+const canIntercept = computed(() => signal.value === "hold" && !isWrong.value);
+const spots = computed(() =>
+  (wave.value?.voices ?? [])
+    .filter((one) => met.value.has(one.at))
+    .map((one) => ({ at: one.at, wrong: mistaken.value.has(one.phrase) })),
+);
+const status = computed(() => {
+  if (stage.value !== "seek") return t("web.radio.signal.caught");
+  return t(`web.radio.signal.${isWrong.value ? "wrong" : signal.value}`);
+});
+const readout = computed(() => {
+  if (stage.value !== "seek" || !voice.value) return;
+  const { phrase } = voice.value;
+  // What the wrong voice was talking about: the mistake explains itself.
+  if (isWrong.value) return meaningOf(phrase);
+  return mute.value ? { lang: "en", text: glimpse(phraseWords(fullPhrase(phrase)), near.value) } : undefined;
+});
 
 const placed = shallowRef<readonly Tile[]>([]);
 const verdict = ref<Verdict | null>(null);
@@ -167,11 +207,17 @@ const shown = ref(false);
 
 const sound = shallowRef<RadioSound | null>(null);
 const noClip = ref(false);
-/** Played by the bar and the translation: the sound is off, or this recording did not come. */
+/** Played by reading: the sound is off, or a recording of this wave did not come. */
 const mute = computed(() => !saved.value.sound || noClip.value);
 
 const radio = useTemplateRef<InstanceType<typeof RadioSet>>("radio");
 const heading = useTemplateRef<HTMLElement>("heading");
+const clue = useTemplateRef<HTMLElement>("clue");
+/** The clue is read while the knob is turned: both in sight, the receiver first of all. */
+function takeUp(): void {
+  clue.value?.scrollIntoView({ block: "nearest" });
+  radio.value?.takeUp();
+}
 async function focusHeading(): Promise<void> {
   await nextTick();
   heading.value?.focus();
@@ -190,10 +236,12 @@ const hint = computed(() => {
   return t(`web.radio.hint.${verdict.value}`);
 });
 
+/** A voice taken for another was not understood either: it is among the phrases to remember. */
 const played = (right: boolean): PlayedPhrase[] =>
-  waves.value
-    .filter(({ phrase }) => clean.value.get(phrase.id) === right)
-    .map(({ phrase }) => {
+  [
+    ...waves.value.map(({ phrase }) => phrase).filter(({ id }) => clean.value.get(id) === right),
+    ...(right ? [] : mistaken.value),
+  ].map((phrase) => {
       const own = meaningOf(phrase);
       return {
         id: phrase.id,
@@ -220,6 +268,7 @@ async function begin(): Promise<void> {
   index.value = 0;
   at.value = DIAL.middle;
   clean.value = new Map();
+  mistaken.value = new Set();
   phase.value = "playing";
   practiceStep("radio", "started");
   await seek();
@@ -227,21 +276,23 @@ async function begin(): Promise<void> {
 
 async function seek(): Promise<void> {
   stage.value = "seek";
+  met.value = new Set();
   placed.value = [];
   verdict.value = null;
   wrong.value = [];
   missed.value = shown.value = noClip.value = false;
+  if (saved.value.sound && wave.value) sound.value?.prepare(wave.value.voices.map(({ phrase }) => phrase.id));
   void playWave();
   await nextTick();
-  radio.value?.takeUp();
+  takeUp();
 }
 
-/** What is to be heard at this moment: the voice in the noise, or the caught phrase. */
+/** What is to be heard at this moment: the air with whoever the needle stands by, or the caught phrase. */
 async function playWave(): Promise<void> {
   const { value: now } = wave;
   if (!now || !sound.value) return;
   if (!saved.value.sound) return sound.value.hush();
-  const playing = stage.value === "seek" ? sound.value.seek(now.phrase.id) : sound.value.say(now.phrase.id);
+  const playing = stage.value === "seek" ? sound.value.seek(voice.value?.phrase.id) : sound.value.say(now.phrase.id);
   if (stage.value === "seek") sound.value.near(near.value);
   if (!(await playing) && wave.value === now) {
     noClip.value = true;
@@ -262,22 +313,35 @@ function turnSound(on: boolean): void {
   void playWave();
 }
 
-let holding: ReturnType<typeof setTimeout> | undefined;
 function tune(to: number): void {
   if (stage.value !== "seek") return;
+  const before = voice.value;
   at.value = to;
-  if (!mute.value) sound.value?.near(near.value);
-  clearTimeout(holding);
-  if (signal.value === "hold") holding = setTimeout(capture, HOLD_MS);
+  if (signal.value === "hold" && voice.value && !met.value.has(voice.value.at)) {
+    met.value = new Set([...met.value, voice.value.at]);
+    haptic("tick");
+  }
+  if (mute.value) return;
+  if (voice.value === before) sound.value?.near(near.value);
+  else void playWave();
 }
 
-function capture(): void {
-  if (!wave.value || stage.value !== "seek") return;
+function intercept(): void {
+  if (!wave.value || !voice.value || !canIntercept.value) return;
+  const { phrase } = voice.value;
+  if (phrase !== wave.value.phrase) {
+    mistaken.value = new Set([...mistaken.value, phrase]);
+    change({ known: remember(saved.value.known, new Map([[phrase.id, false]]), dayOf(new Date())) });
+    haptic("error");
+    // The button has gone dead under the finger or the key: the search goes on from the knob.
+    takeUp();
+    return;
+  }
   at.value = wave.value.at;
   stage.value = "build";
   haptic("success");
-  void playWave();
-  void focusHeading();
+  if (!mute.value) sound.value?.lock();
+  void focusHeading().then(() => radio.value?.settle());
 }
 
 function place(tiles: readonly SentenceTile[]): void {
@@ -343,7 +407,6 @@ const onHidden = (): void => (document.hidden ? sound.value?.rest() : sound.valu
 onMounted(() => document.addEventListener("visibilitychange", onHidden));
 onBeforeUnmount(() => {
   document.removeEventListener("visibilitychange", onHidden);
-  clearTimeout(holding);
   sound.value?.close();
 });
 </script>
@@ -373,7 +436,26 @@ onBeforeUnmount(() => {
 }
 .table {
   display: grid;
+  gap: 1.5rem;
   grid-template-columns: minmax(0, 1fr);
+}
+/* What is looked for, and then put together: the same panel before and after the wave is caught. */
+.wanted {
+  @apply rounded-2xl bg-primary-soft px-4 py-3 text-primary-soft-fg;
+}
+.table.seeking {
+  gap: 1rem;
+}
+@media (max-height: 740px) {
+  .table.seeking {
+    gap: 0.5rem;
+  }
+  .clue {
+    @apply px-3 py-1.5;
+  }
+  .clue h2 {
+    @apply text-xl;
+  }
 }
 /* By the room the card has, not by the screen: beside the open menu a tablet's card is a phone's. */
 @container (min-width: 36rem) {
@@ -381,11 +463,33 @@ onBeforeUnmount(() => {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
     align-items: start;
   }
-  /* On a phone on its side the receiver takes the whole width while it is tuned. */
-  @media (max-height: 480px) {
-    .table.seeking {
-      grid-template-columns: minmax(0, 1fr);
-    }
+  .table.seeking {
+    grid-template-rows: auto 1fr;
+  }
+  .seeking .set {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+  .seeking .clue {
+    grid-area: 1 / 2;
+  }
+  .seeking .act {
+    grid-area: 2 / 2;
+  }
+}
+/* On a phone on its side the receiver takes the whole width while it is tuned, and the button stands beside the clue. */
+@media (max-height: 480px) {
+  .table.seeking {
+    grid-template: auto auto / minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .seeking .clue {
+    grid-area: 1 / 1;
+  }
+  .seeking .act {
+    grid-area: 1 / 2;
+  }
+  .seeking .set {
+    grid-area: 2 / 1 / 3 / 3;
   }
 }
 </style>

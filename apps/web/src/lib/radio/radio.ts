@@ -14,14 +14,26 @@ const DECOYS_PER_WAVE = 2;
 const WORDS = { least: 3, most: 9 };
 
 /** How far from a wave its voice is first heard, in megahertz. */
-const REACH = 2.4;
-/** The hand turns the knob for a while before a voice comes, but never the whole dial. */
-const JUMP = { least: 4, most: 9 };
+const REACH = 2;
+/** Two voices never sound at once: between them there is always noise. */
+const APART = 2 * REACH;
+const EDGE = 1.5;
+/** How many voices are on the air, wave by wave. Four is all that the dial holds. */
+const VOICES: readonly number[] = [3, 3, 3, 4, 4, 4];
+
+export interface Voice {
+  phrase: RunPhrase;
+  /** Where it is on the dial. */
+  at: number;
+}
 
 export interface Wave {
+  /** What the wanted voice says. */
   phrase: RunPhrase;
-  /** Where the voice is on the dial. */
+  /** Where the wanted voice is on the dial. */
   at: number;
+  /** Everyone on the air, the wanted one among them, from the low end of the dial. */
+  voices: readonly Voice[];
   /** The words that were said, in order. */
   words: readonly string[];
   /** Those words and the ones that only sound like them, mixed. */
@@ -40,7 +52,13 @@ export type Signal = "noise" | "someone" | "close" | "hold";
 /** 1 on the wave, 0 where only the noise is heard. */
 export const nearness = (at: number, wave: number): number => Math.max(0, 1 - Math.abs(at - wave) / REACH);
 
-/** "hold": near enough, the wave is caught if the hand rests here. */
+/** The one voice that is heard here, if any. */
+export function tunedTo(voices: readonly Voice[], at: number): { voice: Voice | undefined; near: number } {
+  const voice = voices.find((one) => nearness(at, one.at) > 0);
+  return { voice, near: voice ? nearness(at, voice.at) : 0 };
+}
+
+/** "hold": near enough to make out every word, and to intercept. */
 export function signalOf(near: number): Signal {
   if (near === 0) return "noise";
   if (near < 0.45) return "someone";
@@ -93,6 +111,40 @@ export function fitsRadio(phrase: RunPhrase): boolean {
   return length >= WORDS.least && length <= WORDS.most;
 }
 
+/** The word that tells a phrase from everything else on the air. */
+export const keyWord = (words: readonly string[]): string =>
+  words.reduce((longest, word) => (word.length > longest.length ? word : longest));
+
+/** What can be read of a voice when nothing can be heard: its longest words, and at best about half of them. */
+export function glimpse(words: readonly string[], near: number): string {
+  const count = Math.round(near * Math.ceil(words.length / 2));
+  const byLength = words.map((_, i) => i).sort((a, b) => (words[b] as string).length - (words[a] as string).length);
+  const seen = new Set(byLength.slice(0, count));
+  return words
+    .map((word, i) => (seen.has(i) ? word : "…"))
+    .filter((word, i, all) => word !== "…" || all[i - 1] !== "…")
+    .join(" ");
+}
+
+/** One translation inside the other, in any language: "He gave it away" cannot be told from "He gave it away by chance". */
+const meanTheSame = (a: RunPhrase, b: RunPhrase): boolean =>
+  Object.entries(a.hints).some(([code, hint]) => {
+    const [one, other] = [hint.toLowerCase(), (b.hints[code] ?? "").toLowerCase()];
+    return other !== "" && (one.includes(other) || other.includes(one));
+  });
+
+/** Who else is on the air: first those who share a word with the wanted voice, so that one word caught by chance does not give it away. */
+function luresFor(wanted: RunPhrase, others: readonly RunPhrase[], count: number, random: Random): RunPhrase[] {
+  const wordsOf = (phrase: RunPhrase): string[] => phraseWords(fullPhrase(phrase)).map(key);
+  const said = wordsOf(wanted);
+  const own = keyWord(said);
+  const shares = (phrase: RunPhrase): boolean => wordsOf(phrase).some((word) => word.length > 3 && said.includes(word));
+  return shuffled(others, random)
+    .filter((phrase) => !wordsOf(phrase).includes(own) && !meanTheSame(phrase, wanted))
+    .sort((a, b) => Number(shares(b)) - Number(shares(a)))
+    .slice(0, count);
+}
+
 /** What it is time to hear again, then what was never heard, then what was heard longest ago. */
 function choosePhrases(all: readonly RunPhrase[], knowledge: Knowledge, day: number, random: Random): RunPhrase[] {
   const fitting = new Map(all.filter(fitsRadio).map((phrase) => [phrase.id, phrase]));
@@ -105,25 +157,32 @@ function choosePhrases(all: readonly RunPhrase[], knowledge: Knowledge, day: num
   return shuffled([...due, ...rest].slice(0, WAVES_PER_GAME), random);
 }
 
-/** A place on the dial far enough from where the hand is now, and not at its very end. */
-function nextPlace(from: number, random: Random): number {
-  const jump = JUMP.least + random() * (JUMP.most - JUMP.least);
-  const up = random() < 0.5;
-  const fits = (at: number): boolean => at > DIAL.low + 1 && at < DIAL.high - 1;
-  const place = from + (up ? jump : -jump);
-  return Math.round((fits(place) ? place : from - (up ? jump : -jump)) * 10) / 10;
+/** Places on the dial, from its low end, spread by chance but never closer than two voices may be. */
+function placesFor(count: number, random: Random): number[] {
+  const spare = DIAL.high - DIAL.low - 2 * EDGE - APART * (count - 1);
+  return Array.from({ length: count }, () => random() * spare)
+    .sort((a, b) => a - b)
+    .map((shift, i) => Math.round((DIAL.low + EDGE + i * APART + shift) * 10) / 10);
 }
 
 export function dealWaves(all: readonly RunPhrase[], knowledge: Knowledge, day: number, random: Random): Wave[] {
-  let at: number = DIAL.middle;
-  return choosePhrases(all, knowledge, day, random).map((phrase) => {
-    at = nextPlace(at, random);
+  const chosen = choosePhrases(all, knowledge, day, random);
+  const others = all.filter((phrase) => fitsRadio(phrase) && !chosen.includes(phrase));
+  let hand: number = DIAL.middle;
+  return chosen.map((phrase, i) => {
+    const lures = luresFor(phrase, others, (VOICES[i] as number) - 1, random);
+    const places = placesFor(lures.length + 1, random);
+    // The knob has to be turned: the wanted voice is never where the hand already is.
+    const at = shuffled(places, random).find((place) => nearness(hand, place) === 0) as number;
+    hand = at;
+    const left = [...lures];
+    const voices = places.map((place) => ({ at: place, phrase: place === at ? phrase : (left.pop() as RunPhrase) }));
     const words = phraseWords(fullPhrase(phrase));
     const tiles = [
       ...words.map((text) => ({ text, decoy: false })),
       ...decoysFor(words, random).map((text) => ({ text, decoy: true })),
     ];
-    return { phrase, at, words, tiles: shuffled(tiles, random).map((tile, index) => ({ ...tile, index })) };
+    return { phrase, at, voices, words, tiles: shuffled(tiles, random).map((tile, index) => ({ ...tile, index })) };
   });
 }
 

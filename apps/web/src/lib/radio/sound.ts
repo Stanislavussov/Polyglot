@@ -6,6 +6,8 @@ const PAUSE_BETWEEN_MS = 600;
 const SLOW = 0.7;
 /** A gain that jumps clicks in the ear. */
 const SMOOTH_SECONDS = 0.06;
+/** The noise around a caught voice melts away while it speaks, so that it is heard to be the same one. */
+const MELT_SECONDS = 0.5;
 
 interface AudioSessionNavigator {
   audioSession?: { type: string };
@@ -28,6 +30,8 @@ export class RadioSound {
   private again: ReturnType<typeof setTimeout> | undefined;
   /** Counts what was asked to be heard: a clip that arrives after the next one was asked for stays silent. */
   private turn = 0;
+  /** How many more times the voice will begin again by itself. */
+  private repeats = 0;
 
   /** Make it inside a tap: iOS lets sound out later only when a finger started it. */
   constructor() {
@@ -40,11 +44,24 @@ export class RadioSound {
     this.wake();
   }
 
-  /** A voice said over and over somewhere on the dial, first from afar. False when there is nothing to hear. */
-  async seek(clip: string): Promise<boolean> {
+  /** The knob soon passes from one voice to the next: each is to be there when it comes. */
+  prepare(clips: readonly string[]): void {
+    for (const clip of clips) void this.load(clip);
+  }
+
+  /** The noise of the air, and in it a voice said over and over, first from afar. False when the voice cannot be heard. */
+  async seek(clip?: string): Promise<boolean> {
     this.hush();
     this.near(0);
-    return this.play(clip, true);
+    this.repeats = Number.POSITIVE_INFINITY;
+    return clip ? this.play(clip) : true;
+  }
+
+  /** The voice now heard is the wanted one: it is not cut short, the noise leaves it, and it says its phrase once more. */
+  lock(): void {
+    this.repeats = 1;
+    this.set(this.voice, 1);
+    this.set(this.noise, 0, MELT_SECONDS);
   }
 
   /** 0 is only noise, 1 only the voice. */
@@ -58,7 +75,7 @@ export class RadioSound {
     this.hush();
     this.wake();
     this.set(this.voice, 1);
-    return this.play(clip, false);
+    return this.play(clip);
   }
 
   async saySlowly(clip: string): Promise<boolean> {
@@ -80,6 +97,7 @@ export class RadioSound {
 
   hush(): void {
     this.turn += 1;
+    this.repeats = 0;
     clearTimeout(this.again);
     this.set(this.noise, 0);
     this.source?.stop();
@@ -102,11 +120,11 @@ export class RadioSound {
     void this.context?.close().catch(() => undefined);
   }
 
-  private set(gain: GainNode | null, value: number): void {
-    if (this.context) gain?.gain.setTargetAtTime(value, this.context.currentTime, SMOOTH_SECONDS);
+  private set(gain: GainNode | null, value: number, seconds = SMOOTH_SECONDS): void {
+    if (this.context) gain?.gain.setTargetAtTime(value, this.context.currentTime, seconds);
   }
 
-  private async play(clip: string, over: boolean): Promise<boolean> {
+  private async play(clip: string): Promise<boolean> {
     const { turn } = this;
     const buffer = await this.load(clip);
     if (turn !== this.turn) return true;
@@ -115,7 +133,11 @@ export class RadioSound {
     source.buffer = buffer;
     source.connect(this.voice);
     source.onended = () => {
-      if (over && turn === this.turn) this.again = setTimeout(() => void this.play(clip, over), PAUSE_BETWEEN_MS);
+      if (turn !== this.turn || this.repeats === 0) return;
+      this.again = setTimeout(() => {
+        this.repeats -= 1;
+        void this.play(clip);
+      }, PAUSE_BETWEEN_MS);
     };
     this.source = source;
     source.start();
