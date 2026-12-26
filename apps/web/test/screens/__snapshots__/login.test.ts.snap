@@ -1,0 +1,348 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`enters a test account by its link, once 1`] = `
+"
+== open /test/#token1
+# web.testLink.title
+web.testLink.text
+button "web.testLink.enter"
+
+== press web.testLink.enter
+> POST /auth/test-link {"token":"token1"}
++ alert ""
++ web.common.error
+
+== press web.testLink.enter
+> POST /auth/test-link {"token":"token1"}
+- button "web.testLink.enter"
+- alert ""
+- web.common.error
++ button "web.testLink.enter" [disabled]
+
+== it opens
+> leaves for /translate/
+"
+`;
+
+exports[`enters a test account by its link, once 2`] = `
+{
+  "polyglot.beforeTestAccount": "{"settings":"{}","polyglot.owner":"3"}",
+  "polyglot.push.offerDismissed": "1",
+  "web.sidebar": "1",
+}
+`;
+
+exports[`enters a test account by its link, once 3`] = `
+"
+== open /test/#token1
+# web.testLink.title
+web.testLink.text
+button "web.testLink.enter"
+
+== press web.testLink.enter
+> POST /auth/test-link {"token":"token1"}
+- web.testLink.text
+- button "web.testLink.enter"
++ alert ""
++ web.testLink.gone
+focus web.testLink.gone
+"
+`;
+
+exports[`enters a test account by its link, once 4`] = `
+"
+== open /test/
+# web.testLink.title
+alert ""
+web.testLink.gone
+"
+`;
+
+exports[`gives up on the bot 1`] = `
+"
+== open /login/
+> GET /me
+> GET /auth/config
+web.login.beta
+# web.login.title
+link "web.login.button" [https://t.me/bot?start=signin_DwBzhbb51LfusnSGBa_hqYSgo7-j8BTQnip4TOnlzRo]
+button "web.login.google"
+button "web.login.passkey"
+web.login.botHint
+
+== the ways to sign in come
+
+== press web.login.button
+> POST /auth/telegram/claim {"secret":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}
+- web.login.botHint
++ alert ""
++ web.login.failed
+focus lost
+"
+`;
+
+exports[`knows whoever is signed in, and says when the server is away 1`] = `
+"
+== open /login/?next=%2Freview%2F
+> GET /me
+> leaves for /review/
+web.login.beta
+# web.login.title
+"
+`;
+
+exports[`knows whoever is signed in, and says when the server is away 2`] = `
+"
+== open /login/
+> GET /me
+> GET /auth/config
+web.login.beta
+# web.login.title
+
+== wait 4000 ms
+> GET /auth/config
+> GET /auth/config
++ alert ""
++ web.login.unavailable
++ button "web.common.retry"
+
+== press web.common.retry
+> leaves for the same page
+"
+`;
+
+exports[`says what waits after signing in 1`] = `
+"
+== open /login/?next=%2Fpromo%2F%3Fcode%3DGIFT
+> GET /me
+> GET /auth/config
+web.login.beta
+# web.login.title
+web.promo.loginHint
+button "Dev login"
+
+== press Dev login
+> POST /auth/dev
+> leaves for /promo/?code=GIFT
++ web.login.signingIn
+"
+`;
+
+exports[`says what waits after signing in 2`] = `
+"
+== open /login/?next=%2Ffriends%2F%3Finvite%3Dabc
+> GET /me
+> GET /auth/config
+web.login.beta
+# web.login.title
+web.friends.loginHint
+button "Dev login"
+
+== press Dev login
+> POST /auth/dev
+> leaves for /friends/?invite=abc
++ web.login.signingIn
+"
+`;
+
+exports[`says what waits after signing in 3`] = `
+"
+== open /login/?next=%2Ffriends%2F%3Finvite%3Dw.abc
+> GET /me
+> GET /auth/config
+web.login.beta
+# web.login.title
+web.friends.loginWordHint
+button "Dev login"
+
+== press Dev login
+> POST /auth/dev
+> leaves for /friends/?invite=w.abc
++ web.login.signingIn
+"
+`;
+
+exports[`signs in with a passkey, or tells that this device has none 1`] = `
+"
+== open /login/
+> GET /me
+> GET /auth/config
+web.login.beta
+# web.login.title
+link "web.login.button" [https://t.me/bot?start=signin_DwBzhbb51LfusnSGBa_hqYSgo7-j8BTQnip4TOnlzRo]
+button "web.login.google"
+button "web.login.passkey"
+web.login.botHint
+
+== the ways to sign in come
+
+== press web.login.passkey
+- link "web.login.button" [https://t.me/bot?start=signin_DwBzhbb51LfusnSGBa_hqYSgo7-j8BTQnip4TOnlzRo]
+- button "web.login.google"
+- button "web.login.passkey"
+- web.login.botHint
++ ## web.login.passkey
++ web.passkey.hint
++ button "web.passkey.signIn"
++ button "web.passkey.create"
++ web.passkey.already
++ button "web.login.cancel"
+focus web.login.passkey
+
+== press web.passkey.signIn
+> POST /auth/passkey/request
++ alert ""
++ web.login.failed
+
+== press web.passkey.create
+> POST /auth/passkey/new/request
+
+== press web.login.cancel
+- ## web.login.passkey
+- web.passkey.hint
+- button "web.passkey.signIn"
+- button "web.passkey.create"
+- web.passkey.already
+- button "web.login.cancel"
+- alert ""
+- web.login.failed
++ link "web.login.button" [https://t.me/bot?start=signin_DwBzhbb51LfusnSGBa_hqYSgo7-j8BTQnip4TOnlzRo]
++ button "web.login.google"
++ button "web.login.passkey"
++ web.login.botHint
+focus web.login.title
+"
+`;
+
+exports[`signs in with what Telegram or Google brought in the address 1`] = `
+"
+== open /login/?id=1&auth_date=2&hash=h&first_name=Anna&next=%2Fdictionary%2F
+> POST /auth/telegram {"id":1,"auth_date":2,"first_name":"Anna","hash":"h"}
+> leaves for /dictionary/
+web.login.beta
+# web.login.title
+web.login.signingIn
+"
+`;
+
+exports[`signs in with what Telegram or Google brought in the address 2`] = `
+"
+== open /login/?id=1&auth_date=2&hash=h&first_name=Anna&next=%2Fdictionary%2F
+> POST /auth/telegram {"id":1,"auth_date":2,"first_name":"Anna","hash":"h"}
+> GET /auth/config
+web.login.beta
+# web.login.title
+link "web.login.button" [https://t.me/bot?start=signin_DwBzhbb51LfusnSGBa_hqYSgo7-j8BTQnip4TOnlzRo]
+button "web.login.google"
+button "web.login.passkey"
+alert ""
+web.login.failed
+
+== the ways to sign in come
+"
+`;
+
+exports[`signs in with what Telegram or Google brought in the address 3`] = `
+"
+== open /login/#id_token=t1&state=s1
+> POST /auth/google {"credential":"t1"}
+> leaves for /translate/
+web.login.beta
+# web.login.title
+web.login.signingIn
+"
+`;
+
+exports[`signs in with what Telegram or Google brought in the address 4`] = `
+"
+== open /login/#id_token=t1&state=s2
+> GET /me
+> GET /auth/config
+web.login.beta
+# web.login.title
+link "web.login.button" [https://t.me/bot?start=signin_DwBzhbb51LfusnSGBa_hqYSgo7-j8BTQnip4TOnlzRo]
+button "web.login.google"
+button "web.login.passkey"
+alert ""
+web.login.failed
+
+== the ways to sign in come
+"
+`;
+
+exports[`waits for the bot, and signs in when it was confirmed 1`] = `
+"
+== open /login/
+> GET /me
+> GET /auth/config
+web.login.beta
+# web.login.title
+link "web.login.button" [https://t.me/bot?start=signin_DwBzhbb51LfusnSGBa_hqYSgo7-j8BTQnip4TOnlzRo]
+button "web.login.google"
+button "web.login.passkey"
+web.login.botHint
+
+== the ways to sign in come
+
+== press web.login.button
+> POST /auth/telegram/claim {"secret":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}
+- link "web.login.button" [https://t.me/bot?start=signin_DwBzhbb51LfusnSGBa_hqYSgo7-j8BTQnip4TOnlzRo]
+- button "web.login.google"
+- button "web.login.passkey"
+- web.login.botHint
++ ## web.login.confirmTitle
++ 4270
++ web.login.confirmHint
++ web.login.waiting
++ link "web.login.openTelegram" [https://t.me/bot?start=signin_DwBzhbb51LfusnSGBa_hqYSgo7-j8BTQnip4TOnlzRo]
++ button "web.login.cancel"
+focus web.login.confirmTitle
+
+== press web.login.cancel
+- ## web.login.confirmTitle
+- 4270
+- web.login.confirmHint
+- web.login.waiting
+- link "web.login.openTelegram" [https://t.me/bot?start=signin_DwBzhbb51LfusnSGBa_hqYSgo7-j8BTQnip4TOnlzRo]
+- button "web.login.cancel"
++ link "web.login.button" [https://t.me/bot?start=signin_DwBzhbb51LfusnSGBa_hqYSgo7-j8BTQnip4TOnlzRo]
++ button "web.login.google"
++ button "web.login.passkey"
++ web.login.botHint
+focus lost
+
+== the ways to sign in come
+
+== press web.login.button
+> POST /auth/telegram/claim {"secret":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}
+- link "web.login.button" [https://t.me/bot?start=signin_DwBzhbb51LfusnSGBa_hqYSgo7-j8BTQnip4TOnlzRo]
+- button "web.login.google"
+- button "web.login.passkey"
+- web.login.botHint
++ ## web.login.confirmTitle
++ 4270
++ web.login.confirmHint
++ web.login.waiting
++ link "web.login.openTelegram" [https://t.me/bot?start=signin_DwBzhbb51LfusnSGBa_hqYSgo7-j8BTQnip4TOnlzRo]
++ button "web.login.cancel"
+focus web.login.confirmTitle
+
+== wait 2000 ms
+> POST /auth/telegram/claim {"secret":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}
+
+== wait 2000 ms
+> POST /auth/telegram/claim {"secret":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}
+> leaves for /translate/
+- ## web.login.confirmTitle
+- 4270
+- web.login.confirmHint
+- web.login.waiting
+- link "web.login.openTelegram" [https://t.me/bot?start=signin_DwBzhbb51LfusnSGBa_hqYSgo7-j8BTQnip4TOnlzRo]
+- button "web.login.cancel"
++ link "web.login.button" [https://t.me/bot?start=signin_DwBzhbb51LfusnSGBa_hqYSgo7-j8BTQnip4TOnlzRo]
++ button "web.login.google" [disabled]
++ button "web.login.passkey" [disabled]
++ web.login.signingIn
+focus lost
+"
+`;

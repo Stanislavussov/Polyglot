@@ -1,0 +1,213 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`changes a part, takes a ready one, and goes back to the usual 1`] = `
+"
+== open /monster/
+> GET /settings
+> GET /me
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.monster.title
+web.monster.intro
+button "web.monster.random"
+button "web.monster.undo" [disabled]
+button "web.monster.group.shape" [pressed=true]
+button "web.monster.group.face" [pressed=false]
+button "web.monster.group.hair" [pressed=false]
+button "web.monster.group.extras" [pressed=false]
+button "web.monster.part.body" [pressed=true]
+button "web.monster.part.ears" [pressed=false]
+button "web.monster.part.color" [pressed=false]
+web.monster.part.body
+radio "web.monster.option(n=1)" [checked]
+radio "web.monster.option(n=2)" [unchecked]
+radio "web.monster.option(n=3)" [unchecked]
+radio "web.monster.option(n=4)" [unchecked]
+radio "web.monster.option(n=5)" [unchecked]
+radio "web.monster.option(n=6)" [unchecked]
+web.monster.nickname
+input "web.monster.nickname" [value="Wolf" invalid=false]
+web.monster.nicknameHint
+## web.monster.ready
+button "web.monster.take(n=1)"
+button "web.monster.take(n=2)"
+button "web.monster.take(n=3)"
+button "web.monster.take(n=4)"
+button "web.monster.take(n=5)"
+button "web.monster.take(n=6)"
+button "web.monster.more"
+button "web.monster.default"
+button "web.common.saved" [disabled]
+
+== press web.monster.group.face
+- button "web.monster.group.shape" [pressed=true]
+- button "web.monster.group.face" [pressed=false]
++ button "web.monster.group.shape" [pressed=false]
++ button "web.monster.group.face" [pressed=true]
+- button "web.monster.part.body" [pressed=true]
+- button "web.monster.part.ears" [pressed=false]
+- button "web.monster.part.color" [pressed=false]
+- web.monster.part.body
++ button "web.monster.part.eyes" [pressed=true]
++ button "web.monster.part.brows" [pressed=false]
++ button "web.monster.part.nose" [pressed=false]
++ button "web.monster.part.mouth" [pressed=false]
++ button "web.monster.part.mark" [pressed=false]
++ web.monster.part.eyes
+
+== press web.monster.part.nose
+- button "web.monster.part.eyes" [pressed=true]
++ button "web.monster.part.eyes" [pressed=false]
+- button "web.monster.part.nose" [pressed=false]
++ button "web.monster.part.nose" [pressed=true]
+- web.monster.part.eyes
++ web.monster.part.nose
+
+== press web.monster.option(n=3)
+- button "web.monster.undo" [disabled]
++ button "web.monster.undo"
+- radio "web.monster.option(n=1)" [checked]
++ radio "web.monster.option(n=1)" [unchecked]
+- radio "web.monster.option(n=3)" [unchecked]
++ radio "web.monster.option(n=3)" [checked]
+- button "web.common.saved" [disabled]
++ button "web.monster.save"
+
+== press web.monster.take(n=2)
+- radio "web.monster.option(n=1)" [unchecked]
++ radio "web.monster.option(n=1)" [checked]
+- radio "web.monster.option(n=3)" [checked]
++ radio "web.monster.option(n=3)" [unchecked]
+
+== press web.monster.more
+
+== press web.monster.default
+- button "web.monster.default"
++ button "web.monster.default" [disabled]
+
+== press web.monster.undo
+- button "web.monster.default" [disabled]
++ button "web.monster.default"
+
+== press web.monster.undo
+- radio "web.monster.option(n=1)" [checked]
++ radio "web.monster.option(n=1)" [unchecked]
+- radio "web.monster.option(n=3)" [unchecked]
++ radio "web.monster.option(n=3)" [checked]
+
+== press web.monster.undo
+- button "web.monster.undo"
++ button "web.monster.undo" [disabled]
+- radio "web.monster.option(n=1)" [unchecked]
++ radio "web.monster.option(n=1)" [checked]
+- radio "web.monster.option(n=3)" [checked]
++ radio "web.monster.option(n=3)" [unchecked]
+- button "web.monster.save"
++ button "web.common.saved" [disabled]
+
+== press web.monster.option(n=2)
+- button "web.monster.undo" [disabled]
++ button "web.monster.undo"
+- radio "web.monster.option(n=1)" [checked]
+- radio "web.monster.option(n=2)" [unchecked]
++ radio "web.monster.option(n=1)" [unchecked]
++ radio "web.monster.option(n=2)" [checked]
+- button "web.common.saved" [disabled]
++ button "web.monster.save"
+
+== press web.monster.save
+> PATCH /profile {"nickname":"Wolf","monster":{"body":"classic","ears":"bunny","color":"blue","eyes":"classic","brows":"none","nose":"button","mouth":"none","mark":"none","hair":"none","hairColor":"graphite","glasses":"none","earrings":"none"}}
+- button "web.monster.save"
++ button "web.common.saved" [disabled]
++ web.common.saved
+"
+`;
+
+exports[`makes a first monster and names it 1`] = `
+"
+== open /monster/
+> GET /settings
+> GET /me
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.monster.title
+web.monster.intro
+button "web.monster.random"
+button "web.monster.undo" [disabled]
+button "web.monster.group.shape" [pressed=true]
+button "web.monster.group.face" [pressed=false]
+button "web.monster.group.hair" [pressed=false]
+button "web.monster.group.extras" [pressed=false]
+button "web.monster.part.body" [pressed=true]
+button "web.monster.part.ears" [pressed=false]
+button "web.monster.part.color" [pressed=false]
+web.monster.part.body
+radio "web.monster.option(n=1)" [checked]
+radio "web.monster.option(n=2)" [unchecked]
+radio "web.monster.option(n=3)" [unchecked]
+radio "web.monster.option(n=4)" [unchecked]
+radio "web.monster.option(n=5)" [unchecked]
+radio "web.monster.option(n=6)" [unchecked]
+web.monster.nickname
+input "web.monster.nickname" [value="" invalid=false]
+web.monster.nicknameHint
+## web.monster.ready
+button "web.monster.take(n=1)"
+button "web.monster.take(n=2)"
+button "web.monster.take(n=3)"
+button "web.monster.take(n=4)"
+button "web.monster.take(n=5)"
+button "web.monster.take(n=6)"
+button "web.monster.more"
+button "web.monster.default" [disabled]
+button "web.monster.save"
+
+== press web.monster.save
+- input "web.monster.nickname" [value="" invalid=false]
+- web.monster.nicknameHint
++ input "web.monster.nickname" [value="" invalid=true]
++ web.monster.problem.length
+focus web.monster.nickname
+
+== type "Wolf" into web.monster.nickname
+- input "web.monster.nickname" [value="" invalid=true]
+- web.monster.problem.length
++ input "web.monster.nickname" [value="Wolf" invalid=false]
++ web.monster.nicknameHint
+
+== press web.monster.save
+> PATCH /profile {"nickname":"Wolf","monster":{"body":"classic","ears":"cat","color":"blue","eyes":"classic","brows":"none","nose":"none","mouth":"none","mark":"none","hair":"none","hairColor":"graphite","glasses":"none","earrings":"none"}}
+- input "web.monster.nickname" [value="Wolf" invalid=false]
+- web.monster.nicknameHint
++ input "web.monster.nickname" [value="Wolf" invalid=true]
++ web.monster.problem.taken
+focus web.monster.nickname
+
+== press web.monster.save
+> PATCH /profile {"nickname":"Wolf","monster":{"body":"classic","ears":"cat","color":"blue","eyes":"classic","brows":"none","nose":"none","mouth":"none","mark":"none","hair":"none","hairColor":"graphite","glasses":"none","earrings":"none"}}
++ alert ""
++ web.common.error
+
+== press web.monster.random
+- button "web.monster.undo" [disabled]
++ button "web.monster.undo"
+- button "web.monster.default" [disabled]
++ button "web.monster.default"
+
+== press web.monster.save
+> PATCH /profile {"nickname":"Wolf","monster":{"body":"classic","ears":"crest","color":"red","eyes":"uneven","brows":"none","nose":"none","mouth":"fang","mark":"whiskers","hair":"none","hairColor":"ginger","glasses":"none","earrings":"studs"}}
+- button "web.monster.save"
+- alert ""
+- web.common.error
++ button "web.common.saved" [disabled]
++ web.common.saved
+
+== press web.monster.undo
+- button "web.monster.undo"
++ button "web.monster.undo" [disabled]
+- button "web.monster.default"
+- button "web.common.saved" [disabled]
++ button "web.monster.default" [disabled]
++ button "web.monster.save"
+"
+`;

@@ -1,0 +1,1708 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`closes a page that was closed for the learner 1`] = `
+"
+== open /learn/talk/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"talk","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.collapseMenu" [expanded=true]
+## web.nav.group.study
+link "web.nav.translate" [/translate/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.review" [/review/]
+link "web.learn.hub.group.play" [/learn/games/]
+link "web.nav.learn" [current=page /learn/]
+## web.nav.group.you
+link "web.monster.title" [/monster/]
+link "web.friends.title. web.friends.news(n=5)" [/friends/]
+link "web.learn.hub.path.title" [/path/]
+## web.nav.group.account
+link "web.nav.settings" [/settings/]
+link "web.nav.plan" [/plan/]
+button "anna. Free. web.nav.more" [expanded=false]
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.openMenu. web.friends.news(n=5)"
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.talk.titleweb.explore.locked
+web.learn.hub.talk.desc
+button "web.limit.seePlans"
+link "web.nav.review" [/review/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.translate" [/translate/]
+link "web.learn.hub.group.play" [/learn/games/]
+button "web.nav.learn" [current=true expanded=false]
+"
+`;
+
+exports[`closes a page that was closed for the learner 2`] = `
+"
+== open /learn/radio/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"radio","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.collapseMenu" [expanded=true]
+## web.nav.group.study
+link "web.nav.translate" [/translate/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.review" [/review/]
+link "web.learn.hub.group.play" [current=page /learn/games/]
+link "web.nav.learn" [/learn/]
+## web.nav.group.you
+link "web.monster.title" [/monster/]
+link "web.friends.title. web.friends.news(n=5)" [/friends/]
+link "web.learn.hub.path.title" [/path/]
+## web.nav.group.account
+link "web.nav.settings" [/settings/]
+link "web.nav.plan" [/plan/]
+button "anna. Free. web.nav.more" [expanded=false]
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.openMenu. web.friends.news(n=5)"
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.group.play" [/learn/games/]
+# web.learn.hub.radio.title
+web.paid.closed
+link "web.nav.review" [/review/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.translate" [/translate/]
+link "web.learn.hub.group.play" [current=page /learn/games/]
+button "web.nav.learn" [expanded=false]
+"
+`;
+
+exports[`follows a finger that pulls the menu out 1`] = `
+"
+== open /plan/
+> GET /settings
+> GET /me
+> GET /plan
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.collapseMenu" [expanded=true]
+## web.nav.group.study
+link "web.nav.translate" [/translate/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.review" [/review/]
+link "web.learn.hub.group.play" [/learn/games/]
+link "web.nav.learn" [/learn/]
+## web.nav.group.you
+link "web.monster.title" [/monster/]
+link "web.friends.title. web.friends.news(n=5)" [/friends/]
+link "web.learn.hub.path.title" [/path/]
+## web.nav.group.account
+link "web.nav.settings" [/settings/]
+link "web.nav.plan" [current=page /plan/]
+button "anna. Free. web.nav.more" [expanded=false]
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.openMenu. web.friends.news(n=5)"
+button "web.beta.labelweb.beta.help"
+# web.plan.title
+web.plan.currentLine(plan=Plus) · web.plan.renewsOn(date=January 1, 2027)
+## Free
+web.plan.tagline.free
+web.plan.free
+web.plan.includedInYours
+### web.plan.whatsIncluded
+web.plan.translations(count=30)
+## Plus
+web.plan.yourPlan
+web.plan.tagline.plus
+€5web.plan.monthShort
+button "web.plan.currentButton" [disabled]
+### web.plan.whatsIncluded
+web.plan.translationsUnlimited
+web.plan.video
+web.plan.feature.photoTranslate
+web.plan.feature.mentor
+web.plan.feature.etymology
+## Pro
+web.plan.tagline.pro
+€10web.plan.monthShort
+button "web.plan.buy(plan=Pro)"
+### web.plan.whatsIncluded
+web.plan.translationsUnlimited
+web.plan.video
+web.plan.feature.clarification
+web.plan.feature.pronunciation
+web.plan.feature.voiceInput
+web.plan.feature.photoTranslate
+web.plan.feature.mentor
+web.plan.feature.etymology
+web.plan.buyHint
+## web.promo.yours
+web.promo.openUntil(date=February 21, 2027, features=web.plan.perDay(feature=web.plan.feature.extension, count=100), web.plan.feature.etymology)
+link "web.promo.haveCode" [/promo/]
+button "web.plan.renewalTurnOff"
+link "web.nav.review" [/review/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.translate" [/translate/]
+link "web.learn.hub.group.play" [/learn/games/]
+button "web.nav.learn" [expanded=false]
+
+== pulls from the edge
+- link "Polyglot Monster. web.nav.translate" [/translate/]
+- button "web.nav.collapseMenu" [expanded=true]
++ web.plan.currentLine(plan=Plus) · web.plan.renewsOn(date=January 1, 2027)
++ dialog ""
++ ## Polyglot Monster
++ button "web.nav.closeMenu"
+- link "Polyglot Monster. web.nav.translate" [/translate/]
+- button "web.nav.openMenu. web.friends.news(n=5)"
+- button "web.beta.labelweb.beta.help"
+- # web.plan.title
+- web.plan.currentLine(plan=Plus) · web.plan.renewsOn(date=January 1, 2027)
+- ## Free
+- web.plan.tagline.free
+- web.plan.free
+- web.plan.includedInYours
+- ### web.plan.whatsIncluded
+- web.plan.translations(count=30)
+- ## Plus
+- web.plan.yourPlan
+- web.plan.tagline.plus
+- €5web.plan.monthShort
+- button "web.plan.currentButton" [disabled]
+- ### web.plan.whatsIncluded
+- web.plan.translationsUnlimited
+- web.plan.video
+- web.plan.feature.photoTranslate
+- web.plan.feature.mentor
+- web.plan.feature.etymology
+- ## Pro
+- web.plan.tagline.pro
+- €10web.plan.monthShort
+- button "web.plan.buy(plan=Pro)"
+- ### web.plan.whatsIncluded
+- web.plan.translationsUnlimited
+- web.plan.video
+- web.plan.feature.clarification
+- web.plan.feature.pronunciation
+- web.plan.feature.voiceInput
+- web.plan.feature.photoTranslate
+- web.plan.feature.mentor
+- web.plan.feature.etymology
+- web.plan.buyHint
+- ## web.promo.yours
+- web.promo.openUntil(date=February 21, 2027, features=web.plan.perDay(feature=web.plan.feature.extension, count=100), web.plan.feature.etymology)
+- link "web.promo.haveCode" [/promo/]
+- button "web.plan.renewalTurnOff"
+- link "web.nav.review" [/review/]
+- link "web.nav.dictionary" [/dictionary/]
+- link "web.nav.translate" [/translate/]
+- link "web.learn.hub.group.play" [/learn/games/]
+- button "web.nav.learn" [expanded=false]
+focus web.nav.closeMenu
+
+== pushes it back
+- web.plan.currentLine(plan=Plus) · web.plan.renewsOn(date=January 1, 2027)
+- dialog ""
+- ## Polyglot Monster
+- button "web.nav.closeMenu"
++ link "Polyglot Monster. web.nav.translate" [/translate/]
++ button "web.nav.collapseMenu" [expanded=true]
++ link "Polyglot Monster. web.nav.translate" [/translate/]
++ button "web.nav.openMenu. web.friends.news(n=5)"
++ button "web.beta.labelweb.beta.help"
++ # web.plan.title
++ web.plan.currentLine(plan=Plus) · web.plan.renewsOn(date=January 1, 2027)
++ ## Free
++ web.plan.tagline.free
++ web.plan.free
++ web.plan.includedInYours
++ ### web.plan.whatsIncluded
++ web.plan.translations(count=30)
++ ## Plus
++ web.plan.yourPlan
++ web.plan.tagline.plus
++ €5web.plan.monthShort
++ button "web.plan.currentButton" [disabled]
++ ### web.plan.whatsIncluded
++ web.plan.translationsUnlimited
++ web.plan.video
++ web.plan.feature.photoTranslate
++ web.plan.feature.mentor
++ web.plan.feature.etymology
++ ## Pro
++ web.plan.tagline.pro
++ €10web.plan.monthShort
++ button "web.plan.buy(plan=Pro)"
++ ### web.plan.whatsIncluded
++ web.plan.translationsUnlimited
++ web.plan.video
++ web.plan.feature.clarification
++ web.plan.feature.pronunciation
++ web.plan.feature.voiceInput
++ web.plan.feature.photoTranslate
++ web.plan.feature.mentor
++ web.plan.feature.etymology
++ web.plan.buyHint
++ ## web.promo.yours
++ web.promo.openUntil(date=February 21, 2027, features=web.plan.perDay(feature=web.plan.feature.extension, count=100), web.plan.feature.etymology)
++ link "web.promo.haveCode" [/promo/]
++ button "web.plan.renewalTurnOff"
++ link "web.nav.review" [/review/]
++ link "web.nav.dictionary" [/dictionary/]
++ link "web.nav.translate" [/translate/]
++ link "web.learn.hub.group.play" [/learn/games/]
++ button "web.nav.learn" [expanded=false]
+focus lost
+"
+`;
+
+exports[`goes through the site by its menu, and back 1`] = `
+"
+== open /settings/
+> GET /settings
+> GET /me
+> GET /template
+> GET /auth/config
+> GET /auth/methods
+> GET /extensions
+> POST /template/preview {"fields":{"synonyms":true,"examples":true,"alternatives":false,"equivalentNote":true,"connotationWarning":true}}
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.collapseMenu" [expanded=true]
+## web.nav.group.study
+link "web.nav.translate" [/translate/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.review" [/review/]
+link "web.learn.hub.group.play" [/learn/games/]
+link "web.nav.learn" [/learn/]
+## web.nav.group.you
+link "web.monster.title" [/monster/]
+link "web.friends.title. web.friends.news(n=5)" [/friends/]
+link "web.learn.hub.path.title" [/path/]
+## web.nav.group.account
+link "web.nav.settings" [current=page /settings/]
+link "web.nav.plan" [/plan/]
+button "anna. Free. web.nav.more" [expanded=false]
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.openMenu. web.friends.news(n=5)"
+button "web.beta.labelweb.beta.help"
+# web.settings.title
+web.settings.interfaceLang
+combobox "English" [expanded=false]
+web.settings.nativeLang
+combobox "Русский" [expanded=false]
+web.settings.learningLangs
+checkbox "English" [checked]
+English
+checkbox "Deutsch" [checked]
+Deutsch
+checkbox "Čeština" [unchecked]
+Čeština
+checkbox "Қазақ тілі" [unchecked]
+Қазақ тілі
+button "web.common.save"
+button "web.level.titleDE B2, EN A2"
+button "web.notif.title09:00, 18:30"
+button "web.template.title"
+button "web.theme.titleweb.theme.system"
+button "web.games.title"
+button "web.methods.titleTelegram"
+button "web.pwa.installTitle"
+button "web.extension.title"
+button "web.report.title"
+link "web.nav.review" [/review/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.translate" [/translate/]
+link "web.learn.hub.group.play" [/learn/games/]
+button "web.nav.learn" [expanded=false]
+
+== press web.nav.openMenu. web.friends.news(n=5)
+- link "Polyglot Monster. web.nav.translate" [/translate/]
+- button "web.nav.collapseMenu" [expanded=true]
++ dialog ""
++ ## Polyglot Monster
++ button "web.nav.closeMenu"
+- link "Polyglot Monster. web.nav.translate" [/translate/]
+- button "web.nav.openMenu. web.friends.news(n=5)"
+- button "web.beta.labelweb.beta.help"
+- # web.settings.title
+- web.settings.interfaceLang
+- combobox "English" [expanded=false]
+- web.settings.nativeLang
+- combobox "Русский" [expanded=false]
+- web.settings.learningLangs
+- checkbox "English" [checked]
+- English
+- checkbox "Deutsch" [checked]
+- Deutsch
+- checkbox "Čeština" [unchecked]
+- Čeština
+- checkbox "Қазақ тілі" [unchecked]
+- Қазақ тілі
+- button "web.common.save"
+- button "web.level.titleDE B2, EN A2"
+- button "web.notif.title09:00, 18:30"
+- button "web.template.title"
+- button "web.theme.titleweb.theme.system"
+- button "web.games.title"
+- button "web.methods.titleTelegram"
+- button "web.pwa.installTitle"
+- button "web.extension.title"
+- button "web.report.title"
+- link "web.nav.review" [/review/]
+- link "web.nav.dictionary" [/dictionary/]
+- link "web.nav.translate" [/translate/]
+- link "web.learn.hub.group.play" [/learn/games/]
+- button "web.nav.learn" [expanded=false]
+focus web.nav.closeMenu
+
+== press web.nav.closeMenu
+- dialog ""
+- ## Polyglot Monster
+- button "web.nav.closeMenu"
++ link "Polyglot Monster. web.nav.translate" [/translate/]
++ button "web.nav.collapseMenu" [expanded=true]
++ link "Polyglot Monster. web.nav.translate" [/translate/]
++ button "web.nav.openMenu. web.friends.news(n=5)"
++ button "web.beta.labelweb.beta.help"
++ # web.settings.title
++ web.settings.interfaceLang
++ combobox "English" [expanded=false]
++ web.settings.nativeLang
++ combobox "Русский" [expanded=false]
++ web.settings.learningLangs
++ checkbox "English" [checked]
++ English
++ checkbox "Deutsch" [checked]
++ Deutsch
++ checkbox "Čeština" [unchecked]
++ Čeština
++ checkbox "Қазақ тілі" [unchecked]
++ Қазақ тілі
++ button "web.common.save"
++ button "web.level.titleDE B2, EN A2"
++ button "web.notif.title09:00, 18:30"
++ button "web.template.title"
++ button "web.theme.titleweb.theme.system"
++ button "web.games.title"
++ button "web.methods.titleTelegram"
++ button "web.pwa.installTitle"
++ button "web.extension.title"
++ button "web.report.title"
++ link "web.nav.review" [/review/]
++ link "web.nav.dictionary" [/dictionary/]
++ link "web.nav.translate" [/translate/]
++ link "web.learn.hub.group.play" [/learn/games/]
++ button "web.nav.learn" [expanded=false]
+focus web.nav.openMenu. web.friends.news(n=5)
+
+== wait 500 ms
+
+== press web.nav.collapseMenu
+- button "web.nav.collapseMenu" [expanded=true]
++ button "web.nav.expandMenu" [expanded=false]
+
+== press web.nav.expandMenu
+- button "web.nav.expandMenu" [expanded=false]
++ button "web.nav.collapseMenu" [expanded=true]
+
+== press web.friends.title
+> GET /friends
+> GET /dictionary-invitations
+> GET /path
+- link "web.friends.title. web.friends.news(n=5)" [/friends/]
++ link "web.friends.title. web.friends.news(n=5)" [current=page /friends/]
+- link "web.nav.settings" [current=page /settings/]
++ link "web.nav.settings" [/settings/]
+- # web.settings.title
+- web.settings.interfaceLang
+- combobox "English" [expanded=false]
+- web.settings.nativeLang
+- combobox "Русский" [expanded=false]
+- web.settings.learningLangs
+- checkbox "English" [checked]
+- English
+- checkbox "Deutsch" [checked]
+- Deutsch
+- checkbox "Čeština" [unchecked]
+- Čeština
+- checkbox "Қазақ тілі" [unchecked]
+- Қазақ тілі
+- button "web.common.save"
+- button "web.level.titleDE B2, EN A2"
+- button "web.notif.title09:00, 18:30"
+- button "web.template.title"
+- button "web.theme.titleweb.theme.system"
+- button "web.games.title"
+- button "web.methods.titleTelegram"
+- button "web.pwa.installTitle"
+- button "web.extension.title"
+- button "web.report.title"
++ # web.friends.title
++ web.friends.nickname
++ input "web.friends.nickname" [value="" invalid=false]
++ button "web.friends.add" [disabled]
++ web.friends.hint
++ button "web.friends.invite"
++ web.shared.from(name=Brave Crab)
++ 🍳 Kitchen
++ web.shared.words(n=12)
++ button "web.friends.decline"
++ button "web.shared.join"
++ ## web.friends.incoming
++ Bagel
++ button "web.friends.decline: Bagel"
++ button "web.friends.accept: Bagel"
++ ## web.friends.title
++ link "Brave Crabweb.friends.newWords(n=2)" [/friends/words/?with=3]
++ button "web.dictionary.more" [expanded=false]
++ link "Bodrý Krabweb.friends.newReactions(n=3)" [/friends/words/?with=4]
++ button "web.dictionary.more" [expanded=false]
++ ## web.friends.outgoing
++ Fluffy Bagel
++ button "web.friends.cancel: Fluffy Bagel"
++ switch "web.friends.showProgress" [checked]
++ web.friends.showProgress
++ web.friends.showProgressHint
+
+== goes back
+> GET /template
+> GET /auth/config
+> GET /auth/methods
+> GET /extensions
+> POST /template/preview {"fields":{"synonyms":true,"examples":true,"alternatives":false,"equivalentNote":true,"connotationWarning":true}}
+- link "web.friends.title. web.friends.news(n=5)" [current=page /friends/]
++ link "web.friends.title. web.friends.news(n=5)" [/friends/]
+- link "web.nav.settings" [/settings/]
++ link "web.nav.settings" [current=page /settings/]
+- # web.friends.title
+- web.friends.nickname
+- input "web.friends.nickname" [value="" invalid=false]
+- button "web.friends.add" [disabled]
+- web.friends.hint
+- button "web.friends.invite"
+- web.shared.from(name=Brave Crab)
+- 🍳 Kitchen
+- web.shared.words(n=12)
+- button "web.friends.decline"
+- button "web.shared.join"
+- ## web.friends.incoming
+- Bagel
+- button "web.friends.decline: Bagel"
+- button "web.friends.accept: Bagel"
+- ## web.friends.title
+- link "Brave Crabweb.friends.newWords(n=2)" [/friends/words/?with=3]
+- button "web.dictionary.more" [expanded=false]
+- link "Bodrý Krabweb.friends.newReactions(n=3)" [/friends/words/?with=4]
+- button "web.dictionary.more" [expanded=false]
+- ## web.friends.outgoing
+- Fluffy Bagel
+- button "web.friends.cancel: Fluffy Bagel"
+- switch "web.friends.showProgress" [checked]
+- web.friends.showProgress
+- web.friends.showProgressHint
++ # web.settings.title
++ web.settings.interfaceLang
++ combobox "English" [expanded=false]
++ web.settings.nativeLang
++ combobox "Русский" [expanded=false]
++ web.settings.learningLangs
++ checkbox "English" [checked]
++ English
++ checkbox "Deutsch" [checked]
++ Deutsch
++ checkbox "Čeština" [unchecked]
++ Čeština
++ checkbox "Қазақ тілі" [unchecked]
++ Қазақ тілі
++ button "web.common.save"
++ button "web.level.titleDE B2, EN A2"
++ button "web.notif.title09:00, 18:30"
++ button "web.template.title"
++ button "web.theme.titleweb.theme.system"
++ button "web.games.title"
++ button "web.methods.titleTelegram"
++ button "web.pwa.installTitle"
++ button "web.extension.title"
++ button "web.report.title"
+focus web.beta.labelweb.beta.help web.settings.title web.settings.
+
+== goes to what is no page
+> leaves for the same page
+"
+`;
+
+exports[`moves the reminders to the installed app 1`] = `
+"
+== open /plan/
+> GET /settings
+> GET /me
+> GET /plan
+> subscribes
+> POST /push/subscribe {"endpoint":"https://push.test/1","keys":{"p256dh":"p","auth":"a"},"auto":true}
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.collapseMenu" [expanded=true]
+## web.nav.group.study
+link "web.nav.translate" [/translate/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.review" [/review/]
+link "web.learn.hub.group.play" [/learn/games/]
+link "web.nav.learn" [/learn/]
+## web.nav.group.you
+link "web.monster.title" [/monster/]
+link "web.friends.title. web.friends.news(n=5)" [/friends/]
+link "web.learn.hub.path.title" [/path/]
+## web.nav.group.account
+link "web.nav.settings" [/settings/]
+link "web.nav.plan" [current=page /plan/]
+button "anna. Free. web.nav.more" [expanded=false]
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.openMenu. web.friends.news(n=5)"
+button "web.beta.labelweb.beta.help"
+web.push.switched
+button "web.push.noticeClose"
+# web.plan.title
+web.plan.currentLine(plan=Plus) · web.plan.renewsOn(date=January 1, 2027)
+## Free
+web.plan.tagline.free
+web.plan.free
+web.plan.includedInYours
+### web.plan.whatsIncluded
+web.plan.translations(count=30)
+## Plus
+web.plan.yourPlan
+web.plan.tagline.plus
+€5web.plan.monthShort
+button "web.plan.currentButton" [disabled]
+### web.plan.whatsIncluded
+web.plan.translationsUnlimited
+web.plan.video
+web.plan.feature.photoTranslate
+web.plan.feature.mentor
+web.plan.feature.etymology
+## Pro
+web.plan.tagline.pro
+€10web.plan.monthShort
+button "web.plan.buy(plan=Pro)"
+### web.plan.whatsIncluded
+web.plan.translationsUnlimited
+web.plan.video
+web.plan.feature.clarification
+web.plan.feature.pronunciation
+web.plan.feature.voiceInput
+web.plan.feature.photoTranslate
+web.plan.feature.mentor
+web.plan.feature.etymology
+web.plan.buyHint
+## web.promo.yours
+web.promo.openUntil(date=February 21, 2027, features=web.plan.perDay(feature=web.plan.feature.extension, count=100), web.plan.feature.etymology)
+link "web.promo.haveCode" [/promo/]
+button "web.plan.renewalTurnOff"
+link "web.nav.review" [/review/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.translate" [/translate/]
+link "web.learn.hub.group.play" [/learn/games/]
+button "web.nav.learn" [expanded=false]
+
+== press web.push.noticeClose
+- web.push.switched
+- button "web.push.noticeClose"
+focus lost
+"
+`;
+
+exports[`moves the reminders to the installed app 2`] = `
+"
+== open /plan/
+> GET /settings
+> GET /me
+> GET /plan
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.collapseMenu" [expanded=true]
+## web.nav.group.study
+link "web.nav.translate" [/translate/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.review" [/review/]
+link "web.learn.hub.group.play" [/learn/games/]
+link "web.nav.learn" [/learn/]
+## web.nav.group.you
+link "web.monster.title" [/monster/]
+link "web.friends.title. web.friends.news(n=5)" [/friends/]
+link "web.learn.hub.path.title" [/path/]
+## web.nav.group.account
+link "web.nav.settings" [/settings/]
+link "web.nav.plan" [current=page /plan/]
+button "anna. Free. web.nav.more" [expanded=false]
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.openMenu. web.friends.news(n=5)"
+button "web.beta.labelweb.beta.help"
+web.push.bannerText
+button "web.push.bannerEnable"
+button "web.push.bannerDismiss"
+# web.plan.title
+web.plan.currentLine(plan=Plus) · web.plan.renewsOn(date=January 1, 2027)
+## Free
+web.plan.tagline.free
+web.plan.free
+web.plan.includedInYours
+### web.plan.whatsIncluded
+web.plan.translations(count=30)
+## Plus
+web.plan.yourPlan
+web.plan.tagline.plus
+€5web.plan.monthShort
+button "web.plan.currentButton" [disabled]
+### web.plan.whatsIncluded
+web.plan.translationsUnlimited
+web.plan.video
+web.plan.feature.photoTranslate
+web.plan.feature.mentor
+web.plan.feature.etymology
+## Pro
+web.plan.tagline.pro
+€10web.plan.monthShort
+button "web.plan.buy(plan=Pro)"
+### web.plan.whatsIncluded
+web.plan.translationsUnlimited
+web.plan.video
+web.plan.feature.clarification
+web.plan.feature.pronunciation
+web.plan.feature.voiceInput
+web.plan.feature.photoTranslate
+web.plan.feature.mentor
+web.plan.feature.etymology
+web.plan.buyHint
+## web.promo.yours
+web.promo.openUntil(date=February 21, 2027, features=web.plan.perDay(feature=web.plan.feature.extension, count=100), web.plan.feature.etymology)
+link "web.promo.haveCode" [/promo/]
+button "web.plan.renewalTurnOff"
+link "web.nav.review" [/review/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.translate" [/translate/]
+link "web.learn.hub.group.play" [/learn/games/]
+button "web.nav.learn" [expanded=false]
+
+== press web.push.bannerEnable
+> asks to send notifications
+> subscribes
+> POST /push/subscribe {"endpoint":"https://push.test/1","keys":{"p256dh":"p","auth":"a"},"auto":true}
+- web.push.bannerText
+- button "web.push.bannerEnable"
+- button "web.push.bannerDismiss"
++ web.push.switched
++ button "web.push.noticeClose"
+focus lost
+"
+`;
+
+exports[`moves the reminders to the installed app 3`] = `
+"
+== open /plan/
+> GET /settings
+> GET /me
+> GET /plan
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.collapseMenu" [expanded=true]
+## web.nav.group.study
+link "web.nav.translate" [/translate/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.review" [/review/]
+link "web.learn.hub.group.play" [/learn/games/]
+link "web.nav.learn" [/learn/]
+## web.nav.group.you
+link "web.monster.title" [/monster/]
+link "web.friends.title. web.friends.news(n=5)" [/friends/]
+link "web.learn.hub.path.title" [/path/]
+## web.nav.group.account
+link "web.nav.settings" [/settings/]
+link "web.nav.plan" [current=page /plan/]
+button "anna. Free. web.nav.more" [expanded=false]
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.openMenu. web.friends.news(n=5)"
+button "web.beta.labelweb.beta.help"
+web.push.bannerText
+button "web.push.bannerEnable"
+button "web.push.bannerDismiss"
+# web.plan.title
+web.plan.currentLine(plan=Plus) · web.plan.renewsOn(date=January 1, 2027)
+## Free
+web.plan.tagline.free
+web.plan.free
+web.plan.includedInYours
+### web.plan.whatsIncluded
+web.plan.translations(count=30)
+## Plus
+web.plan.yourPlan
+web.plan.tagline.plus
+€5web.plan.monthShort
+button "web.plan.currentButton" [disabled]
+### web.plan.whatsIncluded
+web.plan.translationsUnlimited
+web.plan.video
+web.plan.feature.photoTranslate
+web.plan.feature.mentor
+web.plan.feature.etymology
+## Pro
+web.plan.tagline.pro
+€10web.plan.monthShort
+button "web.plan.buy(plan=Pro)"
+### web.plan.whatsIncluded
+web.plan.translationsUnlimited
+web.plan.video
+web.plan.feature.clarification
+web.plan.feature.pronunciation
+web.plan.feature.voiceInput
+web.plan.feature.photoTranslate
+web.plan.feature.mentor
+web.plan.feature.etymology
+web.plan.buyHint
+## web.promo.yours
+web.promo.openUntil(date=February 21, 2027, features=web.plan.perDay(feature=web.plan.feature.extension, count=100), web.plan.feature.etymology)
+link "web.promo.haveCode" [/promo/]
+button "web.plan.renewalTurnOff"
+link "web.nav.review" [/review/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.translate" [/translate/]
+link "web.learn.hub.group.play" [/learn/games/]
+button "web.nav.learn" [expanded=false]
+
+== press web.push.bannerEnable
+> asks to send notifications
+- web.push.bannerText
+- button "web.push.bannerEnable"
+- button "web.push.bannerDismiss"
+focus lost
+"
+`;
+
+exports[`moves the reminders to the installed app 4`] = `
+"
+== open /plan/
+> GET /settings
+> GET /me
+> GET /plan
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.collapseMenu" [expanded=true]
+## web.nav.group.study
+link "web.nav.translate" [/translate/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.review" [/review/]
+link "web.learn.hub.group.play" [/learn/games/]
+link "web.nav.learn" [/learn/]
+## web.nav.group.you
+link "web.monster.title" [/monster/]
+link "web.friends.title. web.friends.news(n=5)" [/friends/]
+link "web.learn.hub.path.title" [/path/]
+## web.nav.group.account
+link "web.nav.settings" [/settings/]
+link "web.nav.plan" [current=page /plan/]
+button "anna. Free. web.nav.more" [expanded=false]
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.openMenu. web.friends.news(n=5)"
+button "web.beta.labelweb.beta.help"
+web.push.bannerText
+button "web.push.bannerEnable"
+button "web.push.bannerDismiss"
+# web.plan.title
+web.plan.currentLine(plan=Plus) · web.plan.renewsOn(date=January 1, 2027)
+## Free
+web.plan.tagline.free
+web.plan.free
+web.plan.includedInYours
+### web.plan.whatsIncluded
+web.plan.translations(count=30)
+## Plus
+web.plan.yourPlan
+web.plan.tagline.plus
+€5web.plan.monthShort
+button "web.plan.currentButton" [disabled]
+### web.plan.whatsIncluded
+web.plan.translationsUnlimited
+web.plan.video
+web.plan.feature.photoTranslate
+web.plan.feature.mentor
+web.plan.feature.etymology
+## Pro
+web.plan.tagline.pro
+€10web.plan.monthShort
+button "web.plan.buy(plan=Pro)"
+### web.plan.whatsIncluded
+web.plan.translationsUnlimited
+web.plan.video
+web.plan.feature.clarification
+web.plan.feature.pronunciation
+web.plan.feature.voiceInput
+web.plan.feature.photoTranslate
+web.plan.feature.mentor
+web.plan.feature.etymology
+web.plan.buyHint
+## web.promo.yours
+web.promo.openUntil(date=February 21, 2027, features=web.plan.perDay(feature=web.plan.feature.extension, count=100), web.plan.feature.etymology)
+link "web.promo.haveCode" [/promo/]
+button "web.plan.renewalTurnOff"
+link "web.nav.review" [/review/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.translate" [/translate/]
+link "web.learn.hub.group.play" [/learn/games/]
+button "web.nav.learn" [expanded=false]
+
+== press web.push.bannerDismiss
+- web.push.bannerText
+- button "web.push.bannerEnable"
+- button "web.push.bannerDismiss"
+focus lost
+"
+`;
+
+exports[`moves the reminders to the installed app 5`] = `
+"
+== open /plan/
+> GET /settings
+> GET /me
+> GET /plan
+> subscribes
+> POST /push/subscribe {"endpoint":"https://push.test/1","keys":{"p256dh":"p","auth":"a"},"auto":true}
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.collapseMenu" [expanded=true]
+## web.nav.group.study
+link "web.nav.translate" [/translate/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.review" [/review/]
+link "web.learn.hub.group.play" [/learn/games/]
+link "web.nav.learn" [/learn/]
+## web.nav.group.you
+link "web.monster.title" [/monster/]
+link "web.friends.title. web.friends.news(n=5)" [/friends/]
+link "web.learn.hub.path.title" [/path/]
+## web.nav.group.account
+link "web.nav.settings" [/settings/]
+link "web.nav.plan" [current=page /plan/]
+button "anna. Free. web.nav.more" [expanded=false]
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.openMenu. web.friends.news(n=5)"
+button "web.beta.labelweb.beta.help"
+# web.plan.title
+web.plan.currentLine(plan=Plus) · web.plan.renewsOn(date=January 1, 2027)
+## Free
+web.plan.tagline.free
+web.plan.free
+web.plan.includedInYours
+### web.plan.whatsIncluded
+web.plan.translations(count=30)
+## Plus
+web.plan.yourPlan
+web.plan.tagline.plus
+€5web.plan.monthShort
+button "web.plan.currentButton" [disabled]
+### web.plan.whatsIncluded
+web.plan.translationsUnlimited
+web.plan.video
+web.plan.feature.photoTranslate
+web.plan.feature.mentor
+web.plan.feature.etymology
+## Pro
+web.plan.tagline.pro
+€10web.plan.monthShort
+button "web.plan.buy(plan=Pro)"
+### web.plan.whatsIncluded
+web.plan.translationsUnlimited
+web.plan.video
+web.plan.feature.clarification
+web.plan.feature.pronunciation
+web.plan.feature.voiceInput
+web.plan.feature.photoTranslate
+web.plan.feature.mentor
+web.plan.feature.etymology
+web.plan.buyHint
+## web.promo.yours
+web.promo.openUntil(date=February 21, 2027, features=web.plan.perDay(feature=web.plan.feature.extension, count=100), web.plan.feature.etymology)
+link "web.promo.haveCode" [/promo/]
+button "web.plan.renewalTurnOff"
+link "web.nav.review" [/review/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.translate" [/translate/]
+link "web.learn.hub.group.play" [/learn/games/]
+button "web.nav.learn" [expanded=false]
+"
+`;
+
+exports[`moves the reminders to the installed app 6`] = `
+"
+== open /settings/
+> GET /settings
+> GET /me
+> GET /template
+> GET /auth/config
+> GET /auth/methods
+> GET /extensions
+> POST /template/preview {"fields":{"synonyms":true,"examples":true,"alternatives":false,"equivalentNote":true,"connotationWarning":true}}
+button "web.beta.labelweb.beta.help"
+# web.settings.title
+web.settings.interfaceLang
+combobox "English" [expanded=false]
+web.settings.nativeLang
+combobox "Русский" [expanded=false]
+web.settings.learningLangs
+checkbox "English" [checked]
+English
+checkbox "Deutsch" [checked]
+Deutsch
+checkbox "Čeština" [unchecked]
+Čeština
+checkbox "Қазақ тілі" [unchecked]
+Қазақ тілі
+button "web.common.save"
+button "web.level.titleDE B2, EN A2"
+button "web.notif.title09:00, 18:30"
+button "web.template.title"
+button "web.theme.titleweb.theme.system"
+button "web.games.title"
+button "web.methods.titleTelegram"
+button "web.extension.title"
+button "web.report.title"
+
+== press web.notif.title
++ dialog ""
++ ## web.notif.title
++ button "web.dictionary.close"
++ web.notif.hint
++ switch "web.notif.enabled" [checked]
++ web.notif.enabled
++ web.notif.channel
++ button "web.notif.channel.bot" [pressed=true]
++ button "web.notif.channel.web" [pressed=false]
++ web.notif.times
++ web.notif.timesHint(max=4)
++ button "web.notif.removeTime(time=09:00)"
++ button "web.notif.removeTime(time=18:30)"
++ combobox "web.notif.addTime" [expanded=false]
++ web.notif.type
++ combobox "web.notif.type.srs" [expanded=false]
++ web.notif.batch
++ combobox "5" [expanded=false]
++ web.notif.timezone
++ combobox "Europe/Prague" [expanded=false]
++ button "web.notif.useMyZone(zone=UTC)"
++ button "web.common.done"
+focus web.dictionary.close
+
+== press web.notif.channel.web
+> asks to send notifications
+> subscribes
+> POST /push/subscribe {"endpoint":"https://push.test/1","keys":{"p256dh":"p","auth":"a"},"auto":false}
+> PATCH /settings/notifications {"channel":"web"}
+- button "web.notif.channel.bot" [pressed=true]
+- button "web.notif.channel.web" [pressed=false]
++ button "web.notif.channel.bot" [pressed=false]
++ button "web.notif.channel.web" [pressed=true]
++ web.common.saved
+
+== press web.notif.channel.bot
+> PATCH /settings/notifications {"channel":"bot"}
+- button "web.notif.channel.bot" [pressed=false]
+- button "web.notif.channel.web" [pressed=true]
++ button "web.notif.channel.bot" [pressed=true]
++ button "web.notif.channel.web" [pressed=false]
+"
+`;
+
+exports[`offers the install window of the browser, and takes no for an answer 1`] = `
+"
+== open /translate/
+> GET /settings
+web.common.loading
+#
+…
+input "…" [value=""]
+
+== the browser can install it
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+- web.common.loading
+- #
+- …
+- input "…" [value=""]
++ link "Polyglot Monster. web.nav.translate" [/translate/]
++ button "web.nav.collapseMenu" [expanded=true]
++ ## web.nav.group.study
++ link "web.nav.translate" [current=page /translate/]
++ link "web.nav.dictionary" [/dictionary/]
++ link "web.nav.review" [/review/]
++ link "web.learn.hub.group.play" [/learn/games/]
++ link "web.nav.learn" [/learn/]
++ ## web.nav.group.you
++ link "web.monster.title" [/monster/]
++ link "web.friends.title. web.friends.news(n=5)" [/friends/]
++ link "web.learn.hub.path.title" [/path/]
++ ## web.nav.group.account
++ link "web.nav.settings" [/settings/]
++ link "web.nav.plan" [/plan/]
++ button "anna. Free. web.nav.more" [expanded=false]
++ link "Polyglot Monster. web.nav.translate" [/translate/]
++ button "web.nav.openMenu. web.friends.news(n=5)"
++ button "web.beta.labelweb.beta.help"
++ button "web.pwa.installTitle"
++ button "web.install.later"
++ # web.translate.title
++ button "web.wordOfDay.titleder Regenbogen"
++ web.translate.greet.what
++ web.translate.placeholder
++ input "web.translate.placeholder" [value=""]
++ button "web.composer.mode: web.nav.translate" [expanded=false]
++ button "web.photo.open"
++ button "web.translate.submit" [disabled]
++ web.translate.hint
++ ## web.translate.recent
++ web.translate.recentEmpty
++ link "web.nav.review" [/review/]
++ link "web.nav.dictionary" [/dictionary/]
++ link "web.nav.translate" [current=page /translate/]
++ link "web.learn.hub.group.play" [/learn/games/]
++ button "web.nav.learn" [expanded=false]
+focus web.translate.placeholder
+
+== press web.pwa.installTitle
+> the browser's own window
+- button "web.pwa.installTitle"
+- button "web.install.later"
++ web.pwa.installed
+focus lost
+"
+`;
+
+exports[`offers the install window of the browser, and takes no for an answer 2`] = `
+"
+== open /translate/
+> GET /settings
+web.common.loading
+#
+…
+input "…" [value=""]
+
+== the browser can install it
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+- web.common.loading
+- #
+- …
+- input "…" [value=""]
++ link "Polyglot Monster. web.nav.translate" [/translate/]
++ button "web.nav.collapseMenu" [expanded=true]
++ ## web.nav.group.study
++ link "web.nav.translate" [current=page /translate/]
++ link "web.nav.dictionary" [/dictionary/]
++ link "web.nav.review" [/review/]
++ link "web.learn.hub.group.play" [/learn/games/]
++ link "web.nav.learn" [/learn/]
++ ## web.nav.group.you
++ link "web.monster.title" [/monster/]
++ link "web.friends.title. web.friends.news(n=5)" [/friends/]
++ link "web.learn.hub.path.title" [/path/]
++ ## web.nav.group.account
++ link "web.nav.settings" [/settings/]
++ link "web.nav.plan" [/plan/]
++ button "anna. Free. web.nav.more" [expanded=false]
++ link "Polyglot Monster. web.nav.translate" [/translate/]
++ button "web.nav.openMenu. web.friends.news(n=5)"
++ button "web.beta.labelweb.beta.help"
++ button "web.pwa.installTitle"
++ button "web.install.later"
++ # web.translate.title
++ button "web.wordOfDay.titleder Regenbogen"
++ web.translate.greet.what
++ web.translate.placeholder
++ input "web.translate.placeholder" [value=""]
++ button "web.composer.mode: web.nav.translate" [expanded=false]
++ button "web.photo.open"
++ button "web.translate.submit" [disabled]
++ web.translate.hint
++ ## web.translate.recent
++ web.translate.recentEmpty
++ link "web.nav.review" [/review/]
++ link "web.nav.dictionary" [/dictionary/]
++ link "web.nav.translate" [current=page /translate/]
++ link "web.learn.hub.group.play" [/learn/games/]
++ button "web.nav.learn" [expanded=false]
+focus web.translate.placeholder
+
+== press web.pwa.installTitle
+> the browser's own window
+- button "web.pwa.installTitle"
+- button "web.install.later"
+focus lost
+"
+`;
+
+exports[`offers the install window of the browser, and takes no for an answer 3`] = `
+"
+== open /translate/
+> GET /settings
+web.common.loading
+#
+…
+input "…" [value=""]
+
+== the browser can install it
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+- web.common.loading
+- #
+- …
+- input "…" [value=""]
++ link "Polyglot Monster. web.nav.translate" [/translate/]
++ button "web.nav.collapseMenu" [expanded=true]
++ ## web.nav.group.study
++ link "web.nav.translate" [current=page /translate/]
++ link "web.nav.dictionary" [/dictionary/]
++ link "web.nav.review" [/review/]
++ link "web.learn.hub.group.play" [/learn/games/]
++ link "web.nav.learn" [/learn/]
++ ## web.nav.group.you
++ link "web.monster.title" [/monster/]
++ link "web.friends.title. web.friends.news(n=5)" [/friends/]
++ link "web.learn.hub.path.title" [/path/]
++ ## web.nav.group.account
++ link "web.nav.settings" [/settings/]
++ link "web.nav.plan" [/plan/]
++ button "anna. Free. web.nav.more" [expanded=false]
++ link "Polyglot Monster. web.nav.translate" [/translate/]
++ button "web.nav.openMenu. web.friends.news(n=5)"
++ button "web.beta.labelweb.beta.help"
++ button "web.pwa.installTitle"
++ button "web.install.later"
++ # web.translate.title
++ button "web.wordOfDay.titleder Regenbogen"
++ web.translate.greet.what
++ web.translate.placeholder
++ input "web.translate.placeholder" [value=""]
++ button "web.composer.mode: web.nav.translate" [expanded=false]
++ button "web.photo.open"
++ button "web.translate.submit" [disabled]
++ web.translate.hint
++ ## web.translate.recent
++ web.translate.recentEmpty
++ link "web.nav.review" [/review/]
++ link "web.nav.dictionary" [/dictionary/]
++ link "web.nav.translate" [current=page /translate/]
++ link "web.learn.hub.group.play" [/learn/games/]
++ button "web.nav.learn" [expanded=false]
+focus web.translate.placeholder
+
+== press web.install.later
+- button "web.pwa.installTitle"
+- button "web.install.later"
+focus lost
+"
+`;
+
+exports[`says when the network is gone 1`] = `
+"
+== open /plan/
+> GET /settings
+> GET /me
+> GET /plan
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.collapseMenu" [expanded=true]
+## web.nav.group.study
+link "web.nav.translate" [/translate/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.review" [/review/]
+link "web.learn.hub.group.play" [/learn/games/]
+link "web.nav.learn" [/learn/]
+## web.nav.group.you
+link "web.monster.title" [/monster/]
+link "web.friends.title. web.friends.news(n=5)" [/friends/]
+link "web.learn.hub.path.title" [/path/]
+## web.nav.group.account
+link "web.nav.settings" [/settings/]
+link "web.nav.plan" [current=page /plan/]
+button "anna. Free. web.nav.more" [expanded=false]
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.openMenu. web.friends.news(n=5)"
+button "web.beta.labelweb.beta.help"
+# web.plan.title
+web.plan.currentLine(plan=Plus) · web.plan.renewsOn(date=January 1, 2027)
+## Free
+web.plan.tagline.free
+web.plan.free
+web.plan.includedInYours
+### web.plan.whatsIncluded
+web.plan.translations(count=30)
+## Plus
+web.plan.yourPlan
+web.plan.tagline.plus
+€5web.plan.monthShort
+button "web.plan.currentButton" [disabled]
+### web.plan.whatsIncluded
+web.plan.translationsUnlimited
+web.plan.video
+web.plan.feature.photoTranslate
+web.plan.feature.mentor
+web.plan.feature.etymology
+## Pro
+web.plan.tagline.pro
+€10web.plan.monthShort
+button "web.plan.buy(plan=Pro)"
+### web.plan.whatsIncluded
+web.plan.translationsUnlimited
+web.plan.video
+web.plan.feature.clarification
+web.plan.feature.pronunciation
+web.plan.feature.voiceInput
+web.plan.feature.photoTranslate
+web.plan.feature.mentor
+web.plan.feature.etymology
+web.plan.buyHint
+## web.promo.yours
+web.promo.openUntil(date=February 21, 2027, features=web.plan.perDay(feature=web.plan.feature.extension, count=100), web.plan.feature.etymology)
+link "web.promo.haveCode" [/promo/]
+button "web.plan.renewalTurnOff"
+link "web.nav.review" [/review/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.translate" [/translate/]
+link "web.learn.hub.group.play" [/learn/games/]
+button "web.nav.learn" [expanded=false]
+
+== the network goes
++ web.pwa.offline
+
+== the network is back
+- web.pwa.offline
+"
+`;
+
+exports[`sends elsewhere whoever has not finished the first steps 1`] = `
+"
+== open /settings/?a=1
+> GET /settings
+> GET /me
+> leaves for /welcome/?next=%2Fsettings%2F%3Fa%3D1
+web.common.loading
+"
+`;
+
+exports[`signs out and leaves nothing of the learner behind 1`] = `
+"
+== open /plan/
+> GET /settings
+> GET /me
+> GET /plan
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.collapseMenu" [expanded=true]
+## web.nav.group.study
+link "web.nav.translate" [/translate/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.review" [/review/]
+link "web.learn.hub.group.play" [/learn/games/]
+link "web.nav.learn" [/learn/]
+## web.nav.group.you
+link "web.monster.title" [/monster/]
+link "web.friends.title. web.friends.news(n=5)" [/friends/]
+link "web.learn.hub.path.title" [/path/]
+## web.nav.group.account
+link "web.nav.settings" [/settings/]
+link "web.nav.plan" [current=page /plan/]
+button "anna. Free. web.nav.more" [expanded=false]
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.openMenu. web.friends.news(n=5)"
+button "web.beta.labelweb.beta.help"
+# web.plan.title
+web.plan.currentLine(plan=Plus) · web.plan.renewsOn(date=January 1, 2027)
+## Free
+web.plan.tagline.free
+web.plan.free
+web.plan.includedInYours
+### web.plan.whatsIncluded
+web.plan.translations(count=30)
+## Plus
+web.plan.yourPlan
+web.plan.tagline.plus
+€5web.plan.monthShort
+button "web.plan.currentButton" [disabled]
+### web.plan.whatsIncluded
+web.plan.translationsUnlimited
+web.plan.video
+web.plan.feature.photoTranslate
+web.plan.feature.mentor
+web.plan.feature.etymology
+## Pro
+web.plan.tagline.pro
+€10web.plan.monthShort
+button "web.plan.buy(plan=Pro)"
+### web.plan.whatsIncluded
+web.plan.translationsUnlimited
+web.plan.video
+web.plan.feature.clarification
+web.plan.feature.pronunciation
+web.plan.feature.voiceInput
+web.plan.feature.photoTranslate
+web.plan.feature.mentor
+web.plan.feature.etymology
+web.plan.buyHint
+## web.promo.yours
+web.promo.openUntil(date=February 21, 2027, features=web.plan.perDay(feature=web.plan.feature.extension, count=100), web.plan.feature.etymology)
+link "web.promo.haveCode" [/promo/]
+button "web.plan.renewalTurnOff"
+link "web.nav.review" [/review/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.translate" [/translate/]
+link "web.learn.hub.group.play" [/learn/games/]
+button "web.nav.learn" [expanded=false]
+
+== press anna
+- link "Polyglot Monster. web.nav.translate" [/translate/]
+- button "web.nav.collapseMenu" [expanded=true]
+- ## web.nav.group.study
+- link "web.nav.translate" [/translate/]
+- link "web.nav.dictionary" [/dictionary/]
+- link "web.nav.review" [/review/]
+- link "web.learn.hub.group.play" [/learn/games/]
+- link "web.nav.learn" [/learn/]
+- ## web.nav.group.you
+- link "web.monster.title" [/monster/]
+- link "web.friends.title. web.friends.news(n=5)" [/friends/]
+- link "web.learn.hub.path.title" [/path/]
+- ## web.nav.group.account
+- link "web.nav.settings" [/settings/]
+- link "web.nav.plan" [current=page /plan/]
+- button "anna. Free. web.nav.more" [expanded=false]
+- link "Polyglot Monster. web.nav.translate" [/translate/]
+- button "web.nav.openMenu. web.friends.news(n=5)"
+- button "web.beta.labelweb.beta.help"
+- # web.plan.title
+- ## Free
+- web.plan.tagline.free
+- web.plan.free
+- web.plan.includedInYours
+- ### web.plan.whatsIncluded
+- web.plan.translations(count=30)
+- ## Plus
+- web.plan.yourPlan
+- web.plan.tagline.plus
+- €5web.plan.monthShort
+- button "web.plan.currentButton" [disabled]
+- ### web.plan.whatsIncluded
+- web.plan.translationsUnlimited
+- web.plan.video
+- web.plan.feature.photoTranslate
+- web.plan.feature.mentor
+- web.plan.feature.etymology
+- ## Pro
+- web.plan.tagline.pro
+- €10web.plan.monthShort
+- button "web.plan.buy(plan=Pro)"
+- ### web.plan.whatsIncluded
+- web.plan.translationsUnlimited
+- web.plan.video
+- web.plan.feature.clarification
+- web.plan.feature.pronunciation
+- web.plan.feature.voiceInput
+- web.plan.feature.photoTranslate
+- web.plan.feature.mentor
+- web.plan.feature.etymology
+- web.plan.buyHint
+- ## web.promo.yours
+- web.promo.openUntil(date=February 21, 2027, features=web.plan.perDay(feature=web.plan.feature.extension, count=100), web.plan.feature.etymology)
+- link "web.promo.haveCode" [/promo/]
+- button "web.plan.renewalTurnOff"
+- link "web.nav.review" [/review/]
+- link "web.nav.dictionary" [/dictionary/]
+- link "web.nav.translate" [/translate/]
+- link "web.learn.hub.group.play" [/learn/games/]
+- button "web.nav.learn" [expanded=false]
++ menu ""
++ menuitem "web.pwa.installTitle"
++ menuitem "web.promo.title"
++ menuitem "web.report.title"
++ menuitem "web.nav.signOut"
+focus annaFree
+
+== press web.nav.signOut
+> POST /push/unsubscribe {"endpoint":"https://push.test/1"}
+> unsubscribes
+> POST /auth/logout
+> leaves for /login/
++ link "Polyglot Monster. web.nav.translate" [/translate/]
++ button "web.nav.collapseMenu" [expanded=true]
++ ## web.nav.group.study
++ link "web.nav.translate" [/translate/]
++ link "web.nav.dictionary" [/dictionary/]
++ link "web.nav.review" [/review/]
++ link "web.learn.hub.group.play" [/learn/games/]
++ link "web.nav.learn" [/learn/]
++ ## web.nav.group.you
++ link "web.monster.title" [/monster/]
++ link "web.friends.title. web.friends.news(n=5)" [/friends/]
++ link "web.learn.hub.path.title" [/path/]
++ ## web.nav.group.account
++ link "web.nav.settings" [/settings/]
++ link "web.nav.plan" [current=page /plan/]
++ button "anna. Free. web.nav.more" [expanded=false]
++ link "Polyglot Monster. web.nav.translate" [/translate/]
++ button "web.nav.openMenu. web.friends.news(n=5)"
++ button "web.beta.labelweb.beta.help"
++ # web.plan.title
+- menu ""
+- menuitem "web.pwa.installTitle"
+- menuitem "web.promo.title"
+- menuitem "web.report.title"
+- menuitem "web.nav.signOut"
++ ## Free
++ web.plan.tagline.free
++ web.plan.free
++ web.plan.includedInYours
++ ### web.plan.whatsIncluded
++ web.plan.translations(count=30)
++ ## Plus
++ web.plan.yourPlan
++ web.plan.tagline.plus
++ €5web.plan.monthShort
++ button "web.plan.currentButton" [disabled]
++ ### web.plan.whatsIncluded
++ web.plan.translationsUnlimited
++ web.plan.video
++ web.plan.feature.photoTranslate
++ web.plan.feature.mentor
++ web.plan.feature.etymology
++ ## Pro
++ web.plan.tagline.pro
++ €10web.plan.monthShort
++ button "web.plan.buy(plan=Pro)"
++ ### web.plan.whatsIncluded
++ web.plan.translationsUnlimited
++ web.plan.video
++ web.plan.feature.clarification
++ web.plan.feature.pronunciation
++ web.plan.feature.voiceInput
++ web.plan.feature.photoTranslate
++ web.plan.feature.mentor
++ web.plan.feature.etymology
++ web.plan.buyHint
++ ## web.promo.yours
++ web.promo.openUntil(date=February 21, 2027, features=web.plan.perDay(feature=web.plan.feature.extension, count=100), web.plan.feature.etymology)
++ link "web.promo.haveCode" [/promo/]
++ button "web.plan.renewalTurnOff"
++ link "web.nav.review" [/review/]
++ link "web.nav.dictionary" [/dictionary/]
++ link "web.nav.translate" [/translate/]
++ link "web.learn.hub.group.play" [/learn/games/]
++ button "web.nav.learn" [expanded=false]
+focus anna. Free. web.nav.more
+"
+`;
+
+exports[`tells of a reward, of the only way to sign in, and of the app 1`] = `
+"
+== open /translate/
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.collapseMenu" [expanded=true]
+## web.nav.group.study
+link "web.nav.translate" [current=page /translate/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.review" [/review/]
+link "web.learn.hub.group.play" [/learn/games/]
+link "web.nav.learn" [/learn/]
+## web.nav.group.you
+link "web.monster.title" [/monster/]
+link "web.friends.title. web.friends.news(n=5)" [/friends/]
+link "web.learn.hub.path.title" [/path/]
+## web.nav.group.account
+link "web.nav.settings" [/settings/]
+link "web.nav.plan" [/plan/]
+button "anna. Free. web.nav.more" [expanded=false]
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.openMenu. web.friends.news(n=5)"
+button "web.beta.labelweb.beta.help"
+link "web.rewards.new(name=web.rewards.item.first-word)" [/progress/]
+button "web.push.noticeClose"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+web.translate.greet.what
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+## web.translate.recent
+web.translate.recentEmpty
+link "web.nav.review" [/review/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.translate" [current=page /translate/]
+link "web.learn.hub.group.play" [/learn/games/]
+button "web.nav.learn" [expanded=false]
+focus web.translate.placeholder
+
+== press web.push.noticeClose
+> POST /rewards/seen
+- link "web.rewards.new(name=web.rewards.item.first-word)" [/progress/]
+- button "web.push.noticeClose"
+focus lost
+"
+`;
+
+exports[`tells of a reward, of the only way to sign in, and of the app 2`] = `
+"
+== open /translate/
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.collapseMenu" [expanded=true]
+## web.nav.group.study
+link "web.nav.translate" [current=page /translate/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.review" [/review/]
+link "web.learn.hub.group.play" [/learn/games/]
+link "web.nav.learn" [/learn/]
+## web.nav.group.you
+link "web.monster.title" [/monster/]
+link "web.friends.title. web.friends.news(n=5)" [/friends/]
+link "web.learn.hub.path.title" [/path/]
+## web.nav.group.account
+link "web.nav.settings" [/settings/]
+link "web.nav.plan" [/plan/]
+button "anna. Free. web.nav.more" [expanded=false]
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.openMenu. web.friends.news(n=5)"
+button "web.beta.labelweb.beta.help"
+link "web.passkey.strip" [/settings/]
+button "web.push.noticeClose"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+web.translate.greet.what
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+## web.translate.recent
+web.translate.recentEmpty
+link "web.nav.review" [/review/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.translate" [current=page /translate/]
+link "web.learn.hub.group.play" [/learn/games/]
+button "web.nav.learn" [expanded=false]
+focus web.translate.placeholder
+
+== press web.passkey.strip
+> GET /template
+> GET /auth/config
+> GET /auth/methods
+> GET /extensions
+> POST /template/preview {"fields":{"synonyms":true,"examples":true,"alternatives":false,"equivalentNote":true,"connotationWarning":true}}
+- link "Polyglot Monster. web.nav.translate" [/translate/]
+- button "web.nav.collapseMenu" [expanded=true]
+- ## web.nav.group.study
+- link "web.nav.translate" [current=page /translate/]
+- link "web.nav.dictionary" [/dictionary/]
+- link "web.nav.review" [/review/]
+- link "web.learn.hub.group.play" [/learn/games/]
+- link "web.nav.learn" [/learn/]
+- ## web.nav.group.you
+- link "web.monster.title" [/monster/]
+- link "web.friends.title. web.friends.news(n=5)" [/friends/]
+- link "web.learn.hub.path.title" [/path/]
+- ## web.nav.group.account
+- link "web.nav.settings" [/settings/]
+- link "web.nav.plan" [/plan/]
+- button "anna. Free. web.nav.more" [expanded=false]
+- link "Polyglot Monster. web.nav.translate" [/translate/]
+- button "web.nav.openMenu. web.friends.news(n=5)"
+- button "web.beta.labelweb.beta.help"
+- link "web.passkey.strip" [/settings/]
+- button "web.push.noticeClose"
+- # web.translate.title
+- button "web.wordOfDay.titleder Regenbogen"
+- web.translate.greet.what
+- web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
+- button "web.composer.mode: web.nav.translate" [expanded=false]
+- button "web.photo.open"
+- button "web.translate.submit" [disabled]
+- web.translate.hint
+- ## web.translate.recent
+- web.translate.recentEmpty
+- link "web.nav.review" [/review/]
+- link "web.nav.dictionary" [/dictionary/]
+- link "web.nav.translate" [current=page /translate/]
+- link "web.learn.hub.group.play" [/learn/games/]
+- button "web.nav.learn" [expanded=false]
++ dialog ""
++ ## web.methods.title
++ button "web.dictionary.close"
++ web.methods.hint
++ Telegram web.methods.connected
++ button "web.dictionary.close"
+focus web.dictionary.close
+"
+`;
+
+exports[`tells of a reward, of the only way to sign in, and of the app 3`] = `
+"
+== open /translate/
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.collapseMenu" [expanded=true]
+## web.nav.group.study
+link "web.nav.translate" [current=page /translate/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.review" [/review/]
+link "web.learn.hub.group.play" [/learn/games/]
+link "web.nav.learn" [/learn/]
+## web.nav.group.you
+link "web.monster.title" [/monster/]
+link "web.friends.title. web.friends.news(n=5)" [/friends/]
+link "web.learn.hub.path.title" [/path/]
+## web.nav.group.account
+link "web.nav.settings" [/settings/]
+link "web.nav.plan" [/plan/]
+button "anna. Free. web.nav.more" [expanded=false]
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.openMenu. web.friends.news(n=5)"
+button "web.beta.labelweb.beta.help"
+link "web.passkey.strip" [/settings/]
+button "web.push.noticeClose"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+web.translate.greet.what
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+## web.translate.recent
+web.translate.recentEmpty
+link "web.nav.review" [/review/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.translate" [current=page /translate/]
+link "web.learn.hub.group.play" [/learn/games/]
+button "web.nav.learn" [expanded=false]
+focus web.translate.placeholder
+
+== press web.push.noticeClose
+- link "web.passkey.strip" [/settings/]
+- button "web.push.noticeClose"
+focus lost
+"
+`;
