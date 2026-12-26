@@ -1,6 +1,6 @@
 <template>
   <!-- Before the press is played (capture), so it can already end in a spoken word. -->
-  <div class="snake-game card" @pointerup.capture="emit('touch')" @click.capture="emit('touch')">
+  <div class="game-type snake-game card" @pointerup.capture="emit('touch')" @click.capture="emit('touch')">
     <div class="ask min-w-0">
       <h2 data-heading tabindex="-1" class="text-base text-ink-muted outline-none">{{ t("web.welcome.spell") }}</h2>
       <p class="mt-1 flex flex-wrap items-center gap-x-3">
