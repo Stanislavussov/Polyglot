@@ -67,7 +67,7 @@ export function installFeatureTracking(app: FastifyInstance, services: WebServic
       traceId: newTraceId(),
       source: isExtensionPath(request.url) ? "extension.request" : "web.request",
       ...(learner && { userId: learner.id, plan: learner.subscriptionPlan }),
-      ...(route && { feature: route.feature }),
+      ...(route && { feature: request.openedBy ?? route.feature }),
     };
     runWithTrace(request.trace, done);
   });

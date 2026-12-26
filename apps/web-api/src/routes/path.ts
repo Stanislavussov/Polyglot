@@ -48,7 +48,7 @@ import {
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
-import { hasFeature, learnerSettings, learnerZone } from "./learn-shared.js";
+import { featureLocked, hasFeature, learnerSettings, learnerZone } from "./learn-shared.js";
 import { openMentorCall } from "./mentor-chat.js";
 import { saveWordAsCard } from "./save-word.js";
 
@@ -142,18 +142,21 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
     const at = now();
     const { settings, lang } = await learnerSettings(services, user);
     const zone = learnerZone(settings?.timezone, query);
-    const [results, scenes] = await Promise.all([
+    const [results, scenes, ascent] = await Promise.all([
       services.placementRepository.latest(user.id),
       hasFeature(services, user, FEATURE_KEYS.mentor),
+      hasFeature(services, user, FEATURE_KEYS.path),
     ]);
     const plans = await learningPlans(services, user.id, { timezone: zone, interfaceLang: lang, scenes, now: at });
     const languages = (settings?.learningLangs ?? []).filter(hasPlacementTest).map((code) => {
       const last = results.find((result) => result.lang === code);
+      const plan = plans.get(code) ?? null;
       return {
         lang: code,
         level: last ? placementSummary(last, lang) : null,
         opensAt: placementOpensAt(last, user, at)?.toISOString() ?? null,
-        plan: plans.get(code) ?? null,
+        // The summaries are a part of the Ascent, written by the model: a short route alone asks for none.
+        plan: plan && (ascent ? plan : { ...plan, summariesDue: [] }),
       };
     });
     return { languages };
@@ -176,6 +179,10 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
     const { lang, practicedToday, started, minutes, skill, note, scene, short } = body.data;
     const { settings } = await learnerSettings(services, user);
     if (!settings?.learningLangs?.includes(lang)) return reply.status(400).send({ code: "invalid_request" });
+    if (short !== undefined) {
+      const needed = short === null ? FEATURE_KEYS.path : FEATURE_KEYS.shortRoute;
+      if (!(await hasFeature(services, user, needed))) return featureLocked(reply, needed);
+    }
     const day = localDayKey(learnerZone(settings.timezone, request.query), now());
     // Another length half-way keeps the days walked; after the end a new route begins today.
     const walking = short ? (await pathOf(user, request.query)).languages.find((item) => item.lang === lang) : null;

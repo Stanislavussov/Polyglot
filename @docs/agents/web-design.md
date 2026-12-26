@@ -634,6 +634,9 @@ question or the day, then one floating button.
   (`{ skill }` in the word picker), offered alone. It counts days of study, never days in a row: no streak, no flame,
   nothing to lose. Its picture is a near hill (`ShortPicture`, `lib/short-route.ts`): a stone a day, a hut on top. The heading says "Day 3 of 7";
   goal and arrival date are not asked. At its end (`PathShortOver`) stand the steps practised by name, and one button to the Ascent.
+- **Everyone has the short route, testers alone the Ascent** (owner, 2026-12-26): without it the page, the menu, the bar and the tab say
+  "Short route" (`pathTitle`), the Ascent is named nowhere, and the main button at the end is another route. Until such a learner sets out,
+  the menu says Progress and no bar stands over the site. A new text about the plan is read as both of them would: `ACCESS='{"path":"off"}'` in the audit.
 - **The picture says where the learner is:** marks for the levels, the flag on the goal, a light between two marks that
   climbs with every step ticked and passes a mark only by the test. With the day done it is night and a tent is lit. Its
   colours are those of the other pictures (`styles/picture.css`); all it says stands in words beside it.

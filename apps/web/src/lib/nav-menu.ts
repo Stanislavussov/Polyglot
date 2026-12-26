@@ -71,15 +71,15 @@ export const MENU_GROUP_DIVIDER =
   "mt-4 border-t border-line pt-4 [@media(max-height:850px)]:mt-3 [@media(max-height:850px)]:pt-3";
 
 /**
- * The Path and Progress are one page (owner, 2026-12-25), so one line leads to it: the Path for whom it is open, Progress
+ * The Path and Progress are one page (owner, 2026-12-25), so one line leads to it: the Path for whoever studies by it, Progress
  * for the others. What is off leaves the menu: it only opened a page saying "not available".
  */
-export function menuGroups(open: { progress: boolean; path: boolean }): readonly MenuGroup[] {
+export function menuGroups(open: { progress: boolean; path: boolean; pathLabel?: string }): readonly MenuGroup[] {
   return GROUPS.map((group) => ({
     ...group,
-    items: group.items.filter(({ page }) =>
-      page === "path" ? open.path : page !== "progress" || (open.progress && !open.path),
-    ),
+    items: group.items
+      .filter(({ page }) => (page === "path" ? open.path : page !== "progress" || (open.progress && !open.path)))
+      .map((item) => (item.page === "path" && open.pathLabel ? { ...item, label: open.pathLabel } : item)),
   }));
 }
 
@@ -90,5 +90,6 @@ export function isInMenuItem(item: PageName, page: PageName): boolean {
   if (item === "learn") return isLearnPage(page) && !isGamesPage(page);
   if (item === "dictionary") return page === "ask";
   if (item === "path") return page === "progress" || page === "pathHistory";
+  if (item === "progress") return page === "path" || page === "pathHistory";
   return item === "friends" && (page === "friend" || page === "words");
 }

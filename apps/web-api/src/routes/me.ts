@@ -53,7 +53,8 @@ export async function toMe(services: WebServices, user: User, { adminPanelUrl }:
   const now = new Date();
   const learnsByPath = settings?.learnsByPath ?? null;
   // The level is asked for the Path: whoever studies without it is not asked.
-  const canTestLevel = access.path === "ok" && learnsByPath !== false;
+  const canPlan = access.path === "ok" || access.shortRoute === "ok";
+  const canTestLevel = canPlan && learnsByPath !== false;
   const [steps, levels, plans] = await Promise.all([
     firstSteps(services, user, access, now),
     canTestLevel ? services.placementRepository.latest(user.id) : [],
@@ -72,7 +73,7 @@ export async function toMe(services: WebServices, user: User, { adminPanelUrl }:
       ...steps,
       levelTested: canTestLevel ? levels.length > 0 : null,
       // Chosen, or already followed: a plan is stored once a stage of it is opened or its pace set.
-      planBegun: access.path === "ok" ? learnsByPath !== null || plans.length > 0 : null,
+      planBegun: canPlan ? learnsByPath !== null || plans.length > 0 : null,
     },
     /** Old enough an account to be offered the app. */
     installOfferDue: installOfferDue(user, now),

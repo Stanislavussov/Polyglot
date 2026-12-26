@@ -20,6 +20,7 @@
  * PATH_DONE=1 has everything of the day's plan done. PATH_NEXT=review (or words, learn) has everything before it done.
  * Narrow it with env: PAGES=translate,review VIEWS=390x844 THEMES=dark LENS=phrasal UI=ru WORKERS=4 OUT=dir PORT=4399.
  * ACCESS='{"snake":"locked","feed":"off"}' shows features moved to a dearer plan or kept to testers.
+ * ACCESS='{"path":"off"}' is what everyone but testers has: the short route without the Ascent (pathShort, steps, progress, translate).
  * Playwright comes from the environment (pre-installed in cloud sessions; locally `npx playwright install chromium`).
  */
 import fs from "node:fs";
@@ -38,6 +39,8 @@ const DIST = path.resolve(HERE, "../../dist");
 const OUT = path.resolve(process.env.OUT ?? path.join(HERE, "../../.visual-audit"));
 const PORT = Number(process.env.PORT ?? 4399);
 const UI = process.env.UI ?? "en";
+/** Everyone but testers has the short route alone. */
+const HAS_ASCENT = JSON.parse(process.env.ACCESS ?? "{}").path !== "off";
 const list = (name, fallback) => (process.env[name] ?? fallback).split(",").filter(Boolean);
 
 // Small and large phones upright and on their side, a tablet's split view, iPad mini, iPad and iPad Pro both ways, computers.
@@ -1253,9 +1256,13 @@ async function pathShortWalk(page, shot) {
     await page.locator(`#${id}`).waitFor();
     await page.waitForFunction((heading) => document.activeElement?.id === heading, id, { timeout: 1000 });
   };
-  const wayOf = (n) => page.locator("[aria-labelledby=path-choice] .choice").nth(n);
+  // Without the Ascent its way is not offered, so the short route comes first.
+  const ascent = HAS_ASCENT;
+  const ways = page.locator("[aria-labelledby=path-choice] .choice");
+  const wayOf = (n) => ways.nth(ascent ? n : n - 1);
   await page.reload();
   await wayOf(2).waitFor();
+  if ((await ways.count()) !== (ascent ? 3 : 2)) throw new Error("not the ways this learner has");
   await check("choice");
   await wayOf(1).click();
   await page.locator("#path-where").waitFor();
@@ -1301,12 +1308,26 @@ async function pathShortWalk(page, shot) {
   plan = { ...plan, tasks, short: { days: 7, day: 4, over: false, practised } };
   await page.goto(new URL("/path/", page.url()).href);
   await page.locator("#path-today").waitFor();
+  // Nothing of the Ascent is spoken of to whoever does not have it.
+  const name = await page.locator("h1").first().textContent();
+  const inMenu = await page.locator("nav a[href='/path/']").allTextContents();
+  if (inMenu.some((label) => !label.includes(name.trim()))) throw new Error("the menu calls the page another name");
   await check("half_way");
   plan = { ...plan, short: { days: 7, day: 7, over: true, practised } };
   await page.reload();
   await page.locator("#path-over").waitFor();
   await noFalseButtons(page);
   await check("over");
+  if (!ascent) {
+    await page.locator("[aria-labelledby=path-over] .page-action .btn-primary").click();
+    await focused("path-short");
+    await page.reload();
+    await page.locator("[aria-labelledby=path-over] .btn-secondary").click();
+    await ways.first().waitFor();
+    if (chosen !== false || (await ways.count()) !== 1) throw new Error("studying freely was not chosen");
+    await check("free");
+    return check.stages;
+  }
   await page.locator("[aria-labelledby=path-over] .btn-secondary").click();
   await focused("path-short");
   await page.reload();
@@ -1868,12 +1889,17 @@ async function stepsWalk(page, shot) {
   await sheet.locator(".choice").first().click();
   if ((await sheet.locator("[role=progressbar]").getAttribute("aria-valuenow")) !== "8") throw new Error("the level test lost its answers with the sheet");
   for (let n = 0; n < 4; n++) await answer();
-  await sheet.locator("#path-level").waitFor();
-  await check("level_done");
-  await sheet.locator(".page-action .btn-primary").click();
-  await sheet.locator("#path-topics").waitFor();
-  await chooseOwnTopic(sheet);
-  await check("topics");
+  if (HAS_ASCENT) {
+    await sheet.locator("#path-level").waitFor();
+    await check("level_done");
+    await sheet.locator(".page-action .btn-primary").click();
+    await sheet.locator("#path-topics").waitFor();
+    await chooseOwnTopic(sheet);
+    await check("topics");
+  } else {
+    await sheet.locator("#path-short").waitFor();
+    await check("length");
+  }
   await sheet.locator(".page-action .btn-primary").click();
   await sheet.locator("#path-today").waitFor();
   if (!(await sheet.locator("#path-today").evaluate((heading) => heading === document.activeElement))) throw new Error("the plan did not take the focus");

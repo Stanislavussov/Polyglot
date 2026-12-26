@@ -1,7 +1,7 @@
 <template>
   <section class="space-y-4">
     <template v-if="!inSheet">
-      <BackLink :href="stage ? '/path/' : '/learn/'" :label="t(stage ? 'web.learn.hub.path.title' : 'web.nav.learn')" />
+      <BackLink :href="stage ? '/path/' : '/learn/'" :label="t(stage ? pathTitle : 'web.nav.learn')" />
       <h1 class="page-title">{{ t(stage ? "web.review.learnTitle" : "web.learn.pick") }}</h1>
     </template>
 
@@ -110,6 +110,7 @@ import { type LangOption, learnApi, type PickedSet, type PickItem, type PickPres
 import type { SaveState } from "../lib/save-button";
 import { settings } from "../lib/settings-store";
 import type { PathSkill } from "../lib/types";
+import { pathTitle } from "../lib/path-choice";
 import { toast } from "../lib/toast";
 import { pathSaved } from "../lib/use-path";
 import { dealt, TOPICS_AT_ONCE } from "../lib/topic-deal";

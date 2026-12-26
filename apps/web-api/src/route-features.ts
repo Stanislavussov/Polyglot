@@ -1,15 +1,19 @@
-import type { ProductFeature } from "@polyglot/core";
+import type { GroupedFeatureId, ProductFeature } from "@polyglot/core";
 
 export interface RouteFeature {
   feature: ProductFeature;
   /** `action`: each good answer is a use. `visit`: one use per sitting. Absent: only its AI calls are counted. */
   count?: "action" | "visit";
+  /** Whoever has this one instead may come in too, and is counted under it. */
+  or?: GroupedFeatureId;
 }
 
 const action = (feature: ProductFeature): RouteFeature => ({ feature, count: "action" });
 const visit = (feature: ProductFeature): RouteFeature => ({ feature, count: "visit" });
 /** Part of a use counted elsewhere: a game or mode by `practice.started`, a saved word by what it came from. */
 const within = (feature: ProductFeature): RouteFeature => ({ feature });
+/** A short route walks the steps of the Ascent, so it needs these; what is left to `path` alone is only the Ascent's. */
+const onRoute = (count?: "visit"): RouteFeature => ({ feature: "path", or: "shortRoute", ...(count && { count }) });
 
 /**
  * Which feature every API route belongs to; `null` is a route that is no feature: signing in, settings, plan,
@@ -120,20 +124,20 @@ export const ROUTE_FEATURES: Record<string, RouteFeature | null> = {
   "GET /api/word-of-day": within("wordOfDay"),
   "POST /api/word-of-day/:id/save": action("wordOfDay"),
   "GET /api/progress": visit("progress"),
-  "GET /api/path": visit("path"),
-  "GET /api/path/history": visit("path"),
-  "PUT /api/path": within("path"),
-  "PUT /api/path/choice": within("path"),
-  "PUT /api/path/topics": within("path"),
-  "POST /api/path/level": within("path"),
-  "POST /api/path/scene": within("path"),
+  "GET /api/path": onRoute("visit"),
+  "GET /api/path/history": onRoute("visit"),
+  "PUT /api/path": onRoute(),
+  "PUT /api/path/choice": onRoute(),
+  "PUT /api/path/topics": onRoute(),
+  "POST /api/path/level": onRoute(),
+  "POST /api/path/scene": onRoute(),
   "POST /api/path/advice": within("path"),
   "GET /api/path/together": within("path"),
   "GET /api/path/together/friends": within("path"),
   "PUT /api/path/together/:id": within("path"),
   "DELETE /api/path/together/:id": within("path"),
   "POST /api/path/together/link": within("path"),
-  "POST /api/path/words": within("path"),
+  "POST /api/path/words": onRoute(),
   "GET /api/rules": visit("rules"),
   "GET /api/rules/topic": within("rules"),
   "GET /api/rules/lesson": within("rules"),

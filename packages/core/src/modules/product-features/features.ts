@@ -23,6 +23,7 @@ export const PRODUCT_FEATURES = [
   "notifications",
   "progress",
   "path",
+  "shortRoute",
   "cardTemplate",
   ...PRACTICE_MODES,
 ] as const;

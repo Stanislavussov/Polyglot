@@ -41,6 +41,7 @@ export const GROUPED_FEATURE_IDS = [
   "talk",
   "kids",
   "path",
+  "shortRoute",
 ] as const;
 
 export type GroupedFeatureId = (typeof GROUPED_FEATURE_IDS)[number];
@@ -68,7 +69,8 @@ export type AccessId = PaidFeatureId | GroupedFeatureId;
 
 /** The message with its name: the one its tile on the website has. */
 export function groupedFeatureLabel(id: GroupedFeatureId) {
-  return id === "photo" ? "web.photo.open" : (`web.learn.hub.${id}.title` as const);
+  if (id === "photo") return "web.photo.open";
+  return id === "shortRoute" ? "web.short.title" : (`web.learn.hub.${id}.title` as const);
 }
 
 /** "off" = switched off for everyone (the admin panel, or TTS disabled) or kept to testers and admins; "locked" = the plan does not include it. */

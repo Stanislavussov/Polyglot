@@ -4,6 +4,7 @@
  * 2. Only what the day still asks for, and nobody once it is done.
  * 3. The language studied last, of those still learnt.
  * 4. A short route calls as the Ascent does, until it is walked to its end.
+ * 5. Without the Ascent only a route calls: a plan with none under way asks for nothing, the language of a route is found.
  */
 import { describe, expect, it } from "vitest";
 import type { LearningPathState } from "../../ports/learning-path.repository.js";
@@ -59,8 +60,8 @@ const settings = (learnsByPath: boolean | null, learningLangs = ["en", "de"]) =>
   learningLangs,
   learnsByPath,
 });
-const call = (deps: LearningPathDeps, by: ReturnType<typeof settings>, scenes = true) =>
-  studyCall(deps, 1, by, { scenes, now: NOW });
+const call = (deps: LearningPathDeps, by: ReturnType<typeof settings>, ascent?: boolean) =>
+  studyCall(deps, 1, by, { scenes: true, ascent, now: NOW });
 
 describe("the call to study", () => {
   it("goes to whoever chose the Path or set out on it", async () => {
@@ -89,6 +90,12 @@ describe("the call to study", () => {
     // Days of one language do not walk the route of another.
     const german = states.map((state) => ({ ...state, lang: "de" }));
     expect((await call(world({ states: german, studied }), settings(true, ["de"])))?.lang).toBe("de");
+  });
+
+  it("calls only to a route whoever does not have the Ascent", async () => {
+    expect(await call(world({ states: [{ startedOn: "2026-12-20" }] }), settings(true), false)).toBeNull();
+    const states = [{ startedOn: "2026-12-20" }, { lang: "de", shortDays: 7, shortFrom: "2026-12-25" }];
+    expect((await call(world({ states }), settings(true), false))?.lang).toBe("de");
   });
 
   it("speaks of the language studied last, unless it is no longer learnt", async () => {

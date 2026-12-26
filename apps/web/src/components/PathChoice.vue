@@ -13,7 +13,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { t } from "../lib/i18n";
-import type { StudyWay } from "../lib/path-choice";
+import { hasAscent, hasShortRoute, type StudyWay } from "../lib/path-choice";
 import ClimbCard from "./ClimbCard.vue";
 
 const WAYS: readonly { way: StudyWay; title: string; text: string }[] = [
@@ -26,5 +26,8 @@ const WAYS: readonly { way: StudyWay; title: string; text: string }[] = [
 const props = defineProps<{ declined: boolean }>();
 const emit = defineEmits<{ choose: [way: StudyWay] }>();
 
-const ways = computed(() => WAYS.filter(({ way }) => way !== "free" || !props.declined));
+const ways = computed(() => {
+  const open = { ascent: hasAscent.value, short: hasShortRoute.value, free: !props.declined };
+  return WAYS.filter(({ way }) => open[way]);
+});
 </script>
