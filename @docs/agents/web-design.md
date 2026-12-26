@@ -35,8 +35,9 @@ simple, minimal, large — "broad strokes", sized like the Google Store
 7. **One or two things on arrival** (owner, 2026-12-23). A page opens on what it is for and one next step.
    Captions that repeat the title, the placeholder or the button are left out; counters and rare actions wait
    until they matter (Remove on a review card shows after the answer, the visit's tally at the end of the round);
-   detail folds under a `CardFold` (the Path). The Path and Progress are one page (`PathView`): the plan (`PathPlan`)
-   only for whom `path` is open, what was done (`DoneSoFar`: three figures, achievements) for everyone. Once the learner has set out on the
+   detail folds under a `CardFold` (the Path). The Path and Progress are one page (`PathView`): the plan only for whom
+   `path` is open, what was done (`DoneSoFar`: three figures, achievements) for everyone, but never beside a question.
+   The way in is one row of screens, the same on the page and in the sheet (see The Ascent). Once the learner has set out on the
    day's plan, `PathBar` goes with them over the site (`lib/path-stage.ts`; not over the Path itself, the account, paying
    and the games) until the day is done or they put it away. A skill of the Path is a screen of the same page
    (`/path/?lang=en&skill=B2.2.1`, `PathScene`): the scene and its three aims, then the talk under them. No monster beside page titles.
@@ -585,16 +586,36 @@ A new provider gets the same `.provider-btn`, never a coloured button of its own
 
 A banner as wide as the page, on the soft primary fill, with a count badge of the steps still to do (owner, 2026-12-25:
 more visible than one quiet button). It opens the list in a sheet; the list never stands on the page itself.
-The steps are the level test and what we do not know yet, not a tour (owner, 2026-12-25): the skipped setup, the test,
-the choice of the Path (both only for whom `path` is open), the reminders with the time zone
-(`NotificationSheet`, for a learner with Telegram), a set of words, the monster. The choice (`PathChoice`) is between following the Path and studying freely, and is ticked by either answer. Without the
-Path nothing asks for the level test and the menu has Progress, where the way back to the Path stands; the plan itself has
-"Study freely" under its goal and time.
+The steps are what we do not know yet, not a tour (owner, 2026-12-25): the skipped setup, how to study (only for whom
+`path` is open), the reminders with the time zone (`NotificationSheet`, for a learner with Telegram), a set of words, the
+monster. How to study is one step that runs from the choice to the plan: studying freely ticks it at once, the Ascent
+with the level found. Without the Path nothing asks for the level test and the menu has Progress, where the way back to the Path stands; the plan itself has
+"Study freely" under its goal and pace.
 
 Every step opens over the page the learner is on, in a sheet (`FirstStepSheet`), so closing it brings them back (owner,
 2026-12-25); none leads to another page. The sheet shows the step's own page with `in-sheet`, which leaves out what the sheet
 has already: the title, the way back. A step half done is not lost with the sheet: the level test goes on from the same question.
 Saving the monster closes the sheet; every step is ticked the moment it is done.
+
+## The Ascent (`PathView`)
+
+One question a screen, and what is known already is not asked again: how to study (`PathChoice`), where are you now
+(`PathStart`: the test, or "just starting"), the level found with the goal and the pace (`PathResult`), what to talk
+about (`PathTopics`), the plan (`PathPlan`). Every one of them is a `ClimbCard`: the same picture of the ridge (`ClimbPicture`, `lib/climb.ts`), then the
+question or the day, then one floating button.
+
+- **The picture says where the learner is:** marks for the levels, the flag on the goal, a light between two marks that
+  climbs with every step ticked and passes a mark only by the test. With the day done it is night and a tent is lit. Its
+  colours are those of the other pictures (`styles/picture.css`); all it says stands in words beside it.
+- **One set of words:** the Ascent is the whole, the *level* where the learner is, the *goal* the level they choose, a
+  *step* one "I can", the *plan* what to do today. No "programme", "training" or "path" on the screen.
+- **Today comes first,** the steps to the next level under it, the goal and the pace folded away. The only button leads to
+  the next thing to do; the practice of the step takes turns by the day (`stageHref`), so there is no list of modes.
+
+- **The learner's topics run through all of it** (`lib/path-topics.ts`, core `learning-topics`): up to five, from the list or
+  in their own words. One is the topic of the day; the plan and the bar name it. New words, phrases, the mentor, a talk and
+  the games on the dictionary (snake, feed, explain) follow them. Games and lessons written beforehand do not, and no
+  screen says they do. Studying freely, the learner is not followed by them; they are kept for the way back.
 
 ## Install guide (`InstallGuide`)
 

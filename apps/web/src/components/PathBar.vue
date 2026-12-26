@@ -5,8 +5,8 @@
       <div class="skeleton h-5 w-48 rounded-lg" />
     </div>
     <template v-else>
-      <component :is="here?.done ? CircleCheck : Route" class="size-6 shrink-0 max-[359px]:hidden" aria-hidden="true" />
-      <p class="min-w-0 flex-1 text-sm font-semibold md:text-base" aria-live="polite">{{ text }}<span v-if="here?.done" class="sr-only"> – {{ t("web.path.done") }}</span></p>
+      <component :is="here?.done ? CircleCheck : FlagTriangleRight" class="size-6 shrink-0 max-[359px]:hidden" aria-hidden="true" />
+      <p class="min-w-0 flex-1 text-sm font-semibold md:text-base" aria-live="polite">{{ text }}<span v-if="here?.done" class="sr-only"> – {{ t("web.path.done") }}</span><span v-if="topic" class="block truncate text-sm font-normal">{{ t("web.path.topics.today", { topic: topicName(topic) }) }}</span></p>
       <a :href="next.href" :class="[here?.done ? 'btn-primary' : 'btn-secondary', 'shrink-0 !px-4']" :aria-label="`${next.label}: ${next.title}`" @click="open">
         {{ next.label }}<ChevronRight class="size-5" aria-hidden="true" />
       </a>
@@ -18,13 +18,14 @@
 </template>
 
 <script setup lang="ts">
-import { ChevronRight, CircleCheck, Route, X } from "lucide-vue-next";
+import { ChevronRight, CircleCheck, FlagTriangleRight, X } from "lucide-vue-next";
 import { computed, onBeforeUnmount, useTemplateRef, watch } from "vue";
 import { t } from "../lib/i18n";
 import { markStep } from "../lib/first-steps";
 import { dockHeight, pathBarHeight } from "../lib/mobile-dock";
 import { isPlainClick } from "../lib/navigation";
 import { type DayStage, nextStage, PATH_LANG_KEY, planInUse, stageHref, stageOfPage } from "../lib/path-stage";
+import { topicName, topicsFrom } from "../lib/path-topics";
 import { refreshAfterWrites } from "../lib/server-writes";
 import { toast } from "../lib/toast";
 import type { PageName, PathLanguage, PathPlan } from "../lib/types";
@@ -71,10 +72,13 @@ const taskText = (task: PathPlan["tasks"][number]) => t(`web.path.task.${task.id
 
 const text = computed(() => (here.value ? taskText(here.value) : t("web.learn.hub.path.title")));
 
+/** The new words are about the topic of the day; the cards to repeat are not. */
+const topic = computed(() => (at.value === "words" ? (topicsFrom()[0] ?? null) : null));
+
 const next = computed(() => {
   const task = plan.value && (at.value ? nextStage(plan.value, at.value) : due.value);
   if (plan.value && task)
-    return { href: stageHref(lang.value, plan.value, task.id), label: t(at.value ? "web.rules.next" : "web.path.start"), title: taskText(task) };
+    return { href: stageHref(lang.value, plan.value, task.id), label: t("web.rules.next"), title: taskText(task) };
   return { href: PATH, label: t("web.learn.hub.path.title"), title: t("web.path.open") };
 });
 

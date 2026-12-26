@@ -261,6 +261,8 @@ export const userLanguageSettings = pgTable("user_language_settings", {
   activeMode: text("active_mode").default("translate").notNull(),
   /** Whether the learner studies by the Path; null until they choose. */
   learnsByPath: boolean("learns_by_path"),
+  /** What the learner wants to get better at: ids of `LEARNING_TOPICS` in core, or their own words. */
+  learningTopics: text("learning_topics").array().default([]).notNull(),
   /** Last explicitly selected source language code (nullable = auto-detect / never selected).
    *  Survives bot restarts; session is the primary source during a session. */
   lastSourceLang: text("last_source_lang"),
@@ -2226,6 +2228,8 @@ export const wordPickerRuns = pgTable(
      * browsing, which is why the title is snapshotted alongside it.
      */
     presetId: integer("preset_id").references(() => wordPickerPresets.id, { onDelete: "set null" }),
+    /** The learner's own topic the set is on (`LEARNING_TOPICS` in core, or their words); null for a preset. */
+    topic: text("topic"),
     /** Preset title as shown when the set was generated. */
     presetTitle: varchar("preset_title", { length: 120 }).notNull(),
     presetEmoji: varchar("preset_emoji", { length: 16 }).default("✨").notNull(),

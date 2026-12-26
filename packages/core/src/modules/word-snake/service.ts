@@ -2,6 +2,7 @@ import type { LanguageCachePort } from "../../ports/language-cache.port.js";
 import type { UserRepository } from "../../ports/user.repository.js";
 import type { VocabularyRepository } from "../../ports/vocabulary.repository.js";
 import type { WordReviewRepository } from "../../ports/word-review.repository.js";
+import { type TopicWordsDeps, topicWordsFirst } from "../learning-topics/topic-words.js";
 import { type StarterWord, starterWords } from "../starter-words/starter-words.js";
 import { seededRandom, shuffled } from "./board.js";
 import { pickSnakeItems, SNAKE_ITEMS_PER_GAME, type SnakeCandidates } from "./pick.js";
@@ -10,7 +11,7 @@ import { ALL_LANGUAGES, createSnakeSession, type SnakeSession } from "./session.
 import { takeInTurn } from "./turns.js";
 import { easeIn } from "./warm-up.js";
 
-export interface WordSnakeDeps {
+export interface WordSnakeDeps extends TopicWordsDeps {
   vocabularyRepository: Pick<VocabularyRepository, "findDueForSrs" | "findAheadForSrs">;
   userRepository: Pick<UserRepository, "getSettings" | "getLanguageLevels">;
   languageCache: Pick<LanguageCachePort, "getAllLangs">;
@@ -60,9 +61,10 @@ export async function startWordSnake(
     (code) => code !== settings?.nativeLang,
   );
   const seed = `${userId}:${now.toISOString().slice(0, 10)}`;
+  const topicsFirst = await topicWordsFirst(deps, userId, settings, now);
   const candidates: SnakeCandidates = {
-    due,
-    ahead,
+    due: topicsFirst(due),
+    ahead: topicsFirst(ahead),
     nativeLang: settings?.nativeLang,
     played,
     seen,

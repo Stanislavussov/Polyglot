@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull, max } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull, max } from "drizzle-orm";
 import { getDb } from "../connection.js";
 import type { WordPickerItem, WordPickerRun } from "../schema.js";
 import { wordPickerItems, wordPickerRuns } from "../schema.js";
@@ -7,7 +7,8 @@ export type { WordPickerItem, WordPickerRun };
 
 export interface CreateWordPickerRunInput {
   userId: number;
-  presetId: number;
+  presetId: number | null;
+  topic?: string | null;
   presetTitle: string;
   presetEmoji: string;
   langCode: string;
@@ -24,6 +25,9 @@ export interface WordPickerItemInput {
   exampleNative: string | null;
   note: string | null;
 }
+
+/** As many as the games look through in a dictionary. */
+const TOPIC_ENTRIES = 300;
 
 export const wordPickerRunRepository = {
   async createRun(input: CreateWordPickerRunInput): Promise<WordPickerRun> {
@@ -76,6 +80,24 @@ export const wordPickerRunRepository = {
     await db.update(wordPickerItems).set({ savedEntryId: entryId }).where(eq(wordPickerItems.id, itemId));
   },
 
+  async findTopicEntries(userId: number, topics: readonly string[]): Promise<{ entryId: number; topic: string }[]> {
+    if (topics.length === 0) return [];
+    const rows = await getDb()
+      .select({ entryId: wordPickerItems.savedEntryId, topic: wordPickerRuns.topic })
+      .from(wordPickerItems)
+      .innerJoin(wordPickerRuns, eq(wordPickerItems.runId, wordPickerRuns.id))
+      .where(
+        and(
+          eq(wordPickerRuns.userId, userId),
+          inArray(wordPickerRuns.topic, [...topics]),
+          isNotNull(wordPickerItems.savedEntryId),
+        ),
+      )
+      .orderBy(desc(wordPickerItems.id))
+      .limit(TOPIC_ENTRIES);
+    return rows.flatMap(({ entryId, topic }) => (entryId !== null && topic !== null ? [{ entryId, topic }] : []));
+  },
+
   async findLastOpened(userId: number): Promise<Map<number, Date>> {
     const db = getDb();
     const rows = await db
@@ -95,7 +117,7 @@ export const wordPickerRunRepository = {
    * button worth pressing: without it the model returns the same obvious eight
    * words every time.
    */
-  async findWordsShownTo(userId: number, presetId: number, langCode: string, limit = 300): Promise<string[]> {
+  async findWordsShownTo(userId: number, presetId: number | null, langCode: string, limit = 300): Promise<string[]> {
     const db = getDb();
     const runs = await db
       .select({ id: wordPickerRuns.id })
@@ -103,7 +125,7 @@ export const wordPickerRunRepository = {
       .where(
         and(
           eq(wordPickerRuns.userId, userId),
-          eq(wordPickerRuns.presetId, presetId),
+          presetId === null ? isNull(wordPickerRuns.presetId) : eq(wordPickerRuns.presetId, presetId),
           eq(wordPickerRuns.langCode, langCode),
         ),
       )

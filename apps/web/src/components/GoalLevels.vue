@@ -1,10 +1,11 @@
 <template>
   <!-- The level to reach, one for each language learned. A choice is saved at once. -->
   <div class="space-y-5">
-    <p class="text-sm text-ink-muted">{{ t("web.level.hint") }}</p>
+    <p v-if="!only" class="text-sm text-ink-muted">{{ t("web.level.hint") }}</p>
     <div v-for="code in only ? [only] : (settings?.learningLangs ?? [])" :key="code">
-      <label class="mb-1 flex items-center gap-2 text-sm font-medium" :for="`goal-level-${code}`">
-        <LangFlag :code="code" />{{ languageName(code) }}
+      <label :class="['flex items-center gap-2 text-sm font-medium', only ? 'mb-2' : 'mb-1']" :for="`goal-level-${code}`">
+        <template v-if="only">{{ t("web.level.question") }}</template>
+        <template v-else><LangFlag :code="code" />{{ languageName(code) }}</template>
       </label>
       <AppSelect
         :id="`goal-level-${code}`"

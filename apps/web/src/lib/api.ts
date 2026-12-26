@@ -461,6 +461,7 @@ export const api = {
     request<SceneTurn>("POST", "/path/scene", body),
   savePathWord: (language: string, text: string) =>
     request<{ entryId: number }>("POST", "/path/words", { lang: language, text }),
+  saveTopics: (topics: string[]) => request<void>("PUT", "/path/topics", { topics }),
   choosePath: (on: boolean) => request<void>("PUT", "/path/choice", { on }),
   /** `answers`: one character for each question so far, or "new" from someone who only begins. */
   levelStep: (language: string, answers: string) =>

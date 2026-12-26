@@ -41,6 +41,8 @@ export interface UserLanguageSettings {
   activeMode: string;
   /** Studies by the Path; null until they choose. Absent only in hand-built fixtures. */
   learnsByPath?: boolean | null;
+  /** What they want to get better at (`cleanTopics`). Absent only in hand-built fixtures. */
+  learningTopics?: string[];
   lastSourceLang: string | null;
   notificationEnabled: boolean;
   notificationTimes: string[];
@@ -110,6 +112,7 @@ export interface UserRepository {
   updateActiveMode(userId: number, mode: string): Promise<UserLanguageSettings | null>;
   /** Study by the Path, or without it. */
   setLearnsByPath(userId: number, on: boolean): Promise<void>;
+  setLearningTopics(userId: number, topics: string[]): Promise<void>;
   updateLastSourceLang(userId: number, lang: string | null): Promise<void>;
   updateNotificationPrefs(
     userId: number,

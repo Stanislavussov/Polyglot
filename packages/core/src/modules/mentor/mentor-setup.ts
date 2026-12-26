@@ -1,5 +1,6 @@
 import type { ServiceContainer } from "../../ports/container.js";
 import { resolveDefaultAIModel, resolveFallbackAIModel } from "../../shared/ai-model.js";
+import { topicsInUse } from "../learning-topics/learning-topics.js";
 import { buildMentorSystemPrompt } from "./prompt.builder.js";
 
 /** What a user may type as one mentor question, in characters — the same cap on every channel. */
@@ -46,7 +47,9 @@ export interface MentorSetup extends MentorModels {
 export async function resolveMentorSetup(
   deps: Pick<ServiceContainer, "settings" | "userRepository">,
   user: { id: number; subscriptionPlan?: string },
-  settings: { nativeLang?: string | null; learningLangs?: string[] | null } | null,
+  settings:
+    | ({ nativeLang?: string | null; learningLangs?: string[] | null } & NonNullable<Parameters<typeof topicsInUse>[0]>)
+    | null,
   interfaceLang: string,
 ): Promise<MentorSetup> {
   const models = await resolveMentorModels(deps, user.id, user.subscriptionPlan);
@@ -54,6 +57,7 @@ export async function resolveMentorSetup(
     nativeLang: settings?.nativeLang ?? "en",
     learningLangs: settings?.learningLangs ?? [],
     levels: models.levels,
+    topics: topicsInUse(settings),
     interfaceLang,
   });
   return { ...models, systemPrompt };

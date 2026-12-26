@@ -104,3 +104,13 @@ export async function tickSkill(
   else skills.delete(id);
   return [...skills];
 }
+
+/** The level the learner works at on the Path; the settings hold the one they aim at. */
+export async function levelAhead(
+  deps: Pick<LearningPathDeps, "placementRepository">,
+  userId: number,
+  lang: string,
+): Promise<CefrLevel | undefined> {
+  const found = (await deps.placementRepository.latest(userId)).find((result) => result.lang === lang);
+  return found && nextLevel(found);
+}

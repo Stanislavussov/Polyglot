@@ -113,7 +113,9 @@ const EXTRACTED = {
 function learnAi(detectedLanguage = "cs") {
   const translate = deterministicTranslateAi();
   const calls: string[] = [];
+  const prompts: string[] = [];
   const generateObject: AIPort["generateObject"] = async (prompt, schema, model, options) => {
+    prompts.push(String(prompt));
     if (schema === grammarCheckResultSchema) {
       calls.push("grammar");
       return schema.parse({
@@ -145,7 +147,13 @@ function learnAi(detectedLanguage = "cs") {
   const generateSpeech = vi
     .fn<AIPort["generateSpeech"]>()
     .mockResolvedValue({ bytes: new Uint8Array([1, 2, 3]), generationId: null });
-  return { ai: { ...translate, generateObject, generateChat, generateSpeech }, calls, generateChat, generateSpeech };
+  return {
+    ai: { ...translate, generateObject, generateChat, generateSpeech },
+    calls,
+    prompts,
+    generateChat,
+    generateSpeech,
+  };
 }
 
 async function arrange(
@@ -465,6 +473,57 @@ describe("web word picker", () => {
     };
     expect(presets.at(-1)).toMatchObject({ id: opened, slug: `web-angle-opened-${userId}` });
     expect(presets.map((p) => p.id)).toContain(fresh);
+  });
+
+  it("follows the learner's own topics of the Path: words, games, phrases and the mentor", async () => {
+    const { web, cookie, userId, prompts, generateChat, billed } = await arrange("plus");
+    await userRepository.updateAudienceGroup(userId, "tester");
+    await userRepository.setLanguageLevel(userId, "cs", "C1");
+    await placementRepository.add({ userId, lang: "cs", from: "A1", to: "A2", answers: "new", missed: [] });
+    const pick = (topic: string) => web.call(cookie, "POST", "/api/word-picker/sets", { topic, lang: "cs" });
+    expect(await pick("biology")).toMatchObject({ status: 404 });
+    await web.call(cookie, "PUT", "/api/path/topics", { topics: ["biology", "chess"] });
+
+    const set = await pick("biology");
+    expect(set).toMatchObject({
+      status: 200,
+      body: { status: "generated", run: { presetId: null, title: "Biology" } },
+    });
+    expect(prompts.at(-1)).toContain("genetics");
+    // At the level found by the test, not at the goal.
+    expect(prompts.at(-1)).toContain("A2-level");
+    expect(await pick("chess")).toMatchObject({ status: 200, body: { status: "empty" } });
+    expect(prompts.at(-1)).toContain('topic: "chess"');
+    expect(prompts.at(-1)).toContain("prozvonit");
+    expect(await billed("[wordPick]")).toBe(2);
+    expect(await pick("sport")).toMatchObject({ status: 404 });
+
+    // The older word waits longer, yet the one saved on the topic opens the game.
+    const cs = getLang("cs")!;
+    const { id: older } = await vocabularyRepository.create(userId, {
+      original: "kniha",
+      sourceLangId: cs.id,
+      inputType: "word",
+      translations: [{ targetLangId: getLang("en")!.id, text: "book" }],
+    });
+    const item = (set.body as PickedSet).items[0]!;
+    await web.call(cookie, "POST", `/api/word-picker/items/${item.id}/save`);
+    const { game } = (await web.call(cookie, "POST", "/api/games/feed", { language: "cs" })).body as {
+      game: { items: { entryId: number | null }[] };
+    };
+    const topicWord = await vocabularyRepository.findByOriginalAndSource(userId, item.word, cs.id);
+    const own = game.items.flatMap(({ entryId }) => entryId ?? []);
+    expect(own).toEqual([topicWord!.id, older]);
+
+    expect((await web.call(cookie, "POST", "/api/expressions", {})).status).toBe(200);
+    expect(prompts.at(-1)).toMatch(/Theme: ("chess"|biology)/);
+    await web.call(cookie, "POST", "/api/mentor/chat", { question: "Hi?" });
+    expect(JSON.stringify(generateChat.mock.calls.at(-1)?.[0])).toContain("genetics");
+
+    await web.call(cookie, "PUT", "/api/path/choice", { on: false });
+    expect(await pick("biology")).toMatchObject({ status: 404 });
+    await web.call(cookie, "POST", "/api/mentor/chat", { question: "Hi?" });
+    expect(JSON.stringify(generateChat.mock.calls.at(-1)?.[0])).not.toContain("genetics");
   });
 
   it("speaks a picked item from the stored word, and only to its owner", async () => {

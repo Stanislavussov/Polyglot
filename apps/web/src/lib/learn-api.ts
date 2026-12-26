@@ -52,6 +52,9 @@ export interface PickPreset {
   langs: LangOption[];
 }
 
+/** A topic from the list, or one of the learner's own. */
+export type PickSource = { presetId: number } | { topic: string };
+
 export interface PickItem {
   id: number;
   word: string;
@@ -180,7 +183,7 @@ export const learnApi = {
   grammarCheck: (text: string) => request<GrammarResult>("POST", "/grammar-check", { text }),
   expression: (avoid: string[]) => request<{ expression: Expression }>("POST", "/expressions", { avoid }),
   pickPresets: () => request<{ presets: PickPreset[]; noLanguage: boolean }>("GET", "/word-picker/presets"),
-  pickSet: (presetId: number, lang: string) => request<PickOutcome>("POST", "/word-picker/sets", { presetId, lang }),
+  pickSet: (about: PickSource, lang: string) => request<PickOutcome>("POST", "/word-picker/sets", { ...about, lang }),
   pickSave: (itemId: number) => request<SaveResult & { entryId: number }>("POST", `/word-picker/items/${itemId}/save`),
   pickSaveAll: (runId: number) =>
     request<SaveResult & { entries: { itemId: number; entryId: number }[] }>(

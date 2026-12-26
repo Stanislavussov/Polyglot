@@ -398,6 +398,7 @@ export {
   saveLearnerProfile,
 } from "./modules/learner-profile/service.js";
 export * from "./modules/learning-path/index.js";
+export * from "./modules/learning-topics/index.js";
 export { finishLesson, type LessonChunk, type LessonLine, takeLessonChunk } from "./modules/lesson/lesson.service.js";
 export {
   acceptsLessonChunks,
@@ -631,6 +632,7 @@ export type {
   PickedItemType,
   PickResult,
   SavePickedItemOptions,
+  WordPickAngle,
   WordPickDeps,
   WordPickOutcome,
   WordPickRequest,
@@ -644,9 +646,11 @@ export {
   normalizeWord,
   pickResultSchema,
   pickWords,
+  presetAngle,
   presetTitle,
   rotateTopics,
   savePickedItem,
+  topicAngle,
 } from "./modules/word-picker/index.js";
 export * from "./modules/word-snake/index.js";
 export type * from "./ports/lookup-history.repository.js";

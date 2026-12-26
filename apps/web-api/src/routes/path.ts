@@ -2,10 +2,12 @@ import {
   AITimeoutError,
   buildAiFailover,
   buildQuotaPorts,
+  cleanTopics,
   errorFields,
   FEATURE_KEYS,
   findSkill,
   hasPlacementTest,
+  isLearningTopicId,
   learningPlans,
   localDayKey,
   logEvent,
@@ -40,6 +42,9 @@ const levelBody = z.object({ lang: z.string().max(8), answers: z.string().max(32
 const choiceBody = z.object({ on: z.boolean() });
 
 const skillId = z.string().refine((id) => PATH_SKILL_IDS.includes(id));
+
+/** Longer lists and words are cut to what is kept, not refused: the page cuts them by the same rule. */
+const topicsBody = z.object({ topics: z.array(z.string().max(500)).max(50) });
 
 const planBody = z.object({
   lang: z.string().max(8),
@@ -190,6 +195,20 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
     if (!body.success) return reply.status(400).send({ code: "invalid_request" });
     await services.userRepository.setLearnsByPath(request.learner.id, body.data.on);
     logEvent("path.chosen", { userId: request.learner.id, on: body.data.on });
+    return reply.status(204).send();
+  });
+
+  app.put("/api/path/topics", async (request, reply) => {
+    const body = topicsBody.safeParse(request.body);
+    if (!body.success) return reply.status(400).send({ code: "invalid_request" });
+    const topics = cleanTopics(body.data.topics);
+    await services.userRepository.setLearningTopics(request.learner.id, topics);
+    // Only the ready ones by name: the learner's own words are theirs.
+    logEvent("path.topics_chosen", {
+      userId: request.learner.id,
+      topics: topics.filter(isLearningTopicId),
+      own: topics.filter((topic) => !isLearningTopicId(topic)).length,
+    });
     return reply.status(204).send();
   });
 
