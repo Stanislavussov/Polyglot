@@ -19,7 +19,7 @@
  *   ("Feed the monster") deals what is unlearnt first, however large the dictionary is;
  * - now and then the model looks at how it goes, not before seven days of study by the plan, then once a week however often it
  *   is asked, and what it puts first comes first; what was said too early is not shown; when it fails the plan stands,
- *   and it is not asked again the same day;
+ *   and it is not asked again the same day; once a month it sums up the month beside it;
  * - the learner's words to themselves are kept by language, cut to a few lines, and taken away when emptied;
  * - a day begun on one device goes on and ends on another, and is put away on both;
  * - the bot shows the result taken on the site: one set of rules, one result.
@@ -35,7 +35,14 @@ import {
   wordReviewLog,
   wordReviewRepository,
 } from "@polyglot/adapter-db";
-import { type AIPort, adviceSchema, type FeedSession, placementSummary, sceneTurnSchema } from "@polyglot/core";
+import {
+  type AIPort,
+  adviceSchema,
+  type FeedSession,
+  monthSchema,
+  placementSummary,
+  sceneTurnSchema,
+} from "@polyglot/core";
 import { describe, expect, it } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
 import { callbackQueryUpdate, type HarnessOptions } from "../../bot/src/test-helpers/integration/bot-harness.js";
@@ -410,6 +417,7 @@ describe("web level test", () => {
     let failing = true;
     const prompts: string[] = [];
     const generateObject: AIPort["generateObject"] = async (prompt, schema) => {
+      if ((schema as unknown) === monthSchema) return schema.parse({ text: "За месяц вы повторяли слова." });
       if ((schema as unknown) !== adviceSchema) throw new Error("not asked for here");
       prompts.push(prompt);
       if (failing) throw new Error("model down");
@@ -417,11 +425,11 @@ describe("web level test", () => {
     };
     const { call, userId } = await setUp("tester", { ai: { ...deterministicTranslateAi(), generateObject } });
     await call("POST", "/api/path/level", { lang: "en", answers: "new" });
-    type Advised = { languages: { plan: { adviceDue: boolean; advice: object | null } }[] };
+    type Advised = { languages: { plan: { summariesDue: string[]; advice: object | null } }[] };
     const plan = async () => ((await call("GET", "/api/path")).body as Advised).languages[0]?.plan;
     const ask = () => call("POST", "/api/path/advice", { lang: "en" });
 
-    expect(await plan()).toMatchObject({ adviceDue: false, advice: null });
+    expect(await plan()).toMatchObject({ summariesDue: [], advice: null });
     expect((await ask()).status).toBe(200);
     expect(prompts).toHaveLength(0);
 
@@ -432,7 +440,7 @@ describe("web level test", () => {
     }
     const early = { text: "Вы уже уверенно говорите.", focus: ["A1.2.1"], minutes: null };
     await learningPathRepository.save(userId, "en", { advice: early, advisedAt: new Date(Date.now() - 8 * day) });
-    expect(await plan()).toMatchObject({ adviceDue: false, advice: null });
+    expect(await plan()).toMatchObject({ summariesDue: [], advice: null });
     await ask();
     expect(prompts).toHaveLength(0);
 
@@ -440,12 +448,12 @@ describe("web level test", () => {
       getDb()
         .$client`update placement_results set created_at = now() - make_interval(days => ${days}) where user_id = ${userId}`;
     await plannedDaysAgo(6);
-    expect(await plan()).toMatchObject({ adviceDue: false });
+    expect(await plan()).toMatchObject({ summariesDue: [] });
     await plannedDaysAgo(16);
     await learningPathRepository.save(userId, "en", { advisedAt: new Date(Date.now() - 15 * day) });
-    expect(await plan()).toMatchObject({ adviceDue: true, advice: null });
+    expect(await plan()).toMatchObject({ summariesDue: ["week"], advice: null });
     expect((await ask()).status).toBe(200);
-    expect(await plan()).toMatchObject({ adviceDue: false, advice: null });
+    expect(await plan()).toMatchObject({ summariesDue: [], advice: null });
     await ask();
     expect(prompts).toHaveLength(1);
 
@@ -455,10 +463,20 @@ describe("web level test", () => {
     expect(answers.map(({ status }) => status)).toEqual([200, 200]);
     expect(prompts).toHaveLength(2);
     expect(await plan()).toMatchObject({
-      adviceDue: false,
+      summariesDue: [],
       advice: { text: "Дальше разговоры о семье.", focus: ["A1.2.1"], minutes: 10 },
     });
     expect((await call("POST", "/api/path/advice", { lang: "fr" })).status).toBe(400);
+
+    for (const ago of [8, 9, 10, 11, 12]) {
+      const occurredAt = new Date(Date.now() - ago * day);
+      await momentumRepository.recordEvent({ userId, kind: "review", weight: 1, occurredAt, dedupeKey: `t:${ago}` });
+    }
+    await plannedDaysAgo(31);
+    expect(await plan()).toMatchObject({ summariesDue: ["month"], month: null });
+    await ask();
+    expect(await plan()).toMatchObject({ summariesDue: [], month: "За месяц вы повторяли слова." });
+    expect(prompts).toHaveLength(2);
   });
 
   it("is begun on one device and finished on another", async () => {

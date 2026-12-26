@@ -66,7 +66,13 @@ export type {
   MistakeSrsState,
   NewLearningMistake,
 } from "./ports/learning-mistake.repository.js";
-export type { LearningPathRepository, LearningPathState, PathAdvice } from "./ports/learning-path.repository.js";
+export type {
+  LearningPathRepository,
+  LearningPathState,
+  PathAdvice,
+  PathMonth,
+  SummarySpan,
+} from "./ports/learning-path.repository.js";
 export type { LoginVerifier, VerifiedLogin } from "./ports/login-verifier.port.js";
 export type { LookupSectionsRepository, StoredLookupSection } from "./ports/lookup-sections.repository.js";
 export type { MailMessage, MailPort } from "./ports/mail.port.js";

@@ -39,7 +39,8 @@ const language = (learnt: string[] = []): PathLanguage => ({
     started: false,
     advice: null,
     note: null,
-    adviceDue: false,
+    month: null,
+    summariesDue: [],
     stages: [
       {
         id: "B1.1",

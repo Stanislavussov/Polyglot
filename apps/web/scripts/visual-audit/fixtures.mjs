@@ -203,12 +203,13 @@ export function fixtures(long, ui = "en") {
           advice: {
             text: long
               ? `${W.sentence} ${W.sentence} ${W.sentence}`
-              : "You tell stories well. Next, work on asking for advice: it is what your talks lacked.",
+              : "You studied almost every day and practised telling stories. Next, take up asking for advice: it is what your talks lacked.",
             focus: [],
             minutes: 10,
           },
           note: process.env.PATH_NOTE ? (long ? `${W.sentence} ${W.sentence}` : "I want to watch films without subtitles.") : null,
-          adviceDue: false,
+          month: long ? `${W.sentence} ${W.sentence} ${W.sentence}` : "This month you practised telling stories and explaining the way. The past tense came back more than once: \u201cI went yesterday\u201d.",
+          summariesDue: [],
           // The real texts: C1 has the longest ones.
           stages: pathStages(level).map((stage, at) => ({
             id: stage.id,

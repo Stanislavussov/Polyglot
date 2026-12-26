@@ -236,7 +236,7 @@ refreshAfterWrites(refresh);
 // Once an opening: were the answer to say again that it is time, nobody may be asked in a circle.
 const asked = new Set<string>();
 watch(
-  () => (current.value?.plan?.adviceDue && !props.inSheet ? current.value.lang : null),
+  () => (current.value?.plan?.summariesDue.length && !props.inSheet ? current.value.lang : null),
   (lang) => {
     if (!lang || asked.has(lang)) return;
     asked.add(lang);

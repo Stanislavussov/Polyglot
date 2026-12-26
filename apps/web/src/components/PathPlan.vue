@@ -27,13 +27,7 @@
     </template>
   </ClimbCard>
 
-  <article v-if="plan.advice" class="card" aria-labelledby="path-advice">
-    <h2 id="path-advice" class="text-xl font-bold">{{ t("web.path.advice.title") }}</h2>
-    <p class="mt-2 max-w-prose text-base">{{ plan.advice.text }}</p>
-    <button v-if="plan.advice.minutes && plan.advice.minutes !== plan.minutes" type="button" class="btn-secondary mt-4" @click="emit('save', { lang, minutes: plan.advice.minutes })">
-      {{ t("web.path.advice.pace", { n: plan.advice.minutes }) }}
-    </button>
-  </article>
+  <PathSummary :plan="plan" @pace="(minutes) => emit('save', { lang, minutes })" />
 
   <!-- What is looked up now and then, folded: today is what the page is for. -->
   <article class="card divide-y divide-line !py-2">
@@ -82,6 +76,7 @@ import ClimbCard from "./ClimbCard.vue";
 import PathNote from "./PathNote.vue";
 import PathPace from "./PathPace.vue";
 import PathSkillRow from "./PathSkillRow.vue";
+import PathSummary from "./PathSummary.vue";
 
 const props = defineProps<{ lang: string; level: LevelSummary; plan: PathPlan; opensAt: string | null }>();
 const emit = defineEmits<{ save: [patch: PathPatch]; reload: []; test: []; topics: []; leave: []; open: [event: MouseEvent, id: string]; play: [] }>();

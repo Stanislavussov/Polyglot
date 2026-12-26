@@ -651,11 +651,12 @@ question or the day, then one floating button.
 - **Left half-way, it goes on from there.** The device remembers for the day the stage and the scene (`lib/path-place.ts`),
   the cards shown and the words picked (`lib/kept-today.ts`); "Continue" in the bar and on the plan leads back to them.
   On another device the day goes on from its first open stage.
-- **The plan corrects itself** (core `learning-path/advice.ts`): once a week at most the model says in a few words how it
-  goes, puts up to three steps first and may offer another pace on a button. No figure, no mark, no message while it is
-  thinking or when it fails. Two weeks later the words are gone from the page. Nothing is said early (owner, 2026-12-26):
-  the page is silent until there were seven days of study by the plan within two weeks, and study before the plan does
-  not count. A skill practised is told as practised, never as mastered: no "confidently", "fast", "already can".
+- **The week and the month are summed up in words** (core `learning-path/advice.ts`, `PathSummary`; owner, 2026-12-26). Once
+  each in their own time at most the model says what was done and what comes next; with both there, two chips choose. The
+  week also corrects the plan: up to three steps first, and another pace on a button. No figure, no mark, no message while
+  it is thinking or when it fails. Nothing is said early: the first words wait for seven days of study by the plan (study
+  before it does not count), a week needs four days of study in it, a month twelve. A skill practised is told as
+  practised, never as mastered: no "confidently", "fast", "already can". The week's words leave the page after two weeks.
 - **The learner's topics run through all of it** (`lib/path-topics.ts`, core `learning-topics`): up to five, from the list or
   in their own words. One is the topic of the day; the new words of the day begin with it. New words, phrases, the mentor, a talk and
   the games on the dictionary (snake, feed, explain) follow them. Games and lessons written beforehand do not, and no

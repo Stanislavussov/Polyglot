@@ -33,4 +33,8 @@ them switch reminders off.
   does not count. What was already said earlier than that is no longer shown.
 - They report and do not grade: a scene played once is "you practised", not "you already do it with confidence".
 
-**Known cost:** someone who studies less than every other day hears nothing.
+**Then, same day:** "Make a summary for the week and for the month". The look at the plan became the summary of the week, over
+the last seven days; the summary of the month stands beside it, over thirty. Each tells what was practised since the last
+one of its kind. A week needs four days of study in it, a month twelve; these two numbers are our guess.
+
+**Known cost:** someone who studies less than every other day hears little or nothing.

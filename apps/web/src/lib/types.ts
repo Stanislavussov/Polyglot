@@ -607,12 +607,14 @@ export interface PathPlan {
   /** The level the skills lead to. */
   level: GoalLevel;
   stages: PathStage[];
-  /** What the model said last about how it goes; `minutes` is another pace it offers. */
+  /** The summary of the week; `minutes` is another pace it offers. */
   advice: { text: string; focus: string[]; minutes: PathMinutes | null } | null;
+  /** The summary of the month. */
+  month: string | null;
   /** The learner's words to themselves, behind the picture of the climb. */
   note: string | null;
-  /** The page asks for new advice. */
-  adviceDue: boolean;
+  /** What it is time to sum up: the page asks for it. */
+  summariesDue: ("week" | "month")[];
 }
 
 export interface PathStage {

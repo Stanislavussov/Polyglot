@@ -16,6 +16,7 @@ import type {
   MomentumEventKind,
   Monster,
   PathAdvice,
+  PathMonth,
   PlacementLevel,
   ProductEvent,
   ProductFeature,
@@ -1729,9 +1730,12 @@ export const learningPaths = pgTable(
     practicedOn: text("practiced_on"),
     /** The local day the learner last set out on the plan; while it is today, the site leads through it. */
     startedOn: text("started_on"),
-    /** When the model last looked at how it goes, and what it said (core `advice.ts`). */
+    /** When the model last summed up the week, and what it said (core `advice.ts`). */
     advisedAt: timestamp("advised_at", { withTimezone: true }),
     advice: jsonb("advice").$type<PathAdvice>(),
+    /** The same for the month. */
+    monthAt: timestamp("month_at", { withTimezone: true }),
+    month: jsonb("month").$type<PathMonth>(),
     /** The learner's words to themselves; nobody else reads them. */
     note: text("note"),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
