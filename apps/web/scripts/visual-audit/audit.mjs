@@ -2680,13 +2680,16 @@ async function audit() {
           await page.locator("article.card .btn-primary").dblclick();
           await page.locator(".rating-grades").waitFor();
           if (graded > 0) throw new Error("a double tap on Show answer graded the word");
-          // However long the front, the answer's word ends up above the floating grades (or, on a wide screen, the grades in view).
+          // However long the front, the answer (its word and synonyms) ends up above the floating grades (or, on a wide screen, the grades in view).
           await page.waitForFunction(() => {
             const anchor = document.querySelector(".rating-anchor").getBoundingClientRect();
             const bar = document.querySelector(".rating-bar");
             const floats = getComputedStyle(bar).position === "fixed";
             return anchor.top > 0 && anchor.bottom <= (floats ? bar.getBoundingClientRect().top : innerHeight);
           }, undefined, { timeout: 3000 });
+          // The answer is the translation and its synonyms; everything else waits folded in its row.
+          const spilled = await page.locator("article.card details[open]").count();
+          if (spilled > 0 || !(await page.locator("article.card .rating-anchor").locator("xpath=..").locator(".word-chip").first().isVisible())) throw new Error("the answer is not just the translation and its synonyms");
           await shot("answer");
           await openFolds(page);
           entry.open = await page.evaluate(pageChecks);
