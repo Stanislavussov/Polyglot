@@ -1,6 +1,6 @@
 <template>
   <section class="space-y-6">
-    <a href="/learn/" class="-mb-2 flex w-fit min-h-11 items-center text-sm text-ink-muted hover:underline">{{ t("web.nav.learn") }}</a>
+    <BackLink href="/learn/" :label="t('web.nav.learn')" />
     <h1 class="page-title">{{ t("web.talk.title") }}</h1>
 
     <p v-if="loadFailed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
@@ -132,6 +132,7 @@ import { languageName, settings } from "../lib/settings-store";
 import { type TalkDetail, type TalkHistory, talkApi } from "../lib/talk-api";
 import { ownTone, pickOffered, rememberTone, rememberVoice, storedTone, storedVoice, voiceName } from "../lib/talk-choices";
 import AppSelect from "./AppSelect.vue";
+import BackLink from "./BackLink.vue";
 import BottomSheet from "./BottomSheet.vue";
 import LangFlag from "./LangFlag.vue";
 import MonsterLoader from "./MonsterLoader.vue";

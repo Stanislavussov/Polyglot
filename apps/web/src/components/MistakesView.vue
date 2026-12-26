@@ -1,6 +1,6 @@
 <template>
   <section class="space-y-6">
-    <a href="/learn/" class="-mb-2 flex w-fit min-h-11 items-center text-sm text-ink-muted hover:underline">{{ t("web.nav.learn") }}</a>
+    <BackLink href="/learn/" :label="t('web.nav.learn')" />
     <h1 class="page-title">{{ t("web.mistakes.title") }}</h1>
 
     <p v-if="locked" class="card text-ink-muted">{{ t("web.talk.locked") }}</p>
@@ -83,6 +83,7 @@ import { computed, onMounted, ref } from "vue";
 import { ApiError } from "../lib/api";
 import { t } from "../lib/i18n";
 import { type MistakeCard, type MistakesPage, talkApi } from "../lib/talk-api";
+import BackLink from "./BackLink.vue";
 import MistakePractice from "./MistakePractice.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import ToggleChip from "./ToggleChip.vue";
