@@ -11,8 +11,13 @@
  *    is one left at its first word. The word it was left at does not open the next game, the next day either.
  * 6. A ready-made word saved mid-game is described as a dictionary word from then on.
  * 7. A dealt game counts as started, its last word as finished; coming back to it starts nothing anew.
+ * 8. The word is said aloud once its description is judged, and only then: a text not checked, a skipped word and a
+ *    failed request stay silent. Going on stops the voice, so it never talks into the next recording.
+ * 9. The words nobody guessed, missed or skipped, come first in the list after the game.
+ * 10. Closing the page loses no text: what was typed, or sent and not answered yet, is in the box again.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { nextTick } from "vue";
 import { ApiError } from "./api";
 
 const server = vi.hoisted(() => ({ explainGame: vi.fn(), explainWord: vi.fn(), snakeSaveStarter: vi.fn() }));
@@ -20,6 +25,8 @@ vi.mock("./learn-api", () => ({ learnApi: server }));
 const steps = vi.hoisted(() => vi.fn());
 vi.mock("./practice-log", () => ({ practiceStep: steps }));
 vi.mock("./haptics", () => ({ haptic: () => undefined }));
+const voice = vi.hoisted(() => ({ unlock: vi.fn(), prepare: vi.fn(), say: vi.fn(), stop: vi.fn() }));
+vi.mock("./game-voice", () => ({ useGameVoice: () => voice }));
 
 const { useExplainGame } = await import("./use-explain-game");
 
@@ -53,7 +60,11 @@ beforeEach(() => {
   vi.resetAllMocks();
   server.explainGame.mockResolvedValue({
     audio: "ok",
-    game: { languageCode: "en", opener: null, items: [word({ entryId: 11 }), word({ starterId: "house" })] },
+    game: {
+      languageCode: "en",
+      opener: null,
+      items: [word({ entryId: 11 }), word({ starterId: "house", answer: "house" })],
+    },
   });
   server.explainWord.mockResolvedValue(GUESSED);
 });
@@ -73,7 +84,7 @@ describe("useExplainGame", () => {
     expect([game.text.value, game.answer.value, game.index.value]).toEqual(["", null, 1]);
     game.skip();
     expect(game.finished.value).toBe(true);
-    expect(game.played.value.map((w) => w.result)).toEqual(["solved", "skipped"]);
+    expect(game.played.value.map((w) => w.result)).toEqual(["skipped", "solved"]);
   });
 
   it("takes one description a word: a missed one is checked and the game goes on", async () => {
@@ -212,5 +223,81 @@ describe("useExplainGame", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it.each([
+    ["guessed", GUESSED],
+    ["missed", MISSED],
+  ])("says a %s word once it is judged, and falls silent when the learner goes on", async (_, said) => {
+    let reply: (value: unknown) => void = () => undefined;
+    server.explainWord.mockReturnValueOnce(new Promise((resolve) => (reply = resolve)));
+    const game = await visit();
+    await nextTick();
+    expect(voice.prepare.mock.calls).toEqual([[expect.objectContaining({ entryId: 11, lang: "en" })]]);
+    const asked = tell(game);
+    // Before the answer: iOS lets sound through only when it starts inside the tap.
+    expect(voice.unlock).toHaveBeenCalledOnce();
+    expect(voice.say).not.toHaveBeenCalled();
+    reply(said);
+    await asked;
+    expect(voice.say.mock.calls).toEqual([[expect.objectContaining({ entryId: 11, lang: "en" })]]);
+    voice.stop.mockClear();
+    game.next();
+    expect(voice.stop).toHaveBeenCalled();
+    await nextTick();
+    expect(voice.prepare).toHaveBeenLastCalledWith(expect.objectContaining({ starterId: "house", lang: "en" }));
+  });
+
+  it("stays silent for a text not checked, a failed request and a skipped word", async () => {
+    const game = await visit();
+    server.explainWord.mockResolvedValueOnce({ status: "named", said: "tree" });
+    await tell(game);
+    server.explainWord.mockRejectedValueOnce(new Error("offline"));
+    await game.tell();
+    game.skip();
+    expect(voice.say).not.toHaveBeenCalled();
+  });
+
+  it("lists the words nobody guessed first", async () => {
+    const items = [1, 2, 3, 4].map((entryId) => word({ entryId, answer: `word ${entryId}` }));
+    server.explainGame.mockResolvedValue({ audio: "ok", game: { languageCode: "en", opener: null, items } });
+    const game = await visit();
+    await tell(game);
+    game.next();
+    game.skip();
+    await tell(game);
+    game.next();
+    server.explainWord.mockResolvedValueOnce(MISSED);
+    await tell(game);
+    game.next();
+    expect(game.played.value.map((w) => [w.item.entryId, w.result])).toEqual([
+      [2, "skipped"],
+      [4, "missed"],
+      [1, "solved"],
+      [3, "solved"],
+    ]);
+  });
+
+  it("brings back a text typed at the first word and not sent", async () => {
+    const left = await visit();
+    left.text.value = "It is tall";
+    await nextTick();
+    const game = await visit();
+    expect([game.item.value?.entryId, game.text.value]).toEqual([11, "It is tall"]);
+    expect(server.explainGame).toHaveBeenCalledTimes(1);
+  });
+
+  it("brings back a text sent and not answered yet, but none once the word is judged", async () => {
+    let reply: (value: unknown) => void = () => undefined;
+    server.explainWord.mockReturnValueOnce(new Promise((resolve) => (reply = resolve)));
+    const left = await visit();
+    const asked = tell(left);
+    await nextTick();
+    const game = await visit();
+    expect([game.item.value?.entryId, game.text.value, game.busy.value]).toEqual([11, "It is tall.", false]);
+    reply(GUESSED);
+    await asked;
+    const after = await visit();
+    expect([after.index.value, after.text.value]).toEqual([1, ""]);
   });
 });

@@ -1,7 +1,8 @@
 import type { ExplainAnswer, ExplainGame } from "@polyglot/core/word-explain";
 import type { SnakeItem } from "@polyglot/core/word-snake";
-import { computed, ref, shallowRef } from "vue";
+import { computed, ref, shallowRef, watch } from "vue";
 import { ApiError } from "./api";
+import { useGameVoice } from "./game-voice";
 import { haptic } from "./haptics";
 import { learnApi } from "./learn-api";
 import { practiceStep } from "./practice-log";
@@ -22,6 +23,8 @@ interface SavedExplain {
   results: HistoryWord["result"][];
   /** The translation of the word on screen was looked at. */
   helped: boolean;
+  /** A description typed, or sent and not judged yet. Missing in a game saved before 2026-12-26. */
+  draft?: string;
   seen: number[];
   seenStarters: string[];
   language?: string;
@@ -37,6 +40,8 @@ function load(): SavedExplain | null {
     return null;
   }
 }
+
+const isGuessed = ({ result }: HistoryWord): boolean => result === "solved" || result === "helped";
 
 /** One visit to "Explain it to the monster". The server listens to each description and grades a guessed word itself. */
 export function useExplainGame() {
@@ -72,17 +77,31 @@ export function useExplainGame() {
     remember,
   );
   const { removed } = words;
+  const voice = useGameVoice(() => audio.value);
 
   const index = computed(() => results.value.length - (judged.value ? 1 : 0));
   const item = computed(() => game.value?.items[index.value] ?? null);
   const finished = computed(() => phase.value === "ready" && item.value === null);
   const played = computed<HistoryWord[]>(() => {
     const { items = [], languageCode = "" } = game.value ?? {};
-    return items.flatMap((word, i) => {
+    const inOrder = items.flatMap((word, i) => {
       const result = results.value[i];
       return result ? [{ item: word, language: languageCode, result }] : [];
     });
+    // The words worth another look stand on top of the list.
+    return [...inOrder.filter((word) => !isGuessed(word)), ...inOrder.filter(isGuessed)];
   });
+  const guessedCount = computed(() => played.value.filter(isGuessed).length);
+
+  const spoken = (word: SnakeItem) => ({ ...word, lang: game.value?.languageCode ?? "" });
+  // By the text, not the item: a word saved while it is on screen is a new object and was already asked for.
+  watch(
+    () => item.value?.answer,
+    () => {
+      if (item.value) voice.prepare(spoken(item.value));
+    },
+  );
+  watch(text, remember);
 
   function remember(): void {
     if (!game.value) return;
@@ -91,6 +110,7 @@ export function useExplainGame() {
       game: game.value,
       results: results.value,
       helped: helped.value && !judged.value,
+      draft: text.value || (busy.value && !judged.value ? told.value : ""),
       seen,
       seenStarters,
       language: language.value,
@@ -106,6 +126,7 @@ export function useExplainGame() {
 
   function clearRound(): void {
     round++;
+    voice.stop();
     text.value = "";
     told.value = "";
     answer.value = null;
@@ -137,12 +158,14 @@ export function useExplainGame() {
     const description = text.value.trim();
     if (!word || !game.value || busy.value || judged.value || !description) return;
     const asked = round;
+    voice.unlock();
     busy.value = true;
     failed.value = false;
     limit.value = null;
     answer.value = null;
     told.value = description;
     text.value = "";
+    remember();
     try {
       const said = await learnApi.explainWord({
         // A ready-made word saved mid-game keeps both ids: as a dictionary word it can be graded.
@@ -160,6 +183,7 @@ export function useExplainGame() {
         judged.value = true;
         // Once more: the help belonged to the word just finished, not to the one a reload brings up.
         remember();
+        void voice.say(spoken(word));
       }
     } catch (error) {
       if (asked !== round) return;
@@ -225,11 +249,12 @@ export function useExplainGame() {
       seen = sameDay ? saved.seen : saved.seen.slice(-MAX_SEEN_BEFORE);
       const left = saved.game.items[saved.results.length];
       // A game left at its first word was not begun: coming back to it would show that same word every time.
-      const begun = saved.results.length > 0 || saved.helped;
+      const begun = saved.results.length > 0 || saved.helped || Boolean(saved.draft);
       if (sameDay && left && begun) {
         game.value = saved.game;
         results.value = saved.results;
         helped.value = saved.helped;
+        text.value = saved.draft ?? "";
         audio.value = saved.audio;
         phase.value = "ready";
         return;
@@ -250,6 +275,7 @@ export function useExplainGame() {
     failed,
     finished,
     game,
+    guessedCount,
     help,
     index,
     item,
@@ -266,5 +292,6 @@ export function useExplainGame() {
     tell,
     text,
     told,
+    voice,
   };
 }
