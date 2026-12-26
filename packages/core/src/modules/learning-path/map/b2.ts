@@ -10,13 +10,13 @@ export const B2_STAGES: readonly PathStage[] = [
         "a friend on a long drive who asks for a story and wants to know what came before and what happened next.",
         [
           "Tell a story from your life",
-          "A long drive and a flat radio. A friend asks: “Tell me something that really happened to you.”",
+          "A long drive and no radio signal. A friend asks: “Tell me something that really happened to you.”",
           ["Set the scene and begin", "Go back to what happened earlier", "Lead up to the ending"],
         ],
         [
           "Рассказать историю из своей жизни",
           "Долгая дорога, радио не ловит. Подруга просит: «Расскажи что-нибудь, что правда с тобой было».",
-          ["Задайте обстановку и начните", "Вернитесь к тому, что было раньше", "Подведите к развязке"],
+          ["Опишите обстановку и начните", "Вернитесь к тому, что было раньше", "Подведите к развязке"],
         ],
       ),
       skill(
@@ -122,12 +122,12 @@ export const B2_STAGES: readonly PathStage[] = [
         [
           "Вежливо попросить и уточнить",
           "Нужно перенести запись на приём. Администратор вежлив, но отвечает уклончиво.",
-          ["Начните издалека и объясните ситуацию", "Попросите перенести запись", "Переспросите, когда ответ неясен"],
+          ["Начните мягко и объясните ситуацию", "Попросите перенести запись", "Переспросите, когда ответ неясен"],
         ],
       ),
       skill(
         "B2.2.2",
-        "a courier service on the phone, in a hurry, with a message for the learner's flatmate: parcel number, a new time and a surname that is hard to spell. Says it all at once, and spells the name only when asked.",
+        "a courier service on the phone, in a hurry, on a line that cuts out, with a message for the learner's flatmate: parcel number, a new time and the sender's surname. Says it all at once, with part of the number and most of the surname lost (“…”). Repeats the number when asked, and spells the surname out only when asked how it is written.",
         [
           "Take a message by phone",
           "Someone is calling for your flatmate, who is out. The caller is in a hurry and speaks fast.",
@@ -233,12 +233,16 @@ export const B2_STAGES: readonly PathStage[] = [
         [
           "Compare options, for and against",
           "Friends cannot choose: a week by the sea or a week in the mountains. They ask you to decide.",
-          ["Put the options side by side", "Name what each one costs you", "Sum up and advise"],
+          ["Put the options side by side", "Say what they would give up with each", "Sum up and advise"],
         ],
         [
           "Сравнить варианты, назвать за и против",
           "Друзья не могут выбрать: неделя у моря или неделя в горах. Просят вас рассудить.",
-          ["Поставьте варианты рядом", "Скажите, чем придётся заплатить за каждый", "Подведите итог и посоветуйте"],
+          [
+            "Поставьте варианты рядом",
+            "Скажите, чем придётся пожертвовать в каждом случае",
+            "Подведите итог и посоветуйте",
+          ],
         ],
       ),
       skill(
@@ -257,7 +261,7 @@ export const B2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "B2.3.4",
-        "a chatty neighbour just out of a house meeting, retelling who was for and against a new lift and mixing up names. Says that the vote ended differently from how it began, but not that one person changed their mind, until asked.",
+        "a chatty neighbour just out of a house meeting, retelling who was for and against a new lift and mixing up names. Says that the vote ended differently from how it began, but not that one person changed their mind, until asked. The argument was really about who pays: lets this show in what people said, but never states it.",
         [
           "Follow an argument and see who thinks what",
           "You missed the house meeting about the new lift. A neighbour retells it, jumping from one person to another.",
@@ -279,12 +283,12 @@ export const B2_STAGES: readonly PathStage[] = [
         [
           "Take a problem apart: causes, effects, a way out",
           "The bins in your yard are always overflowing. The manager listens only to those who bring a solution.",
-          ["Name the problem and what it leads to", "Find the cause", "Suggest a measure"],
+          ["Name the problem and what it leads to", "Say what you think causes it", "Suggest a measure"],
         ],
         [
           "Разобрать проблему: причины, последствия, выход",
           "Во дворе вечно переполнены баки. Управляющий слушает только тех, кто приходит с решением.",
-          ["Назовите проблему и к чему она ведёт", "Проследите причину", "Предложите меру"],
+          ["Назовите проблему и к чему она ведёт", "Назовите возможную причину", "Предложите меру"],
         ],
       ),
       skill(
@@ -297,7 +301,7 @@ export const B2_STAGES: readonly PathStage[] = [
         ],
         [
           "Помочь людям договориться",
-          "Двое ваших друзей поссорились из-за билетов, которые никто не купил. Одна сторона пишет вам.",
+          "Двое ваших друзей поссорились из-за билетов, которые никто не купил. Один из них сейчас пишет вам.",
           ["Перескажите обе стороны без оценки", "Найдите, в чём они согласны", "Предложите следующий шаг"],
         ],
       ),
@@ -326,13 +330,13 @@ export const B2_STAGES: readonly PathStage[] = [
         "a close friend who says 'I'm fine' but is hurt that their birthday was forgotten.",
         [
           "Talk about feelings and shades of them",
-          "A close friend writes “I'm fine”. You know that they are not.",
-          ["Name what you feel yourself", "Make a feeling stronger or softer", "Respond to theirs"],
+          "A close friend writes “I'm fine”. But yesterday was their birthday, and you forgot.",
+          ["Name what you feel yourself", "Say it again, stronger or softer", "Respond to theirs"],
         ],
         [
           "Говорить о чувствах и оттенках",
-          "Близкая подруга пишет: «Всё нормально». Вы знаете, что нет.",
-          ["Назовите, что чувствуете сами", "Усильте или смягчите сказанное", "Отзовитесь на её чувство"],
+          "Близкая подруга пишет: «Всё нормально». Но вчера был её день рождения, а вы о нём забыли.",
+          ["Назовите, что чувствуете сами", "Скажите то же сильнее или мягче", "Отзовитесь на её чувство"],
         ],
       ),
       skill(

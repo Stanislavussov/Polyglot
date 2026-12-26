@@ -21,7 +21,7 @@ export const C1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "C1.1.2",
-        "a company director who starts very formally, then suddenly jokes and calls the learner by first name, then turns formal again.",
+        "a company director who starts very formally, then suddenly jokes and turns familiar, as with an old friend, then turns formal again. Uses the learner's name only if they have given it.",
         [
           "Change your tone to suit the person",
           "You have to cancel a meeting with a director who switches between formal and friendly without warning.",
@@ -44,7 +44,7 @@ export const C1_STAGES: readonly PathStage[] = [
         [
           "Замечать отношение автора по выбору слов",
           "Риелтор прислал объявление: «Камерное пространство с характером, в двух шагах от бурной ночной жизни».",
-          ["Укажите на окрашенное слово", "Скажите, что за ним скрыто", "Предложите нейтральную замену"],
+          ["Укажите на слово, которое приукрашивает", "Скажите, что за ним скрыто", "Предложите нейтральную замену"],
         ],
       ),
       skill(
@@ -203,7 +203,7 @@ export const C1_STAGES: readonly PathStage[] = [
     skills: [
       skill(
         "C1.3.1",
-        "plays three people in a meeting, naming each before their line: Kim talks too much, Lee says nothing, Robin has half an idea.",
+        "plays three people in a meeting, naming each before their line: Kim talks too much, Lee says nothing until given the floor and then has a real point, Robin has half an idea.",
         [
           "Run a meeting and develop others' ideas",
           "You are running a meeting. Kim is talking for everyone, Lee is silent, Robin has half an idea.",
@@ -231,7 +231,7 @@ export const C1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "C1.3.3",
-        "a beginner designer, nervous, showing their first poster: a strong idea and unreadable text.",
+        "a beginner designer, nervous, showing their first poster: a strong idea and unreadable text. Says at once what the poster is for and what it shows, but not that the text is hard to read.",
         [
           "Review someone's work so that they accept it",
           "A beginner shows you their first poster. The idea is strong, the text is impossible to read.",
@@ -268,7 +268,7 @@ export const C1_STAGES: readonly PathStage[] = [
         [
           "Найти в договоре то, что важно",
           "В договоре аренды: «Наниматель несёт расходы на любой ремонт». До подписания час.",
-          ["Укажите на пункт", "Истолкуйте, чем он опасен", "Запросите правку со своей формулировкой"],
+          ["Укажите на пункт", "Скажите, как его можно понять", "Запросите правку со своей формулировкой"],
         ],
       ),
       skill(
@@ -339,7 +339,7 @@ export const C1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "C1.4.4",
-        "a guest who does not know the learner's culture and has caught only a word or two of a grandmother's saying, enough to be alarmed. Asks what she said and never names the saying; takes the words literally and asks where they come from.",
+        "a guest who does not know the learner's culture and has caught only a word or two of a grandmother's saying, enough to be alarmed. Asks what she said and never names the saying or the words caught; takes it literally and asks where it comes from.",
         [
           "Carry a meaning over together with the culture",
           "At the table a grandmother has said a proverb in your language (choose any). The guest has caught a word or two and is alarmed.",

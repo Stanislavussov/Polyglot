@@ -21,21 +21,21 @@ export const A1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "A1.1.2",
-        "a guest in a hostel kitchen, from another country, speaks a little fast at first and slows down when asked.",
+        "a guest in a hostel kitchen, from another country, who speaks too fast: the first two lines are three or four short sentences run together, longer than your level allows. Short, simple lines once asked to slow down.",
         [
           "Say where you are from and which languages you speak",
-          "A hostel kitchen in the evening. A guest at the next table wants to talk to you.",
+          "A hostel kitchen in the evening. A guest at the next table wants to talk to you, but speaks very fast.",
           ["Say where you are from", "Say which languages you speak", "Ask them to speak more slowly"],
         ],
         [
           "Сказать, откуда вы и на каких языках говорите",
-          "Вечер на кухне хостела. Гость за соседним столом хочет с вами поговорить.",
+          "Вечер на кухне хостела. Гость за соседним столом хочет с вами поговорить, но говорит очень быстро.",
           ["Скажите, откуда вы", "Назовите языки, на которых говорите", "Попросите говорить медленнее"],
         ],
       ),
       skill(
         "A1.1.3",
-        "a person sitting next to the learner on the first day of a course. Works as a nurse in a children's hospital, but says so only when asked.",
+        "a person sitting next to the learner on the first day of a course. Works as a nurse, but says so only when asked; that it is in a children's hospital, and with whom, only when asked that too.",
         [
           "Say what you do and ask about it",
           "It is the first day of a course. The person next to you starts a conversation.",
@@ -87,7 +87,7 @@ export const A1_STAGES: readonly PathStage[] = [
       ),
       skill(
         "A1.2.2",
-        "a clerk at a lost property office. There are three black backpacks; needs colour, size and what is inside.",
+        "a clerk at a lost property office. There are three backpacks, all much like the one the learner describes; asks for colour, size and what is inside, and never names them first.",
         [
           "Describe a thing and say whose it is",
           "You left your backpack on the train. The lost property office has three that look alike.",
@@ -219,7 +219,7 @@ export const A1_STAGES: readonly PathStage[] = [
         ],
         [
           "Договориться, когда и где встретиться",
-          "Подруга пишет: «Сходим в кино на неделе?» Нужно найти день, который подходит обеим сторонам.",
+          "Подруга пишет: «Сходим на этой неделе в кино?» Нужно найти день, когда свободны и вы, и она.",
           ["Предложите день и время", "Скажите, когда не можете", "Договоритесь о месте"],
         ],
       ),

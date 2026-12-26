@@ -25,7 +25,7 @@ export const C2_STAGES: readonly PathStage[] = [
         "a busy minister's assistant who needs a complex report in three sentences and checks every nuance. Reads it back with one nuance wrong.",
         [
           "Retell something complex briefly and exactly",
-          "You have read a complex report on a topic you know. The assistant will pass on exactly three sentences.",
+          "You have read a complex report on a topic you know. A minister's assistant will pass on exactly three sentences.",
           [
             "Give the point in one sentence",
             "Keep the main reservation",
@@ -34,7 +34,7 @@ export const C2_STAGES: readonly PathStage[] = [
         ],
         [
           "Коротко и точно пересказать сложное",
-          "Вы прочли сложный доклад на знакомую тему. Помощник передаст дальше ровно три фразы.",
+          "Вы прочли сложный доклад на знакомую тему. Помощник министра передаст ему ровно три фразы.",
           ["Дайте суть одной фразой", "Сохраните главную оговорку", "Поправьте неточный пересказ"],
         ],
       ),

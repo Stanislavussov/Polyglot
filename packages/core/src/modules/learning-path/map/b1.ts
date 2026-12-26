@@ -38,7 +38,7 @@ export const B1_STAGES: readonly PathStage[] = [
         [
           "Рассказать, как жили раньше и что изменилось",
           "Вы встретили одноклассника, которого не видели десять лет. «Рассказывай, что у тебя теперь по-другому!»",
-          ["Скажите, что делали раньше", "Скажите, что теперь иначе", "Скажите, о чём жалеете или чему рады"],
+          ["Скажите, что делали раньше", "Скажите, что теперь иначе", "Скажите, по чему скучаете или чему рады"],
         ],
       ),
       skill(
@@ -52,7 +52,7 @@ export const B1_STAGES: readonly PathStage[] = [
         [
           "Рассказать о поездке, которая пошла не по плану",
           "Блог о путешествиях собирает истории неудачных поездок. Редактор пишет вам.",
-          ["Задайте обстановку: куда и зачем ехали", "Скажите, что пошло не так", "Скажите, чем всё кончилось"],
+          ["Опишите начало: куда и зачем ехали", "Скажите, что пошло не так", "Скажите, чем всё кончилось"],
         ],
       ),
       skill(
@@ -117,7 +117,7 @@ export const B1_STAGES: readonly PathStage[] = [
     skills: [
       skill(
         "B1.2.1",
-        "an airline agent at the desk after a cancelled flight. There is a seat tomorrow at six or tonight with a change, named only when asked what is possible; a hotel is offered only if asked.",
+        "an airline agent at the desk after a cancelled flight. There is a seat tomorrow at six in the morning with a change, or a direct one at noon, named only when asked what is possible; a hotel is offered only if asked.",
         [
           "Find a way out when a trip falls through",
           "Your flight has been cancelled. It is late, and you have finally reached the airline's desk.",
@@ -175,7 +175,7 @@ export const B1_STAGES: readonly PathStage[] = [
         ],
         [
           "Подать документы и понять, чего не хватает",
-          "Вы пришли в учреждение оформить адрес. Сотрудник листает бумаги и качает головой.",
+          "Вы пришли в учреждение зарегистрироваться по новому адресу. Сотрудник листает бумаги и качает головой.",
           ["Скажите, зачем пришли", "Узнайте, чего не хватает", "Попросите объяснить проще"],
         ],
       ),

@@ -92,20 +92,20 @@ export const A2_STAGES: readonly PathStage[] = [
         [
           "Объяснить, как добраться",
           "Друг впервые едет к вам в гости. Он вышел из вокзала: «И куда теперь?»",
-          ["Объясните, куда идти сначала", "Назовите примету на пути", "Убедитесь, что вас поняли"],
+          ["Объясните, куда идти сначала", "Назовите ориентир на пути", "Убедитесь, что вас поняли"],
         ],
       ),
       skill(
         "A2.2.2",
-        "a friend going on the same trip who hates early mornings. Also wants to save money, but says so only when asked what matters. Leaves the choice to the learner.",
+        "a friend going on the same trip who hates early mornings and wants to save money, but says so only when asked what matters. Leaves the choice to the learner.",
         [
           "Compare ways to travel and choose the best",
-          "The two of you are going to another city: by train, by bus or by car. Your friend hates early mornings.",
+          "The two of you are going to another city: by train, by bus or by car. Your friend leaves the choice to you.",
           ["Compare two ways", "Ask what matters to your friend", "Choose one and say why"],
         ],
         [
           "Сравнить способы доехать и выбрать лучший",
-          "Вы вдвоём едете в другой город: поездом, автобусом или на машине. Подруга не любит вставать рано.",
+          "Вы вдвоём едете в другой город: поездом, автобусом или на машине. Подруга оставляет выбор за вами.",
           ["Сравните два способа", "Спросите, что для неё важно", "Выберите один и объясните почему"],
         ],
       ),
@@ -129,12 +129,12 @@ export const A2_STAGES: readonly PathStage[] = [
         [
           "Understand an announcement and ask what to do",
           "The loudspeaker said something about your train, and everyone started running. You ask a station employee.",
-          ["Ask them to repeat the announcement", "Check what exactly has changed", "Ask where to go now"],
+          ["Ask them to repeat the announcement", "Check what exactly has changed", "Ask how to get there"],
         ],
         [
           "Понять объявление и спросить, что делать",
           "По громкой связи сказали что-то о вашем поезде, и все побежали. Вы спрашиваете сотрудника вокзала.",
-          ["Попросите повторить объявление", "Уточните, что именно изменилось", "Спросите, куда теперь идти"],
+          ["Попросите повторить объявление", "Уточните, что именно изменилось", "Спросите, как туда пройти"],
         ],
       ),
       skill(
@@ -205,7 +205,7 @@ export const A2_STAGES: readonly PathStage[] = [
       ),
       skill(
         "A2.3.4",
-        "a pharmacist with the medicine a doctor has ordered. The doctor wrote: one tablet twice a day after food, for five days, no driving. Says how to take it only when asked, and that driving is not allowed only when asked what to avoid. The medicine has no name. Advises asking the doctor about anything else.",
+        "a pharmacist with the medicine a doctor has ordered. The doctor wrote: one tablet twice a day after food, for five days, no driving. Says how to take it only when asked, and that driving is not allowed only when asked what to avoid. Never names the medicine: the name is on the box. Advises asking the doctor about anything else.",
         [
           "Understand a doctor's instructions",
           "You are picking up medicine for a relative. You will have to explain to them how to take it.",
@@ -284,7 +284,7 @@ export const A2_STAGES: readonly PathStage[] = [
         "an online shop's support agent who asks for the order number (any number will do) and then how the learner would like it put right.",
         [
           "Say that something is broken or wrong",
-          "You ordered a lamp and got a kettle. You are writing to the shop's support.",
+          "You ordered a lamp and got a kettle. You are writing to the shop's support. You may make up the order number.",
           [
             "Say what you ordered and what arrived",
             "Answer the agent's question",
@@ -293,7 +293,7 @@ export const A2_STAGES: readonly PathStage[] = [
         ],
         [
           "Сообщить, что вещь сломана или прислали не то",
-          "Вы заказали лампу, а пришёл чайник. Пишете в поддержку магазина.",
+          "Вы заказали лампу, а пришёл чайник. Пишете в поддержку магазина. Номер заказа можно выдумать.",
           [
             "Скажите, что заказали и что пришло",
             "Ответьте на вопрос поддержки",
