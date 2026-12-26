@@ -421,6 +421,8 @@ export const api = {
   /** A ready-made word of the word game; the server takes its text from the set. */
   starterAudio: (id: string, language: string): Promise<Blob> =>
     fetchAudio(`/api/games/snake/starters/audio?${new URLSearchParams({ id, language })}`),
+  /** A sentence of a riddle in "Crack the code" or a word of its lock; the server takes the text from the game's books. */
+  lockAudio: (id: string): Promise<Blob> => fetchAudio(`/api/games/lock/audio?${new URLSearchParams({ id })}`),
   wordOfDay: () => request<{ word: WordOfDay | null }>("GET", "/word-of-day"),
   saveWordOfDay: (id: number, language: string) =>
     request<{ entryId: number }>("POST", `/word-of-day/${id}/save`, { language }),

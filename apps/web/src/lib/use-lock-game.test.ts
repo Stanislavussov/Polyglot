@@ -11,6 +11,7 @@
  * 7. Only a dealt game counts as started, and only its last lock as finished.
  * 8. A game waits for its stories; when they do not come it says so, and trying again brings the same game back.
  * 9. A lock with words cannot be tried before a word is chosen on every dial. Asking for its words is help too.
+ * 10. After the game the words of every story are offered once, those of the locks that needed help first. Digits have no words.
  */
 import { ALL_LANGUAGES } from "@polyglot/core/word-snake";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -143,6 +144,25 @@ describe("useLockGame", () => {
     expect(game.clean.value).toBe(1);
     expect(game.toRemember.value).toHaveLength(2);
     expect(game.toRemember.value[1]).toEqual({ clue: translated, lang: "de" });
+  });
+
+  it("offers the words of every story after the game, those that needed help apart", async () => {
+    const game = await started();
+    const helped: string[] = [];
+    for (let i = 0; i < LOCKS_PER_GAME; i++) {
+      const { theme } = game.lock.value ?? {};
+      const helps = [() => game.translate(WORDS), () => miss(game), () => game.showCode()];
+      if (theme !== "numbers" && theme && helped.length < helps.length) {
+        helps[helped.length]?.();
+        helped.push(theme);
+      }
+      open(game);
+      game.next();
+    }
+    const { stories } = game;
+    expect(stories.value.helped).toEqual(helped.map((story) => ({ story, lang: "de" })));
+    expect(stories.value.clean).toHaveLength(1);
+    expect(new Set([...helped, stories.value.clean[0]?.story]).size).toBe(4);
   });
 
   it("cannot leave a closed lock behind or change an open one", async () => {

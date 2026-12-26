@@ -420,6 +420,8 @@ export function fixtures(long, ui = "en") {
     "POST /games/run/phrases": { entryId: 901 },
     "POST /games/slope/phrases/saved": ({ ids }) => ({ ids: ids.slice(0, 1) }),
     "POST /games/slope/phrases": { entryId: 902 },
+    "POST /games/lock/phrases/saved": ({ ids }) => ({ ids: ids.slice(0, 1) }),
+    "POST /games/lock/phrases": { entryId: 904 },
     "POST /games/memes/words": { entryId: 903 },
     // The audit first writes in another language, then in English (memesWalk).
     "POST /games/memes/descriptions": ({ description }) =>

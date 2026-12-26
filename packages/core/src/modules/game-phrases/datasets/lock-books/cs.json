@@ -10,11 +10,23 @@
           "dcera",
           "syn"
         ],
+        "dictionary": [
+          "babička",
+          "dědeček",
+          "dcera",
+          "syn"
+        ],
         "not": "Není to {x}."
       },
       {
         "name": "Co?",
         "words": [
+          "jablko",
+          "dort",
+          "dopis",
+          "kniha"
+        ],
+        "dictionary": [
           "jablko",
           "dort",
           "dopis",
@@ -29,6 +41,12 @@
           "v ložnici",
           "na zahradě",
           "v garáži"
+        ],
+        "dictionary": [
+          "kuchyně",
+          "ložnice",
+          "zahrada",
+          "garáž"
         ],
         "not": "Ta věc není {x}."
       }
@@ -71,6 +89,12 @@
           "hudebník",
           "kuchař"
         ],
+        "dictionary": [
+          "učitel",
+          "lékař",
+          "hudebník",
+          "kuchař"
+        ],
         "not": "Není to {x}."
       },
       {
@@ -81,6 +105,12 @@
           "do hlavního města",
           "na vesnici"
         ],
+        "dictionary": [
+          "moře",
+          "hora",
+          "hlavní město",
+          "vesnice"
+        ],
         "not": "Cesta nevede {x}."
       },
       {
@@ -90,6 +120,12 @@
           "autobusem",
           "letadlem",
           "autem"
+        ],
+        "dictionary": [
+          "vlak",
+          "autobus",
+          "letadlo",
+          "auto"
         ],
         "not": "Tento člověk necestuje {x}."
       }
@@ -132,11 +168,23 @@
           "krk",
           "noha"
         ],
+        "dictionary": [
+          "zub",
+          "záda",
+          "krk",
+          "noha"
+        ],
         "not": "Není to {x}."
       },
       {
         "name": "Odkdy?",
         "words": [
+          "dnes ráno",
+          "včera",
+          "před týdnem",
+          "před měsícem"
+        ],
+        "dictionary": [
           "dnes ráno",
           "včera",
           "před týdnem",
@@ -149,6 +197,12 @@
         "words": [
           "čaj",
           "prášky",
+          "spánek",
+          "cvičení"
+        ],
+        "dictionary": [
+          "čaj",
+          "prášek",
           "spánek",
           "cvičení"
         ],
@@ -193,6 +247,12 @@
           "s kolegou",
           "s novým zaměstnancem"
         ],
+        "dictionary": [
+          "šéf",
+          "klient",
+          "kolega",
+          "nový zaměstnanec"
+        ],
         "not": "Schůzka není {x}."
       },
       {
@@ -203,6 +263,12 @@
           "v pátek",
           "v neděli"
         ],
+        "dictionary": [
+          "pondělí",
+          "středa",
+          "pátek",
+          "neděle"
+        ],
         "not": "Schůzka není {x}."
       },
       {
@@ -211,6 +277,12 @@
           "v kanceláři",
           "v kavárně",
           "v parku",
+          "online"
+        ],
+        "dictionary": [
+          "kancelář",
+          "kavárna",
+          "park",
           "online"
         ],
         "not": "Schůzka není {x}."

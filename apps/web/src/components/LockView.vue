@@ -30,12 +30,26 @@
               :key="i"
               ref="clueRows"
               tabindex="-1"
-              :class="['flex min-h-14 items-center outline-none focus-visible:ring-2 focus-visible:ring-ring gap-3 rounded-2xl px-4 py-2', against === i ? 'bg-danger-soft' : 'bg-surface-muted']"
+              :class="['flex min-h-14 items-center outline-none focus-visible:ring-2 focus-visible:ring-ring gap-1.5 rounded-2xl py-1.5 pl-3 pr-2', against === i ? 'bg-danger-soft' : 'bg-surface-muted']"
             >
-              <span class="w-5 shrink-0 text-base font-semibold" aria-hidden="true">
-                <X v-if="against === i" class="size-5 text-danger" /><template v-else>{{ i + 1 }}</template>
+              <span class="w-4 shrink-0 text-base font-semibold" aria-hidden="true">
+                <X v-if="against === i" class="-ml-0.5 size-5 text-danger" /><template v-else>{{ i + 1 }}</template>
               </span>
-              <ClueText class="flex-1" :clue="clue" :lang="lock.lang" :into="into" :translated="isTranslated(i)" />
+              <!-- The two buttons take their width from the row's gaps, not from the sentence: more lines would push the lock down a phone. -->
+              <SpeakButton
+                v-if="clue.kind === 'story'"
+                :key="lockSentenceId(lock.lang, clue.story, clue.id)"
+                :lock-text-id="lockSentenceId(lock.lang, clue.story, clue.id)"
+                :lang="lock.lang"
+                :text="sayClue(clue, lock.lang)"
+                :access="speech(lock.lang)"
+                @locked="showPlansFor"
+                @notice="unheard = { clue: i, key: $event }"
+              />
+              <div class="min-w-0 flex-1">
+                <ClueText :clue="clue" :lang="lock.lang" :into="into" :translated="isTranslated(i)" />
+                <p v-if="unheard?.clue === i" role="status" class="text-sm text-ink-muted">{{ t(unheard.key) }}</p>
+              </div>
               <button v-if="!isTranslated(i)" type="button" class="btn-icon" :aria-label="t('web.lock.translate', { n: i + 1 })" :title="t('web.games.reveal')" @click="showTranslation(i)">
                 <Languages class="size-4" aria-hidden="true" />
               </button>
@@ -111,30 +125,36 @@
       <div class="page-action">
         <button type="button" class="btn-primary w-full sm:w-auto" @click="begin">{{ t(phase === "done" ? "web.snake.again" : "web.feed.start") }}</button>
       </div>
+      <!-- Last, because there may be forty-eight: above the choices they would hide them. -->
+      <GamePhrases v-if="phase === 'done'" short game="lock" :titles="WORD_TITLES" :missed="wordsOf(stories.helped)" :right="wordsOf(stories.clean)" :audio="speech(playedLang)" />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
+import { isLockLang, type LockLang, lockSentenceId } from "@polyglot/core/lock-books";
+import type { FeatureState } from "@polyglot/core/paid-features";
 import { ALL_LANGUAGES } from "@polyglot/core/word-snake";
 import { Languages, X } from "lucide-vue-next";
-import { computed, nextTick, onMounted, ref, useTemplateRef } from "vue";
-import { sayAnswer, storyText } from "../lib/code-lock/books";
-import type { LockLang } from "../lib/code-lock/numbers";
+import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
+import { lockWords, sayAnswer, sayClue, storyText } from "../lib/code-lock/books";
 import { LOCK_LEVELS } from "../lib/code-lock/puzzle";
-import { isLockLang } from "../lib/code-lock/sayings";
 import { lang as siteLang, t } from "../lib/i18n";
 import { ownMonster } from "../lib/own-monster";
+import { featureAccess, showPlansFor } from "../lib/paid-features";
 import { settings } from "../lib/settings-store";
-import { LOCKS_PER_GAME, useLockGame, WORDS } from "../lib/use-lock-game";
+import { LOCKS_PER_GAME, type PlayedStory, useLockGame, WORDS } from "../lib/use-lock-game";
+import type { PlayedPhrase } from "../lib/use-game-phrases";
 import BackLink from "./BackLink.vue";
 import ClueText from "./ClueText.vue";
 import CodeLock from "./CodeLock.vue";
 import FeedLanguages from "./FeedLanguages.vue";
 import GameLanguage from "./GameLanguage.vue";
+import GamePhrases from "./GamePhrases.vue";
 import LangBadge from "./LangBadge.vue";
 import MonsterFigure from "./MonsterFigure.vue";
 import MonsterLoader from "./MonsterLoader.vue";
+import SpeakButton from "./SpeakButton.vue";
 import StepProgress from "./StepProgress.vue";
 import ToggleChip from "./ToggleChip.vue";
 import WordLock from "./WordLock.vue";
@@ -160,6 +180,7 @@ const {
   retry,
   showCode,
   start,
+  stories,
   toRemember,
   translate,
   tryCode,
@@ -181,10 +202,28 @@ const ownStory = computed(() =>
   lock.value?.translated.includes(WORDS) ? storyText(lock.value.theme, into.value) : null,
 );
 
+// Someone who studies none of the game's languages plays in English; the server speaks and saves only a studied one.
+const studies = (lang: string): boolean => settings.value?.learningLangs.includes(lang) === true;
+const speech = (lang: string): FeatureState => (studies(lang) ? featureAccess("pronunciation") : "off");
+/** The clue whose sound did not come, and why. */
+const unheard = ref<{ clue: number; key: string } | null>(null);
+
+const WORD_TITLES = { missed: "web.lock.wordsHelped", right: "web.lock.wordsClean" };
+const wordsOf = (played: readonly PlayedStory[]): PlayedPhrase[] =>
+  played.flatMap(({ story, lang }) =>
+    lockWords(story, lang, into.value, studies(lang) && settings.value?.nativeLang === into.value && lang !== into.value),
+  );
+
+const playedLang = computed(() => [...stories.value.helped, ...stories.value.clean][0]?.lang ?? "");
+
 /** Translations opened after the lock: free to look at, and not all at once, since they would push the lock down. */
 const lookedUp = ref<number[]>([]);
 const isTranslated = (clue: number): boolean =>
   lock.value?.translated.includes(clue) === true || lookedUp.value.includes(clue);
+watch(lock, () => {
+  lookedUp.value = [];
+  unheard.value = null;
+});
 
 // Every press here takes its own button away, so focus goes to what took its place.
 async function focusHeading(): Promise<void> {
@@ -199,7 +238,6 @@ async function begin(): Promise<void> {
 
 async function goOn(): Promise<void> {
   next();
-  lookedUp.value = [];
   await focusHeading();
 }
 

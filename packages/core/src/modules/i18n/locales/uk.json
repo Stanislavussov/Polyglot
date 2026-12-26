@@ -1829,6 +1829,8 @@
   "web.lock.next": "Наступний замок",
   "web.lock.result": "Відкрито одразу й без перекладу: {clean} з {total}.",
   "web.lock.remember": "Ці підказки варто запам’ятати",
+  "web.lock.wordsHelped": "Ці слова варто запам’ятати",
+  "web.lock.wordsClean": "Слова із замків, відкритих одразу: {count}",
   "web.learn.hub.slope.title": "Словесний спуск",
   "web.slope.title": "Словесний спуск",
   "web.learn.hub.slope.desc": "Котіться зі схилу й вивчайте фразові дієслова та колокації.",

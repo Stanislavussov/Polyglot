@@ -4,6 +4,8 @@ import { useSaves } from "./use-saves";
 
 export interface PlayedPhrase {
   id: string;
+  /** Absent for English, the one language most games with phrases of their own have. */
+  lang?: string;
   text: string;
   meaning?: { lang: string; text: string };
   example?: string;

@@ -10,6 +10,12 @@
           "the daughter",
           "the son"
         ],
+        "dictionary": [
+          "grandmother",
+          "grandfather",
+          "daughter",
+          "son"
+        ],
         "not": "It was not {x}."
       },
       {
@@ -20,6 +26,12 @@
           "the letter",
           "the book"
         ],
+        "dictionary": [
+          "apple",
+          "cake",
+          "letter",
+          "book"
+        ],
         "not": "It is not {x}."
       },
       {
@@ -29,6 +41,12 @@
           "in the bedroom",
           "in the garden",
           "in the garage"
+        ],
+        "dictionary": [
+          "kitchen",
+          "bedroom",
+          "garden",
+          "garage"
         ],
         "not": "It is not {x}."
       }
@@ -71,6 +89,12 @@
           "the musician",
           "the cook"
         ],
+        "dictionary": [
+          "teacher",
+          "doctor",
+          "musician",
+          "cook"
+        ],
         "not": "It is not {x}."
       },
       {
@@ -81,6 +105,12 @@
           "to the capital",
           "to the village"
         ],
+        "dictionary": [
+          "sea",
+          "mountain",
+          "capital",
+          "village"
+        ],
         "not": "The journey is not {x}."
       },
       {
@@ -90,6 +120,12 @@
           "by bus",
           "by plane",
           "by car"
+        ],
+        "dictionary": [
+          "train",
+          "bus",
+          "plane",
+          "car"
         ],
         "not": "The journey is not {x}."
       }
@@ -132,11 +168,23 @@
           "the throat",
           "the leg"
         ],
+        "dictionary": [
+          "tooth",
+          "back",
+          "throat",
+          "leg"
+        ],
         "not": "It is not {x}."
       },
       {
         "name": "Since when?",
         "words": [
+          "this morning",
+          "yesterday",
+          "a week ago",
+          "a month ago"
+        ],
+        "dictionary": [
           "this morning",
           "yesterday",
           "a week ago",
@@ -149,6 +197,12 @@
         "words": [
           "tea",
           "tablets",
+          "sleep",
+          "exercise"
+        ],
+        "dictionary": [
+          "tea",
+          "tablet",
           "sleep",
           "exercise"
         ],
@@ -193,6 +247,12 @@
           "with the colleague",
           "with the new employee"
         ],
+        "dictionary": [
+          "boss",
+          "client",
+          "colleague",
+          "new employee"
+        ],
         "not": "The meeting is not {x}."
       },
       {
@@ -203,6 +263,12 @@
           "on Friday",
           "on Sunday"
         ],
+        "dictionary": [
+          "Monday",
+          "Wednesday",
+          "Friday",
+          "Sunday"
+        ],
         "not": "The meeting is not {x}."
       },
       {
@@ -211,6 +277,12 @@
           "at the office",
           "at the café",
           "in the park",
+          "online"
+        ],
+        "dictionary": [
+          "office",
+          "café",
+          "park",
           "online"
         ],
         "not": "The meeting is not {x}."

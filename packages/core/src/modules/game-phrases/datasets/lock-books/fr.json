@@ -10,6 +10,12 @@
           "la fille",
           "le fils"
         ],
+        "dictionary": [
+          "grand-mère",
+          "grand-père",
+          "fille",
+          "fils"
+        ],
         "not": "Ce n’est pas {x}."
       },
       {
@@ -20,6 +26,12 @@
           "la lettre",
           "le livre"
         ],
+        "dictionary": [
+          "pomme",
+          "gâteau",
+          "lettre",
+          "livre"
+        ],
         "not": "Ce n’est pas {x}."
       },
       {
@@ -29,6 +41,12 @@
           "dans la chambre",
           "dans le jardin",
           "dans le garage"
+        ],
+        "dictionary": [
+          "cuisine",
+          "chambre",
+          "jardin",
+          "garage"
         ],
         "not": "L’objet n’est pas {x}."
       }
@@ -71,6 +89,12 @@
           "le musicien",
           "le cuisinier"
         ],
+        "dictionary": [
+          "professeur",
+          "médecin",
+          "musicien",
+          "cuisinier"
+        ],
         "not": "Ce n’est pas {x}."
       },
       {
@@ -81,6 +105,12 @@
           "à la capitale",
           "au village"
         ],
+        "dictionary": [
+          "mer",
+          "montagne",
+          "capitale",
+          "village"
+        ],
         "not": "Cette personne ne va pas {x}."
       },
       {
@@ -90,6 +120,12 @@
           "en bus",
           "en avion",
           "en voiture"
+        ],
+        "dictionary": [
+          "train",
+          "bus",
+          "avion",
+          "voiture"
         ],
         "not": "Cette personne ne voyage pas {x}."
       }
@@ -132,11 +168,23 @@
           "à la gorge",
           "à la jambe"
         ],
+        "dictionary": [
+          "dent",
+          "dos",
+          "gorge",
+          "jambe"
+        ],
         "not": "Le patient n’a pas mal {x}."
       },
       {
         "name": "Depuis quand ?",
         "words": [
+          "ce matin",
+          "hier",
+          "il y a une semaine",
+          "il y a un mois"
+        ],
+        "dictionary": [
           "ce matin",
           "hier",
           "il y a une semaine",
@@ -151,6 +199,12 @@
           "les comprimés",
           "le sommeil",
           "la gymnastique"
+        ],
+        "dictionary": [
+          "thé",
+          "comprimé",
+          "sommeil",
+          "gymnastique"
         ],
         "not": "Ce qui aide, ce n’est pas {x}."
       }
@@ -193,11 +247,23 @@
           "avec le collègue",
           "avec le nouvel employé"
         ],
+        "dictionary": [
+          "chef",
+          "client",
+          "collègue",
+          "nouvel employé"
+        ],
         "not": "La réunion n’est pas {x}."
       },
       {
         "name": "Quand ?",
         "words": [
+          "lundi",
+          "mercredi",
+          "vendredi",
+          "dimanche"
+        ],
+        "dictionary": [
           "lundi",
           "mercredi",
           "vendredi",
@@ -211,6 +277,12 @@
           "au bureau",
           "au café",
           "au parc",
+          "en ligne"
+        ],
+        "dictionary": [
+          "bureau",
+          "café",
+          "parc",
           "en ligne"
         ],
         "not": "La réunion n’est pas {x}."

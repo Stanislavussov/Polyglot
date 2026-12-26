@@ -1,5 +1,6 @@
+import type { LockLang } from "@polyglot/core/lock-books";
 import type { Clue } from "./clues";
-import { type LockLang, NUMBERS } from "./numbers";
+import { NUMBERS } from "./numbers";
 
 type Said<K extends Clue["kind"]> = Extract<Clue, { kind: K }>;
 type Trio = readonly [string, string, string];
@@ -261,9 +262,6 @@ const PHRASES: Record<LockLang, Phrasebook> = {
     different: () => "Барлық цифр әртүрлі.",
   },
 };
-
-export const LOCK_LANGS = Object.keys(PHRASES) as readonly LockLang[];
-export const isLockLang = (code: string): code is LockLang => (LOCK_LANGS as readonly string[]).includes(code);
 
 export function say(clue: Clue, lang: LockLang): string {
   // The table is keyed by the clue's own kind; TypeScript cannot follow that link through an index.

@@ -1829,6 +1829,8 @@
   "web.lock.next": "Siguiente cerradura",
   "web.lock.result": "Abiertas a la primera y sin traducción: {clean} de {total}.",
   "web.lock.remember": "Pistas para recordar",
+  "web.lock.wordsHelped": "Palabras para recordar",
+  "web.lock.wordsClean": "Palabras de las cerraduras abiertas a la primera: {count}",
   "web.learn.hub.slope.title": "Descenso de palabras",
   "web.slope.title": "Descenso de palabras",
   "web.learn.hub.slope.desc": "Baja por la pendiente y aprende phrasal verbs y colocaciones.",

@@ -1,7 +1,8 @@
+import { isLockLang, LOCK_LANGS } from "@polyglot/core/lock-books";
 import { describe, expect, it } from "vitest";
 import type { Clue } from "./clues";
 import { NUMBERS } from "./numbers";
-import { isLockLang, LOCK_LANGS, say, sayCode } from "./sayings";
+import { say, sayCode } from "./sayings";
 
 const ONE_OF_EACH: Clue[] = [
   { kind: "is", place: 1, digit: 4 },
