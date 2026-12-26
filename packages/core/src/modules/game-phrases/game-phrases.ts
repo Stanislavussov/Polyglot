@@ -14,13 +14,13 @@ import {
   type Story,
   storySentence,
 } from "./lock-books.js";
-import { fullPhrase, type RunPhrase } from "./run-phrases.js";
+import { fullPhrase, phraseWords, type RunPhrase } from "./run-phrases.js";
 import { fullPair, type WordPair } from "./slope-pairs.js";
 
 const require = createRequire(import.meta.url);
 
 /** The games that ship phrases of their own instead of dealing the learner's words. */
-export type PhraseGame = "run" | "slope" | "lock";
+export type PhraseGame = "run" | "slope" | "lock" | "radio";
 
 interface SpokenPhrase {
   lang: string;
@@ -54,13 +54,17 @@ const LOCK_SENTENCES: ReadonlyMap<string, SpokenPhrase> = new Map(
   ),
 );
 
+const RUN_PHRASES: ReadonlyMap<string, GamePhrase> = new Map(
+  (require("./datasets/run-phrases.json") as RunPhrase[]).map((phrase) => [
+    phrase.id,
+    { lang: "en", text: fullPhrase(phrase), inputType: "sentence", meanings: phrase.hints },
+  ]),
+);
+
 const PHRASES: Readonly<Record<PhraseGame, ReadonlyMap<string, GamePhrase>>> = {
-  run: new Map(
-    (require("./datasets/run-phrases.json") as RunPhrase[]).map((phrase) => [
-      phrase.id,
-      { lang: "en", text: fullPhrase(phrase), inputType: "sentence", meanings: phrase.hints },
-    ]),
-  ),
+  run: RUN_PHRASES,
+  // The radio says the same sentences: every one of them is already recorded.
+  radio: RUN_PHRASES,
   slope: new Map(
     (require("./datasets/slope-pairs.json") as WordPair[]).map((pair) => [
       pair.id,
@@ -142,4 +146,10 @@ export async function lockSpeech(
   if (!spoken) return null;
   const settings = await userRepository.getSettings(userId);
   return settings?.learningLangs.includes(spoken.lang) ? { lang: spoken.lang, text: spoken.text } : null;
+}
+
+/** The phrase a word was heard in, so its card is made for the meaning it has there. Null for a word that is not in it. */
+export function phraseAround(game: PhraseGame, id: string, word: string): string | null {
+  const text = PHRASES[game].get(id)?.text;
+  return text && phraseWords(text).includes(word) ? text : null;
 }

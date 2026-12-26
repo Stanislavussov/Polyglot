@@ -26,6 +26,8 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DEFAULT_MONSTER } from "@polyglot/core/learner-profile";
+import { fullPhrase, phraseWords } from "@polyglot/core/run-phrases";
+import runPhrases from "@polyglot/core/run-phrases.json" with { type: "json" };
 import { fixtures, translateStream, withLazyDetails } from "./fixtures.mjs";
 import { withPhrasalVerb } from "./phrasal-verb.mjs";
 
@@ -84,6 +86,7 @@ export const PAGES = {
   run: "/learn/run/",
   lock: "/learn/lock/",
   slope: "/learn/slope/",
+  radio: "/learn/radio/",
   kids: "/learn/kids/",
   welcome: "/welcome/",
   extension: "/extension/?challenge=audit",
@@ -700,6 +703,117 @@ async function lockWalk(page, shot) {
   const save = page.locator("section .card li:has(.btn-icon)").last().locator("button").last();
   await save.click();
   if ((await save.getAttribute("aria-disabled")) !== "true") throw new Error("a word of the lock was not saved at the press");
+  await check("done");
+  return states;
+}
+
+/**
+ * "Radio intercept": the search, the voice near, a wrong answer, a right one with a word saved, the answer shown, a wave without sound, the end.
+ * The knob is turned by the finger, by the arrow keys and by its buttons in turn: each of them alone must catch a wave.
+ */
+async function radioWalk(page, shot) {
+  const states = {};
+  const check = async (state) => {
+    await page.waitForTimeout(500);
+    states[state] = await inspect(page);
+    await shot(state);
+  };
+  const knob = page.locator(".game [role=slider]");
+  const form = page.locator(".game form");
+  const tiles = form.locator("[aria-labelledby=radio-task] button");
+  const waveCaught = () => form.waitFor({ timeout: 900 }).then(() => true, () => false);
+  const ways = {
+    buttons: async (up) => page.locator(".radio .key").nth(up ? 1 : 0).click(),
+    keys: async (up) => knob.press(up ? "ArrowUp" : "ArrowDown"),
+    finger: async (up) => {
+      // Taking a shot scrolls the page.
+      await knob.evaluate((dial) => dial.scrollIntoView({ block: "center" }));
+      const box = await knob.boundingBox();
+      const [x, y, r] = [box.x + box.width / 2, box.y + box.height / 2, box.width / 3];
+      const turn = Math.PI / 12;
+      await page.mouse.move(x + r, y);
+      await page.mouse.down();
+      await page.mouse.move(x + r * Math.cos(turn), y + r * Math.sin(turn) * (up ? 1 : -1), { steps: 3 });
+      await page.mouse.up();
+    },
+  };
+  const isNear = () => page.locator(".radio .level").evaluate((bar) => Number.parseFloat(bar.style.width));
+  const search = async (way, onNear) => {
+    let up = true;
+    for (let turns = 0; turns < 200; turns++) {
+      const width = await isNear();
+      if (width >= 88 && (await waveCaught())) return;
+      if (width > 45 && onNear) {
+        await onNear();
+        onNear = undefined;
+      }
+      if (Number(await knob.getAttribute("aria-valuenow")) >= 107.9) up = false;
+      await ways[way](up);
+    }
+    throw new Error(`radio: ${way} never caught the wave`);
+  };
+  const answer = async () => {
+    const shown = (await tiles.allTextContents()).map((text) => text.trim());
+    const fits = (words) => {
+      const left = [...shown];
+      return words.every((word) => left.includes(word) && left.splice(left.indexOf(word), 1)) && left.length === 2;
+    };
+    const words = runPhrases.map((phrase) => phraseWords(fullPhrase(phrase))).find(fits);
+    return words.reduce((order, word) => [...order, shown.findIndex((text, i) => text === word && !order.includes(i))], []);
+  };
+  const submit = form.locator("[type=submit]");
+  const next = page.locator(".game .btn-primary");
+
+  await page.locator("section > .card .btn-primary").click();
+  await knob.waitFor();
+  if (!(await knob.evaluate((dial) => dial === document.activeElement))) throw new Error("radio: the knob has no focus");
+  const inSight = await page.evaluate(() =>
+    [".radio .glass", ".radio .knob"].every((part) => {
+      const box = document.querySelector(part).getBoundingClientRect();
+      return [box.top + 4, box.bottom - 4].every((y) => document.elementFromPoint(box.x + box.width / 2, y)?.closest(part));
+    }),
+  );
+  const isWider = await page.evaluate(() => {
+    const [card, set] = [".game", ".radio"].map((part) => document.querySelector(part).getBoundingClientRect());
+    return set.right > card.right || set.left < card.left;
+  });
+  if (isWider) throw new Error("radio: the receiver is wider than its card");
+  if (!inSight) throw new Error("radio: the dial or the knob is covered or off the screen");
+  await check("search");
+  await search("finger", () => check("near"));
+  await check("build");
+  const order = await answer();
+  const decoy = [...Array(await tiles.count()).keys()].find((i) => !order.includes(i));
+  await tiles.nth(decoy).click();
+  await tiles.nth(order[0]).click();
+  await submit.click();
+  await check("wrong");
+  await form.locator(".line-through").click();
+  for (const i of order.slice(1)) await tiles.nth(i).click();
+  await submit.click();
+  await next.waitFor();
+  await page.locator(".game .filter-chip").first().click();
+  await check("right");
+  await next.click();
+
+  await search("keys");
+  await form.locator(".btn-secondary").click();
+  await check("shown");
+  await next.click();
+
+  await page.locator(".game [role=switch]").click();
+  await check("search-mute");
+  await search("buttons");
+  await check("build-mute");
+  for (const i of await answer()) await tiles.nth(i).click();
+  await submit.click();
+  await next.click();
+  for (let left = 3; left > 0; left--) {
+    await search("keys");
+    await form.locator(".btn-secondary").click();
+    await next.click();
+  }
+  await page.locator("section > .card h3").waitFor();
   await check("done");
   return states;
 }
@@ -1713,6 +1827,7 @@ async function audit() {
         const walks = {
           photo: photoWalk,
           lock: lockWalk,
+          radio: radioWalk,
           share: shareWalk,
           icons: iconsWalk,
           words: reactionWalk,

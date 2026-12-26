@@ -267,6 +267,7 @@ import KidsView from "./KidsView.vue";
 import MemesView from "./MemesView.vue";
 import RulesView from "./RulesView.vue";
 import RunView from "./RunView.vue";
+import RadioView from "./RadioView.vue";
 import SlopeView from "./SlopeView.vue";
 import SnakeView from "./SnakeView.vue";
 import WordAskView from "./WordAskView.vue";
@@ -305,6 +306,7 @@ const views = {
   run: RunView,
   lock: LockView,
   slope: SlopeView,
+  radio: RadioView,
   kids: KidsView,
   ask: WordAskView,
   extension: ConnectExtensionView,

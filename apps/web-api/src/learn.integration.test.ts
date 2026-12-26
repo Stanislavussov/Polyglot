@@ -518,13 +518,12 @@ describe("web videos", () => {
     id: number,
     status: string,
   ): Promise<{ phrases: { id: number; phrase: string }[] }> {
-    for (let attempt = 0; attempt < 50; attempt += 1) {
+    return vi.waitFor(async () => {
       const res = await web.call(cookie, "GET", `/api/videos/${id}`);
       const body = res.body as { video: { status: string }; phrases: { id: number; phrase: string }[] };
-      if (body.video.status === status) return body;
-      await new Promise((resolve) => setTimeout(resolve, 20));
-    }
-    throw new Error(`video ${id} never reached ${status}`);
+      expect(body.video.status).toBe(status);
+      return body;
+    });
   }
 
   it("refuses a plan with no video allowance", async () => {

@@ -144,10 +144,18 @@ describe("saveInBackground", () => {
     expect(stored.size).toBe(0);
   });
 
-  it("sends everything at once when the page is hidden", () => {
-    send.mockReturnValue(new Promise(() => {}));
+  it("sends everything at once when the page is hidden", async () => {
+    let answer = (_saved: { entryId: number }): void => undefined;
+    send.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
     saveInBackground(words(6), vi.fn());
     (document as unknown as { hide: () => void }).hide();
     expect(send).toHaveBeenCalledTimes(6);
+    // The queue outlives a test: saves left unanswered would keep it busy, and the next test would send nothing.
+    answer({ entryId: 1 });
+    await flush();
   });
 });

@@ -13,6 +13,7 @@
  * (the id the bot ACTUALLY got back from sendMessage is the one recorded), and
  * that the mode-router precedence leaves ordinary translation untouched.
  */
+import { randomUUID } from "node:crypto";
 import { mentorMessageRepository, userRepository } from "@polyglot/adapter-db";
 import { describe, expect, it, vi } from "vitest";
 import { arrangeOnboardedTranslator } from "../../test-helpers/integration/arrange.js";
@@ -286,7 +287,7 @@ describe("mentor mode with reply threads (integration)", () => {
     expect(generateChat).not.toHaveBeenCalled();
 
     // A free user replying to a mentor answer from a paid period is gated on the turn.
-    const threadId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+    const threadId = randomUUID();
     await mentorMessageRepository.record({
       userId,
       chatId: telegramId,

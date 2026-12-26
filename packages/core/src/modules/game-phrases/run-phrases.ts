@@ -45,3 +45,18 @@ export interface PhraseGap {
 
 export const phraseGaps = (phrase: RunPhrase): PhraseGap[] =>
   phrase.parts.flatMap((words, part) => (typeof words === "string" ? [] : [{ part, words }]));
+
+/** Written with a capital wherever they stand; every other word has one only because it begins a sentence. */
+const ALWAYS_CAPITAL =
+  /^(I|I'(m|d|ve|ll)|TV|English|(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)days?|Ann|Tom|London|Paris|Prague|Rome|Spain|Beatles)$/;
+
+/** The words of a phrase one by one, as a dictionary writes them: no punctuation, no capital that only opens a sentence. */
+export function phraseWords(text: string): string[] {
+  let opens = true;
+  return text.split(" ").map((token) => {
+    const word = token.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+    const plain = opens && !ALWAYS_CAPITAL.test(word) ? word.charAt(0).toLowerCase() + word.slice(1) : word;
+    opens = /[.!?]$/.test(token);
+    return plain;
+  });
+}
